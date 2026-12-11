@@ -8,9 +8,9 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { allProjects } from "@/content";
-import ProjectsEditor from "./admin/ProjectsEditor";
-import ProfileEditor from "./admin/ProfileEditor";
-import SkillsEditor from "./admin/SkillsEditor";
+import ProjectsEditor from "./ProjectsEditor";
+import ProfileEditor from "./ProfileEditor";
+import SkillsEditor from "./SkillsEditor";
 
 const SESSION_KEY = "portfolio-admin-authed";
 const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD as string | undefined;
