@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { FORMATION_IDS, POINTS, GROUPS, buildFormation, groupCentres } from "./formations.ts";
+import { FORMATION_IDS, POINTS, GROUPS, buildFormation, groupCentres, partLabels } from "./formations.ts";
 
 test("every formation fills exactly POINTS points with finite, in-range data", () => {
   for (const id of FORMATION_IDS) {
@@ -27,4 +27,15 @@ test("senderrr draws every one of the 150 groups, and the send reaches the last 
 
 test("every formation fits the point budget (the builder throws past it)", () => {
   for (const id of FORMATION_IDS) assert.doesNotThrow(() => buildFormation(id), id);
+});
+
+test("every formation names its parts, each pinned inside the stage", () => {
+  for (const id of FORMATION_IDS) {
+    const labels = partLabels(id);
+    assert.ok(labels.length >= 2 && labels.length <= 5, `${id}: ${labels.length} labels`);
+    for (const { at, text } of labels) {
+      assert.ok(text.trim().length > 0, `${id}: empty label`);
+      assert.ok(at.every((v) => Number.isFinite(v) && Math.abs(v) < 2.5), `${id}: "${text}" outside the stage`);
+    }
+  }
 });

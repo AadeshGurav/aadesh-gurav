@@ -77,6 +77,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
       <figure class="stage" data-stage data-active={opening.formation} aria-label="Diagrams of the systems on this page">
         <canvas data-stage-canvas aria-hidden="true"></canvas>
+        <div class="stage__labels" data-stage-labels aria-hidden="true"></div>
         <div class="stage__foot">
           <figcaption data-stage-caption>{opening.caption}</figcaption>
           <button class="btn btn--quiet btn--small stage__loop" type="button" data-loop-toggle aria-pressed="false">Pause</button>

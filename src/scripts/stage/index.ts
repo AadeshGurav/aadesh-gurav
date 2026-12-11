@@ -45,10 +45,12 @@ function init(el: HTMLElement): void {
     stage?.show(id);
   }
 
-  // The chapter crossing the reading line (a band just above the middle) owns the stage.
+  // The chapter crossing the reading line owns the stage. Side by side the line sits just above the
+  // middle; on phones the stage pins the top half, so the line sits just below it, where the text is read.
+  const sideBySide = window.matchMedia("(min-width: 60rem)").matches;
   const chapterObserver = new IntersectionObserver(
     (entries) => entries.forEach((e) => e.isIntersecting && activate(e.target as HTMLElement)),
-    { rootMargin: "-38% 0px -58% 0px" },
+    { rootMargin: sideBySide ? "-38% 0px -58% 0px" : "-58% 0px -36% 0px" },
   );
   chapters.forEach((c) => chapterObserver.observe(c));
 
@@ -96,7 +98,7 @@ function init(el: HTMLElement): void {
   const load = async () => {
     try {
       const { createStage } = await import("./scene");
-      stage = createStage(canvas, readPalette(), reduced.matches);
+      stage = createStage(canvas, el.querySelector<HTMLElement>("[data-stage-labels]")!, readPalette(), reduced.matches);
       el.dataset.state = "live";
       if (active !== "senderrr") stage.show(active);
       syncAmbient();

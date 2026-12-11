@@ -229,11 +229,16 @@ function alphaforge(): Formation {
   return b.build();
 }
 
+/** Where polystore's three stores stand: spread wide, none hiding the adapter at the centre. */
+function polystoreStore(k: number): Vec {
+  return onRing(Math.PI / 6 + (k * Math.PI * 2) / 3, 1.2, 0);
+}
+
 /** polystore: one record split three ways (a row, a document, graph edges) behind one adapter. */
 function polystore(): Formation {
   const rand = seeded(3);
   const b = new Builder();
-  const at = (k: number): Vec => onRing(Math.PI / 2 + (k * Math.PI * 2) / 3, 1.2, 0);
+  const at = polystoreStore;
   // MariaDB: rows.
   const row = at(0);
   for (let r = 0; r < 14; r++) for (let c = 0; c < 18; c++) b.add([row[0] + (c / 17 - 0.5) * 0.9, 0.55 - r * 0.08, row[2]], r / 13 * 0.3, r === 6 ? 1 : 0);
@@ -290,6 +295,57 @@ function tiffin(): Formation {
 }
 
 const builders: Record<FormationId, () => Formation> = { senderrr, fastapi, panchayat, alphaforge, polystore, tiffin };
+
+/** Names for the parts of each drawing, pinned to where they sit, so the stage can label itself. */
+export interface PartLabel {
+  at: Vec;
+  text: string;
+}
+
+export function partLabels(id: FormationId): PartLabel[] {
+  switch (id) {
+    case "senderrr":
+      return [
+        { at: [0, 0.36, 0], text: "One sender, one send-lock" },
+        { at: groupCentres()[40], text: "WhatsApp group, 1 of 150" },
+      ];
+    case "fastapi":
+      return [
+        { at: [-1.38, 0.44, 0], text: "Middleware: CSRF, rate limit, idempotency, RBAC" },
+        { at: [0.62, 0.2, 0], text: "Data service" },
+        { at: [1.55, 1.0, 0], text: "PostgreSQL or MongoDB" },
+        { at: [1.55, 0.22, 0], text: "Redis or memory" },
+        { at: [1.55, -0.56, 0], text: "Disk or S3" },
+      ];
+    case "panchayat":
+      return [
+        { at: onRing(0, 1.38, 0.48), text: "A village's ledger, in Google Sheets" },
+        { at: onRing(Math.PI, 0.8, -0.3), text: "Payment proof, read by OCR" },
+        { at: [0, -0.02, 0], text: "A person approves" },
+      ];
+    case "alphaforge":
+      return [
+        { at: [1.45, 1.02, 0], text: "Market data in DuckDB" },
+        { at: [1.0, 0.45, 0], text: "Deterministic scanners" },
+        { at: [0.62, -0.1, 0], text: "Risk gate, fails closed" },
+        { at: [0.36, -0.6, 0], text: "Model review, five a day at most" },
+        { at: [0.14, -1.05, 0], text: "I approve the plan hash" },
+      ];
+    case "polystore":
+      return [
+        { at: addVec(polystoreStore(0), [0, 0.62, 0]), text: "MariaDB row" },
+        { at: addVec(polystoreStore(1), [0, 0.5, 0]), text: "MongoDB document" },
+        { at: addVec(polystoreStore(2), [0, 0.62, 0]), text: "Neo4j edges" },
+        { at: [0, 0.24, 0], text: "One adapter contract" },
+      ];
+    case "tiffin":
+      return [
+        { at: onRing(0, 1.35, 0.33), text: "Scanner phone, works offline" },
+        { at: onRing(Math.PI, 0.8, 0.1), text: "Syncs when the network returns" },
+        { at: [0, 0.48, 0], text: "Firestore, roles enforced by rules" },
+      ];
+  }
+}
 
 export const FORMATION_IDS = Object.keys(builders) as FormationId[];
 

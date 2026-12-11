@@ -83,6 +83,16 @@ a:hover { color: var(--color-accent); }
 
 /* The stage: base is a caption block in flow; script and WebGL turn it into the pinned drawing. */
 .stage { position: relative; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }
+.stage canvas, .stage__labels { grid-area: 1 / 1; }
+.stage__labels { position: relative; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity var(--dur-long) var(--ease-out); }
+.stage__labels[data-visible="true"] { opacity: 1; }
+.stage__label { position: absolute; left: 0; top: 0; display: flex; align-items: center; gap: var(--space-2xs); font-size: var(--text-xs); line-height: 1.2; color: var(--color-ink); white-space: nowrap; transition: opacity var(--dur-short) var(--ease-out); }
+.stage__label::before { content: ""; width: 5px; height: 5px; border-radius: 50%; background: var(--color-accent); flex: none; }
+.stage__label[data-side="right"] { translate: -2.5px -50%; }
+.stage__label[data-side="left"] { flex-direction: row-reverse; translate: calc(-100% + 2.5px) -50%; }
+.stage__label[data-back="true"] { opacity: 0.45; }
+/* Narrow stages: the drawing is too small to carry names; the caption below says what it shows. */
+@media (max-width: 35rem) { .stage__labels { display: none; } }
 .stage canvas { display: none; width: 100%; height: 100%; touch-action: pan-y; cursor: grab; }
 .stage canvas:active { cursor: grabbing; }
 .stage__foot { display: flex; align-items: center; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-md); }

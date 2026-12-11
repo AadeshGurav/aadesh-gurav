@@ -16,9 +16,10 @@ import {
   Points,
   Scene,
   ShaderMaterial,
+  Vector3,
   WebGLRenderer,
 } from "three";
-import { GROUPS, POINTS, buildFormation, groupCentres, type FormationId } from "./formations";
+import { GROUPS, POINTS, buildFormation, groupCentres, partLabels, type FormationId } from "./formations";
 
 export type RGB = [number, number, number];
 
@@ -56,7 +57,8 @@ const SEND_END = 1.15; // the shader's last group lands at order*0.85 + 0.15 = 1
 const pointVertex = /* glsl */ `
   attribute float aRole;
   attribute float aOrder;
-  uniform float uPixelRatio, uScale, uTime, uWave, uSend, uSendOn, uDenied;
+  uniform float uPixelRatio, uScale, uTime, uWave, uSend, uSendOn, uDenied, uLens, uAspect;
+  uniform vec2 uPointer;
   uniform vec3 uPaper, uMuted, uInk, uAccent, uError;
   varying vec3 vColor;
   void main() {
@@ -74,7 +76,11 @@ const pointVertex = /* glsl */ `
     // Depth: farther points sink toward the paper, so the cloud reads as a solid.
     float depth = smoothstep(3.6, 6.8, -mv.z);
     vColor = mix(c, uPaper, depth * 0.6);
-    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * wave + 2.2 * landed) * uScale;
+    // The lens: the part of the system under the pointer comes forward, so you can read it closely.
+    vec2 toPointer = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
+    float lens = uLens * smoothstep(0.34, 0.0, length(toPointer));
+    vColor = mix(vColor, mix(uInk, uAccent, max(unit, core)), lens * 0.85);
+    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * wave + 2.2 * landed) * uScale * (1.0 + lens * 0.9);
     gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 14.0 * uPixelRatio);
   }
 `;
@@ -124,7 +130,7 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 /** A fixed per-point random in 0..1, so each point starts its trip at its own moment. */
 const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
-export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, reducedMotion: boolean): Stage {
+export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, reducedMotion: boolean): Stage {
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
   const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
   renderer.setPixelRatio(pixelRatio);
@@ -164,6 +170,9 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     uSend: { value: 0 },
     uSendOn: { value: 1 },
     uDenied: { value: 0 },
+    uLens: { value: 0 },
+    uAspect: { value: 1 },
+    uPointer: { value: [0, 0] as [number, number] },
     uPaper: { value: palette.paper },
     uMuted: { value: palette.muted },
     uInk: { value: palette.ink },
@@ -203,6 +212,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     yawVelocity: 0,
     dragging: false,
     last: performance.now(),
+    lensTarget: 0,
   };
   const view = { ...VIEWS.senderrr };
   world.rotation.x = view.tilt;
@@ -217,6 +227,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    uniforms.uAspect.value = w / h;
     // Small stages draw smaller points, so dense clusters stay points instead of blots.
     uniforms.uScale.value = Math.min(1, Math.max(0.6, w / 720));
     camera.updateProjectionMatrix();
@@ -257,6 +268,35 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     return p < SEND_END;
   }
 
+  // Part labels: HTML over the canvas, pinned to their 3D anchors and redrawn as the system turns.
+  const anchor = new Vector3();
+  const centre = new Vector3();
+  let labels: { at: Vector3; el: HTMLElement }[] = [];
+  function setLabels(id: FormationId): void {
+    labels = partLabels(id).map(({ at, text }) => {
+      const el = document.createElement("span");
+      el.className = "stage__label";
+      el.textContent = text;
+      return { at: new Vector3(...at), el };
+    });
+    labelLayer.replaceChildren(...labels.map((l) => l.el));
+  }
+  function placeLabels(visible: boolean): void {
+    labelLayer.dataset.visible = String(visible);
+    if (!visible) return;
+    const { clientWidth: w, clientHeight: h } = canvas;
+    centre.setFromMatrixPosition(world.matrixWorld).project(camera);
+    for (const { at, el } of labels) {
+      anchor.copy(at).applyMatrix4(world.matrixWorld).project(camera);
+      const x = ((anchor.x + 1) / 2) * w;
+      const y = ((1 - anchor.y) / 2) * h;
+      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
+      el.dataset.side = x > w * 0.62 ? "left" : "right";
+      el.dataset.back = String(anchor.z > centre.z + 0.0005); // turned away: recede
+    }
+  }
+  setLabels("senderrr");
+
   function frame(now: number): void {
     const dt = Math.min(0.05, (now - state.last) / 1000);
     state.last = now;
@@ -278,9 +318,16 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     if (!state.dragging) state.yawVelocity *= Math.exp(-dt * 3);
     world.rotation.y += state.yawVelocity * dt;
 
-    renderer.render(scene, camera);
+    uniforms.uLens.value += (state.lensTarget - uniforms.uLens.value) * (1 - Math.exp(-dt * 8));
 
-    const settling = Math.abs(goal.z - view.z) > 0.002 || Math.abs(state.yawVelocity) > 0.002 || uniforms.uDenied.value > 0;
+    renderer.render(scene, camera);
+    placeLabels(state.morphStart < 0);
+
+    const settling =
+      Math.abs(goal.z - view.z) > 0.002 ||
+      Math.abs(state.yawVelocity) > 0.002 ||
+      uniforms.uDenied.value > 0 ||
+      Math.abs(state.lensTarget - uniforms.uLens.value) > 0.01;
     if (!state.ambient && !morphing && !sending && !settling && !state.dragging) renderer.setAnimationLoop(null);
   }
 
@@ -302,19 +349,29 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     wake();
   };
   const onMove = (e: PointerEvent) => {
+    const rect = canvas.getBoundingClientRect();
+    uniforms.uPointer.value = [((e.clientX - rect.left) / rect.width) * 2 - 1, -((e.clientY - rect.top) / rect.height) * 2 + 1];
+    state.lensTarget = 1;
+    wake();
     if (!state.dragging) return;
     const dx = e.clientX - lastX;
     lastX = e.clientX;
     world.rotation.y += dx * 0.008;
     state.yawVelocity = dx * 0.4;
   };
-  const onUp = () => {
+  const onUp = (e: PointerEvent) => {
     state.dragging = false;
+    if (e.pointerType !== "mouse") state.lensTarget = 0; // a lifted finger leaves no pointer behind
+  };
+  const onLeave = () => {
+    state.lensTarget = 0;
+    wake();
   };
   canvas.addEventListener("pointerdown", onDown);
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerup", onUp);
   canvas.addEventListener("pointercancel", onUp);
+  canvas.addEventListener("pointerleave", onLeave);
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
@@ -332,6 +389,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
       orderAttr.needsUpdate = true;
       state.target = id;
       state.morphStart = performance.now();
+      setLabels(id);
       const isSend = id === "senderrr";
       uniforms.uSendOn.value = isSend ? 1 : 0;
       uniforms.uWave.value = isSend || reducedMotion ? 0 : 1;
@@ -359,6 +417,8 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerup", onUp);
       canvas.removeEventListener("pointercancel", onUp);
+      canvas.removeEventListener("pointerleave", onLeave);
+      labelLayer.replaceChildren();
       geometry.dispose();
       material.dispose();
       packetGeometry.dispose();
