@@ -1,0 +1,363 @@
+/**
+ * The work stage: one WebGL point cloud that redraws itself as each project's
+ * system, plus the Senderrr send demo (one message to 150 groups, exactly once).
+ *
+ * Positions are mixed on the CPU (3,200 points is nothing) and uploaded only
+ * while a morph runs; colour, the activity wave and the send live in the shader.
+ * The render loop runs only while something moves, and the caller decides
+ * when ambient motion is allowed (on screen, tab visible, not paused).
+ */
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DynamicDrawUsage,
+  Group,
+  PerspectiveCamera,
+  Points,
+  Scene,
+  ShaderMaterial,
+  WebGLRenderer,
+} from "three";
+import { GROUPS, POINTS, buildFormation, groupCentres, type FormationId } from "./formations";
+
+export type RGB = [number, number, number];
+
+export interface StagePalette {
+  paper: RGB;
+  muted: RGB;
+  ink: RGB;
+  accent: RGB;
+  error: RGB;
+}
+
+export interface Stage {
+  show(id: FormationId): void;
+  /** Returns "sent" for the first send of a message, "blocked" for every repeat: the send-lock. */
+  send(): "sent" | "blocked";
+  reset(): void;
+  setAmbient(on: boolean): void;
+  dispose(): void;
+}
+
+const VIEWS: Record<FormationId, { tilt: number; z: number }> = {
+  senderrr: { tilt: 0.28, z: 5.3 },
+  tiffin: { tilt: 0.5, z: 5.0 },
+  fastapi: { tilt: 0.18, z: 5.0 },
+  optiflow: { tilt: 0.62, z: 4.7 },
+  nebuladb: { tilt: 0.3, z: 5.0 },
+  jarvis: { tilt: 0.38, z: 5.1 },
+};
+
+const MORPH_MS = 1500;
+const SEND_MS = 2600;
+const SEND_END = 1.15; // the shader's last group lands at order*0.85 + 0.15 = 1.0; a little past for the tail
+
+const pointVertex = /* glsl */ `
+  attribute float aRole;
+  attribute float aOrder;
+  uniform float uPixelRatio, uTime, uWave, uSend, uSendOn, uDenied;
+  uniform vec3 uPaper, uMuted, uInk, uAccent, uError;
+  varying vec3 vColor;
+  void main() {
+    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    gl_Position = projectionMatrix * mv;
+    float unit = clamp(aRole, 0.0, 1.0);
+    float core = clamp(aRole - 1.0, 0.0, 1.0);
+    vec3 c = mix(uMuted, uInk, unit);
+    c = mix(c, mix(uAccent, uError, uDenied), core);
+    // The activity wave: work moving through the system in its real order.
+    float wave = uWave * smoothstep(0.035, 0.0, abs(fract(uTime * 0.07) - aOrder)) * unit * (1.0 - core);
+    // The send: a group turns to the accent the moment its one message lands.
+    float landed = uSendOn * step(1.0, (uSend - aOrder * 0.85) / 0.15) * unit * (1.0 - core);
+    c = mix(c, uAccent, max(wave, landed));
+    // Depth: farther points sink toward the paper, so the cloud reads as a solid.
+    float depth = smoothstep(3.6, 6.8, -mv.z);
+    vColor = mix(c, uPaper, depth * 0.6);
+    float size = 2.0 + 0.6 * unit + 0.8 * core + 1.6 * max(wave, landed);
+    gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 14.0 * uPixelRatio);
+  }
+`;
+
+const packetVertex = /* glsl */ `
+  attribute float aOrder;
+  uniform float uPixelRatio, uSend;
+  varying float vAlpha;
+  void main() {
+    float k = clamp((uSend - aOrder * 0.85) / 0.15, 0.0, 1.0);
+    vAlpha = step(0.001, k) * (1.0 - step(0.999, k));
+    vec4 mv = modelViewMatrix * vec4(position * k, 1.0);
+    gl_Position = projectionMatrix * mv;
+    gl_PointSize = 3.4 * uPixelRatio * (5.0 / -mv.z);
+  }
+`;
+
+const discFragment = /* glsl */ `
+  varying vec3 vColor;
+  void main() {
+    float d = length(gl_PointCoord - 0.5);
+    float a = 1.0 - smoothstep(0.36, 0.5, d);
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(vColor, a);
+  }
+`;
+
+const packetFragment = /* glsl */ `
+  uniform vec3 uAccent;
+  varying float vAlpha;
+  void main() {
+    float a = (1.0 - smoothstep(0.3, 0.5, length(gl_PointCoord - 0.5))) * vAlpha;
+    if (a < 0.01) discard;
+    gl_FragColor = vec4(uAccent, a);
+  }
+`;
+
+const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
+
+/** A fixed per-point random in 0..1, so each point starts its trip at its own moment. */
+const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
+
+export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, reducedMotion: boolean): Stage {
+  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
+  renderer.setPixelRatio(pixelRatio);
+  renderer.setClearColor(0x000000, 0);
+
+  const scene = new Scene();
+  const camera = new PerspectiveCamera(35, 1, 0.1, 50);
+  const world = new Group();
+  scene.add(world);
+
+  // Each formation is built the first time it is shown, then kept: about 3,200 × 5 floats each.
+  const formations = new Map<FormationId, ReturnType<typeof buildFormation>>();
+  const formationOf = (id: FormationId) => {
+    if (!formations.has(id)) formations.set(id, buildFormation(id));
+    return formations.get(id)!;
+  };
+
+  const start = formationOf("senderrr");
+  const current = Float32Array.from(start.position);
+  const from = Float32Array.from(start.position);
+  const roleNow = Float32Array.from(start.role);
+  const roleFrom = Float32Array.from(start.role);
+
+  const geometry = new BufferGeometry();
+  const positionAttr = new BufferAttribute(current, 3).setUsage(DynamicDrawUsage);
+  const roleAttr = new BufferAttribute(roleNow, 1).setUsage(DynamicDrawUsage);
+  const orderAttr = new BufferAttribute(Float32Array.from(start.order), 1);
+  geometry.setAttribute("position", positionAttr);
+  geometry.setAttribute("aRole", roleAttr);
+  geometry.setAttribute("aOrder", orderAttr);
+
+  const uniforms = {
+    uPixelRatio: { value: pixelRatio },
+    uTime: { value: 0 },
+    uWave: { value: 0 },
+    uSend: { value: 0 },
+    uSendOn: { value: 1 },
+    uDenied: { value: 0 },
+    uPaper: { value: palette.paper },
+    uMuted: { value: palette.muted },
+    uInk: { value: palette.ink },
+    uAccent: { value: palette.accent },
+    uError: { value: palette.error },
+  };
+  const material = new ShaderMaterial({
+    uniforms,
+    vertexShader: pointVertex,
+    fragmentShader: discFragment,
+    transparent: true,
+    depthWrite: false,
+  });
+  world.add(new Points(geometry, material));
+
+  // The packets: one per group, flying out from the phone when the message is sent.
+  const centres = groupCentres();
+  const packetGeometry = new BufferGeometry();
+  packetGeometry.setAttribute("position", new BufferAttribute(new Float32Array(centres.flat()), 3));
+  packetGeometry.setAttribute("aOrder", new BufferAttribute(Float32Array.from(centres, (_, g) => g / (GROUPS - 1)), 1));
+  const packetMaterial = new ShaderMaterial({
+    uniforms: { uPixelRatio: uniforms.uPixelRatio, uSend: uniforms.uSend, uAccent: uniforms.uAccent },
+    vertexShader: packetVertex,
+    fragmentShader: packetFragment,
+    transparent: true,
+    depthWrite: false,
+  });
+  const packets = new Points(packetGeometry, packetMaterial);
+  world.add(packets);
+
+  const state = {
+    target: "senderrr" as FormationId,
+    morphStart: -1,
+    sendStart: -1,
+    sent: false,
+    ambient: false,
+    yawVelocity: 0,
+    dragging: false,
+    last: performance.now(),
+  };
+  const view = { ...VIEWS.senderrr };
+  world.rotation.x = view.tilt;
+
+  function fitDistance(z: number): number {
+    // Narrow stages pull the camera back so the widest formation still fits.
+    return z * Math.max(1, 1.15 / camera.aspect);
+  }
+
+  function resize(): void {
+    const { clientWidth: w, clientHeight: h } = canvas;
+    if (!w || !h) return;
+    renderer.setSize(w, h, false);
+    camera.aspect = w / h;
+    camera.updateProjectionMatrix();
+    camera.position.z = fitDistance(view.z);
+    renderOnce();
+  }
+
+  function stepMorph(now: number): boolean {
+    if (state.morphStart < 0) return false;
+    const target = formationOf(state.target);
+    const elapsed = reducedMotion ? MORPH_MS * 2 : now - state.morphStart;
+    let moving = false;
+    for (let i = 0; i < POINTS; i++) {
+      const delay = hash(i) * 0.4;
+      const t = Math.min(1, Math.max(0, (elapsed / MORPH_MS - delay) / 0.6));
+      if (t < 1) moving = true;
+      const e = easeInOut(t);
+      const lift = Math.sin(Math.PI * e) * (hash(i + 7919) - 0.5) * 0.7;
+      for (let k = 0; k < 3; k++) {
+        const j = i * 3 + k;
+        current[j] = from[j] + (target.position[j] - from[j]) * e + (k === 1 ? lift : lift * 0.4);
+      }
+      roleNow[i] = roleFrom[i] + (target.role[i] - roleFrom[i]) * e;
+    }
+    positionAttr.needsUpdate = true;
+    roleAttr.needsUpdate = true;
+    if (!moving) state.morphStart = -1;
+    return moving;
+  }
+
+  function stepSend(now: number): boolean {
+    if (state.sendStart < 0) return false;
+    const p = reducedMotion ? SEND_END : ((now - state.sendStart) / SEND_MS) * SEND_END;
+    uniforms.uSend.value = Math.min(p, SEND_END);
+    if (p >= SEND_END) state.sendStart = -1;
+    return p < SEND_END;
+  }
+
+  function frame(now: number): void {
+    const dt = Math.min(0.05, (now - state.last) / 1000);
+    state.last = now;
+    const morphing = stepMorph(now);
+    const sending = stepSend(now);
+    uniforms.uDenied.value = Math.max(0, uniforms.uDenied.value - dt * 1.8);
+
+    const goal = VIEWS[state.target];
+    const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 3);
+    view.tilt += (goal.tilt - view.tilt) * ease;
+    view.z += (goal.z - view.z) * ease;
+    world.rotation.x = view.tilt;
+    camera.position.z = fitDistance(view.z);
+
+    if (state.ambient && !reducedMotion) {
+      uniforms.uTime.value += dt;
+      if (!state.dragging) world.rotation.y += dt * 0.07;
+    }
+    if (!state.dragging) state.yawVelocity *= Math.exp(-dt * 3);
+    world.rotation.y += state.yawVelocity * dt;
+
+    renderer.render(scene, camera);
+
+    const settling = Math.abs(goal.z - view.z) > 0.002 || Math.abs(state.yawVelocity) > 0.002 || uniforms.uDenied.value > 0;
+    if (!state.ambient && !morphing && !sending && !settling && !state.dragging) renderer.setAnimationLoop(null);
+  }
+
+  function wake(): void {
+    state.last = performance.now();
+    renderer.setAnimationLoop(frame);
+  }
+
+  function renderOnce(): void {
+    renderer.render(scene, camera);
+  }
+
+  // Direct manipulation: a horizontal drag turns the system; vertical drags stay page scrolls.
+  let lastX = 0;
+  const onDown = (e: PointerEvent) => {
+    state.dragging = true;
+    lastX = e.clientX;
+    canvas.setPointerCapture(e.pointerId);
+    wake();
+  };
+  const onMove = (e: PointerEvent) => {
+    if (!state.dragging) return;
+    const dx = e.clientX - lastX;
+    lastX = e.clientX;
+    world.rotation.y += dx * 0.008;
+    state.yawVelocity = dx * 0.4;
+  };
+  const onUp = () => {
+    state.dragging = false;
+  };
+  canvas.addEventListener("pointerdown", onDown);
+  canvas.addEventListener("pointermove", onMove);
+  canvas.addEventListener("pointerup", onUp);
+  canvas.addEventListener("pointercancel", onUp);
+
+  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver.observe(canvas);
+  canvas.addEventListener("webglcontextrestored", resize);
+
+  resize();
+  uniforms.uWave.value = 0;
+
+  return {
+    show(id) {
+      if (id === state.target) return;
+      from.set(current);
+      roleFrom.set(roleNow);
+      orderAttr.copyArray(formationOf(id).order);
+      orderAttr.needsUpdate = true;
+      state.target = id;
+      state.morphStart = performance.now();
+      const isSend = id === "senderrr";
+      uniforms.uSendOn.value = isSend ? 1 : 0;
+      uniforms.uWave.value = isSend || reducedMotion ? 0 : 1;
+      packets.visible = isSend;
+      wake();
+    },
+    send() {
+      if (state.sent) {
+        uniforms.uDenied.value = 1;
+        wake();
+        return "blocked";
+      }
+      state.sent = true;
+      state.sendStart = performance.now();
+      wake();
+      return "sent";
+    },
+    reset() {
+      state.sent = false;
+      state.sendStart = -1;
+      uniforms.uSend.value = 0;
+      wake();
+    },
+    setAmbient(on) {
+      state.ambient = on;
+      if (on) wake();
+    },
+    dispose() {
+      renderer.setAnimationLoop(null);
+      resizeObserver.disconnect();
+      canvas.removeEventListener("pointerdown", onDown);
+      canvas.removeEventListener("pointermove", onMove);
+      canvas.removeEventListener("pointerup", onUp);
+      canvas.removeEventListener("pointercancel", onUp);
+      geometry.dispose();
+      material.dispose();
+      packetGeometry.dispose();
+      packetMaterial.dispose();
+      renderer.dispose();
+    },
+  };
+}
