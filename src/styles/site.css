@@ -90,6 +90,7 @@ a:hover { color: var(--color-accent); }
 .js .stage[data-state="live"] .stage__send { display: grid; }
 .js .stage[data-state="live"] .stage__loop { display: inline-flex; }
 .stage:not([data-active="senderrr"]) .stage__send { opacity: 0; visibility: hidden; }
+@media (prefers-reduced-motion: reduce) { .js .stage[data-state="live"] .stage__loop { display: none; } }
 
 @media (min-width: 60rem) {
   .js .system { grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); }

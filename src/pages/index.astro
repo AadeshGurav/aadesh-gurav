@@ -16,6 +16,11 @@ const stageFor: Record<string, { formation: string; caption: string }> = {
 };
 const opening = stageFor.senderrr;
 
+/** Typographer's quotes for the owner's plain-typed copy: it’s, ‘dual brain.’ */
+function curl(text: string): string {
+  return text.replace(/(\w)'/g, "$1\u2019").replace(/'(\w)/g, "\u2018$1").replace(/'/g, "\u2019");
+}
+
 /** The first sentence leads in the display face; the rest follows as body. */
 function splitLead(text: string): [string, string] {
   const at = text.indexOf(". ");
@@ -24,7 +29,7 @@ function splitLead(text: string): [string, string] {
 
 const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
-const [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] = profile.bio;
+const [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] = profile.bio.map(curl);
 const year = new Date().getFullYear();
 ---
 
@@ -85,7 +90,7 @@ const year = new Date().getFullYear();
         {
           projects.map((project) => {
             const stage = stageFor[project.id];
-            const [lead, rest] = splitLead(project.description);
+            const [lead, rest] = splitLead(curl(project.description));
             return (
               <article class="project" id={project.id} data-formation={stage?.formation} data-caption={stage?.caption}>
                 <div class="project__head">
@@ -100,7 +105,7 @@ const year = new Date().getFullYear();
                 {project.longDescription && (
                   <details>
                     <summary>How it works</summary>
-                    <p>{project.longDescription}</p>
+                    <p>{curl(project.longDescription)}</p>
                   </details>
                 )}
                 <a class="text-link project__repo" href={project.repoUrl}>{project.name} on GitHub</a>
