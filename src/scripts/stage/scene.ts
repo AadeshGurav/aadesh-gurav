@@ -55,7 +55,7 @@ const SEND_END = 1.15; // the shader's last group lands at order*0.85 + 0.15 = 1
 const pointVertex = /* glsl */ `
   attribute float aRole;
   attribute float aOrder;
-  uniform float uPixelRatio, uTime, uWave, uSend, uSendOn, uDenied;
+  uniform float uPixelRatio, uScale, uTime, uWave, uSend, uSendOn, uDenied;
   uniform vec3 uPaper, uMuted, uInk, uAccent, uError;
   varying vec3 vColor;
   void main() {
@@ -73,21 +73,27 @@ const pointVertex = /* glsl */ `
     // Depth: farther points sink toward the paper, so the cloud reads as a solid.
     float depth = smoothstep(3.6, 6.8, -mv.z);
     vColor = mix(c, uPaper, depth * 0.6);
-    float size = 2.0 + 0.6 * unit + 0.8 * core + 1.6 * max(wave, landed);
+    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * max(wave, landed)) * uScale;
     gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 14.0 * uPixelRatio);
   }
 `;
 
 const packetVertex = /* glsl */ `
   attribute float aOrder;
-  uniform float uPixelRatio, uSend;
+  uniform float uPixelRatio, uScale, uSend, uDenied;
   varying float vAlpha;
+  varying float vDenied;
   void main() {
     float k = clamp((uSend - aOrder * 0.85) / 0.15, 0.0, 1.0);
-    vAlpha = step(0.001, k) * (1.0 - step(0.999, k));
-    vec4 mv = modelViewMatrix * vec4(position * k, 1.0);
+    float flight = step(0.001, k) * (1.0 - step(0.999, k));
+    // A blocked duplicate: a ring bursts out of the phone and falls straight back.
+    float bounce = uDenied * (1.0 - uDenied) * 4.0;
+    vDenied = (1.0 - flight) * step(0.01, uDenied);
+    vAlpha = max(flight, vDenied * min(1.0, uDenied * 2.0));
+    vec3 p = flight > 0.5 ? position * k : position * 0.28 * bounce;
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = 3.4 * uPixelRatio * (5.0 / -mv.z);
+    gl_PointSize = (3.4 + vDenied) * uScale * uPixelRatio * (5.0 / -mv.z);
   }
 `;
 
@@ -102,12 +108,13 @@ const discFragment = /* glsl */ `
 `;
 
 const packetFragment = /* glsl */ `
-  uniform vec3 uAccent;
+  uniform vec3 uAccent, uError;
   varying float vAlpha;
+  varying float vDenied;
   void main() {
     float a = (1.0 - smoothstep(0.3, 0.5, length(gl_PointCoord - 0.5))) * vAlpha;
     if (a < 0.01) discard;
-    gl_FragColor = vec4(uAccent, a);
+    gl_FragColor = vec4(mix(uAccent, uError, vDenied), a);
   }
 `;
 
@@ -150,6 +157,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
 
   const uniforms = {
     uPixelRatio: { value: pixelRatio },
+    uScale: { value: 1 },
     uTime: { value: 0 },
     uWave: { value: 0 },
     uSend: { value: 0 },
@@ -176,7 +184,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
   packetGeometry.setAttribute("position", new BufferAttribute(new Float32Array(centres.flat()), 3));
   packetGeometry.setAttribute("aOrder", new BufferAttribute(Float32Array.from(centres, (_, g) => g / (GROUPS - 1)), 1));
   const packetMaterial = new ShaderMaterial({
-    uniforms: { uPixelRatio: uniforms.uPixelRatio, uSend: uniforms.uSend, uAccent: uniforms.uAccent },
+    uniforms: { uPixelRatio: uniforms.uPixelRatio, uScale: uniforms.uScale, uSend: uniforms.uSend, uDenied: uniforms.uDenied, uAccent: uniforms.uAccent, uError: uniforms.uError },
     vertexShader: packetVertex,
     fragmentShader: packetFragment,
     transparent: true,
@@ -208,6 +216,8 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     if (!w || !h) return;
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
+    // Small stages draw smaller points, so dense clusters stay points instead of blots.
+    uniforms.uScale.value = Math.min(1, Math.max(0.6, w / 720));
     camera.updateProjectionMatrix();
     camera.position.z = fitDistance(view.z);
     renderOnce();
@@ -249,7 +259,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     state.last = now;
     const morphing = stepMorph(now);
     const sending = stepSend(now);
-    uniforms.uDenied.value = Math.max(0, uniforms.uDenied.value - dt * 1.8);
+    uniforms.uDenied.value = Math.max(0, uniforms.uDenied.value - dt * 1.4);
 
     const goal = VIEWS[state.target];
     const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 3);
@@ -327,7 +337,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     },
     send() {
       if (state.sent) {
-        uniforms.uDenied.value = 1;
+        if (!reducedMotion) uniforms.uDenied.value = 1; // the status line says it either way
         wake();
         return "blocked";
       }
