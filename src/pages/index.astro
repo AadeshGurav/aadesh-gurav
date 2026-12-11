@@ -32,6 +32,8 @@ const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] = profile.bio.map(curl);
 const year = new Date().getFullYear();
+// A ready subject line: one less thing to decide before writing.
+const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Backend role at ")}`;
 const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 ---
 
@@ -68,9 +70,9 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
     <div class="container system">
       <section class="hero" aria-labelledby="hero-title" data-formation={opening.formation} data-caption={opening.caption}>
         <h1 id="hero-title">Messages that land exactly once.</h1>
-        <p class="hero__lede" data-reveal style="--i: 0">I’m Aadesh, a backend engineer in Ratnagiri, open to remote roles.</p>
+        <p class="hero__lede" data-reveal style="--i: 0">I’m Aadesh, a backend engineer of 4+ years, open to remote roles.</p>
         <div class="hero__actions" data-reveal style="--i: 1">
-          <a class="btn btn--primary" href={`mailto:${contact.email}`}>Email me</a>
+          <a class="btn btn--primary" href={mailto}>Email me</a>
           {github && <a class="text-link" href={github.href}>See my GitHub</a>}
         </div>
       </section>
@@ -195,11 +197,12 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
       <div class="container contact__grid">
         <div class="contact__main">
           <h2 id="contact-title">Need a backend that never double-sends?</h2>
-          <p class="contact__lede">Working remotely from {profile.location}.</p>
+          <p class="contact__lede">I work remotely from Ratnagiri, India, on IST (UTC+5:30). A line about the role and the stack is enough to start.</p>
         </div>
-        <a class="contact__mail" href={`mailto:${contact.email}`}>{contact.email}</a>
+        <a class="contact__mail" href={mailto}>{contact.email}</a>
         <div class="contact__side">
           <ul class="contact__links">
+            <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
             {github && <li><a href={github.href}>GitHub</a></li>}
             {linkedin && <li><a href={linkedin.href}>LinkedIn</a></li>}
           </ul>
@@ -219,5 +222,20 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
     // The one reveal: the hero settles once, from an already-visible default without script.
     requestAnimationFrame(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in")));
+
+    // Copy, for readers on webmail where a mailto link opens nothing useful. Shown only where the clipboard works.
+    const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
+    if (copy && navigator.clipboard) {
+      copy.hidden = false;
+      copy.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(copy.dataset.copy ?? "");
+          copy.textContent = "Copied";
+        } catch {
+          copy.textContent = "Copy failed: select the address above";
+        }
+        window.setTimeout(() => (copy.textContent = "Copy address"), 2400);
+      });
+    }
   </script>
 </Base>

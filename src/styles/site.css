@@ -103,7 +103,7 @@ a:hover { color: var(--color-accent); }
 .stage__send { background: var(--color-paper); padding-top: var(--space-sm); }
 .stage__send label { font-size: var(--text-sm); color: var(--color-muted); }
 .stage__send-row { flex-wrap: nowrap; width: min(100%, 30rem); }
-.stage__send input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-md); color: var(--color-ink); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); transition: border-color var(--dur-micro) var(--ease-out); }
+.stage__send input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-md); color: var(--color-ink); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-muted); border-radius: var(--radius-card); transition: border-color var(--dur-micro) var(--ease-out); }
 .stage__send input:hover { border-color: var(--color-ink-2); }
 .stage__send input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink-2); }
 .stage__send .btn { flex: none; }
@@ -187,8 +187,11 @@ a:hover { color: var(--color-accent); }
 .contact__lede { font-size: var(--text-lead); max-width: 40ch; }
 .contact__mail { font-family: var(--font-display); font-size: var(--text-mail); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; width: fit-content; max-width: 100%; }
 .contact__mail:hover { color: var(--color-paper); }
-.contact__links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; font-weight: 600; }
-.contact__links a:hover { color: var(--color-paper); }
+.contact__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; font-weight: 600; }
+.contact__links a:hover, .contact__copy:hover { color: var(--color-paper); }
+.contact__links a { display: inline-flex; align-items: center; min-height: 44px; }
+.contact__copy { font: inherit; font-weight: 600; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: 0.2em; min-height: 44px; }
+.contact__copy:focus-visible { outline: 2px solid var(--color-field-ink); outline-offset: 3px; }
 .contact__aside { border-top: var(--rule-hair) solid var(--color-field-rule); padding-top: var(--space-md); max-width: 56ch; }
 
 /* ── Colophon ──────────────────────────────────────────── */

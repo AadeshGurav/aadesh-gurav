@@ -68,7 +68,7 @@ function init(el: HTMLElement): void {
       blocked += 1;
       count.textContent = "";
       stage.refuse();
-      status.textContent = `Blocked: every group already has this message. Duplicates stopped: ${blocked}. Edit it to send a new one.`;
+      status.textContent = `Blocked by the idempotency key: every group already has this message. Duplicates stopped: ${blocked}. Edit it to send a new one.`;
       return;
     }
     sentKeys.add(key);
