@@ -33,3 +33,4 @@ skills-lock.json
 graphify-out/.graphify_*
 .playwright-mcp/
 .astro/
+graphify-out/cache/

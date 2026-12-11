@@ -5,4 +5,5 @@ export default defineConfig({
   site: "https://aadeshgurav.online",
   output: "static",
   integrations: [react()],
+  devToolbar: { enabled: false },
 });
