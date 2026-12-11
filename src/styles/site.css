@@ -1,10 +1,14 @@
 /* Hallmark · shape: Sticky System (a hero and a project index that share one pinned WebGL stage, then four bands) · genre: atmospheric · theme: custom · redesign: full · job: hire · idea: "Every project is drawn as the system it really is, and the first one you can send yourself, exactly once." · vibe: "night sea, laterite, systems drawn in light"
- * paper: oklch(0.17 0.02 225) (the Arabian Sea after dark) · accent: oklch(0.7 0.15 42) (Ratnagiri laterite) · display: Gambetta · body: Switzer · hero: split, the head and one action left, the stage right, pinned through the work index · nav: a running head, wordmark left, four section links and the email right, not sticky · footer: a one-line colophon · imagery: the product as diagrams (WebGL point formations of each real system) · signature: the Senderrr send demo, 150 groups and a send-lock you can test
+ * paper: oklch(0.17 0.02 225) (the Arabian Sea after dark) · accent: oklch(0.7 0.15 42) (Ratnagiri laterite) · display: Gambetta · body: Switzer · hero: bottom-weighted split, the head and one action low on the left, the stage right, pinned through the work index · nav: a running head, wordmark left, four section links and the email right, not sticky · footer: a one-line colophon · imagery: the product as diagrams (WebGL point formations of each real system) · signature: the Senderrr send demo, 150 groups and a send-lock you can test
  * axes: dark/roman-serif/warm · posture: full palette (field: sea-ink paper, signal: laterite accent, seal: laterite drench on the close) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, the pinned stage competes with the project text; the stage holds still unless a chapter changes and the text column keeps the left axis */
-/* Hallmark · waive 82 · 150 group marks change from ink to laterite as each one receives the message, a live diagram of the Senderrr fan-out, not a count */
+/* Hallmark · dropped #root · the React mount point; the page is static Astro now, every link and heading kept */
+/* Hallmark · dismissed F20 · .system holds hero, stage and work; the stage spans both rows, so nothing is orphaned */
+/* Hallmark · dismissed 23 · the 2019 numeral is the About section's one graphic element; laterite is the page's declared seal, not a fill */
+/* Hallmark · dismissed 25 · the 18ch blockquote is a display statement and the 40ch stack line is a one-sentence lede, not running prose */
 /* Hallmark · answered F8 · one scroll pattern only: the sticky diptych; formations switch on IntersectionObserver thresholds, never scrubbed */
 @import url("./tokens.css");
+@import url("./fonts.css");
 @import url("./base.css");
 
 /* ── Page frame ─────────────────────────────────────────── */
@@ -52,7 +56,7 @@ a:hover { color: var(--color-accent); }
 /* ── The system: hero and work beside one pinned stage ──── */
 
 .system { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0 var(--space-2xl); }
-.hero { display: grid; align-content: center; gap: var(--space-lg); min-height: calc(100svh - var(--nav-height)); padding-block: var(--space-xl); }
+.hero { display: grid; align-content: end; gap: var(--space-lg); min-height: calc(100svh - var(--nav-height)); padding-block: var(--space-xl) var(--space-3xl); }
 .hero__lede { font-size: var(--text-lead); color: var(--color-ink-2); max-width: 34ch; }
 .hero__actions { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin-top: var(--space-xs); }
 
@@ -61,7 +65,7 @@ a:hover { color: var(--color-accent); }
 .project { display: grid; align-content: center; gap: var(--space-md); min-height: 78svh; padding-block: var(--space-2xl); border-top: var(--rule-hair) solid var(--color-rule); }
 .project__head { display: flex; flex-wrap: wrap; align-items: baseline; gap: var(--space-xs) var(--space-md); }
 .project__status { font-size: var(--text-sm); color: var(--color-muted); padding: var(--space-3xs) var(--space-sm); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-pill); }
-.project__line { font-size: var(--text-lead); color: var(--color-ink); max-width: 34ch; font-family: var(--font-display); line-height: 1.25; }
+.project__line { font-size: var(--text-lead); color: var(--color-ink); max-width: 34ch; font-family: var(--font-display); line-height: 1.3; }
 .project p.project__body { color: var(--color-ink-2); max-width: 60ch; }
 .project__stack { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-md); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); color: var(--color-muted); }
 .project details { max-width: 60ch; color: var(--color-ink-2); }
@@ -154,7 +158,7 @@ a:hover { color: var(--color-accent); }
 .contact__main, .contact__side { display: grid; gap: var(--space-xl); min-width: 0; }
 @media (min-width: 60rem) { .contact__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
 .contact__lede { font-size: var(--text-lead); max-width: 40ch; }
-.contact__mail { font-family: var(--font-display); font-size: var(--text-mail); line-height: 1.05; letter-spacing: -0.02em; overflow-wrap: anywhere; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; width: fit-content; max-width: 100%; }
+.contact__mail { font-family: var(--font-display); font-size: var(--text-mail); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; width: fit-content; max-width: 100%; }
 .contact__mail:hover { color: var(--color-paper); }
 .contact__links { display: flex; flex-wrap: wrap; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; font-weight: 600; }
 .contact__links a:hover { color: var(--color-paper); }
