@@ -1,18 +1,19 @@
 ---
 import Base from "@/layouts/Base.astro";
-import { content } from "@/content";
+import { allProjects, content } from "@/content";
 import "@/styles/site.css";
 
 const { profile, projects, skills, contact } = content;
+const nebula = allProjects.find((p) => p.id === "nebuladb");
 
 /** Each project's diagram on the stage, and the sentence that says what it shows. */
 const stageFor: Record<string, { formation: string; caption: string }> = {
-  senderrr: { formation: "senderrr", caption: "Senderrr, drawn: one Android phone and 150 WhatsApp groups. Each group gets the message once." },
-  tiffin: { formation: "tiffin", caption: "tiffin, drawn: the canteen register, one cell per meal per day, scanned once, served off a phone hotspot." },
-  "fast-api-boilerplate": { formation: "fastapi", caption: "FastAPI Boilerplate, drawn: one repository contract over four databases." },
-  optiflow: { formation: "optiflow", caption: "OptiFlow, drawn: a clinic waiting room emptying in booked order." },
-  nebuladb: { formation: "nebuladb", caption: "NebulaDB, drawn: storage pages written one after another." },
-  jarvis: { formation: "jarvis", caption: "JARVIS, drawn: PID 1 at the centre, seven agents in orbit." },
+  senderrr: { formation: "senderrr", caption: "Senderrr, drawn: one sender and 150 WhatsApp groups. Each group gets each message once." },
+  "fast-api-boilerplate": { formation: "fastapi", caption: "The FastAPI foundation, drawn: requests through the middleware rings, one data service, three swappable stores." },
+  "panchayat-tax": { formation: "panchayat", caption: "The tax portal, drawn: a ledger per village around one human approval." },
+  alphaforge: { formation: "alphaforge", caption: "AlphaForge, drawn: wide market data narrowing through the gates to one human yes." },
+  polystore: { formation: "polystore", caption: "polystore, drawn: one record as a row, a document and graph edges, joined at one adapter." },
+  tiffin: { formation: "tiffin", caption: "tiffin, drawn: canteen phones scanning offline, syncing to one rules-checked store." },
 };
 const opening = stageFor.senderrr;
 
@@ -36,7 +37,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
 <Base
   title="Aadesh Gurav | Backend Engineer, Python, FastAPI, WhatsApp Automation"
-  description="Aadesh Gurav is a backend engineer from Ratnagiri, Maharashtra, India, building production systems in Python (FastAPI, Django) and NestJS: WhatsApp automation gateways, offline-first clinic and canteen systems, and databases written from scratch. Open to remote roles."
+  description="Aadesh Gurav is a backend engineer from Ratnagiri, Maharashtra, India, building in Python (FastAPI, Django) and NestJS: WhatsApp broadcasting that never double-sends, tax collection for village councils, and one record across three databases. Open to remote roles."
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
@@ -91,7 +92,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
       </figure>
 
       <section class="work" id="work" aria-labelledby="work-title">
-        <h2 id="work-title">Built for canteens, clinics and phones</h2>
+        <h2 id="work-title">Systems that move messages, money and records</h2>
         {
           projects.map((project) => {
             const stage = stageFor[project.id];
@@ -113,11 +114,20 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
                     <p>{curl(project.longDescription)}</p>
                   </details>
                 )}
-                <a class="text-link project__repo" href={project.repoUrl}>{project.name} on GitHub</a>
+                {project.private ? (
+                  <p class="project__private">Private repository. Ask me for a walkthrough.</p>
+                ) : (
+                  <a class="text-link project__repo" href={project.repoUrl}>{project.name} on GitHub</a>
+                )}
               </article>
             );
           })
         }
+        {nebula && (
+          <p class="work__more">
+            Also on GitHub: <a class="text-link" href={nebula.repoUrl}>{nebula.name}</a>, {nebula.description.charAt(0).toLowerCase() + nebula.description.slice(1)}
+          </p>
+        )}
       </section>
     </div>
 

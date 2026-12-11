@@ -78,6 +78,8 @@ a:hover { color: var(--color-accent); }
 .project summary:hover { color: var(--color-accent); }
 .project details p { margin-top: var(--space-xs); }
 .project__repo { width: fit-content; }
+.project__private { font-size: var(--text-sm); color: var(--color-muted); }
+.work__more { margin-top: var(--space-2xl); padding-top: var(--space-lg); border-top: var(--rule-hair) solid var(--color-rule); color: var(--color-ink-2); max-width: 60ch; }
 
 /* The stage: base is a caption block in flow; script and WebGL turn it into the pinned drawing. */
 .stage { position: relative; margin: 0; display: grid; grid-template-rows: minmax(0, 1fr) auto; }

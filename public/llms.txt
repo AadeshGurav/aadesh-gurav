@@ -1,19 +1,20 @@
 # Aadesh Gurav
 
-> Backend engineer building production systems for the real world: WhatsApp automation, offline-first canteen and clinic software, and databases written from scratch. Based in Ratnagiri, Maharashtra, India (Konkan coast), open to remote backend roles.
+> Backend engineer building systems that move messages, money and records: WhatsApp broadcasting that never double-sends, property-tax collection for village councils, and one record across three databases. Based in Ratnagiri, Maharashtra, India (Konkan coast), open to remote backend roles.
 
-Aadesh works mostly in Python (FastAPI, Django) and NestJS, with Rust for systems-level curiosity projects. Recent production work includes a multi-tenant WhatsApp automation gateway, a school canteen management system running off a phone hotspot, and a personal FastAPI boilerplate used as the foundation for client work.
+Aadesh works mostly in Python (FastAPI, Django) and NestJS, with Rust for systems-level curiosity projects.
 
 This site ([aadeshgurav.online](https://aadeshgurav.online/)) is a personal portfolio.
 
 ## Projects
 
-- [Senderrr](https://github.com/AadeshGurav/Senderrr): a multi-tenant WhatsApp automation gateway with an atomic send-lock and Chrome DevTools-level interception of WhatsApp's own link-preview fetch, migrating from the cloud to a single Android phone.
-- [tiffin](https://github.com/AadeshGurav/tiffin): replaces a school canteen's handwritten meal register: one scan per meal per day, grace credit for empty balances, UPI QR billing, running off a phone hotspot.
-- [FastAPI Boilerplate](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): a production foundation with dependency injection, the repository pattern across four databases, rotating JWTs, Redis sessions, rate limiting, and Sentry.
-- [OptiFlow](https://github.com/AadeshGurav/OptiFlow): a clinic appointment system that runs through WhatsApp. It books slots, estimates travel time, and counts people in the waiting room. (work in progress)
-- [NebulaDB](https://github.com/AadeshGurav/NebulaDB): a document database written from scratch in Rust, with a custom storage engine. (work in progress)
-- [JARVIS](https://github.com/AadeshGurav/JARVIS): an autonomous AI operating system that boots as PID 1, with 7 agents and a local-plus-cloud dual brain. (work in progress)
+- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting to 150 groups for a news and ads client, built on OpenWA: paced sends (jitter, quiet hours, rate limits) and idempotency keys so a retry never sends twice. NestJS, PostgreSQL, Redis, BullMQ.
+- [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): a tested service template with idempotency, RBAC, RFC 9457 errors, session-bound JWTs with rotation, TOTP and passkeys, and swappable MongoDB/PostgreSQL/Redis/S3 storage. 300+ tests.
+- Panchayat tax portal (private, client work): UPI property-tax collection for village councils, a Google Sheet ledger per village, OCR on payment proofs with human approval, four admin roles, three languages.
+- AlphaForge (private, in progress): trading research where deterministic code scans and gates, Claude reviews at most five setups a day, and a person approves every order. Paper trading only.
+- [polystore](https://github.com/AadeshGurav/polystore): one Frappe record across MariaDB, MongoDB and Neo4j behind one adapter contract, with the consistency trade-offs written down.
+- [tiffin](https://github.com/AadeshGurav/tiffin): offline-first QR meal coupons for a school canteen, Flutter and Firebase, with rules tested on the emulator. (in progress)
+- [NebulaDB](https://github.com/AadeshGurav/NebulaDB): a document database in Rust with a write-ahead log and block storage. (in progress)
 
 ## Contact
 

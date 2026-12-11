@@ -19,6 +19,7 @@ export function generateProjectsFile(projects: Project[]): string {
       if (p.longDescription) lines.push(`    longDescription: "${esc(p.longDescription)}",`);
       lines.push(`    stack: [${p.stack.map((t) => `"${esc(t)}"`).join(", ")}],`);
       lines.push(`    repoUrl: "${esc(p.repoUrl)}",`);
+      if (p.private) lines.push(`    private: true,`);
       if (p.liveUrl) lines.push(`    liveUrl: "${esc(p.liveUrl)}",`);
       if (p.highlight) lines.push(`    highlight: "${esc(p.highlight)}",`);
       lines.push(`    show: ${p.show},`);

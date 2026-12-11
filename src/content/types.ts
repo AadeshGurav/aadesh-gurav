@@ -33,6 +33,8 @@ export interface Project {
   longDescription?: string;
   stack: string[];
   repoUrl: string;
+  /** A private repository: the page says so and links nowhere. */
+  private?: boolean;
   liveUrl?: string;
   highlight?: string;
   show: boolean;

@@ -1,8 +1,9 @@
 import type { SkillGroup } from "./types";
 
 export const skills: SkillGroup[] = [
-  { category: "Languages", items: ["Python", "Rust", "TypeScript", "JavaScript"] },
-  { category: "Data", items: ["PostgreSQL", "MongoDB", "Neo4j", "MySQL", "Redis"] },
-  { category: "Infra", items: ["Docker", "Kubernetes", "AWS", "Firebase"] },
-  { category: "Web", items: ["React", "Node.js", "FastAPI"] },
+  { category: "Languages", items: ["Python", "TypeScript", "Rust", "Dart"] },
+  { category: "Backend", items: ["FastAPI", "Django", "NestJS", "Frappe", "BullMQ"] },
+  { category: "Data", items: ["PostgreSQL", "MongoDB", "Redis", "Neo4j", "MariaDB", "DuckDB"] },
+  { category: "Infra", items: ["Docker", "Kubernetes", "AWS", "Firebase", "GitHub Actions"] },
+  { category: "Front ends", items: ["React", "Flutter"] },
 ];
