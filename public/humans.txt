@@ -1,0 +1,10 @@
+/* TEAM */
+Name: Aadesh Gurav
+Role: Backend engineer
+Site: https://aadeshgurav.online
+GitHub: https://github.com/AadeshGurav
+Location: Ratnagiri, Maharashtra, India
+
+/* SITE */
+Built with: Astro, React, TypeScript, three.js
+Standards: HTML5, CSS3, schema.org JSON-LD

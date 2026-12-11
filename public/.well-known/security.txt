@@ -1,0 +1,4 @@
+Contact: https://github.com/AadeshGurav
+Expires: 2027-12-11T00:00:00.000Z
+Canonical: https://aadeshgurav.online/.well-known/security.txt
+Preferred-Languages: en
