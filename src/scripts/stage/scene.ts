@@ -42,11 +42,11 @@ export interface Stage {
 
 const VIEWS: Record<FormationId, { tilt: number; z: number }> = {
   senderrr: { tilt: 0.28, z: 5.3 },
-  tiffin: { tilt: 0.5, z: 5.0 },
-  fastapi: { tilt: 0.18, z: 5.0 },
-  optiflow: { tilt: 0.62, z: 4.7 },
-  nebuladb: { tilt: 0.3, z: 5.0 },
-  jarvis: { tilt: 0.38, z: 5.1 },
+  fastapi: { tilt: 0.22, z: 5.2 },
+  panchayat: { tilt: 0.45, z: 5.0 },
+  alphaforge: { tilt: 0.3, z: 5.0 },
+  polystore: { tilt: 0.4, z: 5.0 },
+  tiffin: { tilt: 0.32, z: 5.0 },
 };
 
 const MORPH_MS = 1500;

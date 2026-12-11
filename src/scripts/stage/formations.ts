@@ -7,7 +7,7 @@
  *   order     0..1 per point: the sequence the system works in (a scan, a
  *             send, a write). The shader runs its activity wave along it.
  *   role      0 = structure, 1 = a unit of work, 2 = the core (the phone,
- *             PID 1, the repository contract)
+ *             the data service, the human approval)
  *
  * Pure functions with a seeded random, so every build draws the same picture.
  */
@@ -15,7 +15,7 @@
 export const POINTS = 3200;
 export const GROUPS = 150;
 
-export type FormationId = "senderrr" | "tiffin" | "fastapi" | "optiflow" | "nebuladb" | "jarvis";
+export type FormationId = "senderrr" | "fastapi" | "panchayat" | "alphaforge" | "polystore" | "tiffin";
 
 export interface Formation {
   position: Float32Array;
@@ -125,112 +125,171 @@ export function groupCentres(): Vec[] {
   return fibonacciSphere(GROUPS, 1.55).sort((a, b) => Math.atan2(a[2], a[0]) - Math.atan2(b[2], b[0]));
 }
 
-/** tiffin: the canteen's meal register as a grid, one cell per meal per day, scanned once in order. */
+/** A point on a ring of radius r in the floor plane (x, z) at height y. */
+function onRing(angle: number, r: number, y: number): Vec {
+  return [Math.cos(angle) * r, y, Math.sin(angle) * r];
+}
+
+/** Evenly spaced points on the segment a→b, ordered from a to b over [o0, o1]. */
+function line(b: Builder, from: Vec, to: Vec, count: number, role: number, o0 = 0, o1 = 1): void {
+  for (let k = 0; k < count; k++) {
+    const t = count === 1 ? 0 : k / (count - 1);
+    b.add([from[0] + (to[0] - from[0]) * t, from[1] + (to[1] - from[1]) * t, from[2] + (to[2] - from[2]) * t], o0 + (o1 - o0) * t, role);
+  }
+}
+
+/** FastAPI foundation: a request through the middleware stack, into one data service, out to swappable stores. */
+function fastapi(): Formation {
+  const rand = seeded(9457);
+  const b = new Builder();
+  const layers = 8;
+  for (let l = 0; l < layers; l++) {
+    const x = -1.65 + l * 0.27;
+    for (let k = 0; k < 120; k++) {
+      const a = (k / 120) * Math.PI * 2;
+      b.add([x, Math.cos(a) * 0.42, Math.sin(a) * 0.42], l / (layers - 1) * 0.6, 0);
+    }
+  }
+  // The requests: a stream along the axis, each passing every layer in turn.
+  for (let k = 0; k < 420; k++) {
+    const t = k / 419;
+    b.add([-1.85 + t * 2.3, (rand() - 0.5) * 0.14, (rand() - 0.5) * 0.14], t * 0.66, 1);
+  }
+  fibonacciSphere(220, 0.17).forEach((p) => b.add(addVec([0.62, 0, 0], p), 0.7, 2)); // the data service
+  // Three interfaces, each with a store you swap by config: database, cache, files.
+  [0.78, 0, -0.78].forEach((y) => {
+    line(b, [0.8, 0, 0], [1.3, y, 0], 40, 1, 0.72, 0.85);
+    for (let r = 0; r < 6; r++) {
+      for (let k = 0; k < 40; k++) {
+        const a = (k / 40) * Math.PI * 2;
+        b.add([1.55 + Math.cos(a) * 0.22, y + 0.16 - r * 0.064, Math.sin(a) * 0.22], 0.86 + r * 0.028, 0);
+      }
+    }
+  });
+  return b.build();
+}
+
+/** Panchayat tax portal: a ledger per village (owners, demands, payments) around one human approval. */
+function panchayat(): Formation {
+  const b = new Builder();
+  const villages = 8;
+  for (let v = 0; v < villages; v++) {
+    const a = (v / villages) * Math.PI * 2;
+    const centre = onRing(a, 1.38, 0);
+    const across: Vec = [-Math.sin(a), 0, Math.cos(a)]; // the sheet faces the centre
+    for (let tab = 0; tab < 3; tab++) {
+      for (let r = 0; r < 7; r++) {
+        for (let c = 0; c < 9; c++) {
+          const u = (c / 8 - 0.5) * 0.62;
+          const y = 0.42 - tab * 0.34 - r * 0.042;
+          b.add([centre[0] + across[0] * u, y, centre[2] + across[2] * u], v / (villages - 1), tab === 2 ? 1 : 0);
+        }
+      }
+    }
+    // A citizen's payment proof travels in from the sheet to be checked.
+    line(b, onRing(a, 1.2, -0.3), onRing(a, 0.42, -0.3), 34, 1, v / (villages - 1), 1);
+  }
+  // The approval: nothing is marked paid until a person says so.
+  for (let k = 0; k < 260; k++) {
+    const a = (k / 260) * Math.PI * 2;
+    b.add(onRing(a, 0.34, -0.3), 1, 2);
+  }
+  fibonacciSphere(160, 0.12).forEach((p) => b.add(addVec([0, -0.3, 0], p), 1, 2));
+  return b.build();
+}
+
+/** AlphaForge: a funnel. Wide market data in, a few setups through the gates, one human yes at the bottom. */
+function alphaforge(): Formation {
+  const rand = seeded(120);
+  const b = new Builder();
+  // Market data: a wide disc of candidates.
+  for (let k = 0; k < 900; k++) {
+    const r = Math.sqrt(rand()) * 1.55;
+    const a = rand() * Math.PI * 2;
+    b.add(onRing(a, r, 1.0 + (rand() - 0.5) * 0.06), 0.1 * rand(), 0);
+  }
+  // The funnel wall.
+  for (let k = 0; k < 520; k++) {
+    const t = rand();
+    const a = rand() * Math.PI * 2;
+    b.add(onRing(a, 1.5 - t * 1.25, 1.0 - t * 1.6), 0.1 + t * 0.6, 0);
+  }
+  const gate = (y: number, r: number, count: number, order: number, role: number) => {
+    for (let k = 0; k < count; k++) b.add(onRing((k / count) * Math.PI * 2, r, y), order, role);
+  };
+  gate(0.45, 1.0, 320, 0.3, 1); // deterministic scanners
+  gate(-0.1, 0.62, 300, 0.55, 1); // the fail-closed risk gate
+  // At most five setups a day reach the model's review.
+  for (let s = 0; s < 5; s++) {
+    const centre = onRing((s / 5) * Math.PI * 2, 0.3, -0.6);
+    fibonacciSphere(70, 0.07).forEach((p) => b.add(addVec(centre, p), 0.8, 1));
+  }
+  // And one approval, by a person, against the plan's hash.
+  fibonacciSphere(220, 0.13).forEach((p) => b.add(addVec([0, -1.05, 0], p), 1, 2));
+  return b.build();
+}
+
+/** polystore: one record split three ways (a row, a document, graph edges) behind one adapter. */
+function polystore(): Formation {
+  const rand = seeded(3);
+  const b = new Builder();
+  const at = (k: number): Vec => onRing(Math.PI / 2 + (k * Math.PI * 2) / 3, 1.2, 0);
+  // MariaDB: rows.
+  const row = at(0);
+  for (let r = 0; r < 14; r++) for (let c = 0; c < 18; c++) b.add([row[0] + (c / 17 - 0.5) * 0.9, 0.55 - r * 0.08, row[2]], r / 13 * 0.3, r === 6 ? 1 : 0);
+  // MongoDB: documents.
+  const doc = at(1);
+  for (let d = 0; d < 6; d++) {
+    for (let r = 0; r < 10; r++) {
+      for (let c = 0; c < 7; c++) b.add([doc[0] + (c / 6 - 0.5) * 0.36 + d * 0.05, 0.42 - r * 0.07 - d * 0.04, doc[2] - d * 0.12], 0.3 + d * 0.06, d === 0 ? 1 : 0);
+    }
+  }
+  // Neo4j: nodes and the edges between them.
+  const graph = at(2);
+  const nodes = fibonacciSphere(22, 0.55).map((p) => addVec(graph, p));
+  nodes.forEach((n, i) => fibonacciSphere(26, 0.05).forEach((p) => b.add(addVec(n, p), 0.65 + (i / 21) * 0.3, 1)));
+  for (let e = 0; e < 34; e++) {
+    const i = Math.floor(rand() * nodes.length);
+    const j = (i + 1 + Math.floor(rand() * 5)) % nodes.length;
+    line(b, nodes[i], nodes[j], 14, 0, 0.7, 0.9);
+  }
+  // The adapter contract at the centre, and one record's thread to each store.
+  fibonacciSphere(200, 0.16).forEach((p) => b.add(p, 0, 2));
+  [row, doc, graph].forEach((s) => line(b, [0, 0, 0], s, 70, 2, 0, 1));
+  return b.build();
+}
+
+/** tiffin: canteen phones that keep working offline, each syncing to one shared store. */
 function tiffin(): Formation {
   const b = new Builder();
-  const cols = 64;
-  const rows = 44;
-  for (let r = 0; r < rows; r++) {
-    for (let c = 0; c < cols; c++) {
-      const x = (c / (cols - 1) - 0.5) * 2.8;
-      const z = (r / (rows - 1) - 0.5) * 2.1;
-      b.add([x, -0.35, z], (r * cols + c) / (rows * cols - 1), 1);
+  const phones = 6;
+  for (let p = 0; p < phones; p++) {
+    const a = (p / phones) * Math.PI * 2;
+    const centre = onRing(a, 1.35, 0);
+    const before = new Builder();
+    roundedRect(before, 170, 0.3, 0.58, [0, 0, 0], 0);
+    const outline = before.build();
+    for (let k = 0; k < 170; k++) {
+      const x = outline.position[k * 3];
+      const y = outline.position[k * 3 + 1];
+      b.add([centre[0] - Math.sin(a) * x, centre[1] + y, centre[2] + Math.cos(a) * x], p / (phones - 1), 0);
     }
-  }
-  // The phone hotspot the register runs off: a ring above the grid.
-  for (let k = 0; k < 360; k++) {
-    const t = (k / 180) * Math.PI * 2;
-    const ring = Math.floor(k / 180) + 1;
-    b.add([Math.cos(t) * 0.16 * ring, 0.75, Math.sin(t) * 0.16 * ring], 0, 2);
-  }
-  return b.build();
-}
-
-/** FastAPI Boilerplate: one repository contract above four databases. */
-function fastapi(): Formation {
-  const b = new Builder();
-  for (let k = 0; k < 320; k++) b.add([(k / 319 - 0.5) * 2.9, 0.95, (k % 2) * 0.02], 0, 2);
-  for (let db = 0; db < 4; db++) {
-    const x = (db - 1.5) * 0.95;
-    for (let k = 0; k < 70; k++) b.add([x, 0.95 - (k / 69) * 0.5, 0], k / 69, 1);
-    const rings = 12;
-    for (let r = 0; r < rings; r++) {
-      for (let k = 0; k < 48; k++) {
-        const t = (k / 48) * Math.PI * 2;
-        b.add([x + Math.cos(t) * 0.26, 0.3 - (r / (rings - 1)) * 0.9, Math.sin(t) * 0.26], r / (rings - 1), 0);
+    // The coupon QR on its screen.
+    for (let r = 0; r < 7; r++) {
+      for (let c = 0; c < 7; c++) {
+        if ((r * 7 + c) % 3 === 1) continue;
+        const x = (c / 6 - 0.5) * 0.18;
+        b.add([centre[0] - Math.sin(a) * x, 0.06 - r * 0.03, centre[2] + Math.cos(a) * x], p / (phones - 1), 1);
       }
     }
+    // The sync: queued scans go up when the network returns.
+    line(b, onRing(a, 1.18, 0.1), onRing(a, 0.4, 0.1), 46, 1, 0, 1);
   }
+  fibonacciSphere(640, 0.34).forEach((p) => b.add(addVec([0, 0.1, 0], p), 1, 2)); // Firestore, rules enforced
   return b.build();
 }
 
-/** OptiFlow: the clinic waiting room, people leaving through the door in their booked order. */
-function optiflow(): Formation {
-  const rand = seeded(7);
-  const b = new Builder();
-  const w = 2.4;
-  const d = 1.7;
-  for (let k = 0; k < 640; k++) {
-    const s = (k / 640) * (2 * w + 2 * d);
-    let p: Vec;
-    if (s < w) p = [-w / 2 + s, -0.4, -d / 2];
-    else if (s < w + d) p = [w / 2, -0.4, -d / 2 + (s - w)];
-    else if (s < 2 * w + d) p = [w / 2 - (s - w - d), -0.4, d / 2];
-    else p = [-w / 2, -0.4, d / 2 - (s - 2 * w - d)];
-    if (p[0] > w / 2 - 0.01 && Math.abs(p[2]) < 0.25) continue; // the door
-    b.add(p, 0, 0);
-  }
-  const people = 30;
-  for (let i = 0; i < people; i++) {
-    const row = Math.floor(i / 6);
-    const col = i % 6;
-    const centre: Vec = [-0.95 + col * 0.36, -0.15, -0.6 + row * 0.3];
-    for (let k = 0; k < 62; k++) b.add(addVec(centre, [(rand() - 0.5) * 0.1, rand() * 0.34, (rand() - 0.5) * 0.1]), 1 - i / (people - 1), 1);
-  }
-  // The consulting room beyond the door.
-  for (let k = 0; k < 640; k++) b.add(addVec([1.75, 0.05, 0], jitter(rand, 0.3)), 0, 2);
-  return b.build();
-}
-
-/** NebulaDB: a custom storage engine, drawn as pages stacked in the order they are written. */
-function nebuladb(): Formation {
-  const b = new Builder();
-  const pages = 7;
-  const side = 21;
-  for (let p = 0; p < pages; p++) {
-    for (let r = 0; r < side; r++) {
-      for (let c = 0; c < side; c++) {
-        const x = (c / (side - 1) - 0.5) * 1.5;
-        const z = (r / (side - 1) - 0.5) * 1.5;
-        b.add([x + p * 0.06, -0.9 + p * 0.3, z - p * 0.06], (p * side * side + r * side + c) / (pages * side * side - 1), p === pages - 1 ? 2 : 1);
-      }
-    }
-  }
-  return b.build();
-}
-
-/** JARVIS: PID 1 at the centre, seven agents on their own orbits around it. */
-function jarvis(): Formation {
-  const b = new Builder();
-  fibonacciSphere(1240, 0.36).forEach((p) => b.add(p, 0, 2));
-  const agents = 7;
-  for (let a = 0; a < agents; a++) {
-    const tilt = (a / agents) * Math.PI;
-    const radius = 0.85 + (a % 3) * 0.3;
-    const at = (a / agents) * Math.PI * 2;
-    const onOrbit = (t: number): Vec => {
-      const x = Math.cos(t) * radius;
-      const y = Math.sin(t) * radius;
-      return [x, y * Math.cos(tilt), y * Math.sin(tilt)];
-    };
-    for (let k = 0; k < 160; k++) b.add(onOrbit((k / 160) * Math.PI * 2), 0, 0);
-    const centre = onOrbit(at);
-    fibonacciSphere(120, 0.1).forEach((p) => b.add(addVec(centre, p), a / (agents - 1), 1));
-  }
-  return b.build();
-}
-
-const builders: Record<FormationId, () => Formation> = { senderrr, tiffin, fastapi, optiflow, nebuladb, jarvis };
+const builders: Record<FormationId, () => Formation> = { senderrr, fastapi, panchayat, alphaforge, polystore, tiffin };
 
 export const FORMATION_IDS = Object.keys(builders) as FormationId[];
 
