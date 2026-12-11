@@ -88,8 +88,15 @@ a:hover { color: var(--color-accent); }
 .stage__send, .stage__loop { display: none; }
 .stage__send { position: absolute; left: 0; right: 0; bottom: var(--space-3xl); gap: var(--space-sm); justify-items: start; transition: opacity var(--dur-long) var(--ease-out), visibility var(--dur-long); }
 .stage__send-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
-.stage__send .btn--quiet { background: var(--color-paper); }
-.stage__status { font-size: var(--text-sm); color: var(--color-ink-2); min-height: 1lh; font-variant-numeric: tabular-nums; }
+.stage__send { background: var(--color-paper); padding-top: var(--space-sm); }
+.stage__send label { font-size: var(--text-sm); color: var(--color-muted); }
+.stage__send-row { flex-wrap: nowrap; width: min(100%, 30rem); }
+.stage__send input { flex: 1 1 auto; min-width: 0; min-height: 48px; padding: 0 var(--space-md); font: inherit; font-size: var(--text-md); color: var(--color-ink); background: var(--color-paper-2); border: var(--rule-hair) solid var(--color-rule); border-radius: var(--radius-card); transition: border-color var(--dur-micro) var(--ease-out); }
+.stage__send input:hover { border-color: var(--color-ink-2); }
+.stage__send input:focus-visible { outline: 2px solid var(--color-focus); outline-offset: 2px; border-color: var(--color-ink-2); }
+.stage__send .btn { flex: none; }
+.stage__count { color: var(--color-accent); font-variant-numeric: tabular-nums; }
+.stage__status { font-size: var(--text-sm); color: var(--color-ink-2); min-height: 2lh; max-width: 52ch; font-variant-numeric: tabular-nums; }
 .stage__loop { flex-shrink: 0; }
 
 .js .stage:not([data-state="static"]) canvas { display: block; }

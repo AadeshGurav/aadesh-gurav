@@ -32,9 +32,10 @@ export interface StagePalette {
 
 export interface Stage {
   show(id: FormationId): void;
-  /** Returns "sent" for the first send of a message, "blocked" for every repeat: the send-lock. */
-  send(): "sent" | "blocked";
-  reset(): void;
+  /** Flies one message to every group; onLanded reports how many groups have it so far. */
+  deliver(onLanded: (groups: number) => void): void;
+  /** Draws a refused duplicate: a red ring leaves the phone and falls back. */
+  refuse(): void;
   setAmbient(on: boolean): void;
   dispose(): void;
 }
@@ -73,7 +74,7 @@ const pointVertex = /* glsl */ `
     // Depth: farther points sink toward the paper, so the cloud reads as a solid.
     float depth = smoothstep(3.6, 6.8, -mv.z);
     vColor = mix(c, uPaper, depth * 0.6);
-    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * max(wave, landed)) * uScale;
+    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * wave + 2.2 * landed) * uScale;
     gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 14.0 * uPixelRatio);
   }
 `;
@@ -93,7 +94,7 @@ const packetVertex = /* glsl */ `
     vec3 p = flight > 0.5 ? position * k : position * 0.28 * bounce;
     vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
-    gl_PointSize = (3.4 + vDenied) * uScale * uPixelRatio * (5.0 / -mv.z);
+    gl_PointSize = (5.0 + vDenied) * uScale * uPixelRatio * (5.0 / -mv.z);
   }
 `;
 
@@ -197,7 +198,7 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     target: "senderrr" as FormationId,
     morphStart: -1,
     sendStart: -1,
-    sent: false,
+    onLanded: (_groups: number) => {},
     ambient: false,
     yawVelocity: 0,
     dragging: false,
@@ -250,6 +251,8 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
     if (state.sendStart < 0) return false;
     const p = reducedMotion ? SEND_END : ((now - state.sendStart) / SEND_MS) * SEND_END;
     uniforms.uSend.value = Math.min(p, SEND_END);
+    // Group g lands at order*0.85 + 0.15 (the shader's rule), with order = g / (GROUPS - 1).
+    state.onLanded(Math.max(0, Math.min(GROUPS, Math.floor(((p - 0.15) / 0.85) * (GROUPS - 1)) + 1)));
     if (p >= SEND_END) state.sendStart = -1;
     return p < SEND_END;
   }
@@ -335,21 +338,14 @@ export function createStage(canvas: HTMLCanvasElement, palette: StagePalette, re
       packets.visible = isSend;
       wake();
     },
-    send() {
-      if (state.sent) {
-        if (!reducedMotion) uniforms.uDenied.value = 1; // the status line says it either way
-        wake();
-        return "blocked";
-      }
-      state.sent = true;
+    deliver(onLanded) {
+      state.onLanded = onLanded;
+      uniforms.uSend.value = 0;
       state.sendStart = performance.now();
       wake();
-      return "sent";
     },
-    reset() {
-      state.sent = false;
-      state.sendStart = -1;
-      uniforms.uSend.value = 0;
+    refuse() {
+      if (!reducedMotion) uniforms.uDenied.value = 1; // the status line says it either way
       wake();
     },
     setAmbient(on) {

@@ -14,8 +14,9 @@ if (stageEl) init(stageEl);
 function init(el: HTMLElement): void {
   const canvas = el.querySelector<HTMLCanvasElement>("[data-stage-canvas]")!;
   const caption = el.querySelector<HTMLElement>("[data-stage-caption]")!;
-  const sendButton = el.querySelector<HTMLButtonElement>("[data-send]")!;
-  const newButton = el.querySelector<HTMLButtonElement>("[data-new]")!;
+  const count = el.querySelector<HTMLElement>("[data-send-count]")!;
+  const compose = el.querySelector<HTMLFormElement>("[data-compose]")!;
+  const message = compose.elements.namedItem("message") as HTMLInputElement;
   const status = el.querySelector<HTMLElement>("[data-send-status]")!;
   const loopToggle = el.querySelector<HTMLButtonElement>("[data-loop-toggle]")!;
   const chapters = Array.from(document.querySelectorAll<HTMLElement>("[data-formation]"));
@@ -24,9 +25,9 @@ function init(el: HTMLElement): void {
   let stage: Stage | null = null;
   let active: FormationId = "senderrr";
   const ambient = { seen: false, hover: false, held: false };
-  const initialStatus = status.textContent ?? "";
+  // The send-lock, as Senderrr keys it: one delivery per distinct message, however often Send is pressed.
+  const sentKeys = new Set<string>();
   let blocked = 0;
-  let deliveredTimer = 0;
 
   function syncAmbient(): void {
     const run = ambient.seen && !ambient.hover && !ambient.held && !reduced.matches && document.visibilityState === "visible";
@@ -51,32 +52,31 @@ function init(el: HTMLElement): void {
   );
   chapters.forEach((c) => chapterObserver.observe(c));
 
-  sendButton.addEventListener("click", () => {
-    if (!stage) return;
-    if (stage.send() === "sent") {
-      status.textContent = "Sending one message to 150 groups.";
-      window.clearTimeout(deliveredTimer);
-      deliveredTimer = window.setTimeout(
-        () => {
-          if (blocked === 0) status.textContent = "Delivered to 150 of 150 groups, once each.";
-          newButton.hidden = false;
-        },
-        reduced.matches ? 0 : SEND_MS,
-      );
-      sendButton.textContent = "Send it again";
-    } else {
-      blocked += 1;
-      status.textContent = `The send-lock held. Duplicates blocked: ${blocked}.`;
+  compose.addEventListener("submit", (event) => {
+    event.preventDefault();
+    const text = message.value.trim();
+    if (!text) {
+      status.textContent = "Type a message first.";
+      message.focus();
+      return;
     }
-  });
-
-  newButton.addEventListener("click", () => {
-    stage?.reset();
+    if (!stage) return; // the form is shown only once the stage is live
+    const key = text.replace(/\s+/g, " ").toLowerCase();
+    if (sentKeys.has(key)) {
+      blocked += 1;
+      count.textContent = "";
+      stage.refuse();
+      status.textContent = `Blocked: every group already has this message. Duplicates stopped: ${blocked}. Edit it to send a new one.`;
+      return;
+    }
+    sentKeys.add(key);
     blocked = 0;
-    newButton.hidden = true;
-    sendButton.textContent = "Send to 150 groups";
-    status.textContent = initialStatus;
-    sendButton.focus();
+    status.textContent = "Delivering to 150 groups.";
+    // The live count is for the eye; the status line announces only the start and the end.
+    stage.deliver((groups) => {
+      count.textContent = groups < 150 ? `${groups} of 150` : "";
+      if (groups === 150) status.textContent = "Delivered to 150 of 150 groups, once each. Now press Send again.";
+    });
   });
 
   loopToggle.addEventListener("click", () => {

@@ -80,13 +80,14 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
           <figcaption data-stage-caption>{opening.caption}</figcaption>
           <button class="btn btn--quiet btn--small stage__loop" type="button" data-loop-toggle aria-pressed="false">Pause</button>
         </div>
-        <div class="stage__send">
+        <form class="stage__send" data-compose novalidate>
+          <label for="compose-message">Your message to 150 WhatsApp groups</label>
           <div class="stage__send-row">
-            <button class="btn btn--quiet" type="button" data-send>Send to 150 groups</button>
-            <button class="btn btn--quiet" type="button" data-new hidden>Write a new message</button>
+            <input id="compose-message" name="message" type="text" maxlength="80" autocomplete="off" enterkeyhint="send" value="Canteen is closed tomorrow." />
+            <button class="btn btn--primary" type="submit">Send</button>
           </div>
-          <p class="stage__status" role="status" data-send-status>Press it twice. The second send never leaves.</p>
-        </div>
+          <p class="stage__status"><span role="status" data-send-status>Send it, then try sending the same message again.</span> <span class="stage__count" aria-hidden="true" data-send-count></span></p>
+        </form>
       </figure>
 
       <section class="work" id="work" aria-labelledby="work-title">
