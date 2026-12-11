@@ -30,6 +30,6 @@ dist-ssr
 .agents/
 .claude/
 skills-lock.json
-graphify-out/
+graphify-out/.graphify_*
 .playwright-mcp/
 .astro/
