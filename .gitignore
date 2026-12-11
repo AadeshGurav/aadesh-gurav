@@ -32,3 +32,4 @@ dist-ssr
 skills-lock.json
 graphify-out/
 .playwright-mcp/
+.astro/
