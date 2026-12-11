@@ -174,10 +174,10 @@
     "semantic_hash": "049891ba9138fb1758a84da3809ba4ba"
   },
   "src/pages/index.astro": {
-    "mtime": 1796970279.989966,
-    "seen": 1796970329.801475,
-    "ast_hash": "5b33606f292b7c4859ca45eb35e20a84",
-    "semantic_hash": "5b33606f292b7c4859ca45eb35e20a84"
+    "mtime": 1796970460.655055,
+    "seen": 1796970593.140714,
+    "ast_hash": "f276eb6ea29426a4a264d6968a157e8b",
+    "semantic_hash": "f276eb6ea29426a4a264d6968a157e8b"
   },
   "tailwind.config.ts": {
     "mtime": 1796969708.760084,
@@ -222,10 +222,10 @@
     "semantic_hash": "c2429b139e797054e68012d38ac49ff1"
   },
   "public/og-image.png": {
-    "mtime": 1796968951.2134554,
-    "seen": 1796969884.5372531,
-    "ast_hash": "c7f1d3c12d14ecbc261b2e0c3b73a86b",
-    "semantic_hash": "c7f1d3c12d14ecbc261b2e0c3b73a86b"
+    "mtime": 1796970369.919499,
+    "seen": 1796970593.140717,
+    "ast_hash": "08ddaef790c640ee32ce130ebf070f2d",
+    "semantic_hash": "08ddaef790c640ee32ce130ebf070f2d"
   },
   "public/placeholder.svg": {
     "mtime": 1796968951.2136016,
@@ -252,9 +252,9 @@
     "semantic_hash": "85824a3fd470bd9366f9a30313de674b"
   },
   "src/scripts/stage/scene.ts": {
-    "mtime": 1796970119.3470752,
-    "seen": 1796970329.8014772,
-    "ast_hash": "6d14b3da03a2d51a2bba0b3a25edf0d9",
-    "semantic_hash": "6d14b3da03a2d51a2bba0b3a25edf0d9"
+    "mtime": 1796970518.6634238,
+    "seen": 1796970593.140716,
+    "ast_hash": "cf4ec47f70c2e63609bf78be71db8ae1",
+    "semantic_hash": "cf4ec47f70c2e63609bf78be71db8ae1"
   }
 }

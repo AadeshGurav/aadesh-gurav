@@ -1,12 +1,12 @@
 # Graph Report - elkhorn  (2026-12-11)
 
 ## Corpus Check
-- 43 files · ~42,400 words
+- 43 files · ~31,832 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
-- 278 nodes · 520 edges · 17 communities (12 shown, 5 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 11 edges (avg confidence: 0.84)
+- 282 nodes · 521 edges · 17 communities (12 shown, 5 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 12 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Community Hubs (Navigation)
@@ -21,7 +21,7 @@
 - Dev tooling and linting
 - Astro layouts and pages
 - TypeScript configuration
-- Portfolio projects and profile
+- Portfolio projects and hero
 - Admin gate and crawler policy
 - Brand icons
 - Placeholder asset
@@ -35,12 +35,12 @@
 5. `SkillsEditor()` - 11 edges
 6. `Button` - 11 edges
 7. `Label` - 11 edges
-8. `createStage()` - 11 edges
-9. `Input` - 10 edges
+8. `Input` - 10 edges
+9. `Builder` - 9 edges
 10. `ProfileEditor()` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Open Graph share card` --references--> `Aadesh Gurav (backend engineer)`  [INFERRED]
+- `Open Graph share card: exactly-once messaging hero` --references--> `Aadesh Gurav (backend engineer)`  [INFERRED]
   public/og-image.png → public/llms.txt
 - `robots.txt disallows /admin` --rationale_for--> `Admin content editor at /admin`  [INFERRED]
   public/robots.txt → README.md
@@ -48,8 +48,8 @@
   src/components/ui/toast.tsx → src/lib/utils.ts
 - `Admin()` --calls--> `Toaster()`  [EXTRACTED]
   src/admin/Admin.tsx → src/components/ui/toaster.tsx
-- `ProfileEditor()` --calls--> `generateProfileFile()`  [EXTRACTED]
-  src/admin/ProfileEditor.tsx → src/admin/generators.ts
+- `copyGenerated()` --calls--> `generateSkillsFile()`  [EXTRACTED]
+  src/admin/SkillsEditor.tsx → src/admin/generators.ts
 
 ## Import Cycles
 - None detected.
@@ -96,36 +96,36 @@ Cohesion: 0.12
 Nodes (16): devDependencies, @astrojs/check, autoprefixer, eslint, @eslint/js, eslint-plugin-react-hooks, eslint-plugin-react-refresh, globals (+8 more)
 
 ### Community 9 - "Astro layouts and pages"
-Cohesion: 0.15
-Nodes (7): content, jsonLd, Props, github, linkedin, stageFor, year
+Cohesion: 0.12
+Nodes (9): content, jsonLd, Props, [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen], github, linkedin, listFormat, stageFor (+1 more)
 
 ### Community 10 - "TypeScript configuration"
 Cohesion: 0.17
 Nodes (11): astro/tsconfigs/base, compilerOptions, baseUrl, jsx, jsxImportSource, paths, skipLibCheck, strict (+3 more)
 
-### Community 11 - "Portfolio projects and profile"
-Cohesion: 0.25
-Nodes (8): Aadesh Gurav (backend engineer), FastAPI Boilerplate, JARVIS AI operating system, NebulaDB Rust database, OptiFlow clinic system, Senderrr WhatsApp gateway, tiffin canteen system, Open Graph share card
+### Community 11 - "Portfolio projects and hero"
+Cohesion: 0.22
+Nodes (8): Aadesh Gurav (backend engineer), FastAPI Boilerplate, JARVIS AI operating system, NebulaDB Rust database, OptiFlow clinic system, Senderrr WhatsApp gateway, tiffin canteen system, Open Graph share card: exactly-once messaging hero
 
 ## Knowledge Gaps
-- **107 isolated node(s):** `ButtonProps`, `TextareaProps`, `ProjectMedia`, `Action`, `ActionType` (+102 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 131 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **108 isolated node(s):** `ButtonProps`, `TextareaProps`, `Action`, `ActionType`, `State` (+103 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 135 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **5 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `WebGL stage scene` to `Build and package config`?**
-  _High betweenness centrality (0.166) - this node is a cross-community bridge._
-- **What connects `ButtonProps`, `TextareaProps`, `ProjectMedia` to the rest of the system?**
-  _107 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _High betweenness centrality (0.164) - this node is a cross-community bridge._
+- **What connects `ButtonProps`, `TextareaProps`, `Action` to the rest of the system?**
+  _108 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin editor UI` be split into smaller, more focused modules?**
   _Cohesion score 0.148664343786295 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Admin editor UI` to `Build and package config`, `Toast notification UI`?**
-  _High betweenness centrality (0.165) - this node is a cross-community bridge._
+  _High betweenness centrality (0.163) - this node is a cross-community bridge._
 - **Should `Build and package config` be split into smaller, more focused modules?**
   _Cohesion score 0.059379217273954114 - nodes in this community are weakly interconnected._
 - **Why does `dependencies` connect `Runtime dependencies` to `Build and package config`?**
-  _High betweenness centrality (0.088) - this node is a cross-community bridge._
+  _High betweenness centrality (0.086) - this node is a cross-community bridge._
 - **Should `WebGL stage scene` be split into smaller, more focused modules?**
-  _Cohesion score 0.1111111111111111 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.10846560846560846 - nodes in this community are weakly interconnected._

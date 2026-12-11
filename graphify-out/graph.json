@@ -550,7 +550,7 @@
       "file_type": "code",
       "norm_label": "createstage()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L119"
+      "source_location": "L126"
     },
     {
       "id": "src_scripts_stage_scene_createstage_fitdistance",
@@ -562,7 +562,7 @@
       "file_type": "code",
       "norm_label": "fitdistance()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L201"
+      "source_location": "L209"
     },
     {
       "id": "src_scripts_stage_scene_createstage_frame",
@@ -574,7 +574,7 @@
       "file_type": "code",
       "norm_label": "frame()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L247"
+      "source_location": "L257"
     },
     {
       "id": "src_scripts_stage_scene_createstage_renderonce",
@@ -586,7 +586,7 @@
       "file_type": "code",
       "norm_label": "renderonce()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L279"
+      "source_location": "L289"
     },
     {
       "id": "src_scripts_stage_scene_createstage_resize",
@@ -598,7 +598,7 @@
       "file_type": "code",
       "norm_label": "resize()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L206"
+      "source_location": "L214"
     },
     {
       "id": "src_scripts_stage_scene_createstage_stepmorph",
@@ -610,7 +610,7 @@
       "file_type": "code",
       "norm_label": "stepmorph()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L216"
+      "source_location": "L226"
     },
     {
       "id": "src_scripts_stage_scene_createstage_stepsend",
@@ -622,7 +622,7 @@
       "file_type": "code",
       "norm_label": "stepsend()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L239"
+      "source_location": "L249"
     },
     {
       "id": "src_scripts_stage_scene_createstage_wake",
@@ -634,7 +634,7 @@
       "file_type": "code",
       "norm_label": "wake()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L274"
+      "source_location": "L284"
     },
     {
       "id": "src_scripts_stage_scene_easeinout",
@@ -646,7 +646,7 @@
       "file_type": "code",
       "norm_label": "easeinout()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L114"
+      "source_location": "L121"
     },
     {
       "id": "src_scripts_stage_scene_hash",
@@ -658,7 +658,7 @@
       "file_type": "code",
       "norm_label": "hash()",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L117"
+      "source_location": "L124"
     },
     {
       "id": "src_scripts_stage_scene_stage_dispose",
@@ -1033,6 +1033,18 @@
       "source_location": "L32"
     },
     {
+      "id": "src_pages_index_curl",
+      "label": "curl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "Astro layouts and pages",
+      "file_type": "code",
+      "norm_label": "curl()",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L20"
+    },
+    {
       "id": "src_pages_index_splitlead",
       "label": "splitLead()",
       "_callable": true,
@@ -1042,7 +1054,7 @@
       "file_type": "code",
       "norm_label": "splitlead()",
       "source_file": "src/pages/index.astro",
-      "source_location": "L20"
+      "source_location": "L25"
     },
     {
       "id": "src_admin_admin",
@@ -2904,6 +2916,17 @@
       "source_location": "L1"
     },
     {
+      "id": "src_pages_index_biointro_bioproblems_biophones_biocraft_bioyears_bioopen",
+      "label": "[bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen]",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "Astro layouts and pages",
+      "file_type": "code",
+      "norm_label": "[biointro, bioproblems, biophones, biocraft, bioyears, bioopen]",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L32"
+    },
+    {
       "id": "src_pages_index_github",
       "label": "github",
       "_origin": "ast",
@@ -2912,7 +2935,7 @@
       "file_type": "code",
       "norm_label": "github",
       "source_file": "src/pages/index.astro",
-      "source_location": "L25"
+      "source_location": "L30"
     },
     {
       "id": "src_pages_index_linkedin",
@@ -2923,7 +2946,18 @@
       "file_type": "code",
       "norm_label": "linkedin",
       "source_file": "src/pages/index.astro",
-      "source_location": "L26"
+      "source_location": "L31"
+    },
+    {
+      "id": "src_pages_index_listformat",
+      "label": "listFormat",
+      "_origin": "ast",
+      "community": 9,
+      "community_name": "Astro layouts and pages",
+      "file_type": "code",
+      "norm_label": "listformat",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L34"
     },
     {
       "id": "src_pages_index_stagefor",
@@ -2945,20 +2979,110 @@
       "file_type": "code",
       "norm_label": "year",
       "source_file": "src/pages/index.astro",
-      "source_location": "L28"
+      "source_location": "L33"
     },
     {
-      "id": "public_og_image_png",
-      "label": "Open Graph share card",
+      "id": "public_llms_aadesh_gurav",
+      "label": "Aadesh Gurav (backend engineer)",
       "_origin": "semantic",
       "author": null,
       "captured_at": null,
       "community": 11,
-      "community_name": "Portfolio projects and profile",
+      "community_name": "Portfolio projects and hero",
       "contributor": null,
-      "file_type": "image",
-      "norm_label": "open graph share card",
-      "source_file": "public/og-image.png",
+      "file_type": "concept",
+      "norm_label": "aadesh gurav (backend engineer)",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_fastapi_boilerplate",
+      "label": "FastAPI Boilerplate",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "fastapi boilerplate",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_jarvis",
+      "label": "JARVIS AI operating system",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "jarvis ai operating system",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_nebuladb",
+      "label": "NebulaDB Rust database",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "nebuladb rust database",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_optiflow",
+      "label": "OptiFlow clinic system",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "optiflow clinic system",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_senderrr",
+      "label": "Senderrr WhatsApp gateway",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "senderrr whatsapp gateway",
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "source_url": null
+    },
+    {
+      "id": "public_llms_tiffin",
+      "label": "tiffin canteen system",
+      "_origin": "semantic",
+      "author": null,
+      "captured_at": null,
+      "community": 11,
+      "community_name": "Portfolio projects and hero",
+      "contributor": null,
+      "file_type": "document",
+      "norm_label": "tiffin canteen system",
+      "source_file": "public/llms.txt",
       "source_location": null,
       "source_url": null
     },
@@ -3083,100 +3207,30 @@
       "source_url": null
     },
     {
-      "id": "public_llms_aadesh_gurav",
-      "label": "Aadesh Gurav (backend engineer)",
+      "id": "public_og_image_png",
+      "label": "Open Graph share card: exactly-once messaging hero",
       "author": null,
       "captured_at": null,
       "community": 11,
-      "community_name": "Portfolio projects and profile",
+      "community_name": "Portfolio projects and hero",
       "contributor": null,
-      "file_type": "concept",
-      "norm_label": "aadesh gurav (backend engineer)",
-      "source_file": "public/llms.txt",
+      "file_type": "image",
+      "norm_label": "open graph share card: exactly-once messaging hero",
+      "source_file": "public/og-image.png",
       "source_location": null,
       "source_url": null
     },
     {
-      "id": "public_llms_fastapi_boilerplate",
-      "label": "FastAPI Boilerplate",
+      "id": "exactly_once_delivery",
+      "label": "Exactly-once message delivery",
       "author": null,
       "captured_at": null,
       "community": 11,
-      "community_name": "Portfolio projects and profile",
+      "community_name": "Portfolio projects and hero",
       "contributor": null,
-      "file_type": "document",
-      "norm_label": "fastapi boilerplate",
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "public_llms_jarvis",
-      "label": "JARVIS AI operating system",
-      "author": null,
-      "captured_at": null,
-      "community": 11,
-      "community_name": "Portfolio projects and profile",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "jarvis ai operating system",
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "public_llms_nebuladb",
-      "label": "NebulaDB Rust database",
-      "author": null,
-      "captured_at": null,
-      "community": 11,
-      "community_name": "Portfolio projects and profile",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "nebuladb rust database",
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "public_llms_optiflow",
-      "label": "OptiFlow clinic system",
-      "author": null,
-      "captured_at": null,
-      "community": 11,
-      "community_name": "Portfolio projects and profile",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "optiflow clinic system",
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "public_llms_senderrr",
-      "label": "Senderrr WhatsApp gateway",
-      "author": null,
-      "captured_at": null,
-      "community": 11,
-      "community_name": "Portfolio projects and profile",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "senderrr whatsapp gateway",
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "source_url": null
-    },
-    {
-      "id": "public_llms_tiffin",
-      "label": "tiffin canteen system",
-      "author": null,
-      "captured_at": null,
-      "community": 11,
-      "community_name": "Portfolio projects and profile",
-      "contributor": null,
-      "file_type": "document",
-      "norm_label": "tiffin canteen system",
-      "source_file": "public/llms.txt",
+      "file_type": "rationale",
+      "norm_label": "exactly-once message delivery",
+      "source_file": "public/og-image.png",
       "source_location": null,
       "source_url": null
     },
@@ -4353,30 +4407,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_stage_scene_createstage",
-      "target": "src_scripts_stage_formations_buildformation",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L133",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_stage_scene_createstage",
-      "target": "src_scripts_stage_formations_groupcentres",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L174",
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_stage_scene_createstage_frame",
       "target": "src_scripts_stage_scene_createstage_stepmorph",
       "relation": "calls",
@@ -4385,7 +4415,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L250",
+      "source_location": "L260",
       "weight": 1.0
     },
     {
@@ -4397,7 +4427,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L251",
+      "source_location": "L261",
       "weight": 1.0
     },
     {
@@ -4409,7 +4439,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L259",
+      "source_location": "L269",
       "weight": 1.0
     },
     {
@@ -4421,7 +4451,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L212",
+      "source_location": "L222",
       "weight": 1.0
     },
     {
@@ -4433,7 +4463,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L213",
+      "source_location": "L223",
       "weight": 1.0
     },
     {
@@ -4445,7 +4475,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L225",
+      "source_location": "L235",
       "weight": 1.0
     },
     {
@@ -4529,7 +4559,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L274",
+      "source_location": "L284",
       "weight": 1.0
     },
     {
@@ -6952,7 +6982,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L203",
+      "source_location": "L206",
       "weight": 1.0
     },
     {
@@ -7088,18 +7118,6 @@
       "source_file": "tailwind.config.ts",
       "source_location": "L3",
       "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_stage_scene_stage_show",
-      "target": "src_scripts_stage_formations_formationid",
-      "relation": "references",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "parameter_type",
-      "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -8540,7 +8558,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L20",
+      "source_location": "L25",
       "weight": 1.0
     },
     {
@@ -8551,7 +8569,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L25",
+      "source_location": "L30",
       "weight": 1.0
     },
     {
@@ -8562,7 +8580,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L26",
+      "source_location": "L31",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
+      "target": "src_pages_index_biointro_bioproblems_biophones_biocraft_bioyears_bioopen",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/index.astro",
+      "source_location": "L32",
       "weight": 1.0
     },
     {
@@ -8573,7 +8602,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L28",
+      "source_location": "L33",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
+      "target": "src_pages_index_listformat",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/index.astro",
+      "source_location": "L34",
       "weight": 1.0
     },
     {
@@ -8793,7 +8833,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L114",
+      "source_location": "L121",
       "weight": 1.0
     },
     {
@@ -8804,7 +8844,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L117",
+      "source_location": "L124",
       "weight": 1.0
     },
     {
@@ -8815,7 +8855,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L119",
+      "source_location": "L126",
       "weight": 1.0
     },
     {
@@ -8870,7 +8910,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L201",
+      "source_location": "L209",
       "weight": 1.0
     },
     {
@@ -8881,7 +8921,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L216",
+      "source_location": "L226",
       "weight": 1.0
     },
     {
@@ -8892,7 +8932,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L239",
+      "source_location": "L249",
       "weight": 1.0
     },
     {
@@ -8903,7 +8943,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L247",
+      "source_location": "L257",
       "weight": 1.0
     },
     {
@@ -8914,7 +8954,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L279",
+      "source_location": "L289",
       "weight": 1.0
     },
     {
@@ -9105,6 +9145,18 @@
       "weight": 1.0
     },
     {
+      "source": "src_pages_index",
+      "target": "src_pages_index_curl",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L32",
+      "weight": 1.0
+    },
+    {
       "source": "src_scripts_stage_scene_createstage",
       "target": "src_scripts_stage_scene_createstage_resize",
       "relation": "indirect_call",
@@ -9113,7 +9165,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L306",
+      "source_location": "L316",
       "weight": 1.0
     },
     {
@@ -9125,7 +9177,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/scripts/stage/scene.ts",
-      "source_location": "L276",
+      "source_location": "L286",
       "weight": 1.0
     },
     {
@@ -9212,6 +9264,72 @@
       "weight": 1.0
     },
     {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_fastapi_boilerplate",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_jarvis",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_nebuladb",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_optiflow",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_senderrr",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
+      "source": "public_llms_aadesh_gurav",
+      "target": "public_llms_tiffin",
+      "relation": "references",
+      "_origin": "semantic",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "public/llms.txt",
+      "source_location": null,
+      "weight": 1.0
+    },
+    {
       "source": "readme_admin_editor",
       "target": "readme_content_source_of_truth",
       "relation": "references",
@@ -9246,72 +9364,21 @@
     },
     {
       "source": "public_og_image_png",
-      "target": "public_llms_aadesh_gurav",
+      "target": "exactly_once_delivery",
       "relation": "references",
-      "_origin": "semantic",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
       "source_file": "public/og-image.png",
       "source_location": null,
       "weight": 1.0
     },
     {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_fastapi_boilerplate",
+      "source": "public_og_image_png",
+      "target": "public_llms_aadesh_gurav",
       "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_jarvis",
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_nebuladb",
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_optiflow",
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_senderrr",
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
-      "source_location": null,
-      "weight": 1.0
-    },
-    {
-      "source": "public_llms_aadesh_gurav",
-      "target": "public_llms_tiffin",
-      "relation": "references",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "public/llms.txt",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "source_file": "public/og-image.png",
       "source_location": null,
       "weight": 1.0
     }
@@ -9334,5 +9401,5 @@
       "source_file": "public/llms.txt"
     }
   ],
-  "built_at_commit": "21bc74e5a650001649547d91f18e36578fad0f71"
+  "built_at_commit": "600bff8b3f7efbccc291b6068146e98b9120c2bc"
 }
