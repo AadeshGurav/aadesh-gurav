@@ -3,7 +3,6 @@ import Base from "@/layouts/Base.astro";
 import Admin from "@/admin/Admin";
 ---
 
-<Base title="Admin | Aadesh Gurav" description="Portfolio content editor.">
-  <meta name="robots" content="noindex" slot="head" />
+<Base title="Admin | Aadesh Gurav" description="Portfolio content editor." noindex>
   <Admin client:only="react" />
 </Base>
