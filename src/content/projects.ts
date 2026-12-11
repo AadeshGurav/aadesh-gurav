@@ -9,7 +9,7 @@ export const projects: Project[] = [
   {
     id: "senderrr",
     name: "Senderrr",
-    description: "A multi-tenant WhatsApp automation gateway. It has an atomic send-lock so a message never goes out twice, Chrome DevTools–level interception of WhatsApp's own link-preview fetch, and it's currently migrating from the cloud to a single Android phone with no feature loss.",
+    description: "A multi-tenant WhatsApp automation gateway. It has an atomic send-lock so a message never goes out twice, Chrome DevTools-level interception of WhatsApp's own link-preview fetch, and it's currently migrating from the cloud to a single Android phone with no feature loss.",
     stack: ["NestJS", "whatsapp-web.js", "Puppeteer", "Postgres", "React", "Android", "TypeScript"],
     repoUrl: "https://github.com/AadeshGurav/Senderrr",
     show: true,
@@ -77,7 +77,7 @@ export const projects: Project[] = [
     id: "polystore",
     name: "polystore",
     description: "A Frappe proof-of-concept that routes each DocType to MongoDB or Neo4j behind one adapter contract.",
-    longDescription: "Documents go to MongoDB, graph-shaped data goes to Neo4j — both reachable through a single traversal API, so the application layer never has to know which store it's talking to.",
+    longDescription: "Documents go to MongoDB, graph-shaped data goes to Neo4j, both reachable through a single traversal API, so the application layer never has to know which store it's talking to.",
     stack: ["Python", "Frappe", "MongoDB", "Neo4j"],
     repoUrl: "https://github.com/AadeshGurav/polystore",
     show: false,
