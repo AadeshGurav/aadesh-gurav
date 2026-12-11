@@ -2,9 +2,9 @@
  * paper: oklch(0.17 0.02 225) (the Arabian Sea after dark) · accent: oklch(0.7 0.15 42) (Ratnagiri laterite) · display: Gambetta · body: Switzer · hero: bottom-weighted split, the head and one action low on the left, the stage right, pinned through the work index · nav: a running head, wordmark left, four section links and the email right, not sticky · footer: a one-line colophon · imagery: the product as diagrams (WebGL point formations of each real system) · signature: the Senderrr send demo, 150 groups and a send-lock you can test
  * axes: dark/roman-serif/warm · posture: full palette (field: sea-ink paper, signal: laterite accent, seal: laterite drench on the close) · contrast: pass · fold: pass · v2.0.0 */
 /* Hallmark · pre-emit critique: P5 H4 E4 S5 R4 V5 · weakest: H, the pinned stage competes with the project text; the stage holds still unless a chapter changes and the text column keeps the left axis */
+/* Hallmark · finish-review: subagent · fix · 8 findings · 8 resolved (contact overlap, phone send controls, blocked state shown, phone nav, LinkedIn up top, stack as a run, About without the numeral, contact head) · gap: none */
 /* Hallmark · dropped #root · the React mount point; the page is static Astro now, every link and heading kept */
 /* Hallmark · dismissed F20 · .system holds hero, stage and work; the stage spans both rows, so nothing is orphaned */
-/* Hallmark · dismissed 23 · the 2019 numeral is the About section's one graphic element; laterite is the page's declared seal, not a fill */
 /* Hallmark · dismissed 25 · the 18ch blockquote is a display statement and the 40ch stack line is a one-sentence lede, not running prose */
 /* Hallmark · answered F8 · one scroll pattern only: the sticky diptych; formations switch on IntersectionObserver thresholds, never scrubbed */
 @import url("./tokens.css");
@@ -50,8 +50,13 @@ a:hover { color: var(--color-accent); }
 .masthead nav ul { display: flex; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; font-size: var(--text-sm); }
 .masthead nav a { text-decoration: none; color: var(--color-ink-2); }
 .masthead nav a:hover { color: var(--color-ink); }
-.masthead__mail { font-size: var(--text-sm); font-weight: 600; }
-@media (max-width: 60rem) { .masthead nav { display: none; } }
+.masthead__end { display: flex; gap: var(--space-lg); font-size: var(--text-sm); }
+@media (max-width: 60rem) {
+  .masthead { flex-wrap: wrap; padding-block: var(--space-md); row-gap: var(--space-xs); }
+  .masthead nav { order: 3; flex-basis: 100%; }
+  .masthead nav ul { flex-wrap: wrap; gap: var(--space-2xs) var(--space-lg); }
+  .masthead nav a { display: inline-flex; align-items: center; min-height: 44px; }
+}
 
 /* ── The system: hero and work beside one pinned stage ──── */
 
@@ -83,6 +88,7 @@ a:hover { color: var(--color-accent); }
 .stage__send, .stage__loop { display: none; }
 .stage__send { position: absolute; left: 0; right: 0; bottom: var(--space-3xl); gap: var(--space-sm); justify-items: start; transition: opacity var(--dur-long) var(--ease-out), visibility var(--dur-long); }
 .stage__send-row { display: flex; flex-wrap: wrap; gap: var(--space-sm); }
+.stage__send .btn--quiet { background: var(--color-paper); }
 .stage__status { font-size: var(--text-sm); color: var(--color-ink-2); min-height: 1lh; font-variant-numeric: tabular-nums; }
 .stage__loop { flex-shrink: 0; }
 
@@ -101,7 +107,11 @@ a:hover { color: var(--color-accent); }
 @media (max-width: 59.99rem) {
   .js .stage:not([data-state="static"]) { position: sticky; top: 0; z-index: var(--z-sticky); height: clamp(240px, 44svh, 380px); background: var(--color-paper); border-bottom: var(--rule-hair) solid var(--color-rule); }
   .js .stage:not([data-state="static"]) .stage__foot { padding-block: var(--space-xs); }
-  .stage__send { bottom: var(--space-3xl); }
+  .js .stage[data-state="live"] { grid-template-rows: minmax(0, 1fr) auto auto; }
+  .stage__send { position: static; order: 2; padding-top: var(--space-xs); }
+  .stage__foot { order: 3; }
+  .stage:not([data-active="senderrr"]) .stage__send { display: none !important; }
+  .js .stage:not([data-state="static"]) { height: clamp(320px, 52svh, 460px); }
   .hero { min-height: auto; padding-block: var(--space-3xl) var(--space-2xl); }
   .stage figcaption { font-size: var(--text-xs); }
   .project { min-height: 64svh; }
@@ -116,7 +126,7 @@ a:hover { color: var(--color-accent); }
 .practice__grid { display: grid; gap: var(--space-2xl); align-items: start; }
 .practice blockquote { margin: 0; }
 .practice blockquote p { font-family: var(--font-display); font-size: var(--text-section); line-height: 1.08; letter-spacing: var(--tracking-display); max-width: 18ch; }
-.practice blockquote footer { margin-top: var(--space-lg); color: var(--color-muted); font-size: var(--text-sm); }
+.practice blockquote footer { margin-top: var(--space-lg); color: var(--color-ink-2); font-size: var(--text-lead); }
 .practice dl { display: grid; gap: var(--space-xl); margin: 0; }
 .practice dt { font-weight: 600; font-size: var(--text-lg); }
 .practice dd { margin: var(--space-xs) 0 0; color: var(--color-ink-2); max-width: 46ch; }
@@ -127,20 +137,16 @@ a:hover { color: var(--color-accent); }
 .stack { padding-block: var(--section-gap-l) var(--section-gap); }
 .stack__intro { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
 .stack__intro p { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 40ch; }
-.stack__groups { display: grid; gap: var(--space-xl) var(--gap-columns); grid-template-columns: repeat(2, minmax(0, 1fr)); margin: 0; }
-.stack__group { border-top: var(--rule-hair) solid var(--color-rule); padding-top: var(--space-md); }
-.stack__group dt { font-family: var(--font-display); font-size: var(--text-xl); }
-.stack__group dd { margin: var(--space-sm) 0 0; }
-.stack__group ul { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2xs); color: var(--color-ink-2); }
-@media (min-width: 60rem) { .stack__groups { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+.stack__run { display: grid; gap: var(--space-lg); margin: 0; }
+.stack__run > div { display: grid; gap: var(--space-2xs) var(--gap-columns); align-items: baseline; }
+.stack__run dt { font-size: var(--text-sm); color: var(--color-muted); }
+.stack__run dd { margin: 0; font-family: var(--font-display); font-size: var(--text-3xl); line-height: 1.15; letter-spacing: -0.015em; }
+@media (min-width: 60rem) { .stack__run > div { grid-template-columns: minmax(0, 2fr) minmax(0, 10fr); } }
 
 /* ── About: the one numeral on the page ─────────────────── */
 
 .about { padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
 .about__grid { display: grid; gap: var(--space-xl) var(--space-2xl); align-items: start; }
-.about__year { margin: 0; }
-.about__year span { display: block; font-family: var(--font-display); font-size: var(--text-numeral); line-height: 0.9; letter-spacing: -0.03em; color: var(--color-accent); font-variant-numeric: lining-nums; }
-.about__year figcaption { margin-top: var(--space-sm); font-size: var(--text-sm); color: var(--color-muted); }
 .about__text { display: grid; gap: var(--space-lg); }
 .about__text > p { color: var(--color-ink-2); }
 .about details { max-width: 65ch; color: var(--color-ink-2); }
@@ -155,9 +161,10 @@ a:hover { color: var(--color-accent); }
 .contact h2 { color: var(--color-field-ink); }
 .contact ::selection { background: var(--color-field-ink); color: var(--color-field); }
 .contact :focus-visible { outline-color: var(--color-field-ink); }
-.contact__grid { display: grid; gap: var(--space-2xl) var(--gap-columns); align-items: end; }
-.contact__main, .contact__side { display: grid; gap: var(--space-xl); min-width: 0; }
-@media (min-width: 60rem) { .contact__grid { grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); } }
+.contact__grid { display: grid; gap: var(--space-xl); }
+.contact__main { display: grid; gap: var(--space-lg); min-width: 0; }
+.contact__side { display: grid; gap: var(--space-lg); align-items: start; min-width: 0; }
+@media (min-width: 60rem) { .contact__side { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 .contact__lede { font-size: var(--text-lead); max-width: 40ch; }
 .contact__mail { font-family: var(--font-display); font-size: var(--text-mail); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; width: fit-content; max-width: 100%; }
 .contact__mail:hover { color: var(--color-paper); }
