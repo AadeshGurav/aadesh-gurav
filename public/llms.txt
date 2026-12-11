@@ -4,7 +4,7 @@
 
 Aadesh works mostly in Python (FastAPI, Django) and NestJS, with Rust for systems-level curiosity projects. Recent production work includes a multi-tenant WhatsApp automation gateway, a school canteen management system running off a phone hotspot, and a personal FastAPI boilerplate used as the foundation for client work.
 
-This site ([aadeshgurav.online](https://aadeshgurav.online/)) is a personal portfolio with 8 selectable visual themes (Terminal, Glassmorphism Night, Apple Liquid Glass, Flat Minimal, Cyberpunk, Swiss Editorial, Neubrutalist, Bento Dashboard) — the content is identical across themes, only the presentation differs.
+This site ([aadeshgurav.online](https://aadeshgurav.online/)) is a personal portfolio.
 
 ## Projects
 
