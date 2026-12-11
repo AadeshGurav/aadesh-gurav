@@ -1,10 +1,10 @@
+import "@/index.css"; // Tailwind lives only on the admin page; the public site ships none.
 import { useEffect, useState, type FormEvent } from "react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
 import { profile } from "@/content/profile";
 import { skills } from "@/content/skills";
 import { allProjects } from "@/content";
@@ -13,10 +13,10 @@ import ProfileEditor from "./ProfileEditor";
 import SkillsEditor from "./SkillsEditor";
 
 const SESSION_KEY = "portfolio-admin-authed";
-const ADMIN_PASSWORD = import.meta.env.VITE_ADMIN_PASSWORD as string | undefined;
+const ADMIN_PASSWORD = import.meta.env.PUBLIC_ADMIN_PASSWORD as string | undefined;
 
 /**
- * A soft gate, not real security: VITE_ADMIN_PASSWORD is a build-time env
+ * A soft gate, not real security: PUBLIC_ADMIN_PASSWORD is a build-time env
  * var, so it ends up readable in the shipped JS bundle. This is intentional
  * — it's here to keep casual visitors from finding an edit screen, not to
  * stop a determined one. Nothing behind it can alter the live site directly;
@@ -55,7 +55,7 @@ export default function Admin() {
       <div className="mx-auto flex min-h-screen max-w-md flex-col items-center justify-center gap-3 px-4 text-center">
         <h1 className="text-xl font-semibold">Admin not configured</h1>
         <p className="text-sm text-muted-foreground">
-          Set <code className="rounded bg-muted px-1">VITE_ADMIN_PASSWORD</code> in Render's environment
+          Set <code className="rounded bg-muted px-1">PUBLIC_ADMIN_PASSWORD</code> in Render's environment
           variables (Static Site → Environment) and redeploy.
         </p>
       </div>
@@ -87,7 +87,6 @@ export default function Admin() {
   return (
     <div className="mx-auto max-w-4xl px-4 py-10 sm:px-6">
       <Toaster />
-      <Sonner />
       <h1 className="mb-1 text-2xl font-semibold">Site admin</h1>
       <p className="mb-6 text-sm text-muted-foreground">
         Edits here don't go live by themselves — each tab generates a content file for you to paste
