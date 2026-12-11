@@ -1,7 +1,7 @@
 # Graph Report - elkhorn  (2026-12-11)
 
 ## Corpus Check
-- 46 files · ~34,041 words
+- 1 files · ~0 words
 - Verdict: corpus is large enough that graph structure adds value.
 
 ## Summary
@@ -32,25 +32,25 @@
 1. `cn()` - 22 edges
 2. `createStage()` - 14 edges
 3. `react` - 13 edges
-4. `Admin()` - 12 edges
-5. `ProjectsEditor()` - 12 edges
+4. `ProjectsEditor()` - 12 edges
+5. `Admin()` - 12 edges
 6. `SkillsEditor()` - 11 edges
 7. `Button` - 11 edges
 8. `Label` - 11 edges
 9. `Input` - 10 edges
-10. `ProfileEditor()` - 9 edges
+10. `Builder` - 9 edges
 
 ## Surprising Connections (you probably didn't know these)
-- `Open Graph share card: exactly-once messaging hero` --references--> `Aadesh Gurav (backend engineer)`  [INFERRED]
+- `Open Graph share card: exactly-once messaging hero, 4+ years` --references--> `Aadesh Gurav (backend engineer)`  [INFERRED]
   public/og-image.png → public/llms.txt
 - `robots.txt disallows /admin` --rationale_for--> `Admin content editor at /admin`  [INFERRED]
   public/robots.txt → README.md
 - `setLabels()` --calls--> `partLabels()`  [EXTRACTED]
   src/scripts/stage/scene.ts → src/scripts/stage/formations.ts
-- `Admin()` --calls--> `ProfileEditor()`  [EXTRACTED]
-  src/admin/Admin.tsx → src/admin/ProfileEditor.tsx
-- `Admin()` --calls--> `ProjectsEditor()`  [EXTRACTED]
-  src/admin/Admin.tsx → src/admin/ProjectsEditor.tsx
+- `copyGenerated()` --calls--> `generateProfileFile()`  [EXTRACTED]
+  src/admin/ProfileEditor.tsx → src/admin/generators.ts
+- `copyGenerated()` --calls--> `generateProjectsFile()`  [EXTRACTED]
+  src/admin/ProjectsEditor.tsx → src/admin/generators.ts
 
 ## Import Cycles
 - None detected.
@@ -109,7 +109,7 @@ Cohesion: 0.18
 Nodes (10): humans.txt team and stack credits, Aadesh Gurav (backend engineer), AlphaForge trading research (private), FastAPI foundation template, NebulaDB Rust database, Panchayat tax portal (private), polystore multi-database record, Senderrr WhatsApp broadcasting (+2 more)
 
 ## Knowledge Gaps
-- **113 isolated node(s):** `ButtonProps`, `TextareaProps`, `Action`, `ActionType`, `State` (+108 more)
+- **113 isolated node(s):** `ButtonProps`, `TextareaProps`, `ProjectMedia`, `Formation`, `PartLabel` (+108 more)
   These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 139 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
@@ -118,7 +118,7 @@ _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `WebGL stage scene` to `Build and package config`?**
   _High betweenness centrality (0.162) - this node is a cross-community bridge._
-- **What connects `ButtonProps`, `TextareaProps`, `Action` to the rest of the system?**
+- **What connects `ButtonProps`, `TextareaProps`, `ProjectMedia` to the rest of the system?**
   _113 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin editor UI` be split into smaller, more focused modules?**
   _Cohesion score 0.0929281122150789 - nodes in this community are weakly interconnected._
