@@ -182,14 +182,14 @@ function panchayat(): Formation {
         for (let c = 0; c < 9; c++) {
           const u = (c / 8 - 0.5) * 0.62;
           const y = 0.42 - tab * 0.34 - r * 0.042;
-          b.add([centre[0] + across[0] * u, y, centre[2] + across[2] * u], v / (villages - 1), tab === 2 ? 1 : 0);
+          b.add([centre[0] + across[0] * u, y, centre[2] + across[2] * u], (v / (villages - 1)) * 0.85, tab === 2 ? 1 : 0);
         }
       }
     }
     // A citizen's payment proof travels in from the sheet to be checked.
-    line(b, onRing(a, 1.2, -0.3), onRing(a, 0.42, -0.3), 34, 1, v / (villages - 1), 1);
+    line(b, onRing(a, 1.2, -0.3), onRing(a, 0.42, -0.3), 34, 1, (v / (villages - 1)) * 0.85, 0.95);
   }
-  // The approval: nothing is marked paid until a person says so.
+  // The approval, last in the order: nothing is marked paid until a person says so.
   for (let k = 0; k < 260; k++) {
     const a = (k / 260) * Math.PI * 2;
     b.add(onRing(a, 0.34, -0.3), 1, 2);
@@ -277,18 +277,18 @@ function tiffin(): Formation {
     for (let k = 0; k < 170; k++) {
       const x = outline.position[k * 3];
       const y = outline.position[k * 3 + 1];
-      b.add([centre[0] - Math.sin(a) * x, centre[1] + y, centre[2] + Math.cos(a) * x], p / (phones - 1), 0);
+      b.add([centre[0] - Math.sin(a) * x, centre[1] + y, centre[2] + Math.cos(a) * x], (p / (phones - 1)) * 0.5, 0);
     }
     // The coupon QR on its screen.
     for (let r = 0; r < 7; r++) {
       for (let c = 0; c < 7; c++) {
         if ((r * 7 + c) % 3 === 1) continue;
         const x = (c / 6 - 0.5) * 0.18;
-        b.add([centre[0] - Math.sin(a) * x, 0.06 - r * 0.03, centre[2] + Math.cos(a) * x], p / (phones - 1), 1);
+        b.add([centre[0] - Math.sin(a) * x, 0.06 - r * 0.03, centre[2] + Math.cos(a) * x], (p / (phones - 1)) * 0.5, 1);
       }
     }
-    // The sync: queued scans go up when the network returns.
-    line(b, onRing(a, 1.18, 0.1), onRing(a, 0.4, 0.1), 46, 1, 0, 1);
+    // The sync, after every scan in the order: queued scans go up when the network returns.
+    line(b, onRing(a, 1.18, 0.1), onRing(a, 0.4, 0.1), 46, 1, 0.55, 0.95);
   }
   fibonacciSphere(640, 0.34).forEach((p) => b.add(addVec([0, 0.1, 0], p), 1, 2)); // Firestore, rules enforced
   return b.build();
