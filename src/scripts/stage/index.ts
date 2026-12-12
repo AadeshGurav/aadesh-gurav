@@ -6,8 +6,6 @@
 import type { FormationId } from "./formations";
 import type { RGB, Stage, StagePalette } from "./scene";
 
-const SEND_MS = 2600;
-
 const stageEl = document.querySelector<HTMLElement>("[data-stage]");
 if (stageEl) init(stageEl);
 
@@ -20,6 +18,7 @@ function init(el: HTMLElement): void {
   const status = el.querySelector<HTMLElement>("[data-send-status]")!;
   const loopToggle = el.querySelector<HTMLButtonElement>("[data-loop-toggle]")!;
   const chapters = Array.from(document.querySelectorAll<HTMLElement>("[data-formation]"));
+  const projects = Array.from(document.querySelectorAll<HTMLElement>("article.project[data-formation]"));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let stage: Stage | null = null;
@@ -36,14 +35,29 @@ function init(el: HTMLElement): void {
     loopToggle.setAttribute("aria-pressed", String(ambient.held));
   }
 
+  function syncActiveProjectCard(id: FormationId): void {
+    for (const card of projects) {
+      card.dataset.activeProject = String(card.dataset.formation === id);
+    }
+  }
+
   function activate(chapter: HTMLElement): void {
     const id = chapter.dataset.formation as FormationId;
-    if (id === active) return;
+    if (!id || id === active) return;
     active = id;
     el.dataset.active = id;
     caption.textContent = chapter.dataset.caption ?? "";
+    syncActiveProjectCard(id);
     stage?.show(id);
   }
+
+  function scrollToTarget(target: HTMLElement): void {
+    target.scrollIntoView({ behavior: reduced.matches ? "auto" : "smooth", block: "center" });
+  }
+
+  initFocusGroupFallbacks();
+  const ensureVisible = initWorkFilterAndStackLinks(projects, activate, scrollToTarget);
+  void ensureVisible;
 
   // The chapter crossing the reading line owns the stage. Side by side the line sits just above the
   // middle; on phones the stage pins the top half, so the line sits just below it, where the text is read.
@@ -119,6 +133,141 @@ function init(el: HTMLElement): void {
     { rootMargin: "200px" },
   );
   nearObserver.observe(el);
+}
+
+/** Roving-tabindex fallback for toolbars where native focusgroup is unsupported. */
+function initFocusGroupFallbacks(): void {
+  if ("focusGroup" in HTMLElement.prototype) return;
+  for (const bar of document.querySelectorAll<HTMLElement>('[role="toolbar"][focusgroup]')) {
+    const items = Array.from(bar.querySelectorAll<HTMLElement>("button, a[href]"));
+    if (!items.length) continue;
+    items.forEach((item, i) => (item.tabIndex = i === 0 ? 0 : -1));
+    bar.addEventListener("focusin", ({ target }) => {
+      const hit = target instanceof HTMLElement ? target.closest<HTMLElement>("button, a[href]") : null;
+      if (hit && items.includes(hit)) items.forEach((item) => (item.tabIndex = item === hit ? 0 : -1));
+    });
+    bar.addEventListener("keydown", (event) => {
+      const vertical = bar.getAttribute("aria-orientation") === "vertical";
+      const rtl = getComputedStyle(bar).direction === "rtl";
+      const steps: Record<string, number> = vertical ? { ArrowDown: 1, ArrowUp: -1 } : { ArrowRight: rtl ? -1 : 1, ArrowLeft: rtl ? 1 : -1 };
+      const idx = document.activeElement instanceof HTMLElement ? items.indexOf(document.activeElement) : -1;
+      if (idx === -1) return;
+      const next = event.key in steps ? (idx + steps[event.key] + items.length) % items.length : event.key === "Home" ? 0 : event.key === "End" ? items.length - 1 : -1;
+      if (next === -1) return;
+      event.preventDefault();
+      items[next].focus();
+    });
+  }
+}
+
+/** Filters #work by stack tag, wires Inspect buttons, and jumps from #skills links/popovers. */
+function initWorkFilterAndStackLinks(
+  projects: HTMLElement[],
+  activate: (chapter: HTMLElement) => void,
+  scrollToTarget: (target: HTMLElement) => void,
+): (target: HTMLElement) => void {
+  const filterStatus = document.querySelector<HTMLElement>("[data-filter-status]");
+  const clearBtn = document.querySelector<HTMLButtonElement>("[data-filter-clear]");
+  const allBtn = document.querySelector<HTMLButtonElement>("[data-filter-all]");
+  const techButtons = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stack-filter]"));
+  let currentTech: string | null = null;
+
+  function setFilter(tech: string | null): HTMLElement | null {
+    currentTech = tech;
+    let shown = 0;
+    let firstMatch: HTMLElement | null = null;
+    for (const card of projects) {
+      const match = tech === null || (card.dataset.stack ?? "").split("|").includes(tech);
+      card.hidden = !match;
+      card.dataset.match = String(match);
+      if (match) {
+        shown += 1;
+        firstMatch ??= card;
+      }
+    }
+    allBtn?.setAttribute("aria-pressed", String(tech === null));
+    techButtons.forEach((btn) => btn.setAttribute("aria-pressed", String(btn.dataset.stackFilter === tech)));
+    if (clearBtn) clearBtn.hidden = tech === null;
+    if (filterStatus) {
+      filterStatus.textContent = tech === null ? `Showing all ${shown} systems` : `Showing ${shown} ${shown === 1 ? "system" : "systems"} using ${tech}`;
+    }
+    return firstMatch;
+  }
+
+  const resetFilter = (refocus: boolean) => {
+    const first = setFilter(null);
+    if (first) activate(first);
+    if (refocus) allBtn?.focus();
+  };
+  allBtn?.addEventListener("click", () => resetFilter(false));
+  clearBtn?.addEventListener("click", () => resetFilter(true));
+  techButtons.forEach((btn) => btn.addEventListener("click", () => {
+    const tech = btn.dataset.stackFilter ?? null;
+    const first = setFilter(currentTech === tech ? null : tech);
+    if (first) activate(first);
+  }));
+
+  document.querySelectorAll<HTMLButtonElement>("[data-inspect-project]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const target = document.getElementById(btn.dataset.inspectProject ?? "");
+      if (target) { activate(target); scrollToTarget(target); }
+    });
+  });
+
+  const hasPopover = "popover" in HTMLElement.prototype;
+  const popovers = Array.from(document.querySelectorAll<HTMLElement>(".stack__popover"));
+  const closePopovers = (except?: HTMLElement) => popovers.forEach((pop) => {
+    if (pop === except) return;
+    if (hasPopover && pop.matches(":popover-open")) pop.hidePopover();
+    else if (!hasPopover) pop.removeAttribute("data-popover-open");
+    document.querySelector<HTMLButtonElement>(`[popovertarget="${pop.id}"]`)?.setAttribute("aria-expanded", "false");
+  });
+
+  popovers.forEach((pop) => {
+    const trigger = document.querySelector<HTMLButtonElement>(`[popovertarget="${pop.id}"]`);
+    if (hasPopover) {
+      pop.addEventListener("toggle", (e) => trigger?.setAttribute("aria-expanded", String((e as ToggleEvent).newState === "open")));
+    } else if (trigger) {
+      trigger.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = !pop.hasAttribute("data-popover-open");
+        closePopovers(open ? pop : undefined);
+        pop.toggleAttribute("data-popover-open", open);
+        trigger.setAttribute("aria-expanded", String(open));
+        if (!open) return;
+        const r = trigger.getBoundingClientRect();
+        pop.style.top = `${Math.min(r.bottom + 6, window.innerHeight - 160)}px`;
+        pop.style.left = `${Math.max(12, Math.min(r.left, window.innerWidth - 320))}px`;
+      });
+    }
+  });
+  if (!hasPopover) {
+    document.addEventListener("click", (e) => !(e.target instanceof Element && e.target.closest(".stack__popover")) && closePopovers());
+    document.addEventListener("keydown", (e) => e.key === "Escape" && closePopovers());
+  }
+
+  document.querySelectorAll<HTMLAnchorElement>("[data-jump-project]").forEach((link) => {
+    link.addEventListener("click", (e) => {
+      const id = link.dataset.jumpProject ?? "";
+      const target = document.getElementById(id);
+      if (!target) return;
+      e.preventDefault();
+      closePopovers();
+      if (target.hidden || (id === "work-more" && currentTech !== null)) setFilter(null);
+      if (target.dataset.formation) activate(target);
+      scrollToTarget(target);
+    });
+  });
+
+  document.querySelectorAll<HTMLButtonElement>("[data-filter-and-jump]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      closePopovers();
+      const first = setFilter(btn.dataset.filterAndJump ?? null);
+      if (first) { activate(first); scrollToTarget(first); }
+    });
+  });
+
+  return (target: HTMLElement) => { if (target.hidden) setFilter(null); };
 }
 
 /** Reads the page's colour tokens and lets the browser convert OKLCH to sRGB for the shader. */
