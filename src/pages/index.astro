@@ -1,5 +1,6 @@
 ---
 import Base from "@/layouts/Base.astro";
+import CoastalDrive from "@/components/CoastalDrive.astro";
 import WorkSection from "@/components/WorkSection.astro";
 import { allProjects, content } from "@/content";
 import { curlQuotes, slugOf } from "@/lib/typography";
@@ -57,8 +58,8 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 ---
 
 <Base
-  title="Aadesh Gurav | Backend Engineer, Python, FastAPI, WhatsApp Automation"
-  description="Aadesh Gurav is a backend engineer from Ratnagiri, Maharashtra, India, building in Python (FastAPI, Django) and NestJS: WhatsApp broadcasting that never double-sends, tax collection for village councils, and one record across three databases. Open to remote roles."
+  title="Aadesh (Adesh) Gurav | Backend Engineer, Python, FastAPI, WhatsApp Automation"
+  description="Aadesh Gurav (Adesh Gurav) is a backend engineer from Ratnagiri, Maharashtra, India, building in Python (FastAPI, Django) and NestJS: WhatsApp broadcasting that never double-sends, tax collection for village councils, and one record across three databases. Open to remote roles."
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
@@ -77,6 +78,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <li><a href="#work">Work</a></li>
         <li><a href="#practice">How I build</a></li>
         <li><a href="#skills">Stack</a></li>
+        <li><a href="#drive">Drive</a></li>
         <li><a href="#about">About</a></li>
       </ul>
     </nav>
@@ -172,6 +174,8 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         ))}
       </dl>
     </section>
+
+    <CoastalDrive />
 
     <section class="about" id="about" aria-labelledby="about-title">
       <div class="container about__grid" data-pull>
