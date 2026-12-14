@@ -1,108 +1,27 @@
 /**
  * Mounts the Konkan Coastal Flight playground on any `[data-drive-root]` element,
- * managing lazy Three.js loading, Web Audio synthesis, HUD telemetry, and cleanup.
+ * managing lazy Three.js loading, Web Audio synthesis, minimized HUD telemetry, and cleanup.
  */
 
 import { createFlightAudio } from "./audio.ts";
 import { attachDriveControls, type DriveControls } from "./controls.ts";
-import { FALLBACK_DRIVE_PALETTE, type DrivePalette, type RGB } from "./palette.ts";
-import { TRACK_STATIONS } from "./track.ts";
+import { readDrivePalette } from "./palette.ts";
 import type { DriveSnapshot, DriveWorld } from "./world.ts";
-
-function readDrivePalette(): DrivePalette {
-  const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
-  if (!probe) return FALLBACK_DRIVE_PALETTE;
-  const styles = getComputedStyle(document.documentElement);
-
-  const readToken = (token: string, fallback: RGB): RGB => {
-    const raw = styles.getPropertyValue(token).trim();
-    if (!raw) return fallback;
-    probe.fillStyle = "#000";
-    probe.fillStyle = raw;
-    probe.fillRect(0, 0, 1, 1);
-    const [r, g, b] = probe.getImageData(0, 0, 1, 1).data;
-    return [r / 255, g / 255, b / 255];
-  };
-
-  const paper2 = readToken("--color-paper-2", FALLBACK_DRIVE_PALETTE.paper2);
-  const palette: DrivePalette & { paper3?: RGB } = {
-    paper: readToken("--color-paper", FALLBACK_DRIVE_PALETTE.paper),
-    paper2,
-    paper3: readToken("--color-paper-3", paper2),
-    muted: readToken("--color-muted", FALLBACK_DRIVE_PALETTE.muted),
-    ink: readToken("--color-ink", FALLBACK_DRIVE_PALETTE.ink),
-    accent: readToken("--color-accent", FALLBACK_DRIVE_PALETTE.accent),
-    error: readToken("--color-error", FALLBACK_DRIVE_PALETTE.error),
-  };
-  return palette;
-}
-
-function renderStationCard(card: HTMLElement, stationId: string | null): void {
-  const station = stationId ? TRACK_STATIONS.find((s) => s.id === stationId) : null;
-  if (!station) {
-    card.hidden = true;
-    return;
-  }
-
-  const eyebrow = card.querySelector<HTMLElement>("[data-drive-card-eyebrow]");
-  const title = card.querySelector<HTMLElement>("[data-drive-card-title]");
-  const summary = card.querySelector<HTMLElement>("[data-drive-card-summary]");
-  const detail = card.querySelector<HTMLElement>("[data-drive-card-detail]");
-  const stack = card.querySelector<HTMLElement>("[data-drive-card-stack]");
-  const link = card.querySelector<HTMLAnchorElement>("[data-drive-card-link]");
-  const priv = card.querySelector<HTMLElement>("[data-drive-card-private]");
-
-  if (eyebrow) eyebrow.textContent = station.eyebrow;
-  if (title) title.textContent = station.label;
-  if (summary) summary.textContent = station.summary;
-  if (detail) detail.textContent = station.detail;
-
-  if (stack) {
-    const items = station.stack.map((tech) => {
-      const li = document.createElement("li");
-      li.className = "drive-card__chip";
-      li.textContent = tech;
-      return li;
-    });
-    stack.replaceChildren(...items);
-  }
-
-  if (link && priv) {
-    if (station.private || !station.repoUrl) {
-      link.hidden = true;
-      priv.hidden = false;
-    } else {
-      link.hidden = false;
-      priv.hidden = true;
-      link.href = station.repoUrl;
-      link.textContent =
-        station.kind === "beacon" ? "Email Aadesh" : `Open ${station.label} on GitHub`;
-    }
-  }
-
-  card.hidden = false;
-}
 
 export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const canvas = rootEl.querySelector<HTMLCanvasElement>("[data-drive-canvas]");
-  const labelLayer = rootEl.querySelector<HTMLElement>("[data-drive-labels]");
-  const card = rootEl.querySelector<HTMLElement>("[data-drive-card]");
   const speedEl = rootEl.querySelector<HTMLElement>("[data-drive-speed]");
   const altitudeEl = rootEl.querySelector<HTMLElement>("[data-drive-altitude]");
   const boostFill = rootEl.querySelector<HTMLElement>("[data-drive-boost-fill]");
   const ringsEl = rootEl.querySelector<HTMLElement>("[data-drive-rings]");
-  const visitedEl = rootEl.querySelector<HTMLElement>("[data-drive-visited]");
   const muteBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-mute]");
   const startBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-start]");
   const exitBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-exit]");
   const resetFlightBtn =
-    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-flight]") ??
-    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-car]");
-  const resetCamBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-cam]");
-  const cardCloseBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-card-close]");
-  const warpBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-drive-warp]"));
+    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-car]") ??
+    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-flight]");
 
-  if (!canvas || !labelLayer) return () => {};
+  if (!canvas) return () => {};
 
   const isFullscreen = rootEl.dataset.driveMode === "fullscreen";
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -152,25 +71,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     if (boostFill) boostFill.style.transform = `scaleX(${snap.boostEnergy.toFixed(3)})`;
     rootEl.dataset.driveBoosting = String(snap.isBoosting);
     if (ringsEl) ringsEl.textContent = `${snap.ringsCleared}/${snap.totalRings}`;
-    if (visitedEl) visitedEl.textContent = `${snap.visitedCount}/${TRACK_STATIONS.length}`;
     pushAudioTelemetry(snap);
-  };
-
-  const highlightStation = (stationId: string | null) => {
-    warpBtns.forEach((btn) => {
-      btn.setAttribute("aria-pressed", String(btn.dataset.driveWarp === stationId));
-    });
-    if (card) renderStationCard(card, stationId);
-  };
-
-  const warpTo = (stationId: string) => {
-    audio.unlockAndStart();
-    setActive(true);
-    if (world) {
-      world.warpToStation(stationId);
-    } else {
-      highlightStation(stationId);
-    }
   };
 
   syncMuteButton();
@@ -187,23 +88,6 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   });
   exitBtn?.addEventListener("click", () => setActive(false));
   resetFlightBtn?.addEventListener("click", () => world?.resetAircraft());
-  resetCamBtn?.addEventListener("click", () => world?.resetCamera());
-  cardCloseBtn?.addEventListener("click", () => {
-    if (card) card.hidden = true;
-  });
-
-  warpBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const id = btn.dataset.driveWarp;
-      if (id) warpTo(id);
-    });
-  });
-
-  labelLayer.addEventListener("click", (e) => {
-    const hit = e.target instanceof Element ? e.target.closest<HTMLElement>("[data-station-id]") : null;
-    const id = hit?.dataset.stationId;
-    if (id) warpTo(id);
-  });
 
   const onReducedChange = () => world?.setReducedMotion(reducedQuery.matches);
   const onVisibility = () => syncState();
@@ -215,10 +99,9 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     try {
       const { createDriveWorld } = await import("./world.ts");
       if (tornDown || !canvas.isConnected) return;
-      world = createDriveWorld(canvas, labelLayer, readDrivePalette(), reducedQuery.matches, {
-        onStationChange: highlightStation,
-        onStationDiscovered: () => audio.playStationChord(),
+      world = createDriveWorld(canvas, readDrivePalette(), reducedQuery.matches, {
         onRingCleared: (combo) => audio.playRingChime(combo),
+        onBuoyPopped: () => audio.playStationChord(),
         onSnapshot: applySnapshot,
       });
       controls = attachDriveControls({
@@ -233,7 +116,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
       applySnapshot(world.getSnapshot());
       syncState();
     } catch (error) {
-      console.warn("Konkan Coastal Flight WebGL unavailable; island explorer remains active.", error);
+      console.warn("Konkan Coastal Flight WebGL unavailable.", error);
       rootEl.dataset.driveReady = "static";
     }
   };
