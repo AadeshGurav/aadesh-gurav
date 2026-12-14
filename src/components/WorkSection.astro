@@ -19,8 +19,8 @@ interface Props {
 const { projects, nebula, filterTechs, stageFor, opening, focusgroupToolbar } = Astro.props;
 ---
 
-<div class="container system">
-  <section class="work" id="work" aria-labelledby="work-title">
+<div class="container system" id="work">
+  <section class="work" aria-labelledby="work-title">
     <h2 id="work-title" data-pull>Systems that move messages, money and records</h2>
     <div class="work__controls" data-js-only data-pull style="--pull-i: 1">
       <div
@@ -94,6 +94,24 @@ const { projects, nebula, filterTechs, stageFor, opening, focusgroupToolbar } = 
   <figure class="stage" data-stage data-active={opening.formation} aria-label="Diagrams of the systems on this page">
     <canvas class="stage__canvas" data-stage-canvas aria-hidden="true"></canvas>
     <div class="stage__labels" data-stage-labels aria-hidden="true"></div>
+    <div class="stage__switcher" data-stage-switcher data-js-only role="group" aria-label="Switch system diagram">
+      <button type="button" class="stage__switch-btn" data-stage-prev aria-label="Previous system formation">
+        <span aria-hidden="true">←</span>
+      </button>
+      <p class="stage__switch-meta">
+        <span class="stage__switch-name" data-stage-name>{projects[0]?.name ?? "Senderrr"}</span>
+        <span class="stage__switch-count num" data-stage-count>1 / {projects.length}</span>
+      </p>
+      <button type="button" class="stage__switch-btn" data-stage-next aria-label="Next system formation">
+        <span aria-hidden="true">→</span>
+      </button>
+    </div>
     <figcaption class="stage__caption" data-stage-caption>{opening.caption}</figcaption>
   </figure>
 </div>
+
+<script>
+  import { initMobileStageSwitcher } from "@/scripts/stage/mobile-switcher";
+
+  initMobileStageSwitcher();
+</script>
