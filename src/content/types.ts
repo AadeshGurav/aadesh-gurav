@@ -6,6 +6,8 @@ export interface SocialLink {
 
 export interface Profile {
   name: string;
+  nameAliases?: string[];
+  alternateNote?: string;
   role: string;
   location: string;
   tagline: string;
