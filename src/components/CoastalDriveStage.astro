@@ -46,11 +46,7 @@ const { isFullscreen } = Astro.props;
         <span class="num" data-drive-visited>0/{TRACK_STATIONS.length}</span>
       </div>
 
-      <div class="drive-pill-group" role="group" aria-label="3D camera axis inspection">
-        <button type="button" class="drive-hud-btn" data-drive-axis="free" aria-pressed="true">Free</button>
-        <button type="button" class="drive-hud-btn" data-drive-axis="x" aria-pressed="false">X</button>
-        <button type="button" class="drive-hud-btn" data-drive-axis="y" aria-pressed="false">Y</button>
-        <button type="button" class="drive-hud-btn" data-drive-axis="z" aria-pressed="false">Z</button>
+      <div class="drive-pill-group" role="group" aria-label="3D camera inspection">
         <span class="drive-angles" data-drive-angles>X -32° · Y 32° · Z 0°</span>
         <button type="button" class="drive-hud-btn" data-drive-reset-cam>Reset view</button>
         <button type="button" class="drive-hud-btn" data-drive-reset-car>Reset car (R)</button>

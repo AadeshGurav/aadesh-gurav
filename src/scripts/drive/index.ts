@@ -3,7 +3,6 @@
  * managing lazy Three.js loading, HUD telemetry, station cards, and cleanup.
  */
 
-import type { AxisMode } from "./camera-rig.ts";
 import { attachDriveControls, type DriveControls } from "./controls.ts";
 import { FALLBACK_DRIVE_PALETTE, type DrivePalette, type RGB } from "./palette.ts";
 import { TRACK_STATIONS } from "./track.ts";
@@ -94,7 +93,6 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const resetCamBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-cam]");
   const cardCloseBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-card-close]");
   const warpBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-drive-warp]"));
-  const axisBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-drive-axis]"));
 
   if (!canvas || !labelLayer) return () => {};
 
@@ -155,14 +153,6 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     btn.addEventListener("click", () => {
       const id = btn.dataset.driveWarp;
       if (id) warpTo(id);
-    });
-  });
-
-  axisBtns.forEach((btn) => {
-    btn.addEventListener("click", () => {
-      const mode = (btn.dataset.driveAxis as AxisMode) ?? "free";
-      axisBtns.forEach((b) => b.setAttribute("aria-pressed", String(b === btn)));
-      controls?.setAxisMode(mode);
     });
   });
 
