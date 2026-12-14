@@ -1,17 +1,17 @@
-# Graph Report - subagent-Graphify-Updater-self-1287e0dc  (2026-12-14)
+# Graph Report - subagent-Graphify-Updater-self-7dc4ee30  (2026-12-14)
 
 ## Corpus Check
-- 49 files · ~40,511 words
+- 49 files · ~40,587 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .css 7, (none) 3, .woff2 3)
 
 ## Summary
-- 370 nodes · 719 edges · 20 communities (14 shown, 6 thin omitted)
+- 371 nodes · 720 edges · 20 communities (14 shown, 6 thin omitted)
 - Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `1292ed2d`
+- Built from commit: `6f73adca`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -86,7 +86,7 @@ Nodes (25): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription
 
 ### Community 4 - "index.astro"
 Cohesion: 0.10
-Nodes (20): Props, StageConfig, curlQuotes(), slugOf(), splitLead(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen], copy, filterTechs (+12 more)
+Nodes (21): Props, StageConfig, curlQuotes(), slugOf(), splitLead(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen], copy, filterTechs (+13 more)
 
 ### Community 5 - "formations.ts"
 Cohesion: 0.21
@@ -125,8 +125,8 @@ Cohesion: 0.26
 Nodes (7): initPullUpReveals(), cleanup(), reveal(), scheduleSweep(), sweep(), shouldRevealRect(), FakeEl
 
 ## Knowledge Gaps
-- **136 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+131 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 159 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **137 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+132 more)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 160 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
@@ -135,11 +135,11 @@ _Questions this graph is uniquely positioned to answer:_
 - **Why does `three` connect `scene.ts` to `package.json`, `hero-math.ts`?**
   _High betweenness centrality (0.219) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
-  _136 weakly-connected nodes found - possible documentation gaps or missing edges._
+  _137 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.09643605870020965 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Admin.tsx` to `package.json`, `use-toast.ts`?**
-  _High betweenness centrality (0.130) - this node is a cross-community bridge._
+  _High betweenness centrality (0.129) - this node is a cross-community bridge._
 - **Should `scene.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10967741935483871 - nodes in this community are weakly interconnected._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**

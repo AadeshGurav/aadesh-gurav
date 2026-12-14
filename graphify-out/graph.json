@@ -426,7 +426,7 @@
       "file_type": "code",
       "norm_label": "contactinfo",
       "source_file": "src/content/types.ts",
-      "source_location": "L59"
+      "source_location": "L60"
     },
     {
       "id": "src_content_types_profile",
@@ -452,7 +452,7 @@
       "file_type": "code",
       "norm_label": "project",
       "source_file": "src/content/types.ts",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "id": "src_content_types_projectmedia",
@@ -465,7 +465,7 @@
       "file_type": "code",
       "norm_label": "projectmedia",
       "source_file": "src/content/types.ts",
-      "source_location": "L35"
+      "source_location": "L36"
     },
     {
       "id": "src_content_types_sitecontent",
@@ -478,7 +478,7 @@
       "file_type": "code",
       "norm_label": "sitecontent",
       "source_file": "src/content/types.ts",
-      "source_location": "L65"
+      "source_location": "L67"
     },
     {
       "id": "src_content_types_skillgroup",
@@ -491,7 +491,7 @@
       "file_type": "code",
       "norm_label": "skillgroup",
       "source_file": "src/content/types.ts",
-      "source_location": "L30"
+      "source_location": "L31"
     },
     {
       "id": "src_content_types_sociallink",
@@ -517,7 +517,7 @@
       "file_type": "code",
       "norm_label": "timelineentry",
       "source_file": "src/content/types.ts",
-      "source_location": "L20"
+      "source_location": "L21"
     },
     {
       "id": "src_layouts_base_props",
@@ -602,7 +602,7 @@
       "file_type": "code",
       "norm_label": "generateskillsfile()",
       "source_file": "src/admin/generators.ts",
-      "source_location": "L76"
+      "source_location": "L77"
     },
     {
       "id": "src_admin_profileeditor_profileeditor",
@@ -3016,7 +3016,7 @@
       "file_type": "code",
       "norm_label": "[biointro, bioproblems, biophones, biocraft, bioyears, bioopen]",
       "source_file": "src/pages/index.astro",
-      "source_location": "L50"
+      "source_location": "L51"
     },
     {
       "id": "src_pages_index_copy",
@@ -3027,7 +3027,7 @@
       "file_type": "code",
       "norm_label": "copy",
       "source_file": "src/pages/index.astro",
-      "source_location": "L250"
+      "source_location": "L256"
     },
     {
       "id": "src_pages_index_filtertechs",
@@ -3071,7 +3071,18 @@
       "file_type": "code",
       "norm_label": "herosummary",
       "source_file": "src/pages/index.astro",
-      "source_location": "L49"
+      "source_location": "L50"
+    },
+    {
+      "id": "src_pages_index_instagram",
+      "label": "instagram",
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "instagram",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L48"
     },
     {
       "id": "src_pages_index_linkedin",
@@ -3093,7 +3104,7 @@
       "file_type": "code",
       "norm_label": "listformat",
       "source_file": "src/pages/index.astro",
-      "source_location": "L54"
+      "source_location": "L56"
     },
     {
       "id": "src_pages_index_nebula",
@@ -3137,7 +3148,7 @@
       "file_type": "code",
       "norm_label": "spotlight",
       "source_file": "src/pages/index.astro",
-      "source_location": "L226"
+      "source_location": "L232"
     },
     {
       "id": "src_pages_index_stagefor",
@@ -3159,7 +3170,7 @@
       "file_type": "code",
       "norm_label": "year",
       "source_file": "src/pages/index.astro",
-      "source_location": "L51"
+      "source_location": "L52"
     },
     {
       "id": "src_scripts_stage_formations",
@@ -4511,7 +4522,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/admin/generators.ts",
-      "source_location": "L80",
+      "source_location": "L81",
       "weight": 1.0
     },
     {
@@ -7742,7 +7753,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L215",
+      "source_location": "L221",
       "weight": 1.0
     },
     {
@@ -7754,7 +7765,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L216",
+      "source_location": "L222",
       "weight": 1.0
     },
     {
@@ -9336,7 +9347,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L215",
+      "source_location": "L221",
       "weight": 1.0
     },
     {
@@ -9348,7 +9359,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L216",
+      "source_location": "L222",
       "weight": 1.0
     },
     {
@@ -9360,7 +9371,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L217",
+      "source_location": "L223",
       "weight": 1.0
     },
     {
@@ -10446,7 +10457,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/admin/generators.ts",
-      "source_location": "L76",
+      "source_location": "L77",
       "weight": 1.0
     },
     {
@@ -10886,7 +10897,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L20",
+      "source_location": "L21",
       "weight": 1.0
     },
     {
@@ -10897,7 +10908,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L30",
+      "source_location": "L31",
       "weight": 1.0
     },
     {
@@ -10908,7 +10919,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L35",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -10919,7 +10930,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L41",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -10930,7 +10941,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L59",
+      "source_location": "L60",
       "weight": 1.0
     },
     {
@@ -10941,7 +10952,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/content/types.ts",
-      "source_location": "L65",
+      "source_location": "L67",
       "weight": 1.0
     },
     {
@@ -11227,7 +11238,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L226",
+      "source_location": "L232",
       "weight": 1.0
     },
     {
@@ -11238,7 +11249,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L250",
+      "source_location": "L256",
       "weight": 1.0
     },
     {
@@ -11309,18 +11320,18 @@
     },
     {
       "source": "src_pages_index",
-      "target": "src_pages_index_herosummary",
+      "target": "src_pages_index_instagram",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L49",
+      "source_location": "L48",
       "weight": 1.0
     },
     {
       "source": "src_pages_index",
-      "target": "src_pages_index_biointro_bioproblems_biophones_biocraft_bioyears_bioopen",
+      "target": "src_pages_index_herosummary",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11331,7 +11342,7 @@
     },
     {
       "source": "src_pages_index",
-      "target": "src_pages_index_year",
+      "target": "src_pages_index_biointro_bioproblems_biophones_biocraft_bioyears_bioopen",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11342,13 +11353,24 @@
     },
     {
       "source": "src_pages_index",
+      "target": "src_pages_index_year",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/index.astro",
+      "source_location": "L52",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
       "target": "src_pages_index_listformat",
       "relation": "contains",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L54",
+      "source_location": "L56",
       "weight": 1.0
     },
     {
@@ -12449,7 +12471,7 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/pages/index.astro",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -12769,5 +12791,5 @@
       "source_file": "public/llms.txt"
     }
   ],
-  "built_at_commit": "1292ed2d79e19511c6b7a1dbea5ec920bcac89dd"
+  "built_at_commit": "6f73adcaf1ba6256e3a2648697b4577f89266d57"
 }
