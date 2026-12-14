@@ -43,7 +43,7 @@
   --section-gap: 144px;
   --section-gap-l: 176px;
   --nav-height: 64px;
-  --stage-top: calc(var(--nav-height) + var(--space-lg));
+  --stage-top: var(--space-lg);
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 100;

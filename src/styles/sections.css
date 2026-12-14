@@ -1,61 +1,38 @@
-/* ── #timeline: kinetic engineering milestones ─────────── */
+/* ── #timeline: 12-column editorial split & hairline rows ── */
 
 .timeline, .practice, .stack, .about, .contact, .colophon { position: relative; z-index: var(--z-raised); }
 
 .timeline { padding-block: var(--section-gap); border-top: var(--rule-hair) solid var(--color-rule); }
-.timeline__head { display: grid; gap: var(--space-md); margin-bottom: var(--space-2xl); }
-.timeline__lede { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 52ch; }
+.timeline__split { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--space-2xl) var(--gap-columns); align-items: start; }
+.timeline__head { display: grid; gap: var(--space-md); align-content: start; }
+.timeline__lede { color: var(--color-ink-2); font-size: var(--text-lead); max-width: 44ch; line-height: 1.5; }
 
-.timeline__track {
-  display: flex;
-  gap: var(--space-md);
-  margin: 0;
-  padding: var(--space-xs) var(--space-3xs) var(--space-sm);
-  list-style: none;
-  overflow-x: auto;
-  scroll-snap-type: x mandatory;
-  overscroll-behavior-x: contain;
-}
+.timeline__list { margin: 0; padding: 0; list-style: none; display: grid; gap: 0; }
 
-@media (prefers-reduced-motion: no-preference) {
-  .timeline__track { scroll-behavior: smooth; }
-}
-
-.timeline__item {
-  flex: 0 0 clamp(17.5rem, 80vw, 23rem);
-  scroll-snap-align: start;
+.timeline__row {
   display: grid;
-  align-content: start;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
-  border-radius: var(--radius-glass);
-  border: var(--rule-hair) solid var(--glass-border);
-  background: var(--glass-bg-subtle);
-  box-shadow: inset 0 1px 0 var(--glass-specular);
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-sm) var(--gap-columns);
+  padding-block: var(--space-xl);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  align-items: baseline;
 }
 
-.timeline__item:is(:hover, :focus-within) {
-  background: var(--glass-bg);
-  border-color: var(--glass-border-hover);
-  box-shadow: inset 0 1px 0 var(--glass-specular-strong), var(--glass-shadow);
-}
+.timeline__row:last-child { border-bottom: var(--rule-hair) solid var(--color-rule); }
+.timeline__row:is(:hover, :focus-within) { border-top-color: var(--color-accent); }
 
-.timeline__meta { display: flex; align-items: center; gap: var(--space-sm); margin-bottom: var(--space-2xs); }
+.timeline__rail { display: flex; align-items: center; gap: var(--space-sm); min-width: 0; }
 
 .timeline__period {
-  display: inline-flex;
-  align-items: center;
-  padding: var(--space-3xs) var(--space-sm);
-  border-radius: var(--radius-pill);
-  border: var(--rule-hair) solid var(--color-rule);
-  background: var(--glass-bg);
-  font-size: var(--text-sm);
+  font-size: var(--text-md);
   font-weight: 600;
   color: var(--color-ink);
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
 }
 
-.timeline__item[data-current="true"] .timeline__period { border-color: var(--color-accent); background: var(--color-accent-tint); color: var(--color-ink); }
-.timeline__item:is(:hover, :focus-within) .timeline__period { border-color: var(--color-accent); background: var(--color-accent-tint-strong); color: var(--color-ink); }
+.timeline__row[data-current="true"] .timeline__period,
+.timeline__row:is(:hover, :focus-within) .timeline__period { color: var(--color-accent); }
 
 .timeline__rule { position: relative; flex: 1 1 auto; height: 1px; background: var(--color-rule); overflow: clip; }
 
@@ -71,38 +48,47 @@
   transform: scaleX(0.18);
 }
 
-.timeline__item[data-current="true"] .timeline__rule::after { transform: scaleX(0.45); }
-.timeline__item:is(:hover, :focus-within) .timeline__rule::after { transform: scaleX(1); }
+.timeline__row[data-current="true"] .timeline__rule::after { transform: scaleX(0.45); }
+.timeline__row:is(:hover, :focus-within) .timeline__rule::after { transform: scaleX(1); }
 
 @media (prefers-reduced-motion: no-preference) {
-  .timeline__item {
-    transition:
-      transform var(--dur-short) var(--ease-out),
-      background-color var(--dur-short) var(--ease-out),
-      border-color var(--dur-short) var(--ease-out),
-      box-shadow var(--dur-short) var(--ease-out);
-  }
-  .timeline__item:is(:hover, :focus-within) { transform: translateY(-2px); }
-  .timeline__period { transition: transform var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out), border-color var(--dur-short) var(--ease-out); }
-  .timeline__item:is(:hover, :focus-within) .timeline__period { transform: scale(1.04); }
+  .timeline__row { transition: border-color var(--dur-short) var(--ease-out); }
+  .timeline__period { transition: color var(--dur-short) var(--ease-out); }
   .timeline__rule::after { transition: transform var(--dur-long) var(--ease-out); }
 }
 
-.timeline__title { font-size: var(--text-xl); line-height: 1.18; }
-.timeline__summary { font-size: var(--text-sm); color: var(--color-ink-2); line-height: 1.55; }
-.timeline__details { font-size: var(--text-sm); color: var(--color-ink-2); }
-.timeline__details summary { cursor: pointer; font-weight: 600; color: var(--color-ink); width: fit-content; min-block-size: 36px; display: inline-flex; align-items: center; }
-.timeline__details summary:hover { color: var(--color-accent); }
-.timeline__highlights { margin: var(--space-xs) 0 0; padding-inline-start: var(--space-md); display: grid; gap: var(--space-xs); }
-.timeline__links { display: flex; flex-wrap: wrap; gap: var(--space-2xs) var(--space-sm); margin-top: var(--space-xs); font-size: var(--text-xs); }
+.timeline__body { display: grid; gap: var(--space-xs); min-width: 0; }
+.timeline__title { font-size: var(--text-title); line-height: 1.2; }
+.timeline__summary { font-size: var(--text-md); color: var(--color-ink-2); line-height: 1.55; max-width: 56ch; }
+.timeline__stack { font-size: var(--text-xs); color: var(--color-muted); max-width: 56ch; }
+.timeline__row:is(:hover, :focus-within) .timeline__stack { color: var(--color-ink-2); }
 
-.timeline__tags { display: flex; flex-wrap: wrap; gap: var(--space-2xs); margin: auto 0 0; padding: var(--space-xs) 0 0; list-style: none; }
-.timeline__tags li { padding: var(--space-3xs) var(--space-xs); border-radius: var(--radius-pill); border: var(--rule-hair) solid var(--color-rule); font-size: var(--text-xs); color: var(--color-muted); }
-.timeline__item:is(:hover, :focus-within) .timeline__tags li { color: var(--color-ink-2); border-color: var(--glass-border-hover); }
+.timeline__links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2xs) var(--space-md);
+  margin-top: var(--space-2xs);
+  font-size: var(--text-sm);
+}
 
-@media (min-width: 68rem) {
-  .timeline__track { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-lg); overflow-x: visible; scroll-snap-type: none; padding: 0; }
-  .timeline__item { flex: initial; }
+.timeline__links-label { color: var(--color-muted); }
+.timeline__links a { display: inline-flex; align-items: center; min-block-size: 32px; }
+
+@media (pointer: coarse) {
+  .timeline__links a { min-block-size: 44px; }
+}
+
+@media (min-width: 40rem) {
+  .timeline__row { grid-template-columns: minmax(5.5rem, auto) minmax(0, 1fr); }
+  .timeline__rail { display: grid; gap: var(--space-xs); align-content: start; }
+  .timeline__rule { width: 100%; }
+}
+
+@media (min-width: 60rem) {
+  .timeline__split { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+  .timeline__head { grid-column: 1 / span 4; }
+  .timeline__list { grid-column: 5 / span 8; }
 }
 
 /* ── How I build ────────────────────────────────────────── */
@@ -219,25 +205,3 @@
 
 .colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xl); font-size: var(--text-sm); color: var(--color-muted); }
 .colophon .wordmark { font-size: var(--text-md); color: var(--color-ink); }
-
-/* ── Progressive-enhancement scroll reveals ─────────────── */
-
-@media (prefers-reduced-motion: no-preference) {
-  @supports ((animation-timeline: view()) and (animation-range: entry)) {
-    @keyframes scroll-settle {
-      from { opacity: 0.18; transform: translateY(14px); }
-      to { opacity: 1; transform: none; }
-    }
-
-    .project,
-    .timeline__item,
-    .practice dl > div,
-    .stack__run > div,
-    .about__grid,
-    .contact__grid {
-      animation: scroll-settle auto linear both;
-      animation-timeline: view();
-      animation-range: entry 0% cover 22%;
-    }
-  }
-}

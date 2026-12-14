@@ -140,10 +140,6 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .masthead nav a:hover { color: var(--color-ink); }
 .masthead__end { display: flex; align-items: center; gap: var(--space-lg); font-size: var(--text-sm); white-space: nowrap; }
 
-@media (min-width: 60rem) {
-  .masthead-wrap { position: sticky; top: var(--space-sm); }
-}
-
 @media (max-width: 60rem) {
   .masthead { flex-wrap: wrap; border-radius: var(--radius-glass); padding: var(--space-sm) var(--space-md); row-gap: var(--space-2xs); }
   .masthead nav { order: 3; flex-basis: 100%; }

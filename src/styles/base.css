@@ -4,7 +4,7 @@ html, body { overflow-x: clip; }
 
 html {
   scrollbar-color: var(--color-muted) var(--color-paper);
-  scroll-padding-top: calc(var(--nav-height) + var(--space-xl));
+  scroll-padding-top: var(--space-xl);
 }
 
 @media (prefers-reduced-motion: no-preference) {
