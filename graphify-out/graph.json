@@ -52,95 +52,134 @@
       "source_location": "L5"
     },
     {
-      "id": "src_components_ui_toast_toastactionelement",
-      "label": "ToastActionElement",
+      "id": "src_content_types_contactinfo",
+      "label": "ContactInfo",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toastactionelement",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L115"
+      "norm_label": "contactinfo",
+      "source_file": "src/content/types.ts",
+      "source_location": "L62"
     },
     {
-      "id": "src_components_ui_toast_toastprops",
-      "label": "ToastProps",
+      "id": "src_content_types_profile",
+      "label": "Profile",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toastprops",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L113"
+      "norm_label": "profile",
+      "source_file": "src/content/types.ts",
+      "source_location": "L7"
     },
     {
-      "id": "src_hooks_use_toast_action",
-      "label": "Action",
+      "id": "src_content_types_project",
+      "label": "Project",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "action",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L34"
+      "norm_label": "project",
+      "source_file": "src/content/types.ts",
+      "source_location": "L44"
     },
     {
-      "id": "src_hooks_use_toast_actiontype",
-      "label": "ActionType",
+      "id": "src_content_types_projectmedia",
+      "label": "ProjectMedia",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "actiontype",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L32"
+      "norm_label": "projectmedia",
+      "source_file": "src/content/types.ts",
+      "source_location": "L38"
     },
     {
-      "id": "src_hooks_use_toast_state",
-      "label": "State",
+      "id": "src_content_types_sitecontent",
+      "label": "SiteContent",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "state",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L52"
+      "norm_label": "sitecontent",
+      "source_file": "src/content/types.ts",
+      "source_location": "L69"
     },
     {
-      "id": "src_hooks_use_toast_toast",
-      "label": "Toast",
+      "id": "src_content_types_skillgroup",
+      "label": "SkillGroup",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toast",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L140"
+      "norm_label": "skillgroup",
+      "source_file": "src/content/types.ts",
+      "source_location": "L33"
     },
     {
-      "id": "src_hooks_use_toast_toastertoast",
-      "label": "ToasterToast",
+      "id": "src_content_types_sociallink",
+      "label": "SocialLink",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toastertoast",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L11"
+      "norm_label": "sociallink",
+      "source_file": "src/content/types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_content_types_timelineentry",
+      "label": "TimelineEntry",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "timelineentry",
+      "source_file": "src/content/types.ts",
+      "source_location": "L23"
+    },
+    {
+      "id": "src_layouts_base_props",
+      "label": "Props",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "props",
+      "source_file": "src/layouts/Base.astro",
+      "source_location": "L5"
+    },
+    {
+      "id": "src_scripts_landing_axis_drag_axisdraghandle",
+      "label": "AxisDragHandle",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scene.ts",
+      "file_type": "code",
+      "norm_label": "axisdraghandle",
+      "source_file": "src/scripts/landing/axis-drag.ts",
+      "source_location": "L46"
     },
     {
       "id": "src_scripts_stage_formations_formationid",
@@ -193,19 +232,6 @@
       "norm_label": "stagepalette",
       "source_file": "src/scripts/stage/scene.ts",
       "source_location": "L18"
-    },
-    {
-      "id": "src_scripts_landing_axis_drag_axisdraghandle",
-      "label": "AxisDragHandle",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "hero-scene.ts",
-      "file_type": "code",
-      "norm_label": "axisdraghandle",
-      "source_file": "src/scripts/landing/axis-drag.ts",
-      "source_location": "L46"
     },
     {
       "id": "src_scripts_landing_hero_math_manifoldgeometrydata",
@@ -325,17 +351,95 @@
       "source_location": "L20"
     },
     {
-      "id": "src_scripts_motion_pull_up_test_fakeel",
-      "label": "FakeEl",
+      "id": "src_components_ui_toast_toastactionelement",
+      "label": "ToastActionElement",
       "_callable": true,
       "_callable_class": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "fakeel",
-      "source_file": "src/scripts/motion/pull-up.test.ts",
-      "source_location": "L5"
+      "norm_label": "toastactionelement",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L115"
+    },
+    {
+      "id": "src_components_ui_toast_toastprops",
+      "label": "ToastProps",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastprops",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L113"
+    },
+    {
+      "id": "src_hooks_use_toast_action",
+      "label": "Action",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "action",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L34"
+    },
+    {
+      "id": "src_hooks_use_toast_actiontype",
+      "label": "ActionType",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "actiontype",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L32"
+    },
+    {
+      "id": "src_hooks_use_toast_state",
+      "label": "State",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "state",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L52"
+    },
+    {
+      "id": "src_hooks_use_toast_toast",
+      "label": "Toast",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toast",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L140"
+    },
+    {
+      "id": "src_hooks_use_toast_toastertoast",
+      "label": "ToasterToast",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastertoast",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L11"
     },
     {
       "id": "src_scripts_drive_camera_rig_axisangles",
@@ -344,7 +448,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "axisangles",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -357,7 +461,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "axismode",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -370,7 +474,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "camerarig",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -383,7 +487,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "controlsoptions",
       "source_file": "src/scripts/drive/controls.ts",
@@ -396,11 +500,37 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "drivecontrols",
       "source_file": "src/scripts/drive/controls.ts",
       "source_location": "L18"
+    },
+    {
+      "id": "src_scripts_drive_monuments_stationvisual",
+      "label": "StationVisual",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "stationvisual",
+      "source_file": "src/scripts/drive/monuments.ts",
+      "source_location": "L21"
+    },
+    {
+      "id": "src_scripts_drive_palette_drivepalette",
+      "label": "DrivePalette",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "drivepalette",
+      "source_file": "src/scripts/drive/palette.ts",
+      "source_location": "L9"
     },
     {
       "id": "src_scripts_drive_palette_rgb",
@@ -409,11 +539,63 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "rgb",
       "source_file": "src/scripts/drive/palette.ts",
       "source_location": "L7"
+    },
+    {
+      "id": "src_scripts_drive_palette_threedrivecolors",
+      "label": "ThreeDriveColors",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "threedrivecolors",
+      "source_file": "src/scripts/drive/palette.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_scripts_drive_track_trackstation",
+      "label": "TrackStation",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "trackstation",
+      "source_file": "src/scripts/drive/track.ts",
+      "source_location": "L16"
+    },
+    {
+      "id": "src_scripts_drive_vehicle_mesh_vehiclerig",
+      "label": "VehicleRig",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "vehiclerig",
+      "source_file": "src/scripts/drive/vehicle-mesh.ts",
+      "source_location": "L24"
+    },
+    {
+      "id": "src_scripts_drive_world_drivecallbacks",
+      "label": "DriveCallbacks",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "drivecallbacks",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L48"
     },
     {
       "id": "src_scripts_drive_world_drivesnapshot",
@@ -422,7 +604,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "drivesnapshot",
       "source_file": "src/scripts/drive/world.ts",
@@ -435,7 +617,7 @@
       "_callable_class": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "driveworld",
       "source_file": "src/scripts/drive/world.ts",
@@ -453,45 +635,6 @@
       "norm_label": "props",
       "source_file": "src/components/CoastalDriveStage.astro",
       "source_location": "L4"
-    },
-    {
-      "id": "src_scripts_drive_monuments_stationvisual",
-      "label": "StationVisual",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "stationvisual",
-      "source_file": "src/scripts/drive/monuments.ts",
-      "source_location": "L21"
-    },
-    {
-      "id": "src_scripts_drive_palette_drivepalette",
-      "label": "DrivePalette",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "drivepalette",
-      "source_file": "src/scripts/drive/palette.ts",
-      "source_location": "L9"
-    },
-    {
-      "id": "src_scripts_drive_palette_threedrivecolors",
-      "label": "ThreeDriveColors",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "threedrivecolors",
-      "source_file": "src/scripts/drive/palette.ts",
-      "source_location": "L18"
     },
     {
       "id": "src_scripts_drive_scenery_sceneryrig",
@@ -559,19 +702,6 @@
       "source_location": "L34"
     },
     {
-      "id": "src_scripts_drive_track_trackstation",
-      "label": "TrackStation",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "trackstation",
-      "source_file": "src/scripts/drive/track.ts",
-      "source_location": "L16"
-    },
-    {
       "id": "src_scripts_drive_types_driveinput",
       "label": "DriveInput",
       "_callable": true,
@@ -635,32 +765,6 @@
       "norm_label": "worldstate",
       "source_file": "src/scripts/drive/types.ts",
       "source_location": "L50"
-    },
-    {
-      "id": "src_scripts_drive_vehicle_mesh_vehiclerig",
-      "label": "VehicleRig",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "vehiclerig",
-      "source_file": "src/scripts/drive/vehicle-mesh.ts",
-      "source_location": "L24"
-    },
-    {
-      "id": "src_scripts_drive_world_drivecallbacks",
-      "label": "DriveCallbacks",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "drivecallbacks",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L48"
     },
     {
       "id": "src_scripts_landing_axis_drag_attachaxisdragoptions",
@@ -793,19 +897,6 @@
       "source_location": "L14"
     },
     {
-      "id": "src_scripts_landing_axis_ui_axiscontrolsoptions",
-      "label": "AxisControlsOptions",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "file_type": "code",
-      "norm_label": "axiscontrolsoptions",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L16"
-    },
-    {
       "id": "src_scripts_stage_formations_builder",
       "label": "Builder",
       "_callable": true,
@@ -897,123 +988,6 @@
       "source_location": "L5"
     },
     {
-      "id": "src_content_types_contactinfo",
-      "label": "ContactInfo",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "contactinfo",
-      "source_file": "src/content/types.ts",
-      "source_location": "L62"
-    },
-    {
-      "id": "src_content_types_profile",
-      "label": "Profile",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "profile",
-      "source_file": "src/content/types.ts",
-      "source_location": "L7"
-    },
-    {
-      "id": "src_content_types_project",
-      "label": "Project",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "project",
-      "source_file": "src/content/types.ts",
-      "source_location": "L44"
-    },
-    {
-      "id": "src_content_types_projectmedia",
-      "label": "ProjectMedia",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "projectmedia",
-      "source_file": "src/content/types.ts",
-      "source_location": "L38"
-    },
-    {
-      "id": "src_content_types_sitecontent",
-      "label": "SiteContent",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "sitecontent",
-      "source_file": "src/content/types.ts",
-      "source_location": "L69"
-    },
-    {
-      "id": "src_content_types_skillgroup",
-      "label": "SkillGroup",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "skillgroup",
-      "source_file": "src/content/types.ts",
-      "source_location": "L33"
-    },
-    {
-      "id": "src_content_types_sociallink",
-      "label": "SocialLink",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "sociallink",
-      "source_file": "src/content/types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_types_timelineentry",
-      "label": "TimelineEntry",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "timelineentry",
-      "source_file": "src/content/types.ts",
-      "source_location": "L23"
-    },
-    {
-      "id": "src_layouts_base_props",
-      "label": "Props",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "props",
-      "source_file": "src/layouts/Base.astro",
-      "source_location": "L5"
-    },
-    {
       "id": "src_pages_index_projecttarget",
       "label": "ProjectTarget",
       "_callable": true,
@@ -1025,6 +999,19 @@
       "norm_label": "projecttarget",
       "source_file": "src/pages/index.astro",
       "source_location": "L9"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test_fakeel",
+      "label": "FakeEl",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "fakeel",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L5"
     },
     {
       "id": "src_admin_admin_admin",
@@ -1231,88 +1218,64 @@
       "source_location": "L13"
     },
     {
-      "id": "src_components_ui_toaster_toaster",
-      "label": "Toaster()",
+      "id": "src_lib_structured_data_buildfaqentries",
+      "label": "buildFaqEntries()",
       "_callable": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toaster()",
-      "source_file": "src/components/ui/toaster.tsx",
-      "source_location": "L11"
+      "norm_label": "buildfaqentries()",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L32"
     },
     {
-      "id": "src_hooks_use_toast_addtoremovequeue",
-      "label": "addToRemoveQueue()",
+      "id": "src_lib_structured_data_buildstructureddata",
+      "label": "buildStructuredData()",
       "_callable": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "addtoremovequeue()",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L58"
-    },
-    {
-      "id": "src_hooks_use_toast_dispatch",
-      "label": "dispatch()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "dispatch()",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L133"
-    },
-    {
-      "id": "src_hooks_use_toast_genid",
-      "label": "genId()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "genid()",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L27"
-    },
-    {
-      "id": "src_hooks_use_toast_reducer",
-      "label": "reducer()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "reducer()",
-      "source_file": "src/hooks/use-toast.ts",
+      "norm_label": "buildstructureddata()",
+      "source_file": "src/lib/structured-data.ts",
       "source_location": "L74"
     },
     {
-      "id": "src_hooks_use_toast_usetoast",
-      "label": "useToast()",
+      "id": "src_lib_structured_data_formatsolutionlink",
+      "label": "formatSolutionLink()",
       "_callable": true,
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "usetoast()",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L171"
+      "norm_label": "formatsolutionlink()",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L27"
     },
     {
-      "id": "src_lib_utils_cn",
-      "label": "cn()",
+      "id": "src_scripts_landing_axis_drag_axisdraghandle_dispose",
+      "label": ".dispose()",
       "_callable": true,
       "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
+      "community": 1,
+      "community_name": "scene.ts",
       "file_type": "code",
-      "norm_label": "cn()",
-      "source_file": "src/lib/utils.ts",
-      "source_location": "L4"
+      "norm_label": ".dispose()",
+      "source_file": "src/scripts/landing/axis-drag.ts",
+      "source_location": "L47"
+    },
+    {
+      "id": "src_scripts_landing_axis_math_lockoriginposition",
+      "label": "lockOriginPosition()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 1,
+      "community_name": "scene.ts",
+      "file_type": "code",
+      "norm_label": "lockoriginposition()",
+      "source_file": "src/scripts/landing/axis-math.ts",
+      "source_location": "L106"
     },
     {
       "id": "src_scripts_stage_index_init",
@@ -1348,7 +1311,7 @@
       "file_type": "code",
       "norm_label": "initfocusgroupfallbacks()",
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L91"
+      "source_location": "L90"
     },
     {
       "id": "src_scripts_stage_index_initworkfilterandstacklinks",
@@ -1360,7 +1323,7 @@
       "file_type": "code",
       "norm_label": "initworkfilterandstacklinks()",
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L112"
+      "source_location": "L111"
     },
     {
       "id": "src_scripts_stage_index_readpalette",
@@ -1372,7 +1335,7 @@
       "file_type": "code",
       "norm_label": "readpalette()",
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L182"
+      "source_location": "L181"
     },
     {
       "id": "src_scripts_stage_scene_createstage",
@@ -1553,18 +1516,6 @@
       "norm_label": ".show()",
       "source_file": "src/scripts/stage/scene.ts",
       "source_location": "L22"
-    },
-    {
-      "id": "src_scripts_landing_axis_drag_axisdraghandle_dispose",
-      "label": ".dispose()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 10,
-      "community_name": "hero-scene.ts",
-      "file_type": "code",
-      "norm_label": ".dispose()",
-      "source_file": "src/scripts/landing/axis-drag.ts",
-      "source_location": "L47"
     },
     {
       "id": "src_scripts_landing_hero_math_accumulateweldednormals",
@@ -1867,100 +1818,88 @@
       "source_location": "L18"
     },
     {
-      "id": "src_scripts_motion_pull_up_initpullupreveals",
-      "label": "initPullUpReveals()",
+      "id": "src_components_ui_toaster_toaster",
+      "label": "Toaster()",
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "initpullupreveals()",
-      "source_file": "src/scripts/motion/pull-up.ts",
-      "source_location": "L22"
-    },
-    {
-      "id": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
-      "label": "cleanup()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
-      "file_type": "code",
-      "norm_label": "cleanup()",
-      "source_file": "src/scripts/motion/pull-up.ts",
-      "source_location": "L54"
-    },
-    {
-      "id": "src_scripts_motion_pull_up_initpullupreveals_reveal",
-      "label": "reveal()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
-      "file_type": "code",
-      "norm_label": "reveal()",
-      "source_file": "src/scripts/motion/pull-up.ts",
-      "source_location": "L47"
-    },
-    {
-      "id": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
-      "label": "scheduleSweep()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
-      "file_type": "code",
-      "norm_label": "schedulesweep()",
-      "source_file": "src/scripts/motion/pull-up.ts",
-      "source_location": "L84"
-    },
-    {
-      "id": "src_scripts_motion_pull_up_initpullupreveals_sweep",
-      "label": "sweep()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
-      "file_type": "code",
-      "norm_label": "sweep()",
-      "source_file": "src/scripts/motion/pull-up.ts",
-      "source_location": "L67"
-    },
-    {
-      "id": "src_scripts_motion_pull_up_shouldrevealrect",
-      "label": "shouldRevealRect()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
-      "file_type": "code",
-      "norm_label": "shouldrevealrect()",
-      "source_file": "src/scripts/motion/pull-up.ts",
+      "norm_label": "toaster()",
+      "source_file": "src/components/ui/toaster.tsx",
       "source_location": "L11"
     },
     {
-      "id": "src_scripts_motion_pull_up_test_makeel",
-      "label": "makeEl()",
+      "id": "src_hooks_use_toast_addtoremovequeue",
+      "label": "addToRemoveQueue()",
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "makeel()",
-      "source_file": "src/scripts/motion/pull-up.test.ts",
-      "source_location": "L10"
+      "norm_label": "addtoremovequeue()",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L58"
     },
     {
-      "id": "src_scripts_motion_pull_up_test_setupdom",
-      "label": "setupDom()",
+      "id": "src_hooks_use_toast_dispatch",
+      "label": "dispatch()",
       "_callable": true,
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "setupdom()",
-      "source_file": "src/scripts/motion/pull-up.test.ts",
-      "source_location": "L18"
+      "norm_label": "dispatch()",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L133"
+    },
+    {
+      "id": "src_hooks_use_toast_genid",
+      "label": "genId()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "genid()",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L27"
+    },
+    {
+      "id": "src_hooks_use_toast_reducer",
+      "label": "reducer()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "reducer()",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L74"
+    },
+    {
+      "id": "src_hooks_use_toast_usetoast",
+      "label": "useToast()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "usetoast()",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L171"
+    },
+    {
+      "id": "src_lib_utils_cn",
+      "label": "cn()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "cn()",
+      "source_file": "src/lib/utils.ts",
+      "source_location": "L4"
     },
     {
       "id": "src_scripts_drive_camera_rig_camerarig_applydragdelta",
@@ -1968,7 +1907,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".applydragdelta()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -1980,7 +1919,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".getanglesdeg()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -1992,7 +1931,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".resetangles()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -2004,7 +1943,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".setmode()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -2016,7 +1955,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".step()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -2028,11 +1967,23 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "clamp()",
       "source_file": "src/scripts/drive/camera-rig.ts",
       "source_location": "L28"
+    },
+    {
+      "id": "src_scripts_drive_camera_rig_createcamerarig",
+      "label": "createCameraRig()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "createcamerarig()",
+      "source_file": "src/scripts/drive/camera-rig.ts",
+      "source_location": "L50"
     },
     {
       "id": "src_scripts_drive_camera_rig_wrapradians",
@@ -2040,7 +1991,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "wrapradians()",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -2052,7 +2003,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "attachdrivecontrols()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2064,7 +2015,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "emitinput()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2076,7 +2027,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "iseditabletarget()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2088,7 +2039,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "pairangle()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2100,7 +2051,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "updatestick()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2112,7 +2063,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".dispose()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2124,7 +2075,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".setaxismode()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2136,7 +2087,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".syncactive()",
       "source_file": "src/scripts/drive/controls.ts",
@@ -2148,11 +2099,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "initcoastaldrive()",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L83"
+      "source_location": "L82"
     },
     {
       "id": "src_scripts_drive_index_readdrivepalette",
@@ -2160,11 +2111,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "readdrivepalette()",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L12"
+      "source_location": "L11"
     },
     {
       "id": "src_scripts_drive_index_renderstationcard",
@@ -2172,11 +2123,143 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "renderstationcard()",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L37"
+      "source_location": "L36"
+    },
+    {
+      "id": "src_scripts_drive_monuments_buildmonumentsculpture",
+      "label": "buildMonumentSculpture()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "buildmonumentsculpture()",
+      "source_file": "src/scripts/drive/monuments.ts",
+      "source_location": "L29"
+    },
+    {
+      "id": "src_scripts_drive_monuments_buildstationvisuals",
+      "label": "buildStationVisuals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "buildstationvisuals()",
+      "source_file": "src/scripts/drive/monuments.ts",
+      "source_location": "L132"
+    },
+    {
+      "id": "src_scripts_drive_palette_tothreecolors",
+      "label": "toThreeColors()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "tothreecolors()",
+      "source_file": "src/scripts/drive/palette.ts",
+      "source_location": "L36"
+    },
+    {
+      "id": "src_scripts_drive_physics_warptostation",
+      "label": "warpToStation()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "warptostation()",
+      "source_file": "src/scripts/drive/physics.ts",
+      "source_location": "L62"
+    },
+    {
+      "id": "src_scripts_drive_vehicle_mesh_createvehiclerig",
+      "label": "createVehicleRig()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "createvehiclerig()",
+      "source_file": "src/scripts/drive/vehicle-mesh.ts",
+      "source_location": "L31"
+    },
+    {
+      "id": "src_scripts_drive_vehicle_mesh_vehiclerig_sync",
+      "label": ".sync()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": ".sync()",
+      "source_file": "src/scripts/drive/vehicle-mesh.ts",
+      "source_location": "L26"
+    },
+    {
+      "id": "src_scripts_drive_world_createdriveworld",
+      "label": "createDriveWorld()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "createdriveworld()",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L71"
+    },
+    {
+      "id": "src_scripts_drive_world_createdriveworld_buildsnapshot",
+      "label": "buildSnapshot()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "buildsnapshot()",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L130"
+    },
+    {
+      "id": "src_scripts_drive_world_createdriveworld_frame",
+      "label": "frame()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "frame()",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L171"
+    },
+    {
+      "id": "src_scripts_drive_world_createdriveworld_resize",
+      "label": "resize()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "resize()",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L162"
+    },
+    {
+      "id": "src_scripts_drive_world_createdriveworld_updatelabels",
+      "label": "updateLabels()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "updatelabels()",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L141"
     },
     {
       "id": "src_scripts_drive_world_disposesubtree",
@@ -2184,7 +2267,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "disposesubtree()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2196,7 +2279,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".applyaxisdrag()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2208,7 +2291,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".dispose()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2220,7 +2303,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".getsnapshot()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2232,7 +2315,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".resetcamera()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2244,7 +2327,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".resetcar()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2256,7 +2339,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".setactive()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2268,23 +2351,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".setaxismode()",
       "source_file": "src/scripts/drive/world.ts",
       "source_location": "L39"
-    },
-    {
-      "id": "src_scripts_drive_world_driveworld_setinput",
-      "label": ".setInput()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 20,
-      "community_name": "drive/index.ts",
-      "file_type": "code",
-      "norm_label": ".setinput()",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L36"
     },
     {
       "id": "src_scripts_drive_world_driveworld_setreducedmotion",
@@ -2292,7 +2363,7 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".setreducedmotion()",
       "source_file": "src/scripts/drive/world.ts",
@@ -2304,59 +2375,11 @@
       "_callable": true,
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": ".warptostation()",
       "source_file": "src/scripts/drive/world.ts",
       "source_location": "L43"
-    },
-    {
-      "id": "src_scripts_drive_camera_rig_createcamerarig",
-      "label": "createCameraRig()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "createcamerarig()",
-      "source_file": "src/scripts/drive/camera-rig.ts",
-      "source_location": "L50"
-    },
-    {
-      "id": "src_scripts_drive_monuments_buildmonumentsculpture",
-      "label": "buildMonumentSculpture()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "buildmonumentsculpture()",
-      "source_file": "src/scripts/drive/monuments.ts",
-      "source_location": "L29"
-    },
-    {
-      "id": "src_scripts_drive_monuments_buildstationvisuals",
-      "label": "buildStationVisuals()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "buildstationvisuals()",
-      "source_file": "src/scripts/drive/monuments.ts",
-      "source_location": "L132"
-    },
-    {
-      "id": "src_scripts_drive_palette_tothreecolors",
-      "label": "toThreeColors()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "tothreecolors()",
-      "source_file": "src/scripts/drive/palette.ts",
-      "source_location": "L36"
     },
     {
       "id": "src_scripts_drive_physics_createinitialvehicle",
@@ -2429,18 +2452,6 @@
       "norm_label": "stepmany()",
       "source_file": "src/scripts/drive/physics.test.ts",
       "source_location": "L18"
-    },
-    {
-      "id": "src_scripts_drive_physics_warptostation",
-      "label": "warpToStation()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "warptostation()",
-      "source_file": "src/scripts/drive/physics.ts",
-      "source_location": "L62"
     },
     {
       "id": "src_scripts_drive_props_clamp",
@@ -2587,88 +2598,16 @@
       "source_location": "L220"
     },
     {
-      "id": "src_scripts_drive_vehicle_mesh_createvehiclerig",
-      "label": "createVehicleRig()",
+      "id": "src_scripts_drive_world_driveworld_setinput",
+      "label": ".setInput()",
       "_callable": true,
       "_origin": "ast",
       "community": 3,
       "community_name": "physics.ts",
       "file_type": "code",
-      "norm_label": "createvehiclerig()",
-      "source_file": "src/scripts/drive/vehicle-mesh.ts",
-      "source_location": "L31"
-    },
-    {
-      "id": "src_scripts_drive_vehicle_mesh_vehiclerig_sync",
-      "label": ".sync()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": ".sync()",
-      "source_file": "src/scripts/drive/vehicle-mesh.ts",
-      "source_location": "L26"
-    },
-    {
-      "id": "src_scripts_drive_world_createdriveworld",
-      "label": "createDriveWorld()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "createdriveworld()",
+      "norm_label": ".setinput()",
       "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L71"
-    },
-    {
-      "id": "src_scripts_drive_world_createdriveworld_buildsnapshot",
-      "label": "buildSnapshot()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "buildsnapshot()",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L130"
-    },
-    {
-      "id": "src_scripts_drive_world_createdriveworld_frame",
-      "label": "frame()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "frame()",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L171"
-    },
-    {
-      "id": "src_scripts_drive_world_createdriveworld_resize",
-      "label": "resize()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "resize()",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L162"
-    },
-    {
-      "id": "src_scripts_drive_world_createdriveworld_updatelabels",
-      "label": "updateLabels()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "updatelabels()",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L141"
+      "source_location": "L36"
     },
     {
       "id": "src_scripts_landing_axis_drag_attachaxisdragcontrols",
@@ -2947,18 +2886,6 @@
       "source_location": "L73"
     },
     {
-      "id": "src_scripts_landing_axis_math_lockoriginposition",
-      "label": "lockOriginPosition()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "file_type": "code",
-      "norm_label": "lockoriginposition()",
-      "source_file": "src/scripts/landing/axis-math.ts",
-      "source_location": "L106"
-    },
-    {
       "id": "src_scripts_landing_axis_math_normalizepointertocircle",
       "label": "normalizePointerToCircle()",
       "_callable": true,
@@ -3005,18 +2932,6 @@
       "norm_label": "wrapangle()",
       "source_file": "src/scripts/landing/axis-math.ts",
       "source_location": "L48"
-    },
-    {
-      "id": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "label": "mountAxisControls()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "file_type": "code",
-      "norm_label": "mountaxiscontrols()",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L21"
     },
     {
       "id": "src_scripts_stage_formations_addvec",
@@ -3247,42 +3162,6 @@
       "source_location": "L268"
     },
     {
-      "id": "src_lib_structured_data_buildfaqentries",
-      "label": "buildFaqEntries()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "buildfaqentries()",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L32"
-    },
-    {
-      "id": "src_lib_structured_data_buildstructureddata",
-      "label": "buildStructuredData()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "buildstructureddata()",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L74"
-    },
-    {
-      "id": "src_lib_structured_data_formatsolutionlink",
-      "label": "formatSolutionLink()",
-      "_callable": true,
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "formatsolutionlink()",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L27"
-    },
-    {
       "id": "src_lib_typography_curlquotes",
       "label": "curlQuotes()",
       "_callable": true,
@@ -3317,6 +3196,102 @@
       "norm_label": "splitlead()",
       "source_file": "src/lib/typography.ts",
       "source_location": "L10"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals",
+      "label": "initPullUpReveals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "initpullupreveals()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "label": "cleanup()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "cleanup()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L54"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_reveal",
+      "label": "reveal()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "reveal()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L47"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
+      "label": "scheduleSweep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "schedulesweep()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L84"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "label": "sweep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "sweep()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L67"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_shouldrevealrect",
+      "label": "shouldRevealRect()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "shouldrevealrect()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test_makeel",
+      "label": "makeEl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "makeel()",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test_setupdom",
+      "label": "setupDom()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "setupdom()",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L18"
     },
     {
       "id": "src_scripts_stage_mobile_switcher_initmobilestageswitcher",
@@ -3573,158 +3548,224 @@
       "source_location": "L7"
     },
     {
-      "id": "src_components_ui_toast",
-      "label": "toast.tsx",
+      "id": "src_content_contact",
+      "label": "contact.ts",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toast.tsx",
-      "source_file": "src/components/ui/toast.tsx",
+      "norm_label": "contact.ts",
+      "source_file": "src/content/contact.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_components_ui_toast_toast",
-      "label": "Toast",
+      "id": "src_content_contact_contact",
+      "label": "contact",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toast",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L41"
+      "norm_label": "contact",
+      "source_file": "src/content/contact.ts",
+      "source_location": "L3"
     },
     {
-      "id": "src_components_ui_toast_toastaction",
-      "label": "ToastAction",
+      "id": "src_content_index",
+      "label": "content/index.ts",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toastaction",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L56"
-    },
-    {
-      "id": "src_components_ui_toast_toastclose",
-      "label": "ToastClose",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toastclose",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L71"
-    },
-    {
-      "id": "src_components_ui_toast_toastdescription",
-      "label": "ToastDescription",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toastdescription",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L101"
-    },
-    {
-      "id": "src_components_ui_toast_toasttitle",
-      "label": "ToastTitle",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toasttitle",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L89"
-    },
-    {
-      "id": "src_components_ui_toast_toastvariants",
-      "label": "toastVariants",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toastvariants",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L25"
-    },
-    {
-      "id": "src_components_ui_toast_toastviewport",
-      "label": "ToastViewport",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toastviewport",
-      "source_file": "src/components/ui/toast.tsx",
-      "source_location": "L10"
-    },
-    {
-      "id": "src_components_ui_toaster",
-      "label": "toaster.tsx",
-      "_origin": "ast",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "file_type": "code",
-      "norm_label": "toaster.tsx",
-      "source_file": "src/components/ui/toaster.tsx",
+      "norm_label": "content/index.ts",
+      "source_file": "src/content/index.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_hooks_use_toast",
-      "label": "use-toast.ts",
+      "id": "src_content_index_allprojects",
+      "label": "allProjects",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "use-toast.ts",
-      "source_file": "src/hooks/use-toast.ts",
+      "norm_label": "allprojects",
+      "source_file": "src/content/index.ts",
+      "source_location": "L17"
+    },
+    {
+      "id": "src_content_index_content",
+      "label": "content",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "content",
+      "source_file": "src/content/index.ts",
+      "source_location": "L8"
+    },
+    {
+      "id": "src_content_profile",
+      "label": "profile.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "profile.ts",
+      "source_file": "src/content/profile.ts",
       "source_location": "L1"
     },
     {
-      "id": "src_hooks_use_toast_actiontypes",
-      "label": "actionTypes",
+      "id": "src_content_profile_profile",
+      "label": "profile",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "actiontypes",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L18"
+      "norm_label": "profile",
+      "source_file": "src/content/profile.ts",
+      "source_location": "L3"
     },
     {
-      "id": "src_hooks_use_toast_listeners",
-      "label": "listeners",
+      "id": "src_content_projects",
+      "label": "projects.ts",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "listeners",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L129"
+      "norm_label": "projects.ts",
+      "source_file": "src/content/projects.ts",
+      "source_location": "L1"
     },
     {
-      "id": "src_hooks_use_toast_memorystate",
-      "label": "memoryState",
+      "id": "src_content_projects_projects",
+      "label": "projects",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "memorystate",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L131"
+      "norm_label": "projects",
+      "source_file": "src/content/projects.ts",
+      "source_location": "L8"
     },
     {
-      "id": "src_hooks_use_toast_toasttimeouts",
-      "label": "toastTimeouts",
+      "id": "src_content_skills",
+      "label": "skills.ts",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "code",
-      "norm_label": "toasttimeouts",
-      "source_file": "src/hooks/use-toast.ts",
-      "source_location": "L56"
+      "norm_label": "skills.ts",
+      "source_file": "src/content/skills.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_content_skills_skills",
+      "label": "skills",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "skills",
+      "source_file": "src/content/skills.ts",
+      "source_location": "L3"
+    },
+    {
+      "id": "src_content_timeline",
+      "label": "timeline.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "timeline.ts",
+      "source_file": "src/content/timeline.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_content_timeline_timeline",
+      "label": "timeline",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "timeline",
+      "source_file": "src/content/timeline.ts",
+      "source_location": "L6"
+    },
+    {
+      "id": "src_content_types",
+      "label": "content/types.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "content/types.ts",
+      "source_file": "src/content/types.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_layouts_base",
+      "label": "Base.astro",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "base.astro",
+      "source_file": "src/layouts/Base.astro",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_layouts_base_melinks",
+      "label": "meLinks",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "melinks",
+      "source_file": "src/layouts/Base.astro",
+      "source_location": "L29"
+    },
+    {
+      "id": "src_lib_structured_data",
+      "label": "structured-data.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "structured-data.ts",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_lib_structured_data_architecture_topics",
+      "label": "ARCHITECTURE_TOPICS",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "architecture_topics",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L4"
+    },
+    {
+      "id": "src_lib_structured_data_default_alternate_names",
+      "label": "DEFAULT_ALTERNATE_NAMES",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "default_alternate_names",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L14"
+    },
+    {
+      "id": "src_lib_structured_data_featured_solution_ids",
+      "label": "FEATURED_SOLUTION_IDS",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "featured_solution_ids",
+      "source_file": "src/lib/structured-data.ts",
+      "source_location": "L16"
     },
     {
       "id": "src_lib_utils",
@@ -3735,6 +3776,28 @@
       "file_type": "code",
       "norm_label": "utils.ts",
       "source_file": "src/lib/utils.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_404",
+      "label": "404.astro",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "404.astro",
+      "source_file": "src/pages/404.astro",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_pages_admin",
+      "label": "admin.astro",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "admin.astro",
+      "source_file": "src/pages/admin.astro",
       "source_location": "L1"
     },
     {
@@ -3749,26 +3812,59 @@
       "source_location": "L20"
     },
     {
-      "id": "ref_lucide_react",
-      "label": "lucide-react",
+      "id": "ref_clsx",
+      "label": "clsx",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "concept",
-      "norm_label": "lucide-react",
+      "norm_label": "clsx",
       "source_file": "package.json",
-      "source_location": "L22"
+      "source_location": "L21"
     },
     {
-      "id": "ref_radix_ui_react_toast",
-      "label": "@radix-ui/react-toast",
+      "id": "ref_radix_ui_react_label",
+      "label": "@radix-ui/react-label",
       "_origin": "ast",
       "community": 0,
       "community_name": "Admin.tsx",
       "file_type": "concept",
-      "norm_label": "@radix-ui/react-toast",
+      "norm_label": "@radix-ui/react-label",
       "source_file": "package.json",
-      "source_location": "L18"
+      "source_location": "L14"
+    },
+    {
+      "id": "ref_radix_ui_react_slot",
+      "label": "@radix-ui/react-slot",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "concept",
+      "norm_label": "@radix-ui/react-slot",
+      "source_file": "package.json",
+      "source_location": "L15"
+    },
+    {
+      "id": "ref_radix_ui_react_switch",
+      "label": "@radix-ui/react-switch",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "concept",
+      "norm_label": "@radix-ui/react-switch",
+      "source_file": "package.json",
+      "source_location": "L16"
+    },
+    {
+      "id": "ref_radix_ui_react_tabs",
+      "label": "@radix-ui/react-tabs",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "concept",
+      "norm_label": "@radix-ui/react-tabs",
+      "source_file": "package.json",
+      "source_location": "L17"
     },
     {
       "id": "ref_react",
@@ -3780,6 +3876,17 @@
       "norm_label": "react",
       "source_file": "package.json",
       "source_location": "L23"
+    },
+    {
+      "id": "ref_tailwind_merge",
+      "label": "tailwind-merge",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "concept",
+      "norm_label": "tailwind-merge",
+      "source_file": "package.json",
+      "source_location": "L25"
     },
     {
       "id": "src_scripts_stage_index",
@@ -4200,48 +4307,158 @@
       "source_location": "L1"
     },
     {
-      "id": "src_scripts_motion_pull_up",
-      "label": "pull-up.ts",
+      "id": "src_components_ui_toast",
+      "label": "toast.tsx",
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "pull-up.ts",
-      "source_file": "src/scripts/motion/pull-up.ts",
+      "norm_label": "toast.tsx",
+      "source_file": "src/components/ui/toast.tsx",
       "source_location": "L1"
     },
     {
-      "id": "src_scripts_motion_pull_up_test",
-      "label": "pull-up.test.ts",
+      "id": "src_components_ui_toast_toast",
+      "label": "Toast",
       "_origin": "ast",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "pull-up.test.ts",
-      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "norm_label": "toast",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L41"
+    },
+    {
+      "id": "src_components_ui_toast_toastaction",
+      "label": "ToastAction",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastaction",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L56"
+    },
+    {
+      "id": "src_components_ui_toast_toastclose",
+      "label": "ToastClose",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastclose",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L71"
+    },
+    {
+      "id": "src_components_ui_toast_toastdescription",
+      "label": "ToastDescription",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastdescription",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L101"
+    },
+    {
+      "id": "src_components_ui_toast_toasttitle",
+      "label": "ToastTitle",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toasttitle",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L89"
+    },
+    {
+      "id": "src_components_ui_toast_toastvariants",
+      "label": "toastVariants",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastvariants",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L25"
+    },
+    {
+      "id": "src_components_ui_toast_toastviewport",
+      "label": "ToastViewport",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toastviewport",
+      "source_file": "src/components/ui/toast.tsx",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_components_ui_toaster",
+      "label": "toaster.tsx",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toaster.tsx",
+      "source_file": "src/components/ui/toaster.tsx",
       "source_location": "L1"
     },
     {
-      "id": "astro_config",
-      "label": "astro.config.mjs",
+      "id": "src_hooks_use_toast",
+      "label": "use-toast.ts",
       "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
+      "community": 19,
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "astro.config.mjs",
-      "source_file": "astro.config.mjs",
+      "norm_label": "use-toast.ts",
+      "source_file": "src/hooks/use-toast.ts",
       "source_location": "L1"
     },
     {
-      "id": "eslint_config",
-      "label": "eslint.config.js",
+      "id": "src_hooks_use_toast_actiontypes",
+      "label": "actionTypes",
       "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
+      "community": 19,
+      "community_name": "use-toast.ts",
       "file_type": "code",
-      "norm_label": "eslint.config.js",
-      "source_file": "eslint.config.js",
-      "source_location": "L1"
+      "norm_label": "actiontypes",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L18"
+    },
+    {
+      "id": "src_hooks_use_toast_listeners",
+      "label": "listeners",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "listeners",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L129"
+    },
+    {
+      "id": "src_hooks_use_toast_memorystate",
+      "label": "memoryState",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "memorystate",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L131"
+    },
+    {
+      "id": "src_hooks_use_toast_toasttimeouts",
+      "label": "toastTimeouts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "use-toast.ts",
+      "file_type": "code",
+      "norm_label": "toasttimeouts",
+      "source_file": "src/hooks/use-toast.ts",
+      "source_location": "L56"
     },
     {
       "id": "package",
@@ -4277,61 +4494,6 @@
       "source_location": "L3"
     },
     {
-      "id": "package_scripts",
-      "label": "scripts",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "scripts",
-      "source_file": "package.json",
-      "source_location": "L6"
-    },
-    {
-      "id": "package_scripts_build",
-      "label": "build",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "build",
-      "source_file": "package.json",
-      "source_location": "L8"
-    },
-    {
-      "id": "package_scripts_dev",
-      "label": "dev",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "dev",
-      "source_file": "package.json",
-      "source_location": "L7"
-    },
-    {
-      "id": "package_scripts_lint",
-      "label": "lint",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "lint",
-      "source_file": "package.json",
-      "source_location": "L10"
-    },
-    {
-      "id": "package_scripts_preview",
-      "label": "preview",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "preview",
-      "source_file": "package.json",
-      "source_location": "L9"
-    },
-    {
       "id": "package_type",
       "label": "type",
       "_origin": "ast",
@@ -4354,28 +4516,6 @@
       "source_location": "L4"
     },
     {
-      "id": "tailwind_config",
-      "label": "tailwind.config.ts",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "code",
-      "norm_label": "tailwind.config.ts",
-      "source_file": "tailwind.config.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "ref_astro",
-      "label": "astro",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "astro",
-      "source_file": "package.json",
-      "source_location": "L19"
-    },
-    {
       "id": "ref_astrojs_check",
       "label": "@astrojs/check",
       "_origin": "ast",
@@ -4385,17 +4525,6 @@
       "norm_label": "@astrojs/check",
       "source_file": "package.json",
       "source_location": "L30"
-    },
-    {
-      "id": "ref_astrojs_react",
-      "label": "@astrojs/react",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "@astrojs/react",
-      "source_file": "package.json",
-      "source_location": "L13"
     },
     {
       "id": "ref_autoprefixer",
@@ -4409,17 +4538,6 @@
       "source_location": "L36"
     },
     {
-      "id": "ref_clsx",
-      "label": "clsx",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "clsx",
-      "source_file": "package.json",
-      "source_location": "L21"
-    },
-    {
       "id": "ref_eslint",
       "label": "eslint",
       "_origin": "ast",
@@ -4431,48 +4549,15 @@
       "source_location": "L37"
     },
     {
-      "id": "ref_eslint_js",
-      "label": "@eslint/js",
+      "id": "ref_lucide_react",
+      "label": "lucide-react",
       "_origin": "ast",
       "community": 2,
       "community_name": "package.json",
       "file_type": "concept",
-      "norm_label": "@eslint/js",
+      "norm_label": "lucide-react",
       "source_file": "package.json",
-      "source_location": "L31"
-    },
-    {
-      "id": "ref_eslint_plugin_react_hooks",
-      "label": "eslint-plugin-react-hooks",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "eslint-plugin-react-hooks",
-      "source_file": "package.json",
-      "source_location": "L38"
-    },
-    {
-      "id": "ref_eslint_plugin_react_refresh",
-      "label": "eslint-plugin-react-refresh",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "eslint-plugin-react-refresh",
-      "source_file": "package.json",
-      "source_location": "L39"
-    },
-    {
-      "id": "ref_globals",
-      "label": "globals",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "globals",
-      "source_file": "package.json",
-      "source_location": "L40"
+      "source_location": "L22"
     },
     {
       "id": "ref_postcss",
@@ -4486,48 +4571,15 @@
       "source_location": "L41"
     },
     {
-      "id": "ref_radix_ui_react_label",
-      "label": "@radix-ui/react-label",
+      "id": "ref_radix_ui_react_toast",
+      "label": "@radix-ui/react-toast",
       "_origin": "ast",
       "community": 2,
       "community_name": "package.json",
       "file_type": "concept",
-      "norm_label": "@radix-ui/react-label",
+      "norm_label": "@radix-ui/react-toast",
       "source_file": "package.json",
-      "source_location": "L14"
-    },
-    {
-      "id": "ref_radix_ui_react_slot",
-      "label": "@radix-ui/react-slot",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "@radix-ui/react-slot",
-      "source_file": "package.json",
-      "source_location": "L15"
-    },
-    {
-      "id": "ref_radix_ui_react_switch",
-      "label": "@radix-ui/react-switch",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "@radix-ui/react-switch",
-      "source_file": "package.json",
-      "source_location": "L16"
-    },
-    {
-      "id": "ref_radix_ui_react_tabs",
-      "label": "@radix-ui/react-tabs",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "@radix-ui/react-tabs",
-      "source_file": "package.json",
-      "source_location": "L17"
+      "source_location": "L18"
     },
     {
       "id": "ref_react_dom",
@@ -4539,39 +4591,6 @@
       "norm_label": "react-dom",
       "source_file": "package.json",
       "source_location": "L24"
-    },
-    {
-      "id": "ref_tailwind_merge",
-      "label": "tailwind-merge",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "tailwind-merge",
-      "source_file": "package.json",
-      "source_location": "L25"
-    },
-    {
-      "id": "ref_tailwindcss",
-      "label": "tailwindcss",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "tailwindcss",
-      "source_file": "package.json",
-      "source_location": "L42"
-    },
-    {
-      "id": "ref_tailwindcss_animate",
-      "label": "tailwindcss-animate",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "tailwindcss-animate",
-      "source_file": "package.json",
-      "source_location": "L26"
     },
     {
       "id": "ref_types_node",
@@ -4629,22 +4648,11 @@
       "source_location": "L43"
     },
     {
-      "id": "ref_typescript_eslint",
-      "label": "typescript-eslint",
-      "_origin": "ast",
-      "community": 2,
-      "community_name": "package.json",
-      "file_type": "concept",
-      "norm_label": "typescript-eslint",
-      "source_file": "package.json",
-      "source_location": "L44"
-    },
-    {
       "id": "src_scripts_drive_camera_rig",
       "label": "camera-rig.ts",
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "camera-rig.ts",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -4655,7 +4663,7 @@
       "label": "DEFAULT_ANGLES",
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "default_angles",
       "source_file": "src/scripts/drive/camera-rig.ts",
@@ -4666,7 +4674,7 @@
       "label": "controls.ts",
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "controls.ts",
       "source_file": "src/scripts/drive/controls.ts",
@@ -4677,10 +4685,32 @@
       "label": "drive/index.ts",
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "drive/index.ts",
       "source_file": "src/scripts/drive/index.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_scripts_drive_monuments",
+      "label": "monuments.ts",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "monuments.ts",
+      "source_file": "src/scripts/drive/monuments.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_scripts_drive_palette",
+      "label": "palette.ts",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "palette.ts",
+      "source_file": "src/scripts/drive/palette.ts",
       "source_location": "L1"
     },
     {
@@ -4688,11 +4718,231 @@
       "label": "FALLBACK_DRIVE_PALETTE",
       "_origin": "ast",
       "community": 20,
-      "community_name": "drive/index.ts",
+      "community_name": "world.ts",
       "file_type": "code",
       "norm_label": "fallback_drive_palette",
       "source_file": "src/scripts/drive/palette.ts",
       "source_location": "L27"
+    },
+    {
+      "id": "src_scripts_drive_vehicle_mesh",
+      "label": "vehicle-mesh.ts",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "vehicle-mesh.ts",
+      "source_file": "src/scripts/drive/vehicle-mesh.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_scripts_drive_world",
+      "label": "world.ts",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "code",
+      "norm_label": "world.ts",
+      "source_file": "src/scripts/drive/world.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_three",
+      "label": "three",
+      "_origin": "ast",
+      "community": 20,
+      "community_name": "world.ts",
+      "file_type": "concept",
+      "norm_label": "three",
+      "source_file": "package.json",
+      "source_location": "L27"
+    },
+    {
+      "id": "eslint_config",
+      "label": "eslint.config.js",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "code",
+      "norm_label": "eslint.config.js",
+      "source_file": "eslint.config.js",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_eslint_js",
+      "label": "@eslint/js",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "@eslint/js",
+      "source_file": "package.json",
+      "source_location": "L31"
+    },
+    {
+      "id": "ref_eslint_plugin_react_hooks",
+      "label": "eslint-plugin-react-hooks",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "eslint-plugin-react-hooks",
+      "source_file": "package.json",
+      "source_location": "L38"
+    },
+    {
+      "id": "ref_eslint_plugin_react_refresh",
+      "label": "eslint-plugin-react-refresh",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "eslint-plugin-react-refresh",
+      "source_file": "package.json",
+      "source_location": "L39"
+    },
+    {
+      "id": "ref_globals",
+      "label": "globals",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "globals",
+      "source_file": "package.json",
+      "source_location": "L40"
+    },
+    {
+      "id": "ref_typescript_eslint",
+      "label": "typescript-eslint",
+      "_origin": "ast",
+      "community": 21,
+      "community_name": "eslint.config.js",
+      "file_type": "concept",
+      "norm_label": "typescript-eslint",
+      "source_file": "package.json",
+      "source_location": "L44"
+    },
+    {
+      "id": "package_scripts",
+      "label": "scripts",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "scripts",
+      "source_file": "package.json",
+      "source_location": "L6"
+    },
+    {
+      "id": "package_scripts_build",
+      "label": "build",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "build",
+      "source_file": "package.json",
+      "source_location": "L8"
+    },
+    {
+      "id": "package_scripts_dev",
+      "label": "dev",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "dev",
+      "source_file": "package.json",
+      "source_location": "L7"
+    },
+    {
+      "id": "package_scripts_lint",
+      "label": "lint",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "lint",
+      "source_file": "package.json",
+      "source_location": "L10"
+    },
+    {
+      "id": "package_scripts_preview",
+      "label": "preview",
+      "_origin": "ast",
+      "community": 22,
+      "community_name": "scripts",
+      "file_type": "code",
+      "norm_label": "preview",
+      "source_file": "package.json",
+      "source_location": "L9"
+    },
+    {
+      "id": "astro_config",
+      "label": "astro.config.mjs",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "astro.config.mjs",
+      "file_type": "code",
+      "norm_label": "astro.config.mjs",
+      "source_file": "astro.config.mjs",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_astro",
+      "label": "astro",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "astro.config.mjs",
+      "file_type": "concept",
+      "norm_label": "astro",
+      "source_file": "package.json",
+      "source_location": "L19"
+    },
+    {
+      "id": "ref_astrojs_react",
+      "label": "@astrojs/react",
+      "_origin": "ast",
+      "community": 23,
+      "community_name": "astro.config.mjs",
+      "file_type": "concept",
+      "norm_label": "@astrojs/react",
+      "source_file": "package.json",
+      "source_location": "L13"
+    },
+    {
+      "id": "tailwind_config",
+      "label": "tailwind.config.ts",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "tailwindcss",
+      "file_type": "code",
+      "norm_label": "tailwind.config.ts",
+      "source_file": "tailwind.config.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "ref_tailwindcss",
+      "label": "tailwindcss",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "tailwindcss",
+      "file_type": "concept",
+      "norm_label": "tailwindcss",
+      "source_file": "package.json",
+      "source_location": "L42"
+    },
+    {
+      "id": "ref_tailwindcss_animate",
+      "label": "tailwindcss-animate",
+      "_origin": "ast",
+      "community": 24,
+      "community_name": "tailwindcss",
+      "file_type": "concept",
+      "norm_label": "tailwindcss-animate",
+      "source_file": "package.json",
+      "source_location": "L26"
     },
     {
       "id": "src_components_coastaldrivestage",
@@ -4703,28 +4953,6 @@
       "file_type": "code",
       "norm_label": "coastaldrivestage.astro",
       "source_file": "src/components/CoastalDriveStage.astro",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_scripts_drive_monuments",
-      "label": "monuments.ts",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "monuments.ts",
-      "source_file": "src/scripts/drive/monuments.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_scripts_drive_palette",
-      "label": "palette.ts",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "palette.ts",
-      "source_file": "src/scripts/drive/palette.ts",
       "source_location": "L1"
     },
     {
@@ -5003,39 +5231,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_scripts_drive_vehicle_mesh",
-      "label": "vehicle-mesh.ts",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "vehicle-mesh.ts",
-      "source_file": "src/scripts/drive/vehicle-mesh.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_scripts_drive_world",
-      "label": "world.ts",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "code",
-      "norm_label": "world.ts",
-      "source_file": "src/scripts/drive/world.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "ref_three",
-      "label": "three",
-      "_origin": "ast",
-      "community": 3,
-      "community_name": "physics.ts",
-      "file_type": "concept",
-      "norm_label": "three",
-      "source_file": "package.json",
-      "source_location": "L27"
-    },
-    {
       "id": "src_scripts_landing_axis_drag",
       "label": "axis-drag.ts",
       "_origin": "ast",
@@ -5100,28 +5295,6 @@
       "norm_label": "perimeter_ring_ratio",
       "source_file": "src/scripts/landing/axis-math.ts",
       "source_location": "L40"
-    },
-    {
-      "id": "src_scripts_landing_axis_ui",
-      "label": "axis-ui.ts",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "file_type": "code",
-      "norm_label": "axis-ui.ts",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_scripts_landing_axis_ui_modes",
-      "label": "MODES",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "file_type": "code",
-      "norm_label": "modes",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L9"
     },
     {
       "id": "src_scripts_stage_formations",
@@ -5212,226 +5385,6 @@
       "source_location": "L1"
     },
     {
-      "id": "src_content_contact",
-      "label": "contact.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "contact.ts",
-      "source_file": "src/content/contact.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_contact_contact",
-      "label": "contact",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "contact",
-      "source_file": "src/content/contact.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_content_index",
-      "label": "content/index.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "content/index.ts",
-      "source_file": "src/content/index.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_index_allprojects",
-      "label": "allProjects",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "allprojects",
-      "source_file": "src/content/index.ts",
-      "source_location": "L17"
-    },
-    {
-      "id": "src_content_index_content",
-      "label": "content",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "content",
-      "source_file": "src/content/index.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_content_profile",
-      "label": "profile.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "profile.ts",
-      "source_file": "src/content/profile.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_profile_profile",
-      "label": "profile",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "profile",
-      "source_file": "src/content/profile.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_content_projects",
-      "label": "projects.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "projects.ts",
-      "source_file": "src/content/projects.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_projects_projects",
-      "label": "projects",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "projects",
-      "source_file": "src/content/projects.ts",
-      "source_location": "L8"
-    },
-    {
-      "id": "src_content_skills",
-      "label": "skills.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "skills.ts",
-      "source_file": "src/content/skills.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_skills_skills",
-      "label": "skills",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "skills",
-      "source_file": "src/content/skills.ts",
-      "source_location": "L3"
-    },
-    {
-      "id": "src_content_timeline",
-      "label": "timeline.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "timeline.ts",
-      "source_file": "src/content/timeline.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_content_timeline_timeline",
-      "label": "timeline",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "timeline",
-      "source_file": "src/content/timeline.ts",
-      "source_location": "L6"
-    },
-    {
-      "id": "src_content_types",
-      "label": "content/types.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "content/types.ts",
-      "source_file": "src/content/types.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_layouts_base",
-      "label": "Base.astro",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "base.astro",
-      "source_file": "src/layouts/Base.astro",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_layouts_base_melinks",
-      "label": "meLinks",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "melinks",
-      "source_file": "src/layouts/Base.astro",
-      "source_location": "L29"
-    },
-    {
-      "id": "src_lib_structured_data",
-      "label": "structured-data.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "structured-data.ts",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_lib_structured_data_architecture_topics",
-      "label": "ARCHITECTURE_TOPICS",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "architecture_topics",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L4"
-    },
-    {
-      "id": "src_lib_structured_data_default_alternate_names",
-      "label": "DEFAULT_ALTERNATE_NAMES",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "default_alternate_names",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L14"
-    },
-    {
-      "id": "src_lib_structured_data_featured_solution_ids",
-      "label": "FEATURED_SOLUTION_IDS",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "featured_solution_ids",
-      "source_file": "src/lib/structured-data.ts",
-      "source_location": "L16"
-    },
-    {
       "id": "src_lib_typography",
       "label": "typography.ts",
       "_origin": "ast",
@@ -5440,28 +5393,6 @@
       "file_type": "code",
       "norm_label": "typography.ts",
       "source_file": "src/lib/typography.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_404",
-      "label": "404.astro",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "404.astro",
-      "source_file": "src/pages/404.astro",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_pages_admin",
-      "label": "admin.astro",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "admin.astro",
-      "source_file": "src/pages/admin.astro",
       "source_location": "L1"
     },
     {
@@ -5650,6 +5581,28 @@
       "norm_label": "year",
       "source_file": "src/pages/index.astro",
       "source_location": "L53"
+    },
+    {
+      "id": "src_scripts_motion_pull_up",
+      "label": "pull-up.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "pull-up.ts",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test",
+      "label": "pull-up.test.ts",
+      "_origin": "ast",
+      "community": 6,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "pull-up.test.ts",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L1"
     },
     {
       "id": "src_scripts_stage_mobile_switcher",
@@ -6528,17 +6481,6 @@
       "type": "external"
     },
     {
-      "id": "src_components_ui_toast_toastprovider",
-      "label": "src_components_ui_toast_toastprovider",
-      "community": 0,
-      "community_name": "Admin.tsx",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_components_ui_toast_toastprovider",
-      "source_file": "",
-      "type": "external"
-    },
-    {
       "id": "src_index",
       "label": "src_index",
       "community": 0,
@@ -6561,35 +6503,24 @@
       "type": "external"
     },
     {
-      "id": "ref_node_assert",
-      "label": "ref_node_assert",
-      "community": 19,
-      "community_name": "pull-up.test.ts",
+      "id": "src_styles_axis_controls",
+      "label": "src_styles_axis_controls",
+      "community": 10,
+      "community_name": "hero-scene.ts",
       "external": true,
       "file_type": "concept",
-      "norm_label": "ref_node_assert",
+      "norm_label": "src_styles_axis_controls",
       "source_file": "",
       "type": "external"
     },
     {
-      "id": "ref_node_test",
-      "label": "ref_node_test",
+      "id": "src_components_ui_toast_toastprovider",
+      "label": "src_components_ui_toast_toastprovider",
       "community": 19,
-      "community_name": "pull-up.test.ts",
+      "community_name": "use-toast.ts",
       "external": true,
       "file_type": "concept",
-      "norm_label": "ref_node_test",
-      "source_file": "",
-      "type": "external"
-    },
-    {
-      "id": "src_scripts_landing_axis_drag_axismode",
-      "label": "src_scripts_landing_axis_drag_axismode",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
-      "external": true,
-      "file_type": "concept",
-      "norm_label": "src_scripts_landing_axis_drag_axismode",
+      "norm_label": "src_components_ui_toast_toastprovider",
       "source_file": "",
       "type": "external"
     },
@@ -6704,13 +6635,24 @@
       "type": "external"
     },
     {
-      "id": "src_styles_axis_controls",
-      "label": "src_styles_axis_controls",
-      "community": 4,
-      "community_name": "axis-drag.test.ts",
+      "id": "ref_node_assert",
+      "label": "ref_node_assert",
+      "community": 6,
+      "community_name": "index.astro",
       "external": true,
       "file_type": "concept",
-      "norm_label": "src_styles_axis_controls",
+      "norm_label": "ref_node_assert",
+      "source_file": "",
+      "type": "external"
+    },
+    {
+      "id": "ref_node_test",
+      "label": "ref_node_test",
+      "community": 6,
+      "community_name": "index.astro",
+      "external": true,
+      "file_type": "concept",
+      "norm_label": "ref_node_test",
       "source_file": "",
       "type": "external"
     },
@@ -7515,7 +7457,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L134",
+      "source_location": "L132",
       "weight": 1.0
     },
     {
@@ -7527,7 +7469,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L138",
+      "source_location": "L136",
       "weight": 1.0
     },
     {
@@ -7539,7 +7481,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L185",
+      "source_location": "L175",
       "weight": 1.0
     },
     {
@@ -7551,7 +7493,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L185",
+      "source_location": "L175",
       "weight": 1.0
     },
     {
@@ -7563,7 +7505,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L189",
+      "source_location": "L179",
       "weight": 1.0
     },
     {
@@ -8583,7 +8525,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/landing/index.ts",
-      "source_location": "L103",
+      "source_location": "L100",
       "weight": 1.0
     },
     {
@@ -8595,19 +8537,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/landing/index.ts",
-      "source_location": "L103",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_index_initlandinghero",
-      "target": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/scripts/landing/index.ts",
-      "source_location": "L106",
+      "source_location": "L100",
       "weight": 1.0
     },
     {
@@ -9343,18 +9273,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_stage_index_init",
-      "target": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "call",
-      "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L75",
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_stage_index_initworkfilterandstacklinks",
       "target": "src_scripts_stage_index_init_activate",
       "relation": "calls",
@@ -9363,7 +9281,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L135",
+      "source_location": "L134",
       "weight": 1.0
     },
     {
@@ -9627,7 +9545,7 @@
       "confidence_score": 1.0,
       "context": "call",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L83",
+      "source_location": "L82",
       "weight": 1.0
     },
     {
@@ -9918,7 +9836,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L183",
+      "source_location": "L173",
       "weight": 1.0
     },
     {
@@ -9931,7 +9849,7 @@
       "context": "import",
       "deferred": true,
       "source_file": "src/scripts/landing/index.ts",
-      "source_location": "L98",
+      "source_location": "L95",
       "weight": 1.0
     },
     {
@@ -11329,31 +11247,7 @@
     },
     {
       "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_world_drivesnapshot",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_world_driveworld",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_camera_rig_axismode",
+      "target": "src_scripts_drive_controls_attachdrivecontrols",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -11365,18 +11259,6 @@
     },
     {
       "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_controls_attachdrivecontrols",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_drive_index",
       "target": "src_scripts_drive_controls_drivecontrols",
       "relation": "imports",
       "_origin": "ast",
@@ -11384,7 +11266,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -11396,7 +11278,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -11408,7 +11290,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -11420,12 +11302,36 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
       "source": "src_scripts_drive_index",
       "target": "src_scripts_drive_track_track_stations",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/drive/index.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_drive_index",
+      "target": "src_scripts_drive_world_drivesnapshot",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/drive/index.ts",
+      "source_location": "L9",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_drive_index",
+      "target": "src_scripts_drive_world_driveworld",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -12552,42 +12458,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_drag_axisdragcontroller",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_drag_axismode",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_math_axismode",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L7",
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_landing_hero_math_test",
       "target": "src_scripts_landing_hero_math_buildbioluminescentmotes",
       "relation": "imports",
@@ -12853,18 +12723,6 @@
     },
     {
       "source": "src_scripts_landing_index",
-      "target": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/index.ts",
-      "source_location": "L5",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_index",
       "target": "src_scripts_landing_hero_scene_landingpalette",
       "relation": "imports",
       "_origin": "ast",
@@ -12993,18 +12851,6 @@
       "context": "import",
       "source_file": "src/scripts/stage/formations.test.ts",
       "source_location": "L3",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_stage_index",
-      "target": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -14558,32 +14404,6 @@
     },
     {
       "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_world",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L10",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_drive_index",
-      "target": "src_scripts_drive_camera_rig",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L6",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_drive_index",
       "target": "src_scripts_drive_controls",
       "relation": "imports_from",
       "_origin": "ast",
@@ -14591,7 +14411,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -14603,7 +14423,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L8",
+      "source_location": "L7",
       "weight": 1.0
     },
     {
@@ -14615,7 +14435,20 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/scripts/drive/index.ts",
+      "source_location": "L8",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_drive_index",
+      "target": "src_scripts_drive_world",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/drive/index.ts",
       "source_location": "L9",
+      "type_only": true,
       "weight": 1.0
     },
     {
@@ -15024,31 +14857,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_styles_axis_controls",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L6",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_drag",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L7",
-      "type_only": true,
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_landing_hero_math_test",
       "target": "ref_node_test",
       "relation": "imports_from",
@@ -15134,7 +14942,7 @@
     },
     {
       "source": "src_scripts_landing_index",
-      "target": "src_scripts_landing_axis_ui",
+      "target": "src_styles_axis_controls",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -15231,7 +15039,7 @@
     },
     {
       "source": "src_scripts_stage_index",
-      "target": "src_scripts_landing_axis_ui",
+      "target": "src_styles_axis_controls",
       "relation": "imports_from",
       "_origin": "ast",
       "confidence": "EXTRACTED",
@@ -17543,7 +17351,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L12",
+      "source_location": "L11",
       "weight": 1.0
     },
     {
@@ -17554,7 +17362,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/drive/index.ts",
-      "source_location": "L37",
+      "source_location": "L36",
       "weight": 1.0
     },
     {
@@ -18526,39 +18334,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_ui_axiscontrolsoptions",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L16",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L21",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui",
-      "target": "src_scripts_landing_axis_ui_modes",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L9",
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_landing_hero_math",
       "target": "src_scripts_landing_hero_math_accumulateweldednormals",
       "relation": "contains",
@@ -19292,7 +19067,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L112",
+      "source_location": "L111",
       "weight": 1.0
     },
     {
@@ -19314,7 +19089,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L182",
+      "source_location": "L181",
       "weight": 1.0
     },
     {
@@ -19336,7 +19111,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/scripts/stage/index.ts",
-      "source_location": "L91",
+      "source_location": "L90",
       "weight": 1.0
     },
     {
@@ -20217,54 +19992,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "target": "src_scripts_landing_axis_drag_axisdragcontroller_subscribe",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L101",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "target": "src_scripts_landing_axis_drag_axisdragcontroller_setmode",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L44",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "target": "src_scripts_landing_axis_drag_axisdragcontroller_reset",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L62",
-      "weight": 1.0
-    },
-    {
-      "source": "src_scripts_landing_axis_ui_mountaxiscontrols",
-      "target": "src_scripts_landing_axis_drag_axisdragcontroller_getmode",
-      "relation": "calls",
-      "_origin": "ast",
-      "confidence": "INFERRED",
-      "confidence_score": 0.85,
-      "context": "call",
-      "source_file": "src/scripts/landing/axis-ui.ts",
-      "source_location": "L67",
-      "weight": 1.0
-    },
-    {
       "source": "src_scripts_drive_world_createdriveworld",
       "target": "src_scripts_drive_world_createdriveworld_buildsnapshot",
       "relation": "indirect_call",
@@ -20533,5 +20260,5 @@
       "source_file": "public/llms.txt"
     }
   ],
-  "built_at_commit": "87150d7becd147055c13c4d4e61b51bfbfd0a41b"
+  "built_at_commit": "fb8405532468721ca7ede3a35c23f6b6a758d08e"
 }
