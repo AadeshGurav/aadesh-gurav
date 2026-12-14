@@ -1,10 +1,11 @@
 /**
- * Position-locked X/Y/Z axis-drag camera inspection rig.
- * Dragging rotates pitch (X), yaw (Y), and roll (Z) around the vehicle focal origin
- * without ever panning or translating the world focal center.
+ * Position-locked 3D flight chase camera with implicit X/Y/Z axis-drag inspection.
+ * Smoothly trails the aircraft's heading and flight path while allowing 360-degree
+ * orbit/tilt/twist inspection locked around the aircraft focal center.
  */
 
 import { Group, PerspectiveCamera } from "three";
+import type { AircraftState } from "./types.ts";
 
 export type AxisMode = "free" | "x" | "y" | "z";
 
@@ -14,16 +15,13 @@ export interface AxisAngles {
   z: number;
 }
 
-const DEFAULT_ANGLES: AxisAngles = {
-  x: -0.56,
-  y: 0.56,
-  z: 0,
-};
-
-const MIN_PITCH = -1.28;
-const MAX_PITCH = -0.18;
+const DEFAULT_DRAG: AxisAngles = { x: 0, y: 0, z: 0 };
+const BASE_CHASE_PITCH = -0.16;
+const MIN_DRAG_PITCH = -1.05;
+const MAX_DRAG_PITCH = 0.65;
 const MAX_ROLL = 0.85;
-const BASE_DISTANCE = 20.5;
+const BASE_DISTANCE = 13.5;
+const BASE_FOV = 48;
 
 function clamp(value: number, min: number, max: number): number {
   return Math.max(min, Math.min(max, value));
@@ -43,22 +41,27 @@ export interface CameraRig {
   setMode(mode: AxisMode): void;
   applyDragDelta(dx: number, dy: number, zTwistDelta?: number): void;
   resetAngles(): void;
-  step(targetX: number, targetY: number, targetZ: number, aspect: number, dt: number, reducedMotion: boolean): void;
+  step(aircraft: AircraftState, aspect: number, dt: number, reducedMotion: boolean): void;
   getAnglesDeg(): { x: number; y: number; z: number };
 }
 
 export function createCameraRig(): CameraRig {
   const pivot = new Group();
-  const camera = new PerspectiveCamera(42, 1, 0.2, 220);
+  pivot.rotation.order = "YXZ";
+  const camera = new PerspectiveCamera(BASE_FOV, 1, 0.25, 680);
   camera.position.set(0, 0, BASE_DISTANCE);
   pivot.add(camera);
 
-  const target: AxisAngles = { ...DEFAULT_ANGLES };
-  const current: AxisAngles = { ...DEFAULT_ANGLES };
+  const dragTarget: AxisAngles = { ...DEFAULT_DRAG };
+  const dragCurrent: AxisAngles = { ...DEFAULT_DRAG };
   let mode: AxisMode = "free";
   let focusX = 0;
-  let focusY = 0.75;
-  let focusZ = 0;
+  let focusY = 16;
+  let focusZ = 142;
+  let chaseYaw = 0;
+  let chasePitch = BASE_CHASE_PITCH;
+  let chaseRoll = 0;
+  let initialized = false;
 
   return {
     pivot,
@@ -72,47 +75,81 @@ export function createCameraRig(): CameraRig {
     applyDragDelta(dx: number, dy: number, zTwistDelta = 0) {
       const sens = 0.0065;
       if (mode === "x") {
-        target.x = clamp(target.x - dy * sens, MIN_PITCH, MAX_PITCH);
+        dragTarget.x = clamp(dragTarget.x - dy * sens, MIN_DRAG_PITCH, MAX_DRAG_PITCH);
       } else if (mode === "y") {
-        target.y -= dx * sens;
+        dragTarget.y -= dx * sens;
       } else if (mode === "z") {
-        target.z = clamp(target.z + (dx * sens + zTwistDelta), -MAX_ROLL, MAX_ROLL);
+        dragTarget.z = clamp(dragTarget.z + (dx * sens + zTwistDelta), -MAX_ROLL, MAX_ROLL);
       } else {
-        target.y -= dx * sens;
-        target.x = clamp(target.x - dy * sens, MIN_PITCH, MAX_PITCH);
+        dragTarget.y -= dx * sens;
+        dragTarget.x = clamp(dragTarget.x - dy * sens, MIN_DRAG_PITCH, MAX_DRAG_PITCH);
         if (Math.abs(zTwistDelta) > 0) {
-          target.z = clamp(target.z + zTwistDelta, -MAX_ROLL, MAX_ROLL);
+          dragTarget.z = clamp(dragTarget.z + zTwistDelta, -MAX_ROLL, MAX_ROLL);
         }
       }
     },
     resetAngles() {
-      target.x = DEFAULT_ANGLES.x;
-      target.y = DEFAULT_ANGLES.y;
-      target.z = DEFAULT_ANGLES.z;
+      dragTarget.x = DEFAULT_DRAG.x;
+      dragTarget.y = DEFAULT_DRAG.y;
+      dragTarget.z = DEFAULT_DRAG.z;
     },
-    step(targetX: number, targetY: number, targetZ: number, aspect: number, dt: number, reducedMotion: boolean) {
-      const followEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 8);
-      const rotEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 14);
+    step(aircraft: AircraftState, aspect: number, dt: number, reducedMotion: boolean) {
+      const targetFocusY = aircraft.y + 0.65;
+      const targetChasePitch = clamp(aircraft.pitch * 0.48 + BASE_CHASE_PITCH, -0.58, 0.34);
+      const targetChaseRoll = aircraft.roll * 0.22;
 
-      focusX += (targetX - focusX) * followEase;
-      focusY += (0.75 + targetY * 0.45 - focusY) * followEase;
-      focusZ += (targetZ - focusZ) * followEase;
+      if (!initialized || reducedMotion) {
+        initialized = true;
+        focusX = aircraft.x;
+        focusY = targetFocusY;
+        focusZ = aircraft.z;
+        chaseYaw = aircraft.yaw;
+        chasePitch = targetChasePitch;
+        chaseRoll = targetChaseRoll;
+        dragCurrent.x = dragTarget.x;
+        dragCurrent.y = dragTarget.y;
+        dragCurrent.z = dragTarget.z;
+      } else {
+        const posEase = 1 - Math.exp(-dt * 14);
+        const yawEase = 1 - Math.exp(-dt * 6.5);
+        const rotEase = 1 - Math.exp(-dt * 12);
+
+        focusX += (aircraft.x - focusX) * posEase;
+        focusY += (targetFocusY - focusY) * posEase;
+        focusZ += (aircraft.z - focusZ) * posEase;
+
+        chaseYaw = wrapRadians(chaseYaw + wrapRadians(aircraft.yaw - chaseYaw) * yawEase);
+        chasePitch += (targetChasePitch - chasePitch) * yawEase;
+        chaseRoll += (targetChaseRoll - chaseRoll) * yawEase;
+
+        dragCurrent.x += (dragTarget.x - dragCurrent.x) * rotEase;
+        dragCurrent.y += (dragTarget.y - dragCurrent.y) * rotEase;
+        dragCurrent.z += (dragTarget.z - dragCurrent.z) * rotEase;
+      }
+
       pivot.position.set(focusX, focusY, focusZ);
+      pivot.rotation.set(
+        clamp(chasePitch + dragCurrent.x, -1.32, 0.85),
+        chaseYaw + dragCurrent.y,
+        clamp(chaseRoll + dragCurrent.z, -1.0, 1.0),
+        "YXZ",
+      );
 
-      current.x += (target.x - current.x) * rotEase;
-      current.y += (target.y - current.y) * rotEase;
-      current.z += (target.z - current.z) * rotEase;
-      pivot.rotation.set(current.x, current.y, current.z, "YXZ");
+      const speedBoost = reducedMotion ? 0 : clamp((aircraft.speed - 24) / 34, 0, 1);
+      const targetFov = BASE_FOV + speedBoost * 12;
+      if (Math.abs(camera.fov - targetFov) > 0.04) {
+        camera.fov += (targetFov - camera.fov) * (reducedMotion ? 1 : Math.min(1, dt * 8));
+        camera.updateProjectionMatrix();
+      }
 
-      // Pull camera back gently on narrow portrait viewports so the track stays legible.
-      const distance = BASE_DISTANCE * Math.max(1, 1.05 / Math.max(0.45, aspect));
+      const distance = BASE_DISTANCE * Math.max(1, 1.02 / Math.max(0.45, aspect)) + speedBoost * 1.4;
       camera.position.set(0, 0, distance);
     },
     getAnglesDeg() {
       return {
-        x: Math.round((current.x * 180) / Math.PI),
-        y: Math.round((wrapRadians(current.y) * 180) / Math.PI),
-        z: Math.round((current.z * 180) / Math.PI),
+        x: Math.round((pivot.rotation.x * 180) / Math.PI),
+        y: Math.round((wrapRadians(pivot.rotation.y) * 180) / Math.PI),
+        z: Math.round((pivot.rotation.z * 180) / Math.PI),
       };
     },
   };

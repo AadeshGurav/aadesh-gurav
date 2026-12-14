@@ -1,6 +1,6 @@
 /**
- * Main Three.js Coastal Drive scene orchestrator:
- * renderer lifecycle, WebGL context recovery, floating labels, and disposal.
+ * Main Three.js Konkan Sky World scene orchestrator:
+ * renderer lifecycle, WebGL context recovery, floating station beacons, and disposal.
  */
 
 import {
@@ -13,59 +13,56 @@ import {
   SRGBColorSpace,
   Vector3,
   WebGLRenderer,
-  type Object3D,
 } from "three";
+import { createAircraftRig } from "./aircraft-mesh.ts";
 import { createCameraRig, type AxisMode } from "./camera-rig.ts";
 import { buildStationVisuals } from "./monuments.ts";
 import { toThreeColors, type DrivePalette } from "./palette.ts";
-import { createWorldState, resetVehicle, stepWorld, warpToStation } from "./physics.ts";
+import { createWorldState, resetAircraft, stepFlight, warpToStation } from "./physics.ts";
 import { buildCoastalScenery } from "./scenery.ts";
-import type { DriveInput } from "./types.ts";
-import { createVehicleRig } from "./vehicle-mesh.ts";
+import type { FlightInput } from "./types.ts";
+import {
+  createDefaultFlightInput,
+  createStationLabels,
+  disposeSubtree,
+  projectStationLabels,
+} from "./world-dom.ts";
 
 export interface DriveSnapshot {
-  speedKmh: number;
+  speedKts: number;
+  altitudeM: number;
   boostEnergy: number;
+  isBoosting: boolean;
+  airbraking: boolean;
+  seaSkimming: boolean;
+  ringsCleared: number;
+  totalRings: number;
+  combo: number;
   activeStationId: string | null;
   visitedCount: number;
-  knockCount: number;
   anglesDeg: { x: number; y: number; z: number };
 }
 
+export interface DriveCallbacks {
+  onStationChange?: (stationId: string | null) => void;
+  onStationDiscovered?: (stationId: string) => void;
+  onRingCleared?: (combo: number) => void;
+  onBarrelRoll?: () => void;
+  onSnapshot?: (snapshot: DriveSnapshot) => void;
+}
+
 export interface DriveWorld {
-  setInput(next: Partial<DriveInput>): void;
+  setInput(next: Partial<FlightInput>): void;
   setActive(active: boolean): void;
   setReducedMotion(reduced: boolean): void;
   setAxisMode(mode: AxisMode): void;
   applyAxisDrag(dx: number, dy: number, zTwistDelta?: number): void;
   resetCamera(): void;
+  resetAircraft(): void;
   resetCar(): void;
   warpToStation(stationId: string): boolean;
   getSnapshot(): DriveSnapshot;
   dispose(): void;
-}
-
-export interface DriveCallbacks {
-  onStationChange?: (stationId: string | null) => void;
-  onSnapshot?: (snapshot: DriveSnapshot) => void;
-}
-
-function disposeSubtree(root: Object3D): void {
-  root.traverse((obj) => {
-    const meshObj = obj as { geometry?: { dispose?: () => void }; material?: unknown; dispose?: () => void };
-    meshObj.geometry?.dispose?.();
-    const mats = Array.isArray(meshObj.material) ? meshObj.material : [meshObj.material];
-    for (const mat of mats) {
-      if (!mat || typeof mat !== "object") continue;
-      for (const val of Object.values(mat)) {
-        if (val && typeof val === "object" && "isTexture" in val) {
-          (val as { dispose?: () => void }).dispose?.();
-        }
-      }
-      (mat as { dispose?: () => void }).dispose?.();
-    }
-    if (obj !== root) meshObj.dispose?.();
-  });
 }
 
 export function createDriveWorld(
@@ -76,49 +73,44 @@ export function createDriveWorld(
   callbacks: DriveCallbacks = {},
 ): DriveWorld {
   const colors = toThreeColors(palette);
+  const maxDpr = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
+  const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDpr);
+
   const renderer = new WebGLRenderer({
     canvas,
     antialias: true,
     powerPreference: "high-performance",
   });
-  const maxDpr = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, maxDpr));
+  renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.08;
+  renderer.toneMappingExposure = 1.12;
 
   const scene = new Scene();
   scene.background = colors.paper;
-  scene.fog = new FogExp2(colors.paper.getHex(), 0.0115);
+  scene.fog = new FogExp2(colors.paper.getHex(), 0.0036);
 
-  const hemiLight = new HemisphereLight(colors.ink, colors.paper, 0.95);
-  const sunLight = new DirectionalLight(0xfff1dc, 1.85);
-  sunLight.position.set(22, 34, 18);
-  const rimLight = new DirectionalLight(colors.accent, 0.72);
-  rimLight.position.set(-24, 14, -22);
-  const carGlow = new PointLight(colors.accent, 2.2, 12, 1.6);
-  scene.add(hemiLight, sunLight, rimLight, carGlow);
+  const hemiLight = new HemisphereLight(colors.ink, colors.deepSea, 1.05);
+  const sunLight = new DirectionalLight(0xffe9cf, 2.0);
+  sunLight.position.set(-48, 62, -54);
+  const rimLight = new DirectionalLight(colors.lateriteGlow, 1.1);
+  rimLight.position.set(54, 24, 48);
+  const aircraftGlow = new PointLight(colors.lateriteGlow, 2.4, 18, 1.5);
+  scene.add(hemiLight, sunLight, rimLight, aircraftGlow);
 
   const worldState = createWorldState();
-  const scenery = buildCoastalScenery(colors);
-  const { group: stationsGroup, stations } = buildStationVisuals(colors);
-  const vehicleRig = createVehicleRig(colors);
+  const scenery = buildCoastalScenery(colors, pixelRatio);
+  const stationVisuals = buildStationVisuals(colors);
+  const aircraftRig = createAircraftRig(colors, pixelRatio);
   const cameraRig = createCameraRig();
 
-  scene.add(scenery.group, stationsGroup, vehicleRig.root, cameraRig.pivot);
+  scene.add(scenery.group, stationVisuals.group, aircraftRig.root, aircraftRig.trail, cameraRig.pivot);
 
-  const stationLabels = stations.map((item) => {
-    const el = document.createElement("button");
-    el.type = "button";
-    el.className = "drive-label";
-    el.textContent = item.station.label;
-    el.dataset.stationId = item.station.id;
-    return { item, el };
-  });
-  labelLayer.replaceChildren(...stationLabels.map((l) => l.el));
-
+  const stationLabels = createStationLabels(stationVisuals.stations, labelLayer);
   const projected = new Vector3();
-  const input: DriveInput = { throttle: 0, steer: 0, boost: false, hop: false };
+  const input = createDefaultFlightInput();
+  const discoveredStations = new Set<string>();
+
   let isActive = true;
   let reducedMotion = initialReducedMotion;
   let disposed = false;
@@ -128,35 +120,25 @@ export function createDriveWorld(
   let hudTick = 0;
 
   function buildSnapshot(): DriveSnapshot {
+    const a = worldState.aircraft;
     return {
-      speedKmh: Math.round(Math.abs(worldState.vehicle.speed) * 4.2),
-      boostEnergy: worldState.vehicle.boostEnergy,
+      speedKts: Math.round(a.speed * 7.2),
+      altitudeM: Math.max(0, Math.round(a.y)),
+      boostEnergy: a.boostEnergy,
+      isBoosting: a.isBoosting,
+      airbraking: a.airbraking,
+      seaSkimming: a.seaSkimming,
+      ringsCleared: worldState.ringsCleared,
+      totalRings: worldState.rings.length,
+      combo: a.combo,
       activeStationId: worldState.activeStationId,
       visitedCount: worldState.visitedStations.length,
-      knockCount: worldState.knockCount,
       anglesDeg: cameraRig.getAnglesDeg(),
     };
   }
 
   function updateLabels(): void {
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    if (!w || !h) return;
-
-    for (const { item, el } of stationLabels) {
-      projected.copy(item.labelAnchor).project(cameraRig.camera);
-      const behind = projected.z > 1 || projected.z < -1;
-      const x = ((projected.x + 1) * 0.5) * w;
-      const y = ((1 - projected.y) * 0.5) * h;
-      const offscreen = behind || x < -40 || x > w + 40 || y < -20 || y > h + 20;
-      el.hidden = offscreen;
-      if (!offscreen) {
-        el.style.transform = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0) translate(-50%, -100%)`;
-      }
-      const active = worldState.activeStationId === item.station.id;
-      el.dataset.active = String(active);
-      el.dataset.visited = String(worldState.visitedStations.includes(item.station.id));
-    }
+    projectStationLabels(stationLabels, canvas, cameraRig.camera, worldState, projected);
   }
 
   function resize(): void {
@@ -168,38 +150,40 @@ export function createDriveWorld(
     cameraRig.camera.updateProjectionMatrix();
   }
 
+  function syncScene(dt: number, forceSnapCamera: boolean): void {
+    const a = worldState.aircraft;
+    aircraftRig.sync(a, worldState.elapsed, dt, reducedMotion);
+    scenery.update(worldState, dt, reducedMotion);
+    stationVisuals.update(
+      worldState.activeStationId,
+      worldState.visitedStations,
+      worldState.elapsed,
+      dt,
+      reducedMotion,
+    );
+    aircraftGlow.position.set(a.x, a.y + 0.6, a.z);
+    aircraftGlow.intensity = a.isBoosting ? 4.2 : 2.3;
+    cameraRig.step(a, cameraRig.camera.aspect, dt, reducedMotion || forceSnapCamera);
+  }
+
   function frame(now: number): void {
     if (disposed || contextLost) return;
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
-    const events = stepWorld(worldState, input, dt);
+    const events = stepFlight(worldState, input, dt);
     if (events.activeStationId !== lastStationEmitted) {
       lastStationEmitted = events.activeStationId;
       callbacks.onStationChange?.(events.activeStationId);
     }
-
-    vehicleRig.sync(worldState.vehicle, dt, reducedMotion);
-    scenery.syncProps(worldState.props);
-    carGlow.position.set(worldState.vehicle.x, worldState.vehicle.y + 1.2, worldState.vehicle.z);
-
-    if (!reducedMotion) {
-      for (const s of stations) {
-        const isCurrent = worldState.activeStationId === s.station.id;
-        s.monument.rotation.y += dt * (isCurrent ? 1.15 : 0.35);
-        s.padRingMat.opacity = isCurrent ? 0.92 : 0.42 + 0.1 * Math.sin(worldState.elapsed * 2.4);
-      }
+    if (events.enteredStationId && !discoveredStations.has(events.enteredStationId)) {
+      discoveredStations.add(events.enteredStationId);
+      callbacks.onStationDiscovered?.(events.enteredStationId);
     }
+    if (events.ringClearedId) callbacks.onRingCleared?.(events.combo);
+    if (events.barrelRollStarted) callbacks.onBarrelRoll?.();
 
-    cameraRig.step(
-      worldState.vehicle.x,
-      worldState.vehicle.y,
-      worldState.vehicle.z,
-      cameraRig.camera.aspect,
-      dt,
-      reducedMotion,
-    );
-
+    syncScene(dt, false);
     renderer.render(scene, cameraRig.camera);
     updateLabels();
 
@@ -228,8 +212,18 @@ export function createDriveWorld(
   canvas.addEventListener("webglcontextrestored", onContextRestored);
 
   resize();
-  cameraRig.step(worldState.vehicle.x, 0, worldState.vehicle.z, cameraRig.camera.aspect, 0.016, true);
+  syncScene(0.016, true);
+  renderer.render(scene, cameraRig.camera);
+  updateLabels();
   renderer.setAnimationLoop(frame);
+
+  const resetCurrentAircraft = () => {
+    resetAircraft(worldState);
+    lastStationEmitted = worldState.activeStationId;
+    syncScene(0.016, true);
+    callbacks.onStationChange?.(worldState.activeStationId);
+    callbacks.onSnapshot?.(buildSnapshot());
+  };
 
   return {
     setInput(next) {
@@ -255,7 +249,7 @@ export function createDriveWorld(
     applyAxisDrag(dx, dy, zTwistDelta) {
       cameraRig.applyDragDelta(dx, dy, zTwistDelta);
       if (!isActive) {
-        cameraRig.step(worldState.vehicle.x, worldState.vehicle.y, worldState.vehicle.z, cameraRig.camera.aspect, 0.016, true);
+        cameraRig.step(worldState.aircraft, cameraRig.camera.aspect, 0.016, true);
         renderer.render(scene, cameraRig.camera);
         updateLabels();
       }
@@ -265,16 +259,17 @@ export function createDriveWorld(
       cameraRig.resetAngles();
       callbacks.onSnapshot?.(buildSnapshot());
     },
-    resetCar() {
-      resetVehicle(worldState);
-      lastStationEmitted = worldState.activeStationId;
-      callbacks.onStationChange?.(worldState.activeStationId);
-      callbacks.onSnapshot?.(buildSnapshot());
-    },
+    resetAircraft: resetCurrentAircraft,
+    resetCar: resetCurrentAircraft,
     warpToStation(stationId) {
       const ok = warpToStation(worldState, stationId);
       if (ok) {
         lastStationEmitted = worldState.activeStationId;
+        if (worldState.activeStationId && !discoveredStations.has(worldState.activeStationId)) {
+          discoveredStations.add(worldState.activeStationId);
+          callbacks.onStationDiscovered?.(worldState.activeStationId);
+        }
+        syncScene(0.016, true);
         callbacks.onStationChange?.(worldState.activeStationId);
         callbacks.onSnapshot?.(buildSnapshot());
       }
