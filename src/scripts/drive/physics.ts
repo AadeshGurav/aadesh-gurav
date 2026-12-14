@@ -3,9 +3,6 @@
  */
 
 import {
-  BUOY_RESPAWN_TIME,
-  COMBO_WINDOW,
-  RING_COOLDOWN,
   applyWorldBounds,
   clamp,
   sampleFallbackTerrainHeight,
