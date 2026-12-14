@@ -20,6 +20,8 @@ export const profile: Profile = {
   socials: [
     { label: "GitHub", href: "https://github.com/AadeshGurav", icon: "github" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/aadesh-gurav/", icon: "linkedin" },
+    { label: "Instagram", href: "https://www.instagram.com/aadeshgurav99/", icon: "instagram" },
   ],
   email: "guravaadesh99@gmail.com",
+  phone: "+91 9158031972",
 };

@@ -1,7 +1,7 @@
 export interface SocialLink {
   label: string;
   href: string;
-  icon?: "github" | "linkedin" | "mail";
+  icon?: "github" | "linkedin" | "instagram" | "mail";
 }
 
 export interface Profile {
@@ -15,6 +15,7 @@ export interface Profile {
   avatarUrl?: string;
   socials: SocialLink[];
   email: string;
+  phone?: string;
 }
 
 export interface TimelineEntry {
@@ -58,6 +59,7 @@ export interface Project {
 
 export interface ContactInfo {
   email: string;
+  phone?: string;
   socials: SocialLink[];
   availability?: string;
 }

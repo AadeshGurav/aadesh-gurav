@@ -53,6 +53,7 @@ export function generateProfileFile(profile: Profile): string {
   const socialLines = profile.socials
     .map((s) => `    { label: "${esc(s.label)}", href: "${esc(s.href)}"${s.icon ? `, icon: "${s.icon}"` : ""} },`)
     .join("\n");
+  const phoneLine = profile.phone ? `\n  phone: "${esc(profile.phone)}",` : "";
 
   return `import type { Profile } from "./types";
 
@@ -67,7 +68,7 @@ ${bioLines}
   socials: [
 ${socialLines}
   ],
-  email: "${esc(profile.email)}",
+  email: "${esc(profile.email)}",${phoneLine}
 };
 `;
 }
