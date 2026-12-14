@@ -1,229 +1,282 @@
 /**
- * Konkan coastal track plain, pit-lane kerbs, jump ramps, and knockable prop meshes.
+ * Konkan Coast open-world scenery: twilight sky dome, 900x900 Arabian Sea ocean,
+ * sculpted laterite islands, drifting night clouds, and bioluminescent motes.
  */
 
 import {
-  BoxGeometry,
+  AdditiveBlending,
+  BackSide,
   BufferAttribute,
   BufferGeometry,
-  ConeGeometry,
   CylinderGeometry,
-  GridHelper,
+  DodecahedronGeometry,
   Group,
-  InstancedMesh,
-  Matrix4,
+  IcosahedronGeometry,
   Mesh,
   MeshBasicMaterial,
   MeshStandardMaterial,
   PlaneGeometry,
-  RingGeometry,
+  Points,
+  ShaderMaterial,
+  SphereGeometry,
+  TorusGeometry,
 } from "three";
 import type { ThreeDriveColors } from "./palette.ts";
 import {
-  ARENA_HALF_X,
-  ARENA_HALF_Z,
-  INITIAL_PROPS,
-  TRACK_LOOP_RADII,
-  TRACK_RAMPS,
-  type TrackRamp,
-} from "./track.ts";
-import type { PropState } from "./types.ts";
+  ARCHIPELAGO_MOTE_FRAG,
+  ARCHIPELAGO_MOTE_VERT,
+  SEA_FRAG,
+  SEA_VERT,
+  SKY_FRAG,
+  SKY_VERT,
+} from "./scenery-shaders.ts";
+import { buildSkyRingsAndStreaks } from "./sky-rings.ts";
+import { ISLANDS, type IslandSpec } from "./track.ts";
+import type { WorldState } from "./types.ts";
 
 export interface SceneryRig {
   group: Group;
-  syncProps(props: readonly PropState[]): void;
+  update(state: WorldState, dt: number, reducedMotion: boolean): void;
 }
 
-function createRampMesh(ramp: TrackRamp, bodyMat: MeshStandardMaterial, stripeMat: MeshStandardMaterial): Group {
+interface CloudNode {
+  mesh: Group;
+  speed: number;
+  baseY: number;
+  phase: number;
+}
+
+function seededRand(seed: number): number {
+  const x = Math.sin(seed * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
+}
+
+function jitterCylinder(geo: CylinderGeometry, seedOffset: number, amount: number): CylinderGeometry {
+  const pos = geo.attributes.position;
+  for (let i = 0; i < pos.count; i++) {
+    const x = pos.getX(i);
+    const y = pos.getY(i);
+    const z = pos.getZ(i);
+    if (Math.hypot(x, z) < 0.01) continue;
+    const angle = Math.atan2(z, x);
+    const n = 1 + (seededRand(seedOffset + Math.round(angle * 10) + Math.round(y * 5)) - 0.5) * amount;
+    pos.setX(i, x * n);
+    pos.setZ(i, z * n);
+  }
+  geo.computeVertexNormals();
+  return geo;
+}
+
+function buildIslandMesh(
+  island: IslandSpec,
+  index: number,
+  basaltMat: MeshStandardMaterial,
+  lateriteMat: MeshStandardMaterial,
+  plateauMat: MeshStandardMaterial,
+  shoreMat: MeshBasicMaterial,
+): Group {
   const g = new Group();
-  const alongX = ramp.direction === "+x" || ramp.direction === "-x";
-  const hx = (alongX ? ramp.length : ramp.width) * 0.5;
-  const hz = (alongX ? ramp.width : ramp.length) * 0.5;
-  const h = ramp.height;
+  g.position.set(island.x, 0, island.z);
 
-  // Build wedge matching exact physics elevation direction.
-  const lowX = ramp.direction === "+x" ? -hx : hx;
-  const highX = ramp.direction === "+x" ? hx : -hx;
+  const r = island.radius;
+  const h = island.height;
 
-  let verts: Float32Array;
-  if (alongX) {
-    verts = new Float32Array([
-      // Sloped top deck (2 triangles)
-      lowX, 0, -hz, highX, h, -hz, highX, h, hz,
-      lowX, 0, -hz, highX, h, hz, lowX, 0, hz,
-      // High vertical back face
-      highX, 0, -hz, highX, h, -hz, highX, h, hz,
-      highX, 0, -hz, highX, h, hz, highX, 0, hz,
-      // Side walls
-      lowX, 0, -hz, highX, 0, -hz, highX, h, -hz,
-      lowX, 0, hz, highX, h, hz, highX, 0, hz,
-    ]);
+  const baseMesh = new Mesh(
+    jitterCylinder(new CylinderGeometry(r * 0.72, r * 1.03, h * 0.5, 13, 1), index * 31, 0.18),
+    basaltMat,
+  );
+  baseMesh.position.y = h * 0.25;
+  g.add(baseMesh);
+
+  const upperMesh = new Mesh(
+    jitterCylinder(new CylinderGeometry(r * 0.56, r * 0.75, h * 0.52, 11, 1), index * 53 + 7, 0.14),
+    lateriteMat,
+  );
+  upperMesh.position.y = h * 0.74;
+  g.add(upperMesh);
+
+  if (island.kind === "seastack") {
+    const spire = new Mesh(new DodecahedronGeometry(r * 0.42, 0), lateriteMat);
+    spire.scale.set(0.9, 1.45, 0.9);
+    spire.position.y = h + r * 0.22;
+    g.add(spire);
   } else {
-    const lowZ = ramp.direction === "+z" ? -hz : hz;
-    const highZ = ramp.direction === "+z" ? hz : -hz;
-    verts = new Float32Array([
-      -hx, 0, lowZ, -hx, h, highZ, hx, h, highZ,
-      -hx, 0, lowZ, hx, h, highZ, hx, 0, lowZ,
-      -hx, 0, highZ, -hx, h, highZ, hx, h, highZ,
-      -hx, 0, highZ, hx, h, highZ, hx, 0, highZ,
-      -hx, 0, lowZ, -hx, 0, highZ, -hx, h, highZ,
-      hx, 0, lowZ, hx, h, highZ, hx, 0, highZ,
-    ]);
+    const deck = new Mesh(new CylinderGeometry(r * 0.53, r * 0.57, 0.36, 14), plateauMat);
+    deck.position.y = h - 0.14;
+    g.add(deck);
   }
 
-  const geo = new BufferGeometry();
-  geo.setAttribute("position", new BufferAttribute(verts, 3));
-  geo.computeVertexNormals();
-
-  const mesh = new Mesh(geo, bodyMat);
-  g.add(mesh);
-
-  const lip = new Mesh(new BoxGeometry(alongX ? 0.35 : ramp.width, 0.08, alongX ? ramp.width : 0.35), stripeMat);
-  lip.position.set(alongX ? (ramp.direction === "+x" ? hx - 0.18 : -hx + 0.18) : 0, h + 0.02, 0);
-  g.add(lip);
-
-  g.position.set(ramp.x, 0, ramp.z);
+  const shoreRing = new Mesh(new TorusGeometry(r * 1.01, 0.14, 6, 36), shoreMat);
+  shoreRing.rotation.x = Math.PI / 2;
+  shoreRing.position.y = 0.08;
+  g.add(shoreRing);
   return g;
 }
 
-function buildPitKerbs(colors: ThreeDriveColors): InstancedMesh {
-  const kerbCount = 48;
-  const kerbGeo = new BoxGeometry(1.4, 0.12, 0.55);
-  const kerbMat = new MeshStandardMaterial({ roughness: 0.7, metalness: 0.1 });
-  const kerbs = new InstancedMesh(kerbGeo, kerbMat, kerbCount);
-  const matrix = new Matrix4();
+function buildNightClouds(colors: ThreeDriveColors): { container: Group; nodes: CloudNode[] } {
+  const container = new Group();
+  const nodes: CloudNode[] = [];
+  const puffGeo = new IcosahedronGeometry(1, 0);
+  const cloudMat = new MeshStandardMaterial({
+    color: colors.paper3,
+    emissive: colors.horizonGlow,
+    emissiveIntensity: 0.22,
+    roughness: 0.95,
+    metalness: 0.0,
+    transparent: true,
+    opacity: 0.36,
+  });
 
-  for (let i = 0; i < kerbCount; i++) {
-    const angle = (i / kerbCount) * Math.PI * 2;
-    const inner = i % 2 === 0;
-    const scale = inner ? 0.77 : 1.18;
-    const x = Math.cos(angle) * TRACK_LOOP_RADII.rx * scale;
-    const z = Math.sin(angle) * TRACK_LOOP_RADII.rz * scale;
-    const tangent = Math.atan2(
-      Math.cos(angle) * TRACK_LOOP_RADII.rz,
-      -Math.sin(angle) * TRACK_LOOP_RADII.rx,
-    );
-    matrix.makeRotationY(-tangent);
-    matrix.setPosition(x, 0.06, z);
-    kerbs.setMatrixAt(i, matrix);
-    kerbs.setColorAt(i, i % 2 === 0 ? colors.accent : colors.ink);
+  for (let i = 0; i < 24; i++) {
+    const cluster = new Group();
+    const x = (seededRand(i * 17 + 1) - 0.5) * 340;
+    const y = 32 + seededRand(i * 17 + 2) * 28;
+    const z = (seededRand(i * 17 + 3) - 0.5) * 340;
+    const puffs = 3 + Math.floor(seededRand(i * 17 + 4) * 3);
+
+    for (let p = 0; p < puffs; p++) {
+      const puff = new Mesh(puffGeo, cloudMat);
+      puff.scale.set(
+        5.5 + seededRand(i * 41 + p * 3) * 6.5,
+        1.6 + seededRand(i * 41 + p * 3 + 1) * 1.4,
+        4.2 + seededRand(i * 41 + p * 3 + 2) * 4.5,
+      );
+      puff.position.set(
+        (p - puffs * 0.5) * 4.5,
+        (seededRand(i + p * 9) - 0.5) * 1.3,
+        (seededRand(i * 3 + p) - 0.5) * 3.2,
+      );
+      cluster.add(puff);
+    }
+    cluster.position.set(x, y, z);
+    container.add(cluster);
+    nodes.push({
+      mesh: cluster,
+      speed: 1.2 + seededRand(i * 23) * 1.8,
+      baseY: y,
+      phase: seededRand(i * 29) * Math.PI * 2,
+    });
   }
-  kerbs.instanceMatrix.needsUpdate = true;
-  if (kerbs.instanceColor) kerbs.instanceColor.needsUpdate = true;
-  return kerbs;
+  return { container, nodes };
 }
 
-export function buildCoastalScenery(colors: ThreeDriveColors): SceneryRig {
-  const group = new Group();
+function buildBioluminescentMotes(colors: ThreeDriveColors, pixelRatio: number): { points: Points; mat: ShaderMaterial } {
+  const count = 240;
+  const positions = new Float32Array(count * 3);
+  const seeds = new Float32Array(count);
+  const scales = new Float32Array(count);
+  const tones = new Float32Array(count);
 
-  // Coastal night-ink plain
-  const groundMat = new MeshStandardMaterial({
-    color: colors.paper,
-    roughness: 0.92,
-    metalness: 0.05,
+  for (let i = 0; i < count; i++) {
+    positions[i * 3] = (seededRand(i * 11 + 1) - 0.5) * 330;
+    positions[i * 3 + 1] = 2 + seededRand(i * 11 + 2) * 44;
+    positions[i * 3 + 2] = (seededRand(i * 11 + 3) - 0.5) * 330;
+    seeds[i] = seededRand(i * 11 + 4);
+    scales[i] = 0.7 + seededRand(i * 11 + 5) * 1.4;
+    tones[i] = seededRand(i * 11 + 6);
+  }
+
+  const geo = new BufferGeometry();
+  geo.setAttribute("position", new BufferAttribute(positions, 3));
+  geo.setAttribute("aSeed", new BufferAttribute(seeds, 1));
+  geo.setAttribute("aScale", new BufferAttribute(scales, 1));
+  geo.setAttribute("aTone", new BufferAttribute(tones, 1));
+
+  const mat = new ShaderMaterial({
+    uniforms: {
+      uTime: { value: 0 },
+      uPixelRatio: { value: pixelRatio },
+      uMuted: { value: colors.muted },
+      uInk: { value: colors.ink },
+      uAccent: { value: colors.lateriteGlow },
+    },
+    vertexShader: ARCHIPELAGO_MOTE_VERT,
+    fragmentShader: ARCHIPELAGO_MOTE_FRAG,
+    transparent: true,
+    blending: AdditiveBlending,
+    depthWrite: false,
   });
-  const ground = new Mesh(new PlaneGeometry(ARENA_HALF_X * 2.5, ARENA_HALF_Z * 2.5), groundMat);
-  ground.rotation.x = -Math.PI / 2;
-  group.add(ground);
 
-  // Architectural coordinate grid
-  const grid = new GridHelper(ARENA_HALF_X * 2, 28, colors.muted, colors.paper2);
-  grid.position.y = 0.012;
-  const gridMats = Array.isArray(grid.material) ? grid.material : [grid.material];
-  for (const m of gridMats) {
-    m.transparent = true;
-    m.opacity = 0.34;
-  }
-  group.add(grid);
+  return { points: new Points(geo, mat), mat };
+}
 
-  // Track oval surface guide & Konkan coastal elevation rings
-  const trackOuter = new Mesh(
-    new RingGeometry(0.84, 1.14, 72),
-    new MeshBasicMaterial({ color: colors.paper2, transparent: true, opacity: 0.62, depthWrite: false }),
-  );
-  trackOuter.rotation.x = -Math.PI / 2;
-  trackOuter.scale.set(TRACK_LOOP_RADII.rx, TRACK_LOOP_RADII.rz, 1);
-  trackOuter.position.y = 0.015;
-  group.add(trackOuter);
+export function buildCoastalScenery(colors: ThreeDriveColors, pixelRatio = 1): SceneryRig {
+  const group = new Group();
+  const uTime = { value: 0 };
 
-  for (const r of [8, 16, 36]) {
-    const contour = new Mesh(
-      new RingGeometry(r - 0.06, r, 64),
-      new MeshBasicMaterial({ color: colors.muted, transparent: true, opacity: 0.14, depthWrite: false }),
-    );
-    contour.rotation.x = -Math.PI / 2;
-    contour.position.y = 0.014;
-    group.add(contour);
-  }
+  const skyMat = new ShaderMaterial({
+    uniforms: {
+      uTime,
+      uDeepSea: { value: colors.deepSea },
+      uPaper: { value: colors.paper },
+      uPaper2: { value: colors.paper2 },
+      uHorizonGlow: { value: colors.horizonGlow },
+      uAccent: { value: colors.lateriteGlow },
+      uInk: { value: colors.ink },
+    },
+    vertexShader: SKY_VERT,
+    fragmentShader: SKY_FRAG,
+    side: BackSide,
+    depthWrite: false,
+  });
+  group.add(new Mesh(new SphereGeometry(430, 36, 22), skyMat));
 
-  // Arena boundary rails
-  const railMat = new MeshBasicMaterial({ color: colors.accent, transparent: true, opacity: 0.35 });
-  const railH = 0.24;
-  const rails: readonly [number, number, number, number][] = [
-    [0, -ARENA_HALF_Z, ARENA_HALF_X * 2, 0.14],
-    [0, ARENA_HALF_Z, ARENA_HALF_X * 2, 0.14],
-    [-ARENA_HALF_X, 0, 0.14, ARENA_HALF_Z * 2],
-    [ARENA_HALF_X, 0, 0.14, ARENA_HALF_Z * 2],
-  ];
-  for (const [x, z, w, d] of rails) {
-    const rail = new Mesh(new BoxGeometry(w, railH, d), railMat);
-    rail.position.set(x, railH * 0.5, z);
-    group.add(rail);
-  }
+  const seaMat = new ShaderMaterial({
+    uniforms: {
+      uTime,
+      uDeepSea: { value: colors.deepSea },
+      uPaper: { value: colors.paper },
+      uPaper2: { value: colors.paper2 },
+      uPaper3: { value: colors.paper3 },
+      uMuted: { value: colors.muted },
+      uHorizonGlow: { value: colors.horizonGlow },
+      uAccent: { value: colors.lateriteGlow },
+      uInk: { value: colors.ink },
+    },
+    vertexShader: SEA_VERT,
+    fragmentShader: SEA_FRAG,
+  });
+  const sea = new Mesh(new PlaneGeometry(900, 900), seaMat);
+  sea.rotation.x = -Math.PI / 2;
+  group.add(sea);
 
-  group.add(buildPitKerbs(colors));
+  const basaltMat = new MeshStandardMaterial({ color: colors.paper2, roughness: 0.86, metalness: 0.14 });
+  const lateriteMat = new MeshStandardMaterial({
+    color: colors.paper3.clone().lerp(colors.accent, 0.28),
+    roughness: 0.78,
+    metalness: 0.12,
+  });
+  const plateauMat = new MeshStandardMaterial({ color: colors.paper3, roughness: 0.65, metalness: 0.2 });
+  const shoreMat = new MeshBasicMaterial({
+    color: colors.lateriteGlow,
+    transparent: true,
+    opacity: 0.42,
+    blending: AdditiveBlending,
+    depthWrite: false,
+  });
 
-  // Ramps
-  const rampMat = new MeshStandardMaterial({ color: colors.paper2, roughness: 0.6, metalness: 0.2 });
-  const lipMat = new MeshStandardMaterial({ color: colors.accent, roughness: 0.4, metalness: 0.2 });
-  for (const ramp of TRACK_RAMPS) {
-    group.add(createRampMesh(ramp, rampMat, lipMat));
-  }
+  ISLANDS.forEach((island, index) => {
+    group.add(buildIslandMesh(island, index, basaltMat, lateriteMat, plateauMat, shoreMat));
+  });
 
-  // Knockable cones & server-rack crates
-  const propMap = new Map<string, Group>();
-  const coneGeo = new ConeGeometry(0.32, 0.82, 10);
-  const coneBaseGeo = new CylinderGeometry(0.4, 0.42, 0.1, 10);
-  const coneBandGeo = new CylinderGeometry(0.21, 0.26, 0.16, 10);
-  const crateGeo = new BoxGeometry(0.92, 0.92, 0.92);
-  const ledGeo = new BoxGeometry(0.54, 0.12, 0.96);
-
-  const coneMat = new MeshStandardMaterial({ color: colors.accent, roughness: 0.45 });
-  const creamMat = new MeshStandardMaterial({ color: colors.ink, roughness: 0.4 });
-  const crateMat = new MeshStandardMaterial({ color: colors.paper2, roughness: 0.5, metalness: 0.3 });
-  const ledMat = new MeshBasicMaterial({ color: colors.accent });
-
-  for (const seed of INITIAL_PROPS) {
-    const propGroup = new Group();
-    if (seed.kind === "cone") {
-      const base = new Mesh(coneBaseGeo, crateMat);
-      base.position.y = 0.05;
-      const body = new Mesh(coneGeo, coneMat);
-      body.position.y = 0.44;
-      const band = new Mesh(coneBandGeo, creamMat);
-      band.position.y = 0.48;
-      propGroup.add(base, body, band);
-    } else {
-      const box = new Mesh(crateGeo, crateMat);
-      box.position.y = 0.46;
-      const led = new Mesh(ledGeo, ledMat);
-      led.position.y = 0.62;
-      propGroup.add(box, led);
-    }
-    propGroup.position.set(seed.x, 0, seed.z);
-    group.add(propGroup);
-    propMap.set(seed.id, propGroup);
-  }
+  const clouds = buildNightClouds(colors);
+  const skyRingsRig = buildSkyRingsAndStreaks(colors);
+  const motes = buildBioluminescentMotes(colors, pixelRatio);
+  group.add(clouds.container, skyRingsRig.group, motes.points);
 
   return {
     group,
-    syncProps(props: readonly PropState[]) {
-      for (const prop of props) {
-        const mesh = propMap.get(prop.id);
-        if (!mesh) continue;
-        mesh.position.set(prop.x, prop.y, prop.z);
-        mesh.rotation.set(prop.tiltX, prop.yaw, prop.tiltZ, "YXZ");
+    update(state: WorldState, dt: number, reducedMotion: boolean) {
+      if (!reducedMotion) {
+        uTime.value = state.elapsed;
+        motes.mat.uniforms.uTime.value = state.elapsed;
+        for (const c of clouds.nodes) {
+          c.mesh.position.x += c.speed * dt;
+          if (c.mesh.position.x > 185) c.mesh.position.x = -185;
+          c.mesh.position.y = c.baseY + Math.sin(state.elapsed * 0.25 + c.phase) * 0.45;
+        }
       }
+      skyRingsRig.update(state.rings, state.aircraft, dt, reducedMotion);
     },
   };
 }
