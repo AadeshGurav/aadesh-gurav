@@ -5,16 +5,7 @@
 import type { Demo } from "./demos";
 import { DEMOS, stepsReached } from "./demos";
 import type { FormationId } from "./formations";
-import type { RGB, Stage as BaseStage, StagePalette } from "./scene";
-
-interface DemoRunOptions {
-  from: number; to: number; durationMs?: number; failed?: boolean;
-  onProgress?: (progress: number) => void; onDone?: () => void;
-}
-interface Stage extends BaseStage {
-  runDemo(options: DemoRunOptions): void; clearDemo(): void;
-  rotateBy(deltaYaw: number): void; resetView(): void;
-}
+import type { RGB, Stage, StagePalette } from "./scene";
 
 const stageEl = document.querySelector<HTMLElement>("[data-stage]");
 if (stageEl) init(stageEl);
@@ -116,7 +107,7 @@ function init(el: HTMLElement): void {
   const load = async () => {
     try {
       const { createStage } = await import("./scene");
-      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches) as Stage;
+      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
       el.dataset.state = "live";
       if (active !== "senderrr") stage.show(active);
       demoCtl.sync(active); syncAmbient();
