@@ -1,10 +1,10 @@
 /**
- * Keyboard, pointer X/Y/Z axis-drag, and mobile virtual thumbstick input controller
- * for the Coastal Drive playground.
+ * Keyboard, implicit 3-axis camera drag, and mobile virtual thumbstick controller
+ * for the Konkan Coastal Flight playground.
  */
 
 import type { AxisMode } from "./camera-rig.ts";
-import type { DriveInput } from "./types.ts";
+import type { FlightInput } from "./types.ts";
 import type { DriveWorld } from "./world.ts";
 
 export interface ControlsOptions {
@@ -12,7 +12,8 @@ export interface ControlsOptions {
   canvas: HTMLCanvasElement;
   world: DriveWorld;
   isActive: () => boolean;
-  onResetCar: () => void;
+  onResetFlight: () => void;
+  onUserGesture?: () => void;
 }
 
 export interface DriveControls {
@@ -21,87 +22,100 @@ export interface DriveControls {
   dispose(): void;
 }
 
+const ZERO_INPUT: FlightInput = {
+  pitchUp: false, pitchDown: false, turnLeft: false, turnRight: false,
+  boost: false, brake: false, rollLeft: false, rollRight: false,
+  stickX: 0, stickY: 0,
+};
+
+const FLIGHT_KEY_CODES = new Set([
+  "KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE",
+  "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+  "Space", "ShiftLeft", "ShiftRight",
+]);
+
+function clampAxis(value: number): number {
+  return Math.max(-1, Math.min(1, value));
+}
+
+function isEditableTarget(target: EventTarget | null): boolean {
+  if (!(target instanceof HTMLElement)) return false;
+  const tag = target.tagName;
+  return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
+}
+
 export function attachDriveControls(options: ControlsOptions): DriveControls {
-  const { root, canvas, world, isActive, onResetCar } = options;
+  const { root, canvas, world, isActive, onResetFlight, onUserGesture } = options;
 
   const stick = root.querySelector<HTMLElement>("[data-drive-stick]");
   const knob = root.querySelector<HTMLElement>("[data-drive-knob]");
   const boostBtn = root.querySelector<HTMLButtonElement>("[data-drive-boost]");
-  const hopBtn = root.querySelector<HTMLButtonElement>("[data-drive-hop]");
+  const brakeBtn = root.querySelector<HTMLButtonElement>("[data-drive-brake]");
 
+  const ac = new AbortController();
+  const { signal } = ac;
   const keys = new Set<string>();
-  let stickThrottle = 0;
-  let stickSteer = 0;
+  let stickX = 0;
+  let stickY = 0;
   let touchBoost = false;
-  let touchHop = false;
+  let touchBrake = false;
   let axisMode: AxisMode = "free";
 
   function emitInput(): void {
     if (!isActive()) {
-      world.setInput({ throttle: 0, steer: 0, boost: false, hop: false });
+      world.setInput(ZERO_INPUT);
       return;
     }
 
-    const fwd = keys.has("KeyW") || keys.has("ArrowUp") ? 1 : 0;
-    const rev = keys.has("KeyS") || keys.has("ArrowDown") ? 1 : 0;
-    const left = keys.has("KeyA") || keys.has("ArrowLeft") ? 1 : 0;
-    const right = keys.has("KeyD") || keys.has("ArrowRight") ? 1 : 0;
-
-    const keyThrottle = fwd - rev;
-    const keySteer = left - right;
-
-    const input: DriveInput = {
-      throttle: Math.abs(keyThrottle) > 0 ? keyThrottle : stickThrottle,
-      steer: Math.abs(keySteer) > 0 ? keySteer : stickSteer,
+    world.setInput({
+      pitchUp: keys.has("KeyW") || keys.has("ArrowUp"),
+      pitchDown: keys.has("KeyS") || keys.has("ArrowDown"),
+      turnLeft: keys.has("KeyA") || keys.has("ArrowLeft"),
+      turnRight: keys.has("KeyD") || keys.has("ArrowRight"),
       boost: keys.has("ShiftLeft") || keys.has("ShiftRight") || touchBoost,
-      hop: keys.has("Space") || touchHop,
-    };
-    world.setInput(input);
+      brake: keys.has("Space") || touchBrake,
+      rollLeft: keys.has("KeyQ"),
+      rollRight: keys.has("KeyE"),
+      stickX,
+      stickY,
+    });
   }
-
-  function isEditableTarget(target: EventTarget | null): boolean {
-    if (!(target instanceof HTMLElement)) return false;
-    const tag = target.tagName;
-    return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
-  }
-
-  const onKeyDown = (e: KeyboardEvent) => {
-    if (!isActive() || isEditableTarget(e.target)) return;
-    if (e.code === "KeyR") {
-      onResetCar();
-      return;
-    }
-    const driveKeys = [
-      "KeyW", "KeyA", "KeyS", "KeyD",
-      "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
-      "Space", "ShiftLeft", "ShiftRight",
-    ];
-    if (!driveKeys.includes(e.code)) return;
-    if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
-    keys.add(e.code);
-    emitInput();
-  };
-
-  const onKeyUp = (e: KeyboardEvent) => {
-    if (!keys.delete(e.code)) return;
-    emitInput();
-  };
 
   const onBlur = () => {
     keys.clear();
-    stickThrottle = 0;
-    stickSteer = 0;
+    stickX = 0;
+    stickY = 0;
     touchBoost = false;
-    touchHop = false;
+    touchBrake = false;
     if (knob) knob.style.transform = "translate3d(0, 0, 0)";
     emitInput();
   };
 
-  window.addEventListener("keydown", onKeyDown);
-  window.addEventListener("keyup", onKeyUp);
-  window.addEventListener("blur", onBlur);
+  window.addEventListener("keydown", (e: KeyboardEvent) => {
+    if (!isActive() || isEditableTarget(e.target)) return;
+    if (e.code === "KeyR") {
+      onUserGesture?.();
+      onResetFlight();
+      return;
+    }
+    if (!FLIGHT_KEY_CODES.has(e.code)) return;
+    if (e.code === "Space" || e.code.startsWith("Arrow")) e.preventDefault();
+    onUserGesture?.();
+    if (keys.has(e.code)) return;
+    keys.add(e.code);
+    emitInput();
+  }, { signal });
 
-  // Canvas X/Y/Z axis-drag camera inspection (supports Shift+drag Z roll & two-finger touch twist).
+  window.addEventListener("keyup", (e: KeyboardEvent) => {
+    if (keys.delete(e.code)) emitInput();
+  }, { signal });
+
+  window.addEventListener("blur", onBlur, { signal });
+  root.addEventListener("pointerdown", () => {
+    if (isActive()) onUserGesture?.();
+  }, { signal });
+
+  // Hidden implicit 3-axis camera drag (supports Shift+drag Z-roll & two-finger touch twist).
   const pointers = new Map<number, { x: number; y: number }>();
   let lastTwistAngle: number | null = null;
 
@@ -111,16 +125,17 @@ export function attachDriveControls(options: ControlsOptions): DriveControls {
     return Math.atan2(b.y - a.y, b.x - a.x);
   }
 
-  const onCanvasPointerDown = (e: PointerEvent) => {
+  canvas.addEventListener("pointerdown", (e: PointerEvent) => {
     if (!isActive() && e.pointerType === "touch") return;
     if (e.button > 1) return;
+    if (isActive()) onUserGesture?.();
     pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
     lastTwistAngle = pairAngle();
     canvas.setPointerCapture?.(e.pointerId);
     canvas.dataset.dragging = "true";
-  };
+  }, { signal });
 
-  const onCanvasPointerMove = (e: PointerEvent) => {
+  canvas.addEventListener("pointermove", (e: PointerEvent) => {
     const prev = pointers.get(e.pointerId);
     if (!prev) return;
     const dx = e.clientX - prev.x;
@@ -143,32 +158,26 @@ export function attachDriveControls(options: ControlsOptions): DriveControls {
     } else {
       world.applyAxisDrag(dx, dy, twistDelta);
     }
-  };
+  }, { signal });
 
   const onCanvasPointerEnd = (e: PointerEvent) => {
     pointers.delete(e.pointerId);
     lastTwistAngle = pairAngle();
-    if (pointers.size === 0) {
-      delete canvas.dataset.dragging;
-    }
+    if (pointers.size === 0) delete canvas.dataset.dragging;
   };
+  canvas.addEventListener("pointerup", onCanvasPointerEnd, { signal });
+  canvas.addEventListener("pointercancel", onCanvasPointerEnd, { signal });
 
-  canvas.addEventListener("pointerdown", onCanvasPointerDown);
-  canvas.addEventListener("pointermove", onCanvasPointerMove);
-  canvas.addEventListener("pointerup", onCanvasPointerEnd);
-  canvas.addEventListener("pointercancel", onCanvasPointerEnd);
-
-  // Virtual thumbstick for mobile & touch driving.
+  // Virtual thumbstick: stickX (+right/-left), stickY (+climb/-dive).
   let stickPointerId: number | null = null;
   const maxStickRadius = 42;
+  const stickDeadzone = 6;
 
   function updateStick(clientX: number, clientY: number): void {
     if (!stick) return;
     const rect = stick.getBoundingClientRect();
-    const cx = rect.left + rect.width * 0.5;
-    const cy = rect.top + rect.height * 0.5;
-    let dx = clientX - cx;
-    let dy = clientY - cy;
+    let dx = clientX - (rect.left + rect.width * 0.5);
+    let dy = clientY - (rect.top + rect.height * 0.5);
     const dist = Math.hypot(dx, dy);
     if (dist > maxStickRadius) {
       dx = (dx / dist) * maxStickRadius;
@@ -177,66 +186,58 @@ export function attachDriveControls(options: ControlsOptions): DriveControls {
     if (knob) {
       knob.style.transform = `translate3d(${dx.toFixed(1)}px, ${dy.toFixed(1)}px, 0)`;
     }
-    const deadzone = 6;
-    stickSteer = Math.abs(dx) < deadzone ? 0 : -dx / maxStickRadius;
-    stickThrottle = Math.abs(dy) < deadzone ? 0 : -dy / maxStickRadius;
+    stickX = Math.abs(dx) < stickDeadzone ? 0 : clampAxis(dx / maxStickRadius);
+    stickY = Math.abs(dy) < stickDeadzone ? 0 : clampAxis(-dy / maxStickRadius);
     emitInput();
   }
 
-  const onStickDown = (e: PointerEvent) => {
+  stick?.addEventListener("pointerdown", (e: PointerEvent) => {
     if (!isActive()) return;
     e.preventDefault();
+    onUserGesture?.();
     stickPointerId = e.pointerId;
-    stick?.setPointerCapture?.(e.pointerId);
+    stick.setPointerCapture?.(e.pointerId);
     updateStick(e.clientX, e.clientY);
-  };
-  const onStickMove = (e: PointerEvent) => {
-    if (e.pointerId !== stickPointerId) return;
-    updateStick(e.clientX, e.clientY);
-  };
+  }, { signal });
+
+  stick?.addEventListener("pointermove", (e: PointerEvent) => {
+    if (e.pointerId === stickPointerId) updateStick(e.clientX, e.clientY);
+  }, { signal });
+
   const onStickEnd = (e: PointerEvent) => {
     if (e.pointerId !== stickPointerId) return;
     stickPointerId = null;
-    stickThrottle = 0;
-    stickSteer = 0;
+    stickX = 0;
+    stickY = 0;
     if (knob) knob.style.transform = "translate3d(0, 0, 0)";
     emitInput();
   };
-
-  stick?.addEventListener("pointerdown", onStickDown);
-  stick?.addEventListener("pointermove", onStickMove);
-  stick?.addEventListener("pointerup", onStickEnd);
-  stick?.addEventListener("pointercancel", onStickEnd);
+  stick?.addEventListener("pointerup", onStickEnd, { signal });
+  stick?.addEventListener("pointercancel", onStickEnd, { signal });
 
   const bindHoldButton = (btn: HTMLButtonElement | null, setter: (on: boolean) => void) => {
-    if (!btn) return () => {};
-    const down = (e: PointerEvent) => {
+    if (!btn) return;
+    btn.addEventListener("pointerdown", (e: PointerEvent) => {
       if (!isActive()) return;
       e.preventDefault();
+      onUserGesture?.();
       btn.setPointerCapture?.(e.pointerId);
       btn.dataset.pressed = "true";
       setter(true);
       emitInput();
-    };
+    }, { signal });
     const up = () => {
       delete btn.dataset.pressed;
       setter(false);
       emitInput();
     };
-    btn.addEventListener("pointerdown", down);
-    btn.addEventListener("pointerup", up);
-    btn.addEventListener("pointercancel", up);
-    btn.addEventListener("pointerleave", up);
-    return () => {
-      btn.removeEventListener("pointerdown", down);
-      btn.removeEventListener("pointerup", up);
-      btn.removeEventListener("pointercancel", up);
-      btn.removeEventListener("pointerleave", up);
-    };
+    btn.addEventListener("pointerup", up, { signal });
+    btn.addEventListener("pointercancel", up, { signal });
+    btn.addEventListener("pointerleave", up, { signal });
   };
 
-  const cleanupBoost = bindHoldButton(boostBtn, (on) => (touchBoost = on));
-  const cleanupHop = bindHoldButton(hopBtn, (on) => (touchHop = on));
+  bindHoldButton(boostBtn, (on) => (touchBoost = on));
+  bindHoldButton(brakeBtn, (on) => (touchBrake = on));
 
   return {
     syncActive(active) {
@@ -247,19 +248,7 @@ export function attachDriveControls(options: ControlsOptions): DriveControls {
       world.setAxisMode(mode);
     },
     dispose() {
-      window.removeEventListener("keydown", onKeyDown);
-      window.removeEventListener("keyup", onKeyUp);
-      window.removeEventListener("blur", onBlur);
-      canvas.removeEventListener("pointerdown", onCanvasPointerDown);
-      canvas.removeEventListener("pointermove", onCanvasPointerMove);
-      canvas.removeEventListener("pointerup", onCanvasPointerEnd);
-      canvas.removeEventListener("pointercancel", onCanvasPointerEnd);
-      stick?.removeEventListener("pointerdown", onStickDown);
-      stick?.removeEventListener("pointermove", onStickMove);
-      stick?.removeEventListener("pointerup", onStickEnd);
-      stick?.removeEventListener("pointercancel", onStickEnd);
-      cleanupBoost();
-      cleanupHop();
+      ac.abort();
     },
   };
 }
