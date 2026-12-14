@@ -179,6 +179,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <div class="about__text">
           <p>{bioPhones}</p>
           <p>{bioYears}</p>
+          {profile.alternateNote && <p class="about__note">{curlQuotes(profile.alternateNote)}</p>}
           <details>
             <summary>The longer version</summary>
             <p>{bioIntro}</p>
