@@ -1,9 +1,7 @@
 /**
- * Wires the work stage, interactive system demos, stack filters, and keyboard controls.
+ * Wires the passive work stage, scroll/hover/focus formation morphing, and stack filters.
  * three.js loads lazily once the stage nears the viewport; without script, captions carry every fact.
  */
-import type { Demo } from "./demos";
-import { DEMOS, stepsReached } from "./demos";
 import type { FormationId } from "./formations";
 import type { RGB, Stage, StagePalette } from "./scene";
 
@@ -12,37 +10,29 @@ if (stageEl) init(stageEl);
 
 function init(el: HTMLElement): void {
   const q = <T extends Element>(sel: string) => el.querySelector<T>(sel)!;
-  const canvas = q<HTMLCanvasElement>("[data-stage-canvas]"), caption = q<HTMLElement>("[data-stage-caption]");
-  const count = q<HTMLElement>("[data-send-count]"), compose = q<HTMLFormElement>("[data-compose]");
-  const message = compose.elements.namedItem("message") as HTMLInputElement;
-  const sendStatus = q<HTMLElement>("[data-send-status]"), loopToggle = q<HTMLButtonElement>("[data-loop-toggle]");
-  const prevBtn = q<HTMLButtonElement>("[data-stage-prev]"), nextBtn = q<HTMLButtonElement>("[data-stage-next]");
-  const resetViewBtn = q<HTMLButtonElement>("[data-stage-reset]"), indexEl = q<HTMLElement>("[data-stage-index]");
+  const canvas = q<HTMLCanvasElement>("[data-stage-canvas]");
+  const caption = q<HTMLElement>("[data-stage-caption]");
   const chapters = Array.from(document.querySelectorAll<HTMLElement>("[data-formation]"));
   const projects = Array.from(document.querySelectorAll<HTMLElement>("article.project[data-formation]"));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
-  let stage: Stage | null = null, active: FormationId = "senderrr", scrollLockUntil = 0, blocked = 0;
-  const ambient = { seen: false, hover: false, held: false }, sentKeys = new Set<string>();
-  const demoCtl = initDemoRunner(el, () => stage);
+  let stage: Stage | null = null;
+  let active: FormationId = "senderrr";
+  let scrollLockUntil = 0;
+  const ambient = { seen: false, hover: false };
 
   const syncAmbient = () => {
-    const run = ambient.seen && !ambient.hover && !ambient.held && !reduced.matches && document.visibilityState === "visible";
+    const run = ambient.seen && !ambient.hover && !reduced.matches && document.visibilityState === "visible";
     stage?.setAmbient(run);
-    loopToggle.textContent = ambient.held ? "Play" : "Pause";
-    loopToggle.setAttribute("aria-pressed", String(ambient.held));
   };
 
   function activate(chapter: HTMLElement): void {
     const id = chapter.dataset.formation as FormationId;
     if (!id || id === active) return;
-    active = id; el.dataset.active = id; caption.textContent = chapter.dataset.caption ?? "";
-    const idx = Math.max(0, projects.findIndex((p) => p.dataset.formation === id));
-    indexEl.textContent = `${idx + 1} / ${projects.length}`;
-    prevBtn.setAttribute("aria-disabled", String(idx <= 0));
-    nextBtn.setAttribute("aria-disabled", String(idx >= projects.length - 1));
+    active = id;
+    el.dataset.active = id;
+    if (caption) caption.textContent = chapter.dataset.caption ?? "";
     projects.forEach((c) => (c.dataset.activeProject = String(c.dataset.formation === id)));
-    demoCtl.sync(id);
     stage?.show(id);
   }
 
@@ -52,25 +42,7 @@ function init(el: HTMLElement): void {
   };
 
   initFocusGroupFallbacks();
-  const ensureVisible = initWorkFilterAndStackLinks(projects, () => active, activate, scrollToTarget);
-
-  const stepProject = (delta: -1 | 1) => {
-    const idx = Math.max(0, projects.findIndex((p) => p.dataset.formation === active));
-    const target = projects[Math.max(0, Math.min(projects.length - 1, idx + delta))];
-    if (!target || target.dataset.formation === active) return;
-    ensureVisible(target); activate(target); scrollToTarget(target);
-  };
-  prevBtn.addEventListener("click", () => prevBtn.getAttribute("aria-disabled") !== "true" && stepProject(-1));
-  nextBtn.addEventListener("click", () => nextBtn.getAttribute("aria-disabled") !== "true" && stepProject(1));
-  resetViewBtn.addEventListener("click", () => stage?.resetView());
-  canvas.addEventListener("keydown", (e) => {
-    if (!stage) return;
-    const keys: Record<string, () => void> = {
-      ArrowLeft: () => stage!.rotateBy(-0.28), ArrowRight: () => stage!.rotateBy(0.28),
-      r: () => stage!.resetView(), R: () => stage!.resetView(),
-    };
-    if (e.key in keys) { e.preventDefault(); keys[e.key](); }
-  });
+  initWorkFilterAndStackLinks(projects, () => active, activate, scrollToTarget);
 
   const sideBySide = window.matchMedia("(min-width: 60rem)").matches;
   const chapterObserver = new IntersectionObserver(
@@ -79,25 +51,11 @@ function init(el: HTMLElement): void {
   );
   chapters.forEach((c) => chapterObserver.observe(c));
 
-  compose.addEventListener("submit", (event) => {
-    event.preventDefault();
-    const text = message.value.trim();
-    if (!text) { sendStatus.textContent = "Type a message first."; message.focus(); return; }
-    if (!stage) return;
-    const key = text.replace(/\s+/g, " ").toLowerCase();
-    if (sentKeys.has(key)) {
-      count.textContent = ""; stage.refuse();
-      sendStatus.textContent = `Blocked by the idempotency key: every group already has this message. Duplicates stopped: ${++blocked}. Edit it to send a new one.`;
-      return;
-    }
-    sentKeys.add(key); blocked = 0; sendStatus.textContent = "Delivering to 150 groups.";
-    stage.deliver((groups) => {
-      count.textContent = groups < 150 ? `${groups} of 150` : "";
-      if (groups === 150) sendStatus.textContent = "Delivered to 150 of 150 groups, once each. Now press Send again.";
-    });
+  projects.forEach((project) => {
+    project.addEventListener("pointerenter", () => activate(project));
+    project.addEventListener("focusin", () => activate(project));
   });
 
-  loopToggle.addEventListener("click", () => ((ambient.held = !ambient.held), syncAmbient()));
   el.addEventListener("pointerenter", () => ((ambient.hover = true), syncAmbient()));
   el.addEventListener("pointerleave", () => ((ambient.hover = false), syncAmbient()));
   document.addEventListener("visibilitychange", syncAmbient);
@@ -110,7 +68,7 @@ function init(el: HTMLElement): void {
       stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
       el.dataset.state = "live";
       if (active !== "senderrr") stage.show(active);
-      demoCtl.sync(active); syncAmbient();
+      syncAmbient();
     } catch (error) {
       console.warn("Work stage unavailable, showing captions only.", error);
       el.dataset.state = "static";
@@ -121,74 +79,6 @@ function init(el: HTMLElement): void {
     { rootMargin: "200px" },
   );
   nearObserver.observe(el);
-}
-
-/** Drives the hands-on demo panel for the five non-Senderrr systems. */
-function initDemoRunner(el: HTMLElement, getStage: () => Stage | null): { sync: (id: FormationId) => void } {
-  const q = <T extends Element>(sel: string) => el.querySelector<T>(sel)!;
-  const introEl = q<HTMLElement>("[data-demo-intro]"), optWrap = q<HTMLElement>("[data-demo-option-wrap]");
-  const optInput = q<HTMLInputElement>("[data-demo-option]"), optLabel = q<HTMLElement>("[data-demo-option-label]");
-  const stepsEl = q<HTMLOListElement>("[data-demo-steps]"), actionBtn = q<HTMLButtonElement>("[data-demo-action]");
-  const resetBtn = q<HTMLButtonElement>("[data-demo-reset]"), timerEl = q<HTMLElement>("[data-demo-timer]"), statusEl = q<HTMLElement>("[data-demo-status]");
-  let demo: Demo | null = null, phaseIdx = 0, progress = 0, running = false, runToken = 0, timerId: number | null = null, stepNodes: HTMLLIElement[] = [];
-
-  const stopTimer = () => { if (timerId !== null) { clearInterval(timerId); timerId = null; } timerEl.hidden = true; timerEl.textContent = ""; };
-  const paintSteps = (p: number, failedAt = false) => {
-    if (!demo) return;
-    const n = stepsReached(demo, p);
-    stepNodes.forEach((li, i) => {
-      li.dataset.reached = String(i < n); li.toggleAttribute("data-failed-at", failedAt && i === n);
-      if (i < n && i === n - 1) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
-    });
-  };
-  const resetState = (clearStatus: boolean, clearStage: boolean) => {
-    runToken += 1; stopTimer(); phaseIdx = 0; progress = 0; running = false;
-    actionBtn.removeAttribute("aria-disabled"); resetBtn.hidden = true;
-    if (clearStatus) statusEl.textContent = "";
-    if (clearStage) getStage()?.clearDemo();
-    if (!demo) return;
-    actionBtn.hidden = false; actionBtn.textContent = demo.phases[0].button; paintSteps(-1);
-  };
-  const startWindow = (seconds: number, token: number) => {
-    stopTimer(); let left = seconds; timerEl.hidden = false; timerEl.textContent = `${left}s left to approve`;
-    timerId = window.setInterval(() => {
-      if (token !== runToken) return stopTimer();
-      if (--left > 0) { timerEl.textContent = `${left}s left to approve`; return; }
-      const expired = demo?.expired ?? "Approval window expired.";
-      resetState(false, true); getStage()?.refuse(); statusEl.textContent = expired;
-    }, 1000);
-  };
-
-  actionBtn.addEventListener("click", () => {
-    const stage = getStage(), phase = demo?.phases[phaseIdx];
-    if (!demo || !stage || !phase || running || actionBtn.getAttribute("aria-disabled") === "true") return;
-    stopTimer();
-    const token = ++runToken, fail = Boolean(phase.failed && optInput.checked), to = fail ? phase.failed!.to : phase.to;
-    running = true; actionBtn.setAttribute("aria-disabled", "true"); resetBtn.hidden = false; statusEl.textContent = phase.start;
-    if (phase.restart) paintSteps(-1);
-    stage.runDemo({
-      from: phase.restart ? 0 : progress, to, failed: fail,
-      onProgress: (p) => token === runToken && paintSteps(p),
-      onDone: () => {
-        if (token !== runToken || !demo) return;
-        running = false; progress = to; actionBtn.removeAttribute("aria-disabled");
-        paintSteps(to, fail); statusEl.textContent = fail ? phase.failed!.done : phase.done;
-        if (++phaseIdx < demo.phases.length) { actionBtn.textContent = demo.phases[phaseIdx].button; if (phase.window) startWindow(phase.window, token); }
-        else { actionBtn.hidden = true; if (document.activeElement === actionBtn) resetBtn.focus(); }
-      },
-    });
-  });
-  resetBtn.addEventListener("click", () => { resetState(true, true); actionBtn.focus(); });
-  optInput.addEventListener("change", () => !running && phaseIdx > 0 && resetState(true, true));
-  return {
-    sync: (id) => {
-      demo = DEMOS[id] ?? null;
-      if (!demo) { stopTimer(); runToken += 1; return; }
-      introEl.textContent = demo.intro; optWrap.hidden = !demo.option; optInput.checked = false; optLabel.textContent = demo.option ?? "";
-      stepNodes = demo.steps.map((s) => Object.assign(document.createElement("li"), { textContent: s.text }));
-      stepsEl.replaceChildren(...stepNodes); resetState(true, false);
-    },
-  };
 }
 
 /** Roving-tabindex fallback for toolbars where native focusgroup is unsupported. */
@@ -212,11 +102,11 @@ function initFocusGroupFallbacks(): void {
   });
 }
 
-/** Filters #work by stack tag, wires Inspect buttons, and jumps from #skills links/popovers. */
+/** Filters #work by stack tag and jumps from #skills links/popovers. */
 function initWorkFilterAndStackLinks(
   projects: HTMLElement[], getActive: () => FormationId,
   activate: (chapter: HTMLElement) => void, scrollToTarget: (target: HTMLElement) => void,
-): (target: HTMLElement) => void {
+): void {
   const filterStatus = document.querySelector<HTMLElement>("[data-filter-status]"), clearBtn = document.querySelector<HTMLButtonElement>("[data-filter-clear]");
   const allBtn = document.querySelector<HTMLButtonElement>("[data-filter-all]"), techBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stack-filter]"));
   let currentTech: string | null = null;
@@ -243,9 +133,6 @@ function initWorkFilterAndStackLinks(
   allBtn?.addEventListener("click", () => applyFilter(null));
   clearBtn?.addEventListener("click", () => applyFilter(null, true));
   techBtns.forEach((b) => b.addEventListener("click", () => applyFilter(currentTech === (b.dataset.stackFilter ?? null) ? null : (b.dataset.stackFilter ?? null))));
-  document.querySelectorAll<HTMLButtonElement>("[data-inspect-project]").forEach((b) =>
-    b.addEventListener("click", () => { const t = document.getElementById(b.dataset.inspectProject ?? ""); if (t) { activate(t); scrollToTarget(t); } }),
-  );
 
   const hasPopover = "popover" in HTMLElement.prototype, popovers = Array.from(document.querySelectorAll<HTMLElement>(".stack__popover"));
   const closePopovers = (except?: HTMLElement) => popovers.forEach((pop) => {
@@ -283,7 +170,6 @@ function initWorkFilterAndStackLinks(
   document.querySelectorAll<HTMLButtonElement>("[data-filter-and-jump]").forEach((b) =>
     b.addEventListener("click", () => { closePopovers(); const first = setFilter(b.dataset.filterAndJump ?? null); if (first) { activate(first); scrollToTarget(first); } }),
   );
-  return (target: HTMLElement) => { if (target.hidden) setFilter(null); };
 }
 
 /** Reads the page's colour tokens and lets the browser convert OKLCH to sRGB for the shader. */
