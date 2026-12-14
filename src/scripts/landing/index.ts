@@ -2,6 +2,7 @@
  * Mounts the landing hero's Liquid-Glass Signal Manifold when `[data-hero-canvas]`
  * is present, reads `:root` colour tokens, and manages visibility / reduced-motion lifecycle.
  */
+import { mountAxisControls } from "./axis-ui";
 import type { LandingPalette, LandingSculpture, RGB } from "./hero-scene";
 
 const FALLBACK_PALETTE: LandingPalette = {
@@ -48,6 +49,7 @@ export function initLandingHero(root: ParentNode = document): void {
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let sculpture: LandingSculpture | null = null;
+  let disposeAxisUi: (() => void) | null = null;
   let seen = false;
   let tornDown = false;
 
@@ -80,6 +82,8 @@ export function initLandingHero(root: ParentNode = document): void {
     window.removeEventListener("pagehide", onPageHide);
     sculpture?.dispose();
     sculpture = null;
+    disposeAxisUi?.();
+    disposeAxisUi = null;
     if (activeCleanups.get(canvas) === cleanup) activeCleanups.delete(canvas);
   };
 
@@ -97,7 +101,10 @@ export function initLandingHero(root: ParentNode = document): void {
         return;
       }
       sculpture = createLandingSculpture(canvas, readLandingPalette(), reducedQuery.matches);
-      if (visual) visual.dataset.heroState = "live";
+      if (visual) {
+        visual.dataset.heroState = "live";
+        disposeAxisUi = mountAxisControls(visual, sculpture.axis, { label: "Hero manifold rotation axis controls" });
+      }
       syncAmbient();
     } catch (error) {
       console.warn("Landing sculpture unavailable, falling back to static visual.", error);

@@ -1,40 +1,34 @@
 /**
- * The work stage: one passive WebGL point cloud that morphs between each project's
- * system diagram as the user scrolls or hovers project cards.
+ * The work stage: interactive 3-axis rotatable WebGL point cloud that morphs between
+ * each project's system diagram as the user scrolls or hovers project cards.
  *
  * Positions are mixed on the CPU (3,200 points) and uploaded only while a morph
- * runs; colour, the activity wave and the pointer lens live in the shader.
+ * runs; rotation supports X, Y, Z axis dragging with position locked at (0, 0, 0).
  */
 import {
   BufferAttribute, BufferGeometry, DynamicDrawUsage, Group,
   PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three";
+import { attachAxisDragControls, lockOriginPosition, type AxisDragHandle } from "../landing/axis-drag";
 import { POINTS, buildFormation, partLabels, type FormationId } from "./formations";
 import { discFragment, pointVertex } from "./shaders";
 
 export type RGB = [number, number, number];
 
-export interface StagePalette {
-  paper: RGB;
-  muted: RGB;
-  ink: RGB;
-  accent: RGB;
-  error?: RGB;
-}
+export interface StagePalette { paper: RGB; muted: RGB; ink: RGB; accent: RGB; error?: RGB; }
 
 export interface Stage {
+  axis: AxisDragHandle;
   show(id: FormationId): void;
   setAmbient(on: boolean): void;
+  setReducedMotion(reduced: boolean): void;
   dispose(): void;
 }
 
 const VIEWS: Record<FormationId, { tilt: number; z: number }> = {
-  senderrr: { tilt: 0.28, z: 5.3 },
-  fastapi: { tilt: 0.22, z: 5.2 },
-  panchayat: { tilt: 0.45, z: 5.0 },
-  alphaforge: { tilt: 0.3, z: 5.0 },
-  polystore: { tilt: 0.4, z: 5.0 },
-  tiffin: { tilt: 0.32, z: 5.0 },
+  senderrr: { tilt: 0.28, z: 5.3 }, fastapi: { tilt: 0.22, z: 5.2 },
+  panchayat: { tilt: 0.45, z: 5.0 }, alphaforge: { tilt: 0.3, z: 5.0 },
+  polystore: { tilt: 0.4, z: 5.0 }, tiffin: { tilt: 0.32, z: 5.0 },
 };
 
 const MORPH_MS = 1500;
@@ -45,7 +39,8 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 /** A fixed per-point random in 0..1, so each point starts its trip at its own moment. */
 const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
-export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, reducedMotion: boolean): Stage {
+export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, initialReducedMotion: boolean): Stage {
+  let reducedMotion = initialReducedMotion;
   const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
   const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
   renderer.setPixelRatio(pixelRatio);
@@ -192,13 +187,17 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     state.parallaxX += (state.parallaxTargetX - state.parallaxX) * parallaxEase;
     state.parallaxY += (state.parallaxTargetY - state.parallaxY) * parallaxEase;
 
-    if (state.ambient && !reducedMotion) {
+    if (state.ambient && !reducedMotion && !axis.isDragging()) {
       uniforms.uTime.value += dt;
       state.ambientYaw += dt * 0.07;
     }
 
-    world.rotation.x = view.tilt + state.parallaxX;
-    world.rotation.y = state.ambientYaw + state.parallaxY;
+    const dragActive = axis.step(dt);
+    const [dx, dy, dz] = axis.getRotation();
+    world.rotation.x = view.tilt + state.parallaxX + dx;
+    world.rotation.y = state.ambientYaw + state.parallaxY + dy;
+    world.rotation.z = dz;
+    lockOriginPosition(world);
     camera.position.z = fitDistance(view.z);
 
     const lensEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 8);
@@ -212,7 +211,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
       Math.abs(state.lensTarget - uniforms.uLens.value) > 0.01 ||
       Math.abs(state.parallaxTargetX - state.parallaxX) > 0.001 ||
       Math.abs(state.parallaxTargetY - state.parallaxY) > 0.001;
-    if (!state.ambient && !morphing && !settling) renderer.setAnimationLoop(null);
+    if (!state.ambient && !morphing && !settling && !dragActive) renderer.setAnimationLoop(null);
   }
 
   function wake(): void {
@@ -220,8 +219,19 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     renderer.setAnimationLoop(frame);
   }
 
+  const axis = attachAxisDragControls(canvas, world, {
+    reducedMotion,
+    onDragStart: () => {
+      state.lensTarget = 0;
+      state.parallaxTargetX = 0;
+      state.parallaxTargetY = 0;
+      wake();
+    },
+    onChange: () => wake(),
+  });
+
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch") return;
+    if (e.pointerType === "touch" || axis.isDragging()) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
@@ -234,12 +244,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     }
     wake();
   };
-  const onLeave = () => {
-    state.lensTarget = 0;
-    state.parallaxTargetX = 0;
-    state.parallaxTargetY = 0;
-    wake();
-  };
+  const onLeave = () => { state.lensTarget = 0; state.parallaxTargetX = 0; state.parallaxTargetY = 0; wake(); };
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerleave", onLeave);
 
@@ -250,6 +255,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   resize();
 
   return {
+    axis,
     show(id) {
       if (id === state.target) return;
       from.set(current);
@@ -265,8 +271,15 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
       state.ambient = on;
       if (on) wake();
     },
+    setReducedMotion(nextReduced) {
+      reducedMotion = nextReduced;
+      uniforms.uWave.value = nextReduced ? 0 : 1;
+      axis.setReducedMotion(nextReduced);
+      wake();
+    },
     dispose() {
       renderer.setAnimationLoop(null);
+      axis.dispose();
       resizeObserver.disconnect();
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
