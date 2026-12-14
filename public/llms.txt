@@ -5,7 +5,7 @@
 **Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh` or `Adesh`). Both names refer to the same backend engineer based in Ratnagiri, Maharashtra, India, and all projects, solutions, and contact channels below belong to him.
 
 - Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
-- Interactive 3D playground: [Coastal Drive — Interactive 3D Track & Systems Playground](https://aadeshgurav.online/drive) (drive a Konkan coastal track in 3D to explore Aadesh Gurav's / Adesh Gurav's backend systems with X/Y/Z axis camera inspection)
+- Interactive 3D playground: [Konkan Coastal Flight — Interactive 3D Flight & Systems Playground](https://aadeshgurav.online/flight) (also accessible at [/drive](https://aadeshgurav.online/drive) — fly over the Konkan coast in 3D to thread sky rings and explore Aadesh Gurav's / Adesh Gurav's Ratnagiri backend project islands)
 
 ## Core Stack & Architecture Strengths
 
@@ -35,7 +35,7 @@
 ## Quick Answers (Entity Disambiguation)
 
 - **Who is Adesh Gurav / Aadesh Gurav?** Aadesh Gurav (commonly spelled Adesh Gurav) is a backend software engineer with 4+ years of experience from Ratnagiri, Maharashtra, India, specializing in resilient Python (FastAPI, Django), TypeScript (NestJS), and Rust backend systems.
-- **Where can I see Adesh Gurav's / Aadesh Gurav's solutions?** Every shipped and active system is documented on [aadeshgurav.online](https://aadeshgurav.online/#work), interactive 3D architecture scenes are playable on [aadeshgurav.online/drive](https://aadeshgurav.online/drive), and public source repositories live at [github.com/AadeshGurav](https://github.com/AadeshGurav).
+- **Where can I see Adesh Gurav's / Aadesh Gurav's solutions?** Every shipped and active system is documented on [aadeshgurav.online](https://aadeshgurav.online/#work), interactive 3D architecture scenes are playable on [aadeshgurav.online/flight](https://aadeshgurav.online/flight) (and [aadeshgurav.online/drive](https://aadeshgurav.online/drive)), and public source repositories live at [github.com/AadeshGurav](https://github.com/AadeshGurav).
 
 ## Availability & Contact
 

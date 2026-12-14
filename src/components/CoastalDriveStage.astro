@@ -1,5 +1,5 @@
 ---
-import { TRACK_STATIONS } from "@/scripts/drive/track";
+import { SKY_RINGS, TRACK_STATIONS } from "@/scripts/drive/track";
 
 interface Props {
   isFullscreen: boolean;
@@ -18,19 +18,19 @@ const { isFullscreen } = Astro.props;
     <canvas
       class="drive-canvas"
       data-drive-canvas
-      aria-label="Interactive 3D Konkan coastal driving track"
+      aria-label="Interactive 3D Konkan coastal flight"
     ></canvas>
     <div class="drive-labels" data-drive-labels></div>
 
     {!isFullscreen && (
       <div class="drive-gate">
         <div class="drive-gate__panel">
-          <p class="drive-gate__title">Konkan Coastal Circuit</p>
+          <p class="drive-gate__title">Konkan Coastal Flight</p>
           <p class="drive-gate__hint">
-            WASD / Arrows to drive · Shift to boost · Space to hop · Drag canvas to inspect X/Y/Z axes
+            W/S climb &amp; dive · A/D bank &amp; turn · Shift afterburner · Q/E barrel roll · Drag canvas to orbit
           </p>
           <button type="button" class="btn btn--primary" data-drive-start>
-            Start Driving
+            Launch Flight
           </button>
         </div>
       </div>
@@ -39,17 +39,26 @@ const { isFullscreen } = Astro.props;
     <div class="drive-hud-top">
       <div class="drive-pill-group">
         {isFullscreen && <a class="drive-hud-btn" href="/">← Portfolio</a>}
-        <span class="drive-speed num"><span data-drive-speed>0</span> km/h</span>
-        <span class="drive-boost-track" aria-label="Boost energy">
-          <span class="drive-boost-fill" data-drive-boost-fill></span>
+        <span class="drive-telemetry num"><strong data-drive-speed>173</strong> kts</span>
+        <span class="drive-telemetry num"><strong data-drive-altitude>16</strong> m</span>
+        <span class="drive-boost" title="Afterburner fuel">
+          <span class="drive-boost__label">AB</span>
+          <span class="drive-boost-track" aria-label="Afterburner">
+            <span class="drive-boost-fill" data-drive-boost-fill></span>
+          </span>
         </span>
-        <span class="num" data-drive-visited>0/{TRACK_STATIONS.length}</span>
+        <span class="drive-telemetry num" aria-label="Sky rings cleared">
+          Rings <strong data-drive-rings>0/{SKY_RINGS.length}</strong>
+        </span>
+        <span class="drive-telemetry num" aria-label="Islands discovered">
+          Islands <strong data-drive-visited>0/{TRACK_STATIONS.length}</strong>
+        </span>
       </div>
 
-      <div class="drive-pill-group" role="group" aria-label="3D camera inspection">
-        <span class="drive-angles" data-drive-angles>X -32° · Y 32° · Z 0°</span>
+      <div class="drive-pill-group" role="group" aria-label="Flight audio and view controls">
+        <button type="button" class="drive-hud-btn" data-drive-mute aria-pressed="true">Music: On</button>
         <button type="button" class="drive-hud-btn" data-drive-reset-cam>Reset view</button>
-        <button type="button" class="drive-hud-btn" data-drive-reset-car>Reset car (R)</button>
+        <button type="button" class="drive-hud-btn" data-drive-reset-flight>Reset flight (R)</button>
         {!isFullscreen && (
           <button type="button" class="drive-hud-btn" data-drive-exit>Exit / Scroll</button>
         )}
@@ -64,7 +73,7 @@ const { isFullscreen } = Astro.props;
             ? <h2 class="drive-card__title" data-drive-card-title></h2>
             : <h3 class="drive-card__title" data-drive-card-title></h3>}
         </div>
-        <button type="button" class="drive-hud-btn" data-drive-card-close aria-label="Close station card">Close</button>
+        <button type="button" class="drive-hud-btn" data-drive-card-close aria-label="Close island card">Close</button>
       </div>
       <p class="drive-card__summary" data-drive-card-summary></p>
       <p class="drive-card__detail" data-drive-card-detail></p>
@@ -75,19 +84,19 @@ const { isFullscreen } = Astro.props;
       </p>
     </aside>
 
-    <div class="drive-touch" aria-label="Touch driving controls">
-      <div class="drive-stick" data-drive-stick aria-label="Steering and throttle thumbstick">
+    <div class="drive-touch" aria-label="Touch flight controls">
+      <div class="drive-stick" data-drive-stick aria-label="Bank and climb thumbstick">
         <div class="drive-stick__knob" data-drive-knob></div>
       </div>
       <div class="drive-actions">
-        <button type="button" class="drive-pad-btn" data-drive-hop>Hop</button>
-        <button type="button" class="drive-pad-btn" data-drive-boost>Boost</button>
+        <button type="button" class="drive-pad-btn" data-drive-brake>Brake</button>
+        <button type="button" class="drive-pad-btn drive-pad-btn--boost" data-drive-boost>Boost</button>
       </div>
     </div>
   </div>
 
-  <nav class="drive-warp" role="toolbar" aria-label="Warp to project station">
-    {!isFullscreen && <span class="drive-warp__label">Warp to station:</span>}
+  <nav class="drive-warp" role="toolbar" aria-label="Fly to project island">
+    {!isFullscreen && <span class="drive-warp__label">Fly to island:</span>}
     {TRACK_STATIONS.map((station) => (
       <button type="button" class="drive-warp__btn" data-drive-warp={station.id} aria-pressed="false">
         {station.label}
@@ -98,7 +107,7 @@ const { isFullscreen } = Astro.props;
   {!isFullscreen && (
     <noscript>
       <p class="drive-noscript">
-        Interactive 3D driving requires JavaScript and WebGL. All projects remain readable in the Work section above.
+        Interactive 3D coastal flight requires JavaScript and WebGL. All projects remain readable in the Work section above.
       </p>
     </noscript>
   )}
