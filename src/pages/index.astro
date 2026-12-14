@@ -17,6 +17,26 @@ const stageFor: Record<string, { formation: string; caption: string }> = {
 };
 const opening = stageFor.senderrr;
 
+type TechTarget = { id: string; name: string };
+const projectsByTech = new Map<string, TechTarget[]>();
+for (const project of projects) {
+  for (const tech of project.stack) {
+    projectsByTech.set(tech, [...(projectsByTech.get(tech) ?? []), { id: project.id, name: project.name }]);
+  }
+}
+if (nebula) {
+  for (const tech of nebula.stack) {
+    const list = projectsByTech.get(tech) ?? [];
+    if (!list.some((item) => item.id === "work-more")) {
+      projectsByTech.set(tech, [...list, { id: "work-more", name: nebula.name }]);
+    }
+  }
+}
+const primaryTechOrder = ["Python", "FastAPI", "TypeScript", "NestJS", "PostgreSQL", "MongoDB", "Redis", "DuckDB", "Neo4j", "Docker", "Flutter"];
+const filterTechs = primaryTechOrder.filter((tech) => projects.some((p) => p.stack.includes(tech)));
+const slugOf = (value: string) => value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const focusgroupToolbar = { focusgroup: "toolbar wrap" } as Record<string, string>;
+
 /** Typographer's quotes for the owner's plain-typed copy: it’s, ‘dual brain.’ */
 function curl(text: string): string {
   return text.replace(/(\w)'/g, "$1\u2019").replace(/'(\w)/g, "\u2018$1").replace(/'/g, "\u2019");
@@ -78,12 +98,8 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
       </section>
 
       <figure class="stage" data-stage data-active={opening.formation} aria-label="Diagrams of the systems on this page">
-        <canvas data-stage-canvas aria-hidden="true"></canvas>
+        <canvas id="stage-canvas" data-stage-canvas tabindex="0" aria-label="Interactive 3D system diagram. Use left and right arrow keys to rotate, or R to reset view."></canvas>
         <div class="stage__labels" data-stage-labels aria-hidden="true"></div>
-        <div class="stage__foot">
-          <figcaption data-stage-caption>{opening.caption}</figcaption>
-          <button class="btn btn--quiet btn--small stage__loop" type="button" data-loop-toggle aria-pressed="false">Pause</button>
-        </div>
         <form class="stage__send" data-compose novalidate>
           <label for="compose-message">Your message to 150 WhatsApp groups</label>
           <div class="stage__send-row">
@@ -92,45 +108,69 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
           </div>
           <p class="stage__status"><span role="status" data-send-status>Send it, then try sending the same message again.</span> <span class="stage__count" aria-hidden="true" data-send-count></span></p>
         </form>
+        <div class="stage__demo" data-demo-panel>
+          <p class="stage__demo-intro" data-demo-intro></p>
+          <label class="stage__option" for="demo-option" data-demo-option-wrap hidden>
+            <input id="demo-option" type="checkbox" data-demo-option />
+            <span data-demo-option-label></span>
+          </label>
+          <ol class="stage__steps" data-demo-steps></ol>
+          <div class="stage__demo-actions">
+            <button type="button" class="btn btn--primary btn--small" data-demo-action></button>
+            <span class="stage__timer" data-demo-timer hidden></span>
+            <button type="button" class="btn btn--quiet btn--small" data-demo-reset hidden>Reset</button>
+          </div>
+          <p class="stage__status"><span role="status" data-demo-status></span></p>
+        </div>
+        <div class="stage__foot">
+          <figcaption data-stage-caption>{opening.caption}</figcaption>
+          <div class="stage__toolbar" role="toolbar" {...focusgroupToolbar} aria-label="Stage controls" aria-controls="stage-canvas" data-js-only>
+            <button type="button" class="btn btn--quiet btn--small" data-stage-prev aria-label="Previous system" aria-disabled="true">Prev</button>
+            <span class="stage__index" data-stage-index>1 / {projects.length}</span>
+            <button type="button" class="btn btn--quiet btn--small" data-stage-next aria-label="Next system">Next</button>
+            <button type="button" class="btn btn--quiet btn--small" data-stage-reset data-live-only>Reset view</button>
+            <button class="btn btn--quiet btn--small stage__loop" type="button" data-loop-toggle aria-pressed="false" data-live-only>Pause</button>
+          </div>
+        </div>
       </figure>
 
       <section class="work" id="work" aria-labelledby="work-title">
         <h2 id="work-title">Systems that move messages, money and records</h2>
+        <div class="work__controls" data-js-only>
+          <div class="work__filter" role="toolbar" {...focusgroupToolbar} aria-label="Filter projects by technology" data-filter-bar>
+            <button type="button" class="filter-btn" data-filter-all aria-pressed="true">All</button>
+            {filterTechs.map((tech) => <button type="button" class="filter-btn" data-stack-filter={tech} aria-pressed="false">{tech}</button>)}
+          </div>
+          <div class="work__filter-meta">
+            <p class="work__filter-status" role="status" data-filter-status>Showing all {projects.length} systems</p>
+            <button type="button" class="text-link work__filter-clear" data-filter-clear hidden>Show all</button>
+          </div>
+        </div>
         {
           projects.map((project) => {
             const stage = stageFor[project.id];
             const [lead, rest] = splitLead(curl(project.description));
             return (
-              <article class="project" id={project.id} data-formation={stage?.formation} data-caption={stage?.caption}>
+              <article class="project" id={project.id} data-formation={stage?.formation} data-caption={stage?.caption} data-stack={project.stack.join("|")} data-match="true" data-active-project={project.id === "senderrr" ? "true" : "false"}>
                 <div class="project__head">
                   <h3>{project.name}</h3>
                   {project.status === "wip" && <p class="project__status">In progress</p>}
+                  <button type="button" class="project__inspect" data-inspect-project={project.id} data-js-only aria-label={`Inspect on stage: ${project.name}`}>Inspect on stage</button>
                 </div>
                 <p class="project__line">{lead}</p>
                 {rest && <p class="project__body">{rest}</p>}
                 <ul class="project__stack" aria-label={`${project.name} stack`}>
-                  {project.stack.map((item) => <li>{item}</li>)}
+                  {project.stack.map((item) => <li><button type="button" class="stack-chip" data-stack-filter={item} aria-pressed="false">{item}</button></li>)}
                 </ul>
-                {project.longDescription && (
-                  <details>
-                    <summary>How it works</summary>
-                    <p>{curl(project.longDescription)}</p>
-                  </details>
-                )}
-                {project.private ? (
-                  <p class="project__private">Private repository. Ask me for a walkthrough.</p>
-                ) : (
-                  <a class="text-link project__repo" href={project.repoUrl}>{project.name} on GitHub</a>
-                )}
+                {project.longDescription && <details><summary>How it works</summary><p>{curl(project.longDescription)}</p></details>}
+                {project.private
+                  ? <p class="project__private">Private repository. Ask me for a walkthrough.</p>
+                  : <a class="text-link project__repo" href={project.repoUrl}>{project.name} on GitHub</a>}
               </article>
             );
           })
         }
-        {nebula && (
-          <p class="work__more">
-            Also on GitHub: <a class="text-link" href={nebula.repoUrl}>{nebula.name}</a>, {nebula.description.charAt(0).toLowerCase() + nebula.description.slice(1)}
-          </p>
-        )}
+        {nebula && <p class="work__more" id="work-more">Also on GitHub: <a class="text-link" href={nebula.repoUrl}>{nebula.name}</a>, {nebula.description.charAt(0).toLowerCase() + nebula.description.slice(1)}</p>}
       </section>
     </div>
 
@@ -166,14 +206,33 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <p>Mostly Python (FastAPI, Django) and NestJS.</p>
       </div>
       <dl class="stack__run">
-        {
-          skills.map((group) => (
-            <div>
-              <dt>{group.category}</dt>
-              <dd>{listFormat.format(group.items)}</dd>
-            </div>
-          ))
-        }
+        {skills.map((group) => (
+          <div>
+            <dt>{group.category}</dt>
+            <dd>
+              {listFormat.formatToParts(group.items).map((part) => {
+                if (part.type !== "element") return part.value;
+                const targets = projectsByTech.get(part.value) ?? [];
+                if (targets.length === 0) return part.value;
+                if (targets.length === 1) return <a class="stack__link" href={`#${targets[0].id}`} data-jump-project={targets[0].id}>{part.value}</a>;
+                const popId = `stack-pop-${slugOf(part.value)}`;
+                return <button type="button" class="stack__link stack__link--multi" popovertarget={popId} aria-expanded="false" aria-controls={popId}>{part.value}</button>;
+              })}
+              {group.items.map((item) => {
+                const targets = projectsByTech.get(item) ?? [];
+                if (targets.length < 2) return null;
+                const popId = `stack-pop-${slugOf(item)}`;
+                return (
+                  <div id={popId} popover="auto" class="stack__popover">
+                    <p class="stack__pop-title">Systems using {item}</p>
+                    <ul class="stack__pop-list">{targets.map((target) => <li><a class="stack__pop-link" href={`#${target.id}`} data-jump-project={target.id}>{target.name}</a></li>)}</ul>
+                    <button type="button" class="btn btn--quiet btn--small stack__pop-filter" data-filter-and-jump={item} data-js-only>Filter Work by {item}</button>
+                  </div>
+                );
+              })}
+            </dd>
+          </div>
+        ))}
       </dl>
     </section>
 
