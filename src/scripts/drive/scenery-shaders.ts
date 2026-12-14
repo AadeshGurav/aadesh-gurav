@@ -1,6 +1,6 @@
 /**
  * GLSL shaders for the Konkan Coast night-twilight sky dome,
- * shimmering Arabian Sea ocean, and drifting bioluminescent coastal motes.
+ * PBR-normal-mapped Arabian Sea ocean, and bioluminescent coastal motes.
  */
 
 export const SKY_VERT = /* glsl */ `
@@ -34,10 +34,9 @@ export const SKY_FRAG = /* glsl */ `
     vec3 sunDir = normalize(vec3(-0.68, 0.08, -0.72));
     float sunAlign = max(dot(dir, sunDir), 0.0);
     float horizonBand = exp(-max(h, 0.0) * 9.5);
-    col += uAccent * (horizonBand * 0.28 + pow(sunAlign, 6.0) * horizonBand * 0.55);
+    col += uAccent * (horizonBand * 0.30 + pow(sunAlign, 6.0) * horizonBand * 0.58);
     col += uInk * pow(sunAlign, 36.0) * smoothstep(-0.05, 0.2, h) * 0.42;
 
-    // Subtle twinkling starfield in upper night sky
     if (h > 0.08) {
       vec3 cell = floor(dir * 190.0);
       vec3 f = fract(dir * 190.0) - 0.5;
@@ -47,7 +46,7 @@ export const SKY_FRAG = /* glsl */ `
         float twinkle = 0.55 + 0.45 * sin(uTime * (1.2 + rnd * 2.5) + rnd * 40.0);
         float star = smoothstep(0.26, 0.02, dist) * twinkle * smoothstep(0.08, 0.34, h);
         vec3 starCol = rnd > 0.995 ? mix(uInk, uAccent, 0.35) : uInk;
-        col += starCol * star * 0.9;
+        col += starCol * star * 0.92;
       }
     }
 
@@ -66,55 +65,62 @@ export const SEA_VERT = /* glsl */ `
 
 export const SEA_FRAG = /* glsl */ `
   uniform float uTime;
+  uniform sampler2D uNormalMap;
   uniform vec3 uDeepSea, uPaper, uPaper2, uPaper3, uMuted, uHorizonGlow, uAccent, uInk;
   varying vec3 vWorldPos;
 
-  float waveHeight(vec2 p, float t) {
-    float w1 = sin(p.x * 0.14 + p.y * 0.09 + t * 1.15) * 0.5;
-    float w2 = cos(p.x * 0.08 - p.y * 0.17 + t * 0.85) * 0.4;
-    float w3 = sin((p.x + p.y) * 0.31 - t * 1.7) * 0.22;
-    float w4 = cos((p.x * 0.47 - p.y * 0.39) + t * 2.2) * 0.12;
-    return w1 + w2 + w3 + w4;
+  float swellHeight(vec2 p, float t) {
+    float w1 = sin(p.x * 0.072 + p.y * 0.048 + t * 0.95) * 0.48;
+    float w2 = cos(p.x * 0.045 - p.y * 0.088 + t * 0.72) * 0.38;
+    return w1 + w2;
   }
 
   void main() {
     vec2 p = vWorldPos.xz;
     float dist = length(p);
-    float eps = 0.25;
-    float h0 = waveHeight(p, uTime);
-    float hx = waveHeight(p + vec2(eps, 0.0), uTime);
-    float hz = waveHeight(p + vec2(0.0, eps), uTime);
-    vec3 N = normalize(vec3((h0 - hx) * 0.65, 1.0, (h0 - hz) * 0.65));
+
+    // Dual-scrolling tileable ocean normal map + broad coastal swell
+    vec2 uvA = p * 0.020 + vec2(uTime * 0.018, uTime * 0.011);
+    vec2 uvB = p * 0.048 - vec2(uTime * 0.014, -uTime * 0.023);
+    vec3 nA = texture2D(uNormalMap, uvA).xyz * 2.0 - 1.0;
+    vec3 nB = texture2D(uNormalMap, uvB).xyz * 2.0 - 1.0;
+
+    float swell = swellHeight(p, uTime);
+    float sx = swellHeight(p + vec2(0.4, 0.0), uTime) - swell;
+    float sz = swellHeight(p + vec2(0.0, 0.4), uTime) - swell;
+    float detailFade = 1.0 - smoothstep(260.0, 880.0, dist) * 0.65;
+    vec2 ripple = (nA.xy * 0.58 + nB.xy * 0.42) * 0.72 * detailFade;
+    vec3 N = normalize(vec3(ripple.x - sx * 0.55, 1.0, ripple.y - sz * 0.55));
 
     vec3 V = normalize(cameraPosition - vWorldPos);
     float ndotv = clamp(dot(N, V), 0.0, 1.0);
-    float fresnel = pow(1.0 - ndotv, 3.2);
+    float fresnel = pow(1.0 - ndotv, 3.6);
 
     vec3 R = reflect(-V, N);
-    vec3 sunDir = normalize(vec3(-0.68, 0.18, -0.72));
+    vec3 sunDir = normalize(vec3(-0.68, 0.16, -0.72));
     vec3 moonDir = normalize(vec3(0.42, 0.56, 0.71));
 
-    // Base deep Arabian Sea night ink with crest sheen
-    vec3 col = mix(uDeepSea, uPaper2, 0.45 + 0.35 * clamp(h0 * 0.6 + 0.5, 0.0, 1.0));
-    col = mix(col, uHorizonGlow * 0.85, fresnel * 0.58);
+    vec3 baseWater = mix(uDeepSea, uPaper2, 0.42 + 0.34 * clamp(swell * 0.55 + 0.5, 0.0, 1.0));
+    vec3 skyReflect = mix(uPaper2, mix(uHorizonGlow, uAccent * 0.88, 0.34), clamp(1.0 - max(R.y, 0.0) * 1.4, 0.0, 1.0));
+    vec3 col = mix(baseWater, skyReflect, fresnel * 0.72);
 
-    // Laterite twilight & moonlight specular glints on wavelets
-    float sunSpec = pow(max(dot(R, sunDir), 0.0), 34.0);
-    float moonSpec = pow(max(dot(R, moonDir), 0.0), 48.0);
-    col += uAccent * sunSpec * 1.15;
-    col += uInk * moonSpec * 0.65;
+    float sunSpec = pow(max(dot(R, sunDir), 0.0), 42.0);
+    float sunBroad = pow(max(dot(R, sunDir), 0.0), 8.0);
+    float moonSpec = pow(max(dot(R, moonDir), 0.0), 56.0);
+    col += uAccent * (sunSpec * 1.25 + sunBroad * 0.14);
+    col += uInk * moonSpec * 0.72;
 
-    // Subtle coastal telemetry grid & concentric range rings for speed perception
-    float gridFade = 1.0 - smoothstep(140.0, 290.0, dist);
-    vec2 gridUv = abs(fract(p / 35.0 - 0.5) - 0.5) * 35.0;
-    float gridLine = 1.0 - smoothstep(0.0, 0.26, min(gridUv.x, gridUv.y));
-    float ringDist = abs(fract(dist / 45.0 - 0.5) - 0.5) * 45.0;
-    float ringLine = 1.0 - smoothstep(0.0, 0.24, ringDist);
-    col = mix(col, mix(uPaper3, uMuted, 0.35), (gridLine * 0.18 + ringLine * 0.14) * gridFade);
+    // Subtle coastal telemetry grid & range rings for low-altitude speed perception
+    float gridFade = 1.0 - smoothstep(180.0, 420.0, dist);
+    vec2 gridUv = abs(fract(p / 45.0 - 0.5) - 0.5) * 45.0;
+    float gridLine = 1.0 - smoothstep(0.0, 0.24, min(gridUv.x, gridUv.y));
+    float ringDist = abs(fract(dist / 65.0 - 0.5) - 0.5) * 65.0;
+    float ringLine = 1.0 - smoothstep(0.0, 0.22, ringDist);
+    col = mix(col, mix(uPaper3, uMuted, 0.35), (gridLine * 0.12 + ringLine * 0.10) * gridFade);
 
-    // Seamless blend into distant twilight horizon
-    float fogFactor = smoothstep(185.0, 430.0, dist);
-    col = mix(col, mix(uPaper, uHorizonGlow, 0.32), fogFactor);
+    // Endless horizon mist blending seamlessly into the twilight sky dome
+    float fogFactor = smoothstep(420.0, 1060.0, dist);
+    col = mix(col, mix(uPaper, uHorizonGlow, 0.34), fogFactor);
 
     gl_FragColor = vec4(col, 1.0);
     #include <tonemapping_fragment>
@@ -131,8 +137,8 @@ export const ARCHIPELAGO_MOTE_VERT = /* glsl */ `
     vec4 mv = modelViewMatrix * vec4(displaced, 1.0);
     gl_Position = projectionMatrix * mv;
     vTone = aTone;
-    vAlpha = (0.35 + 0.4 * sin(uTime * 1.1 + aSeed * 15.0)) * (1.0 - smoothstep(95.0, 230.0, -mv.z));
-    gl_PointSize = clamp(aScale * 8.5 * uPixelRatio * (38.0 / max(-mv.z, 2.0)), 1.5, 16.0 * uPixelRatio);
+    vAlpha = (0.35 + 0.4 * sin(uTime * 1.1 + aSeed * 15.0)) * (1.0 - smoothstep(140.0, 380.0, -mv.z));
+    gl_PointSize = clamp(aScale * 8.5 * uPixelRatio * (46.0 / max(-mv.z, 2.0)), 1.5, 16.0 * uPixelRatio);
   }`;
 
 export const ARCHIPELAGO_MOTE_FRAG = /* glsl */ `

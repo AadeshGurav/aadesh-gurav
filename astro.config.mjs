@@ -6,6 +6,11 @@ export default defineConfig({
   output: "static",
   integrations: [react()],
   devToolbar: { enabled: false },
-  // three.js is one lazy chunk (~130 KB gzipped), loaded on idle after the page paints.
-  vite: { build: { chunkSizeWarningLimit: 600 } },
+  vite: {
+    assetsInclude: ["**/*.wasm"],
+    optimizeDeps: {
+      exclude: ["jolt-physics", "@recast-navigation/core", "@recast-navigation/three"],
+    },
+    build: { chunkSizeWarningLimit: 1200 },
+  },
 });

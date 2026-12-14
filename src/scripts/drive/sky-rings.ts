@@ -1,5 +1,6 @@
 /**
- * Rotating glowing Sky Rings telemetry gates and speed-reactive wind streaks.
+ * Rotating & gently pulsing Sky Rings telemetry gates (24 scenic gates)
+ * and speed-reactive wind streaks wrapped around the aircraft.
  */
 
 import {
@@ -20,18 +21,26 @@ import type { AircraftState, SkyRingState } from "./types.ts";
 
 interface RingVisual {
   id: string;
+  holder: Group;
   outerMat: MeshBasicMaterial;
   innerMesh: Mesh;
   innerMat: MeshBasicMaterial;
   pulseMesh: Mesh;
   pulseMat: MeshBasicMaterial;
+  phase: number;
   burst: number;
   wasCleared: boolean;
 }
 
 export interface SkyRingsRig {
   group: Group;
-  update(rings: readonly SkyRingState[], aircraft: AircraftState, dt: number, reducedMotion: boolean): void;
+  sync(
+    rings: readonly SkyRingState[],
+    aircraft: AircraftState,
+    elapsed: number,
+    dt: number,
+    reducedMotion: boolean,
+  ): void;
 }
 
 function seeded(seed: number): number {
@@ -43,7 +52,7 @@ export function buildSkyRingsAndStreaks(colors: ThreeDriveColors): SkyRingsRig {
   const group = new Group();
   const ringMap = new Map<string, RingVisual>();
 
-  for (const seed of SKY_RINGS) {
+  SKY_RINGS.forEach((seed, idx) => {
     const holder = new Group();
     holder.position.set(seed.x, seed.y, seed.z);
     holder.rotation.y = seed.yaw;
@@ -74,23 +83,24 @@ export function buildSkyRingsAndStreaks(colors: ThreeDriveColors): SkyRingsRig {
       blending: AdditiveBlending,
       depthWrite: false,
     });
-    const pulseMesh = new Mesh(new TorusGeometry(seed.radius * 1.02, 0.14, 8, 32), pulseMat);
+    const pulseMesh = new Mesh(new TorusGeometry(seed.radius * 1.02, 0.16, 8, 32), pulseMat);
     holder.add(pulseMesh);
 
     group.add(holder);
     ringMap.set(seed.id, {
       id: seed.id,
+      holder,
       outerMat,
       innerMesh,
       innerMat,
       pulseMesh,
       pulseMat,
+      phase: idx * 0.55,
       burst: 0,
       wasCleared: false,
     });
-  }
+  });
 
-  // Speed-reactive wind streaks wrapped in a box centered on the aircraft
   const streakCount = 64;
   const streakPositions = new Float32Array(streakCount * 6);
   const streakOffsets: Vector3[] = [];
@@ -120,23 +130,31 @@ export function buildSkyRingsAndStreaks(colors: ThreeDriveColors): SkyRingsRig {
 
   return {
     group,
-    update(rings: readonly SkyRingState[], a: AircraftState, dt: number, reducedMotion: boolean) {
+    sync(
+      rings: readonly SkyRingState[],
+      a: AircraftState,
+      elapsed: number,
+      dt: number,
+      reducedMotion: boolean,
+    ) {
       for (const ringState of rings) {
         const vis = ringMap.get(ringState.id);
         if (!vis) continue;
         if (ringState.cleared && !vis.wasCleared) vis.burst = 1;
         vis.wasCleared = ringState.cleared;
 
+        const pulseWave = reducedMotion ? 0 : Math.sin(elapsed * 2.4 + vis.phase);
         if (!reducedMotion) {
-          vis.innerMesh.rotation.z += dt * (ringState.cleared ? 0.4 : 1.4);
+          vis.innerMesh.rotation.z += dt * (ringState.cleared ? 0.4 : 1.45);
         }
-        vis.outerMat.opacity = ringState.cleared ? 0.24 : 0.88;
-        vis.innerMat.opacity = ringState.cleared ? 0.16 : 0.72;
+        vis.holder.scale.setScalar(ringState.cleared ? 1.0 : 1.0 + pulseWave * 0.025);
+        vis.outerMat.opacity = ringState.cleared ? 0.24 : 0.84 + pulseWave * 0.1;
+        vis.innerMat.opacity = ringState.cleared ? 0.16 : 0.68 + pulseWave * 0.1;
 
         if (vis.burst > 0) {
           vis.burst = Math.max(0, vis.burst - dt * 1.9);
-          vis.pulseMesh.scale.setScalar(1 + (1 - vis.burst) * 0.55);
-          vis.pulseMat.opacity = vis.burst * 0.9;
+          vis.pulseMesh.scale.setScalar(1 + (1 - vis.burst) * 0.65);
+          vis.pulseMat.opacity = vis.burst * 0.92;
         } else {
           vis.pulseMat.opacity = 0;
         }

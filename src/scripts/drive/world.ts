@@ -1,6 +1,7 @@
 /**
- * Main Three.js Konkan Sky World scene orchestrator:
- * renderer lifecycle, WebGL context recovery, floating station beacons, and disposal.
+ * Main Three.js Konkan Coastal Flight orchestrator:
+ * PMREM IBL reflections, async Meshopt terrain + Jolt WASM physics + Recast patrols,
+ * mobile-sharp DPR scaling, WebGL context recovery, and full GPU/WASM disposal.
  */
 
 import {
@@ -11,22 +12,25 @@ import {
   PointLight,
   Scene,
   SRGBColorSpace,
-  Vector3,
   WebGLRenderer,
 } from "three";
 import { createAircraftRig } from "./aircraft-mesh.ts";
 import { createCameraRig, type AxisMode } from "./camera-rig.ts";
-import { buildStationVisuals } from "./monuments.ts";
+import { createJoltFlightEngine, type JoltFlightEngine } from "./jolt-sim.ts";
 import { toThreeColors, type DrivePalette } from "./palette.ts";
-import { createWorldState, resetAircraft, stepFlight, warpToStation } from "./physics.ts";
+import { createAircraftPbrMaps, disposePbrTextureSet } from "./pbr-textures.ts";
+import { createWorldState, resetAircraft, stepFlight } from "./physics.ts";
+import { createCoastalPatrolController } from "./recast-patrol.ts";
 import { buildCoastalScenery } from "./scenery.ts";
-import type { FlightInput } from "./types.ts";
 import {
-  createDefaultFlightInput,
-  createStationLabels,
-  disposeSubtree,
-  projectStationLabels,
-} from "./world-dom.ts";
+  TERRAIN_WORLD_SIZE,
+  buildTerrainHeightfield,
+  buildTerrainMeshBundle,
+  sampleTerrainHeight,
+  type TerrainMeshBundle,
+} from "./terrain.ts";
+import type { FlightInput, FlightStepEvents } from "./types.ts";
+import { createTwilightEnvironment, disposeSubtree } from "./world-env.ts";
 
 export interface DriveSnapshot {
   speedKts: number;
@@ -38,15 +42,12 @@ export interface DriveSnapshot {
   ringsCleared: number;
   totalRings: number;
   combo: number;
-  activeStationId: string | null;
-  visitedCount: number;
   anglesDeg: { x: number; y: number; z: number };
 }
 
 export interface DriveCallbacks {
-  onStationChange?: (stationId: string | null) => void;
-  onStationDiscovered?: (stationId: string) => void;
   onRingCleared?: (combo: number) => void;
+  onBuoyPopped?: () => void;
   onBarrelRoll?: () => void;
   onSnapshot?: (snapshot: DriveSnapshot) => void;
 }
@@ -60,66 +61,89 @@ export interface DriveWorld {
   resetCamera(): void;
   resetAircraft(): void;
   resetCar(): void;
-  warpToStation(stationId: string): boolean;
   getSnapshot(): DriveSnapshot;
   dispose(): void;
 }
 
 export function createDriveWorld(
   canvas: HTMLCanvasElement,
-  labelLayer: HTMLElement,
   palette: DrivePalette,
   initialReducedMotion: boolean,
   callbacks: DriveCallbacks = {},
 ): DriveWorld {
   const colors = toThreeColors(palette);
-  const maxDpr = window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2;
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, maxDpr);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2.5);
+  const pixelRatio = getDpr();
 
-  const renderer = new WebGLRenderer({
-    canvas,
-    antialias: true,
-    powerPreference: "high-performance",
-  });
+  const renderer = new WebGLRenderer({ canvas, antialias: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(pixelRatio);
   renderer.outputColorSpace = SRGBColorSpace;
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.12;
+  const maxAnisotropy = renderer.capabilities.getMaxAnisotropy();
 
   const scene = new Scene();
   scene.background = colors.paper;
-  scene.fog = new FogExp2(colors.paper.getHex(), 0.0036);
+  scene.fog = new FogExp2(colors.paper.getHex(), 0.0013);
+
+  const envBundle = createTwilightEnvironment(renderer, colors);
+  scene.environment = envBundle.texture;
+  scene.environmentIntensity = 0.85;
 
   const hemiLight = new HemisphereLight(colors.ink, colors.deepSea, 1.05);
-  const sunLight = new DirectionalLight(0xffe9cf, 2.0);
+  const sunLight = new DirectionalLight(0xffe9cf, 2.1);
   sunLight.position.set(-48, 62, -54);
-  const rimLight = new DirectionalLight(colors.lateriteGlow, 1.1);
+  const rimLight = new DirectionalLight(colors.lateriteGlow, 1.15);
   rimLight.position.set(54, 24, 48);
-  const aircraftGlow = new PointLight(colors.lateriteGlow, 2.4, 18, 1.5);
+  const aircraftGlow = new PointLight(colors.lateriteGlow, 2.4, 20, 1.5);
   scene.add(hemiLight, sunLight, rimLight, aircraftGlow);
 
   const worldState = createWorldState();
-  const scenery = buildCoastalScenery(colors, pixelRatio);
-  const stationVisuals = buildStationVisuals(colors);
-  const aircraftRig = createAircraftRig(colors, pixelRatio);
+  const aircraftPbrMaps = createAircraftPbrMaps(maxAnisotropy);
+  const aircraftRig = createAircraftRig(colors, pixelRatio, aircraftPbrMaps);
+  const scenery = buildCoastalScenery(
+    colors, pixelRatio, maxAnisotropy, sampleTerrainHeight, worldState,
+  );
   const cameraRig = createCameraRig();
+  cameraRig.camera.far = 2600;
+  cameraRig.camera.updateProjectionMatrix();
+  scene.add(scenery.group, aircraftRig.root, aircraftRig.trail, cameraRig.pivot);
 
-  scene.add(scenery.group, stationVisuals.group, aircraftRig.root, aircraftRig.trail, cameraRig.pivot);
-
-  const stationLabels = createStationLabels(stationVisuals.stations, labelLayer);
-  const projected = new Vector3();
-  const input = createDefaultFlightInput();
-  const discoveredStations = new Set<string>();
-
+  const input: FlightInput = {
+    pitchUp: false, pitchDown: false, turnLeft: false, turnRight: false,
+    boost: false, brake: false, rollLeft: false, rollRight: false,
+    stickX: 0, stickY: 0,
+  };
   let isActive = true;
   let reducedMotion = initialReducedMotion;
   let disposed = false;
   let contextLost = false;
   let lastTime = performance.now();
-  let lastStationEmitted: string | null = null;
   let hudTick = 0;
 
-  function buildSnapshot(): DriveSnapshot {
+  let terrainBundle: TerrainMeshBundle | null = null;
+  let joltEngine: JoltFlightEngine | null = null;
+  const patrolController = createCoastalPatrolController(sampleTerrainHeight);
+
+  void buildTerrainMeshBundle(colors, maxAnisotropy)
+    .then((bundle) => {
+      if (disposed) { bundle.dispose(); return; }
+      terrainBundle = bundle;
+      scene.add(bundle.group);
+    })
+    .catch((err) => console.warn("Terrain LOD build failed; continuing with ocean arena.", err));
+
+  void createJoltFlightEngine(
+    buildTerrainHeightfield(65, TERRAIN_WORLD_SIZE), 65, TERRAIN_WORLD_SIZE, worldState.buoys,
+  )
+    .then((engine) => {
+      if (disposed) { engine.dispose(); return; }
+      joltEngine = engine;
+      joltEngine.resetAircraft(worldState);
+    })
+    .catch((err) => console.warn("Jolt WASM unavailable; using fallback aerodynamics.", err));
+
+  const buildSnapshot = (): DriveSnapshot => {
     const a = worldState.aircraft;
     return {
       speedKts: Math.round(a.speed * 7.2),
@@ -131,39 +155,27 @@ export function createDriveWorld(
       ringsCleared: worldState.ringsCleared,
       totalRings: worldState.rings.length,
       combo: a.combo,
-      activeStationId: worldState.activeStationId,
-      visitedCount: worldState.visitedStations.length,
       anglesDeg: cameraRig.getAnglesDeg(),
     };
-  }
-
-  function updateLabels(): void {
-    projectStationLabels(stationLabels, canvas, cameraRig.camera, worldState, projected);
-  }
+  };
 
   function resize(): void {
     const w = canvas.clientWidth;
     const h = canvas.clientHeight;
     if (!w || !h) return;
+    renderer.setPixelRatio(getDpr());
     renderer.setSize(w, h, false);
     cameraRig.camera.aspect = w / h;
     cameraRig.camera.updateProjectionMatrix();
   }
 
-  function syncScene(dt: number, forceSnapCamera: boolean): void {
+  function syncScene(dt: number, snapCam: boolean, events?: Partial<FlightStepEvents>): void {
     const a = worldState.aircraft;
-    aircraftRig.sync(a, worldState.elapsed, dt, reducedMotion);
-    scenery.update(worldState, dt, reducedMotion);
-    stationVisuals.update(
-      worldState.activeStationId,
-      worldState.visitedStations,
-      worldState.elapsed,
-      dt,
-      reducedMotion,
-    );
+    aircraftRig.sync(a, worldState.elapsed, dt, reducedMotion, events);
+    scenery.sync(worldState, dt, reducedMotion);
     aircraftGlow.position.set(a.x, a.y + 0.6, a.z);
     aircraftGlow.intensity = a.isBoosting ? 4.2 : 2.3;
-    cameraRig.step(a, cameraRig.camera.aspect, dt, reducedMotion || forceSnapCamera);
+    cameraRig.step(a, cameraRig.camera.aspect, dt, reducedMotion || snapCam);
   }
 
   function frame(now: number): void {
@@ -171,21 +183,21 @@ export function createDriveWorld(
     const dt = Math.min(0.05, Math.max(0.001, (now - lastTime) / 1000));
     lastTime = now;
 
-    const events = stepFlight(worldState, input, dt);
-    if (events.activeStationId !== lastStationEmitted) {
-      lastStationEmitted = events.activeStationId;
-      callbacks.onStationChange?.(events.activeStationId);
+    let events: FlightStepEvents;
+    if (joltEngine?.ready) {
+      events = joltEngine.step(worldState, input, dt, sampleTerrainHeight);
+      patrolController.step(worldState.patrolBoats, dt);
+    } else {
+      events = stepFlight(worldState, input, dt, sampleTerrainHeight);
+      if (patrolController.recastReady) patrolController.step(worldState.patrolBoats, 0.0001);
     }
-    if (events.enteredStationId && !discoveredStations.has(events.enteredStationId)) {
-      discoveredStations.add(events.enteredStationId);
-      callbacks.onStationDiscovered?.(events.enteredStationId);
-    }
+
     if (events.ringClearedId) callbacks.onRingCleared?.(events.combo);
+    if (events.buoyClippedId) callbacks.onBuoyPopped?.();
     if (events.barrelRollStarted) callbacks.onBarrelRoll?.();
 
-    syncScene(dt, false);
+    syncScene(dt, false, events);
     renderer.render(scene, cameraRig.camera);
-    updateLabels();
 
     hudTick += dt;
     if (hudTick >= 0.08) {
@@ -196,7 +208,6 @@ export function createDriveWorld(
 
   const resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
-
   const onContextLost = (e: Event) => {
     e.preventDefault();
     contextLost = true;
@@ -214,21 +225,17 @@ export function createDriveWorld(
   resize();
   syncScene(0.016, true);
   renderer.render(scene, cameraRig.camera);
-  updateLabels();
   renderer.setAnimationLoop(frame);
 
   const resetCurrentAircraft = () => {
     resetAircraft(worldState);
-    lastStationEmitted = worldState.activeStationId;
+    joltEngine?.resetAircraft(worldState);
     syncScene(0.016, true);
-    callbacks.onStationChange?.(worldState.activeStationId);
     callbacks.onSnapshot?.(buildSnapshot());
   };
 
   return {
-    setInput(next) {
-      Object.assign(input, next);
-    },
+    setInput(next) { Object.assign(input, next); },
     setActive(active) {
       isActive = active;
       if (active && !contextLost && !disposed) {
@@ -237,44 +244,21 @@ export function createDriveWorld(
       } else {
         renderer.setAnimationLoop(null);
         renderer.render(scene, cameraRig.camera);
-        updateLabels();
       }
     },
-    setReducedMotion(reduced) {
-      reducedMotion = reduced;
-    },
-    setAxisMode(mode) {
-      cameraRig.setMode(mode);
-    },
+    setReducedMotion(reduced) { reducedMotion = reduced; },
+    setAxisMode(mode) { cameraRig.setMode(mode); },
     applyAxisDrag(dx, dy, zTwistDelta) {
       cameraRig.applyDragDelta(dx, dy, zTwistDelta);
       if (!isActive) {
         cameraRig.step(worldState.aircraft, cameraRig.camera.aspect, 0.016, true);
         renderer.render(scene, cameraRig.camera);
-        updateLabels();
       }
       callbacks.onSnapshot?.(buildSnapshot());
     },
-    resetCamera() {
-      cameraRig.resetAngles();
-      callbacks.onSnapshot?.(buildSnapshot());
-    },
+    resetCamera() { cameraRig.resetAngles(); callbacks.onSnapshot?.(buildSnapshot()); },
     resetAircraft: resetCurrentAircraft,
     resetCar: resetCurrentAircraft,
-    warpToStation(stationId) {
-      const ok = warpToStation(worldState, stationId);
-      if (ok) {
-        lastStationEmitted = worldState.activeStationId;
-        if (worldState.activeStationId && !discoveredStations.has(worldState.activeStationId)) {
-          discoveredStations.add(worldState.activeStationId);
-          callbacks.onStationDiscovered?.(worldState.activeStationId);
-        }
-        syncScene(0.016, true);
-        callbacks.onStationChange?.(worldState.activeStationId);
-        callbacks.onSnapshot?.(buildSnapshot());
-      }
-      return ok;
-    },
     getSnapshot: buildSnapshot,
     dispose() {
       if (disposed) return;
@@ -283,7 +267,13 @@ export function createDriveWorld(
       resizeObserver.disconnect();
       canvas.removeEventListener("webglcontextlost", onContextLost);
       canvas.removeEventListener("webglcontextrestored", onContextRestored);
-      labelLayer.replaceChildren();
+      joltEngine?.dispose();
+      patrolController.dispose();
+      terrainBundle?.dispose();
+      scenery.dispose();
+      aircraftRig.dispose();
+      disposePbrTextureSet(aircraftPbrMaps);
+      envBundle.dispose();
       disposeSubtree(scene);
       renderer.dispose();
     },
