@@ -2,6 +2,9 @@ import type { Profile } from "./types";
 
 export const profile: Profile = {
   name: "Aadesh Gurav",
+  nameAliases: ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"],
+  alternateNote:
+    "If you searched for Adesh Gurav with one 'a', you are in the right place — I'm Aadesh Gurav, building resilient backend systems from Ratnagiri.",
   role: "Software Engineer",
   location: "Ratnagiri, Maharashtra, India",
   tagline:
