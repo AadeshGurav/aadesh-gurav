@@ -1,204 +1,250 @@
 /**
- * Pure deterministic arcade vehicle physics, ramp launch, and station proximity.
+ * Pure deterministic 3D arcade aircraft flight physics, sky-ring capture, and station beacons.
  */
 
-import { GRAVITY, VEHICLE_RADIUS, createInitialProps, stepProps } from "./props.ts";
-import { clamp, clampArenaAndBumpers, findStationAt, sampleRampSurface } from "./surfaces.ts";
-import { START_SPAWN, TRACK_STATIONS } from "./track.ts";
-import type { DriveInput, StepEvents, VehicleState, WorldState } from "./types.ts";
+import { applyWorldBounds, clamp, findStationAt, wrapAngle } from "./surfaces.ts";
+import { SEA_SKIM_HEIGHT, SKY_RINGS, START_SPAWN, TRACK_STATIONS } from "./track.ts";
+import type {
+  AircraftState,
+  FlightInput,
+  FlightStepEvents,
+  SkyRingState,
+  WorldState,
+} from "./types.ts";
 
-export type { DriveInput, PropState, StepEvents, VehicleState, WorldState } from "./types.ts";
-export { GRAVITY, VEHICLE_RADIUS } from "./props.ts";
-export { clamp, findStationAt, sampleRampSurface } from "./surfaces.ts";
+export type {
+  AircraftState,
+  FlightInput,
+  FlightStepEvents,
+  SkyRingState,
+  WorldState,
+} from "./types.ts";
+export { applyWorldBounds, clamp, findStationAt, sampleIslandFloor, wrapAngle } from "./surfaces.ts";
 
-export const MAX_FORWARD_SPEED = 19.0;
-export const MAX_REVERSE_SPEED = 9.5;
-export const BOOST_SPEED_MULT = 1.42;
-export const ACCEL_FORWARD = 27.0;
-export const ACCEL_REVERSE = 17.0;
-export const BOOST_ACCEL_MULT = 1.55;
-export const HOP_IMPULSE = 7.4;
-export const STEER_RATE = 2.7;
+export const CRUISE_SPEED = 24.0;
+export const MIN_AIRSPEED = 13.0;
+export const MAX_NORMAL_SPEED = 36.0;
+export const BOOST_MAX_SPEED = 58.0;
+export const MAX_BANK_ANGLE = 1.15;
+export const MAX_PITCH_ANGLE = 0.82;
+export const PITCH_RATE = 1.45;
+export const TURN_RATE = 1.35;
+export const BARREL_ROLL_DURATION = 0.55;
+export const RING_COOLDOWN = 10.0;
+export const COMBO_WINDOW = 7.5;
 
 const MAX_DT = 0.05;
 
-export function createInitialVehicle(): VehicleState {
+export function createInitialAircraft(): AircraftState {
+  const fwdX = -Math.sin(START_SPAWN.yaw);
+  const fwdZ = -Math.cos(START_SPAWN.yaw);
   return {
     x: START_SPAWN.x,
-    y: 0,
+    y: START_SPAWN.y,
     z: START_SPAWN.z,
-    vx: 0,
+    vx: fwdX * CRUISE_SPEED,
     vy: 0,
-    vz: 0,
-    heading: START_SPAWN.heading,
-    speed: 0,
-    steerAngle: 0,
-    wheelSpin: 0,
+    vz: fwdZ * CRUISE_SPEED,
+    yaw: START_SPAWN.yaw,
     pitch: 0,
     roll: 0,
-    grounded: true,
+    barrelRoll: 0,
+    barrelRollTimer: 0,
+    barrelRollDir: 0,
+    speed: CRUISE_SPEED,
     boostEnergy: 1,
     isBoosting: false,
-    isDrifting: false,
+    airbraking: false,
+    seaSkimming: false,
+    combo: 0,
+    comboTimer: 0,
   };
+}
+
+export function createInitialRings(): SkyRingState[] {
+  return SKY_RINGS.map((ring) => ({
+    ...ring,
+    cleared: false,
+    cooldown: 0,
+  }));
 }
 
 export function createWorldState(): WorldState {
   return {
-    vehicle: createInitialVehicle(),
-    props: createInitialProps(),
+    aircraft: createInitialAircraft(),
+    rings: createInitialRings(),
     activeStationId: null,
     visitedStations: [],
+    ringsCleared: 0,
     elapsed: 0,
-    knockCount: 0,
   };
 }
 
-export function resetVehicle(state: WorldState): void {
-  state.vehicle = createInitialVehicle();
-  state.activeStationId = findStationAt(state.vehicle.x, state.vehicle.z);
+export function resetAircraft(state: WorldState): void {
+  state.aircraft = createInitialAircraft();
+  state.activeStationId = findStationAt(state.aircraft.x, state.aircraft.y, state.aircraft.z);
 }
 
 export function warpToStation(state: WorldState, stationId: string): boolean {
   const station = TRACK_STATIONS.find((s) => s.id === stationId);
   if (!station) return false;
 
-  const offset = station.monumentRadius + VEHICLE_RADIUS + 0.45;
-  const heading = station.approachHeading;
-  state.vehicle.x = station.x + Math.sin(heading) * offset;
-  state.vehicle.z = station.z + Math.cos(heading) * offset;
-  state.vehicle.y = 0;
-  state.vehicle.vx = 0;
-  state.vehicle.vy = 0;
-  state.vehicle.vz = 0;
-  state.vehicle.speed = 0;
-  state.vehicle.heading = heading;
-  state.vehicle.pitch = 0;
-  state.vehicle.roll = 0;
-  state.vehicle.grounded = true;
-  state.vehicle.isBoosting = false;
-  state.vehicle.isDrifting = false;
-  state.activeStationId = station.id;
+  const a = state.aircraft;
+  const offset = Math.min(station.beaconRadius * 0.6, 8.5);
+  const yaw = station.approachHeading;
+  const fwdX = -Math.sin(yaw);
+  const fwdZ = -Math.cos(yaw);
 
+  a.x = station.x + Math.sin(yaw) * offset;
+  a.y = 18;
+  a.z = station.z + Math.cos(yaw) * offset;
+  a.yaw = yaw;
+  a.pitch = 0;
+  a.roll = 0;
+  a.barrelRoll = 0;
+  a.barrelRollTimer = 0;
+  a.barrelRollDir = 0;
+  a.speed = CRUISE_SPEED;
+  a.vx = fwdX * CRUISE_SPEED;
+  a.vy = 0;
+  a.vz = fwdZ * CRUISE_SPEED;
+  a.isBoosting = false;
+  a.airbraking = false;
+  a.seaSkimming = a.y <= SEA_SKIM_HEIGHT;
+
+  state.activeStationId = station.id;
   if (!state.visitedStations.includes(station.id)) {
     state.visitedStations.push(station.id);
   }
   return true;
 }
 
-function stepVehicle(v: VehicleState, input: DriveInput, dt: number): number {
-  const throttle = clamp(input.throttle, -1, 1);
-  const steerInput = clamp(input.steer, -1, 1);
-  const canBoost = input.boost && v.boostEnergy > 0.03 && throttle > 0.05;
-  v.isBoosting = canBoost;
-  v.boostEnergy = canBoost
-    ? Math.max(0, v.boostEnergy - dt * 0.36)
-    : Math.min(1, v.boostEnergy + dt * 0.22);
+function stepAircraft(a: AircraftState, input: FlightInput, dt: number): boolean {
+  const stickX = Number.isFinite(input.stickX) ? input.stickX : 0;
+  const stickY = Number.isFinite(input.stickY) ? input.stickY : 0;
+  const turnAxis = clamp((input.turnRight ? 1 : 0) - (input.turnLeft ? 1 : 0) + stickX, -1, 1);
+  const pitchAxis = clamp((input.pitchUp ? 1 : 0) - (input.pitchDown ? 1 : 0) + stickY, -1, 1);
 
-  const fwdX = -Math.sin(v.heading);
-  const fwdZ = -Math.cos(v.heading);
-  const rightX = Math.cos(v.heading);
-  const rightZ = -Math.sin(v.heading);
+  const canBoost = input.boost && !input.brake && a.boostEnergy > 0.03;
+  a.isBoosting = canBoost;
+  a.airbraking = input.brake && !canBoost;
 
-  let vFwd = v.vx * fwdX + v.vz * fwdZ;
-  let vLat = v.vx * rightX + v.vz * rightZ;
-
-  const speedRatio = clamp(Math.abs(vFwd) / 5.5, 0, 1);
-  const steerSign = vFwd >= -0.4 ? 1 : -1;
-  if (Math.abs(steerInput) > 0.01 && speedRatio > 0.02) {
-    v.heading += steerInput * STEER_RATE * speedRatio * steerSign * dt;
-  }
-  v.steerAngle += (steerInput * 0.42 - v.steerAngle) * Math.min(1, dt * 12);
-
-  const accel =
-    throttle >= 0
-      ? throttle * ACCEL_FORWARD * (canBoost ? BOOST_ACCEL_MULT : 1)
-      : throttle * ACCEL_REVERSE;
-
-  if (v.grounded) {
-    vFwd += accel * dt;
-    if (Math.abs(throttle) < 0.04) vFwd *= Math.exp(-3.4 * dt);
-    const grip = input.hop && Math.abs(vFwd) > 5 ? 2.1 : 7.8;
-    vLat *= Math.exp(-grip * dt);
-    v.isDrifting =
-      Math.abs(vLat) > 2.2 || (input.hop && Math.abs(steerInput) > 0.3 && Math.abs(vFwd) > 6);
+  if (canBoost) {
+    a.boostEnergy = Math.max(0, a.boostEnergy - dt * 0.28);
   } else {
-    vFwd += accel * 0.22 * dt;
-    vLat *= Math.exp(-0.7 * dt);
-    v.isDrifting = false;
+    const regenRate = a.seaSkimming ? 0.22 : 0.12;
+    a.boostEnergy = Math.min(1, a.boostEnergy + dt * regenRate);
   }
 
-  vFwd = clamp(vFwd, -MAX_REVERSE_SPEED, MAX_FORWARD_SPEED * (canBoost ? BOOST_SPEED_MULT : 1));
-
-  const nextFwdX = -Math.sin(v.heading);
-  const nextFwdZ = -Math.cos(v.heading);
-  v.vx = nextFwdX * vFwd + Math.cos(v.heading) * vLat;
-  v.vz = nextFwdZ * vFwd - Math.sin(v.heading) * vLat;
-  v.speed = vFwd;
-
-  if (input.hop && v.grounded) {
-    v.vy = Math.max(v.vy, HOP_IMPULSE);
-    v.grounded = false;
+  // Pitch control with gentle auto-leveling when neutral.
+  if (Math.abs(pitchAxis) > 0.02) {
+    a.pitch = clamp(a.pitch + pitchAxis * PITCH_RATE * dt, -MAX_PITCH_ANGLE, MAX_PITCH_ANGLE);
+  } else {
+    a.pitch *= Math.exp(-1.8 * dt);
   }
 
-  const prevSurface = sampleRampSurface(v.x, v.z);
-  v.x += v.vx * dt;
-  v.z += v.vz * dt;
-  clampArenaAndBumpers(v);
+  // Bank wings smoothly and coordinate yaw turn proportional to bank angle.
+  const targetRoll = -turnAxis * MAX_BANK_ANGLE;
+  a.roll += (targetRoll - a.roll) * (1 - Math.exp(-7.5 * dt));
+  a.yaw = wrapAngle(a.yaw + (a.roll / MAX_BANK_ANGLE) * TURN_RATE * dt);
 
-  const nextSurface = sampleRampSurface(v.x, v.z);
-  if (v.grounded && prevSurface.ramp && !nextSurface.ramp) {
-    const launchVy = prevSurface.slopeX * v.vx + prevSurface.slopeZ * v.vz;
-    if (launchVy > 1.2) {
-      v.vy = Math.max(v.vy, launchVy * 1.12);
-      v.grounded = false;
+  // Barrel roll stunt (Q/E) adds a crisp 360° roll without perturbing heading.
+  let barrelRollStarted = false;
+  if (a.barrelRollTimer <= 0 && (input.rollLeft || input.rollRight)) {
+    a.barrelRollDir = input.rollLeft ? 1 : -1;
+    a.barrelRollTimer = BARREL_ROLL_DURATION;
+    barrelRollStarted = true;
+  }
+  if (a.barrelRollTimer > 0) {
+    a.barrelRollTimer = Math.max(0, a.barrelRollTimer - dt);
+    const progress = 1 - a.barrelRollTimer / BARREL_ROLL_DURATION;
+    a.barrelRoll = progress * Math.PI * 2 * a.barrelRollDir;
+    if (a.barrelRollTimer === 0) {
+      a.barrelRoll = 0;
+      a.barrelRollDir = 0;
     }
   }
 
-  v.vy -= GRAVITY * dt;
-  v.y += v.vy * dt;
-
-  let landedIntensity = 0;
-  if (v.y <= nextSurface.height) {
-    if (!v.grounded && v.vy < -3.5) {
-      landedIntensity = clamp(Math.abs(v.vy) / 14, 0, 1);
-    }
-    const slopeFollow = nextSurface.slopeX * v.vx + nextSurface.slopeZ * v.vz;
-    v.y = nextSurface.height;
-    v.vy = Math.max(0, slopeFollow);
-    v.grounded = true;
+  // Airspeed: boost, airbrake, and dive/climb energy exchange.
+  const pitchGravity = -Math.sin(a.pitch);
+  if (canBoost) {
+    a.speed += (BOOST_MAX_SPEED - a.speed) * (1 - Math.exp(-3.2 * dt));
+  } else if (a.airbraking) {
+    a.speed += (MIN_AIRSPEED - a.speed) * (1 - Math.exp(-3.6 * dt));
   } else {
-    v.grounded = false;
+    const targetCruise = clamp(CRUISE_SPEED + pitchGravity * 14.0, MIN_AIRSPEED, MAX_NORMAL_SPEED);
+    const relaxRate = a.speed > MAX_NORMAL_SPEED ? 1.8 : 1.4;
+    a.speed += (targetCruise - a.speed) * (1 - Math.exp(-relaxRate * dt));
+  }
+  a.speed = clamp(a.speed, MIN_AIRSPEED, BOOST_MAX_SPEED);
+
+  const cosPitch = Math.cos(a.pitch);
+  a.vx = -Math.sin(a.yaw) * cosPitch * a.speed;
+  a.vy = Math.sin(a.pitch) * a.speed;
+  a.vz = -Math.cos(a.yaw) * cosPitch * a.speed;
+
+  a.x += a.vx * dt;
+  a.y += a.vy * dt;
+  a.z += a.vz * dt;
+
+  applyWorldBounds(a, dt);
+  a.seaSkimming = a.y <= SEA_SKIM_HEIGHT;
+
+  if (a.comboTimer > 0) {
+    a.comboTimer = Math.max(0, a.comboTimer - dt);
+    if (a.comboTimer === 0) a.combo = 0;
   }
 
-  v.wheelSpin += (vFwd * dt) / 0.36;
-  const targetPitch = nextSurface.ramp
-    ? -(nextSurface.slopeX * nextFwdX + nextSurface.slopeZ * nextFwdZ) * 0.85
-    : clamp(-accel * 0.0032 + (v.grounded ? 0 : -v.vy * 0.018), -0.22, 0.22);
-  const targetRoll = clamp(-vLat * 0.032 - steerInput * vFwd * 0.004, -0.2, 0.2);
-  v.pitch += (targetPitch - v.pitch) * Math.min(1, dt * 10);
-  v.roll += (targetRoll - v.roll) * Math.min(1, dt * 10);
-
-  return landedIntensity;
+  return barrelRollStarted;
 }
 
-export function stepWorld(state: WorldState, input: DriveInput, rawDt: number): StepEvents {
+function stepSkyRings(state: WorldState, dt: number): string | null {
+  const a = state.aircraft;
+  let clearedId: string | null = null;
+
+  for (const ring of state.rings) {
+    if (ring.cooldown > 0) {
+      ring.cooldown = Math.max(0, ring.cooldown - dt);
+      if (ring.cooldown === 0) ring.cleared = false;
+      continue;
+    }
+
+    const dx = a.x - ring.x;
+    const dy = a.y - ring.y;
+    const dz = a.z - ring.z;
+    if (dx * dx + dy * dy + dz * dz <= ring.radius * ring.radius) {
+      ring.cleared = true;
+      ring.cooldown = RING_COOLDOWN;
+      a.boostEnergy = Math.min(1, a.boostEnergy + 0.35);
+      a.combo += 1;
+      a.comboTimer = COMBO_WINDOW;
+      state.ringsCleared += 1;
+      clearedId = ring.id;
+    }
+  }
+
+  return clearedId;
+}
+
+export function stepFlight(state: WorldState, input: FlightInput, rawDt: number): FlightStepEvents {
   const dt = clamp(rawDt, 0, MAX_DT);
   if (dt <= 0) {
     return {
       activeStationId: state.activeStationId,
       enteredStationId: null,
-      propImpactIntensity: 0,
-      landedIntensity: 0,
+      ringClearedId: null,
+      combo: state.aircraft.combo,
+      seaSkimming: state.aircraft.seaSkimming,
+      barrelRollStarted: false,
     };
   }
 
   state.elapsed += dt;
-  const landedIntensity = stepVehicle(state.vehicle, input, dt);
-  const propImpactIntensity = stepProps(state, dt);
+  const barrelRollStarted = stepAircraft(state.aircraft, input, dt);
+  const ringClearedId = stepSkyRings(state, dt);
 
   const prevStation = state.activeStationId;
-  const nextStation = findStationAt(state.vehicle.x, state.vehicle.z);
+  const nextStation = findStationAt(state.aircraft.x, state.aircraft.y, state.aircraft.z);
   state.activeStationId = nextStation;
 
   let enteredStationId: string | null = null;
@@ -212,7 +258,12 @@ export function stepWorld(state: WorldState, input: DriveInput, rawDt: number): 
   return {
     activeStationId: nextStation,
     enteredStationId,
-    propImpactIntensity,
-    landedIntensity,
+    ringClearedId,
+    combo: state.aircraft.combo,
+    seaSkimming: state.aircraft.seaSkimming,
+    barrelRollStarted,
   };
 }
+
+export const stepWorld = stepFlight;
+export const resetVehicle = resetAircraft;
