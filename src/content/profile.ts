@@ -16,7 +16,7 @@ export const profile: Profile = {
   ],
   socials: [
     { label: "GitHub", href: "https://github.com/AadeshGurav", icon: "github" },
-    { label: "LinkedIn", href: "https://linkedin.com/in/aadeshgurav", icon: "linkedin" },
+    { label: "LinkedIn", href: "https://www.linkedin.com/in/aadesh-gurav/", icon: "linkedin" },
   ],
   email: "guravaadesh99@gmail.com",
 };
