@@ -200,7 +200,7 @@ export function createVolumetricVfx(colors: ThreeDriveColors, pixelRatio = 1): V
 
   const updateRibbon = (rb: RibbonBuffer, tipLocal: Vector3, rootPos: Vector3, width: number, opacity: number) => {
     tmpTip.copy(tipLocal).applyQuaternion(worldQuat).add(rootPos);
-    if (!rb.initialized) {
+    if (!rb.initialized || tmpTip.distanceToSquared(rb.history[RIBBON_SEGMENTS - 1]) > 144) {
       for (const h of rb.history) h.copy(tmpTip);
       rb.initialized = true;
     } else {

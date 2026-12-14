@@ -95,7 +95,12 @@ export async function createJoltFlightEngine(
     Jolt.EMotionType_Static,
     LAYER_TERRAIN,
   );
-  const terrainBodyId = bodyInterface.CreateAndAddBody(terrainCreation, Jolt.EActivation_DontActivate);
+  const cloneBodyId = (raw: InstanceType<typeof Jolt.BodyID>) =>
+    new Jolt.BodyID(raw.GetIndexAndSequenceNumber());
+
+  const terrainBodyId = cloneBodyId(
+    bodyInterface.CreateAndAddBody(terrainCreation, Jolt.EActivation_DontActivate),
+  );
   bodyInterface.SetRestitution(terrainBodyId, 0.45);
   bodyInterface.SetFriction(terrainBodyId, 0.12);
 
@@ -107,7 +112,9 @@ export async function createJoltFlightEngine(
     Jolt.EMotionType_Dynamic,
     LAYER_AIRCRAFT,
   );
-  const aircraftBodyId = bodyInterface.CreateAndAddBody(aircraftCreation, Jolt.EActivation_Activate);
+  const aircraftBodyId = cloneBodyId(
+    bodyInterface.CreateAndAddBody(aircraftCreation, Jolt.EActivation_Activate),
+  );
   bodyInterface.SetGravityFactor(aircraftBodyId, 0.16);
   bodyInterface.SetRestitution(aircraftBodyId, 0.45);
   bodyInterface.SetFriction(aircraftBodyId, 0.08);
@@ -123,7 +130,7 @@ export async function createJoltFlightEngine(
       Jolt.EMotionType_Dynamic,
       LAYER_BUOY,
     );
-    const id = bodyInterface.CreateAndAddBody(creation, Jolt.EActivation_Activate);
+    const id = cloneBodyId(bodyInterface.CreateAndAddBody(creation, Jolt.EActivation_Activate));
     bodyInterface.SetGravityFactor(id, 0);
     bodyInterface.SetRestitution(id, 0.68);
     bodyInterface.SetFriction(id, 0.18);
@@ -172,9 +179,11 @@ export async function createJoltFlightEngine(
 
       const curVel = bodyInterface.GetLinearVelocity(aircraftBodyId);
       const blend = 1 - Math.exp(-14 * dt);
-      tmpImpulse.Set((a.vx - curVel.GetX()) * blend * 18, (a.vy - curVel.GetY()) * blend * 18, (a.vz - curVel.GetZ()) * blend * 18);
-      bodyInterface.AddImpulse(aircraftBodyId, tmpImpulse);
-      tmpVec.Set(curVel.GetX() + (a.vx - curVel.GetX()) * blend, curVel.GetY() + (a.vy - curVel.GetY()) * blend, curVel.GetZ() + (a.vz - curVel.GetZ()) * blend);
+      tmpVec.Set(
+        curVel.GetX() + (a.vx - curVel.GetX()) * blend,
+        curVel.GetY() + (a.vy - curVel.GetY()) * blend,
+        curVel.GetZ() + (a.vz - curVel.GetZ()) * blend,
+      );
       bodyInterface.SetLinearVelocity(aircraftBodyId, tmpVec);
       setAircraftRotation(a.pitch, a.yaw, a.roll + a.barrelRoll);
       bodyInterface.SetRotation(aircraftBodyId, tmpQuat, Jolt.EActivation_Activate);
@@ -231,9 +240,13 @@ export async function createJoltFlightEngine(
       a.vy = newVel.GetY();
       a.vz = newVel.GetZ();
 
+      const preX = a.x;
       const preBoundY = a.y;
+      const preZ = a.z;
       const terrainFloor = applyWorldBounds(a, dt, sampleTerrainHeight);
-      if (Math.abs(a.y - preBoundY) > 0.001) syncAircraftBody(a);
+      if (Math.abs(a.x - preX) > 0.001 || Math.abs(a.y - preBoundY) > 0.001 || Math.abs(a.z - preZ) > 0.001) {
+        syncAircraftBody(a);
+      }
       a.seaSkimming = a.y <= terrainFloor + SEA_SKIM_HEIGHT;
 
       for (let i = 0; i < state.buoys.length && i < buoyBodyIds.length; i++) {
@@ -257,6 +270,7 @@ export async function createJoltFlightEngine(
         bodyInterface.DestroyBody(id);
       }
       for (const obj of [
+        ...buoyBodyIds, aircraftBodyId, terrainBodyId,
         ...buoyAllocations, tmpVec, tmpImpulse, tmpRVec, tmpQuat, tmpZero, gravityVec,
         zeroRVec, aircraftShape, aircraftCreation, terrainCreation, hfSettings,
         jolt, joltSettings, bpFilter, pairFilter, bpStatic, bpDynamic, bpInterface,

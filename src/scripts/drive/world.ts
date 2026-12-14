@@ -130,6 +130,7 @@ export function createDriveWorld(
       if (disposed) { bundle.dispose(); return; }
       terrainBundle = bundle;
       scene.add(bundle.group);
+      if (!isActive && !contextLost) renderer.render(scene, cameraRig.camera);
     })
     .catch((err) => console.warn("Terrain LOD build failed; continuing with ocean arena.", err));
 

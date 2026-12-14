@@ -54,7 +54,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const syncState = () => {
     rootEl.dataset.driveActive = String(active);
     controls?.syncActive(active);
-    world?.setActive(visible && document.visibilityState === "visible");
+    world?.setActive(isFlightRunning());
     if (world) {
       pushAudioTelemetry(world.getSnapshot());
     }
