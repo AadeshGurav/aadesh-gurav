@@ -1,0 +1,33 @@
+---
+import "@/styles/drive.css";
+import CoastalDriveStage from "@/components/CoastalDriveStage.astro";
+
+interface Props {
+  mode?: "embedded" | "fullscreen";
+}
+
+const { mode = "embedded" } = Astro.props;
+const isFullscreen = mode === "fullscreen";
+---
+
+{isFullscreen ? (
+  <CoastalDriveStage isFullscreen={true} />
+) : (
+  <section class="container drive-section" id="drive" aria-labelledby="drive-title">
+    <div class="drive-section__head" data-pull>
+      <div>
+        <h2 id="drive-title">Take the Konkan coast for a spin</h2>
+        <p>
+          An interactive 3D driving track built with Three.js: cruise between project monuments, knock over server crates,
+          or drag the canvas on X, Y, and Z axes around the locked focal point.
+        </p>
+      </div>
+      <a class="btn btn--quiet btn--small" href="/drive">Full-screen track</a>
+    </div>
+    <CoastalDriveStage isFullscreen={false} />
+  </section>
+)}
+
+<script>
+  import "@/scripts/drive/index.ts";
+</script>
