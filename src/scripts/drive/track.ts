@@ -1,6 +1,5 @@
 /**
- * Static track layout, station metadata, ramps, and initial prop placements
- * for Aadesh Gurav's Konkan coastal 3D playground.
+ * Konkan Coast open-world archipelago layout, station beacons, islands, and sky rings.
  */
 
 export type StationKind =
@@ -12,6 +11,8 @@ export type StationKind =
   | "tiffin"
   | "nebuladb"
   | "beacon";
+
+export type IslandKind = "plateau" | "cliff" | "cove" | "lighthouse" | "seastack";
 
 export interface TrackStation {
   id: string;
@@ -25,69 +26,47 @@ export interface TrackStation {
   status?: "wip" | "live";
   kind: StationKind;
   x: number;
+  y: number;
   z: number;
+  islandRadius: number;
+  beaconRadius: number;
   padRadius: number;
   monumentRadius: number;
   approachHeading: number;
 }
 
-export interface TrackRamp {
+export interface IslandSpec {
   id: string;
-  x: number;
-  z: number;
-  width: number;
-  length: number;
-  height: number;
-  /** Direction of ascent: "+x" | "-x" | "+z" | "-z". */
-  direction: "+x" | "-x" | "+z" | "-z";
-}
-
-export type PropKind = "cone" | "crate";
-
-export interface PropSeed {
-  id: string;
-  kind: PropKind;
+  stationId: string | null;
+  name: string;
+  kind: IslandKind;
   x: number;
   z: number;
   radius: number;
-  mass: number;
+  height: number;
 }
 
-export const ARENA_HALF_X = 42;
-export const ARENA_HALF_Z = 34;
+export interface SkyRingSeed {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  radius: number;
+}
 
-export const TRACK_LOOP_RADII = {
-  rx: 27,
-  rz: 19,
-  width: 6.4,
-} as const;
+export const WORLD_HALF_X = 175;
+export const WORLD_HALF_Z = 175;
+export const MIN_ALTITUDE = 2.2;
+export const MAX_ALTITUDE = 85;
+export const SEA_SKIM_HEIGHT = 5.5;
 
 export const START_SPAWN = {
   x: 0,
-  z: 19,
-  heading: -Math.PI / 2,
+  y: 16,
+  z: 142,
+  yaw: 0,
 } as const;
-
-export const TRACK_RAMPS: readonly TrackRamp[] = [
-  {
-    id: "main-jump",
-    x: 0,
-    z: -19,
-    width: 5.4,
-    length: 7.2,
-    height: 1.65,
-    direction: "-x",
-  },
-  {
-    id: "infield-kicker",
-    x: -2,
-    z: 0,
-    width: 4.4,
-    length: 5.6,
-    height: 1.25,
-    direction: "+x",
-  },
-];
 
 export const TRACK_STATIONS: readonly TrackStation[] = [
   {
@@ -99,10 +78,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     stack: ["NestJS", "TypeScript", "PostgreSQL", "Redis", "BullMQ"],
     repoUrl: "https://github.com/AadeshGurav/Senderrr",
     kind: "senderrr",
-    x: 19,
-    z: 16,
-    padRadius: 3.9,
-    monumentRadius: 1.35,
+    x: 78,
+    y: 13,
+    z: 76,
+    islandRadius: 17,
+    beaconRadius: 16,
+    padRadius: 16,
+    monumentRadius: 4.5,
     approachHeading: -Math.PI * 0.75,
   },
   {
@@ -114,10 +96,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     stack: ["Python", "FastAPI", "PostgreSQL", "MongoDB", "Redis"],
     repoUrl: "https://github.com/AadeshGurav/Fast-API-Boiler-Plate",
     kind: "fastapi",
-    x: 31,
-    z: 0,
-    padRadius: 3.9,
-    monumentRadius: 1.4,
+    x: 118,
+    y: 15,
+    z: -8,
+    islandRadius: 19,
+    beaconRadius: 17,
+    padRadius: 17,
+    monumentRadius: 5.0,
     approachHeading: Math.PI / 2,
   },
   {
@@ -130,10 +115,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     repoUrl: "",
     private: true,
     kind: "panchayat",
-    x: 19,
-    z: -16,
-    padRadius: 3.9,
-    monumentRadius: 1.35,
+    x: 74,
+    y: 14,
+    z: -88,
+    islandRadius: 16,
+    beaconRadius: 16,
+    padRadius: 16,
+    monumentRadius: 4.5,
     approachHeading: -Math.PI * 0.25,
   },
   {
@@ -147,10 +135,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     private: true,
     status: "wip",
     kind: "alphaforge",
-    x: -18,
-    z: -16,
-    padRadius: 3.9,
-    monumentRadius: 1.4,
+    x: -74,
+    y: 17,
+    z: -92,
+    islandRadius: 18,
+    beaconRadius: 17,
+    padRadius: 17,
+    monumentRadius: 5.0,
     approachHeading: Math.PI * 0.25,
   },
   {
@@ -162,10 +153,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     stack: ["Python", "Frappe", "MariaDB", "MongoDB", "Neo4j"],
     repoUrl: "https://github.com/AadeshGurav/polystore",
     kind: "polystore",
-    x: -31,
-    z: -1,
-    padRadius: 3.9,
-    monumentRadius: 1.45,
+    x: -116,
+    y: 15,
+    z: 4,
+    islandRadius: 19,
+    beaconRadius: 17,
+    padRadius: 17,
+    monumentRadius: 5.0,
     approachHeading: -Math.PI / 2,
   },
   {
@@ -178,10 +172,13 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     repoUrl: "https://github.com/AadeshGurav/tiffin",
     status: "wip",
     kind: "tiffin",
-    x: -19,
-    z: 16,
-    padRadius: 3.9,
-    monumentRadius: 1.35,
+    x: -76,
+    y: 12,
+    z: 82,
+    islandRadius: 16,
+    beaconRadius: 16,
+    padRadius: 16,
+    monumentRadius: 4.5,
     approachHeading: Math.PI * 0.75,
   },
   {
@@ -194,11 +191,14 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     repoUrl: "https://github.com/AadeshGurav/NebulaDB",
     status: "wip",
     kind: "nebuladb",
-    x: 11,
-    z: 2,
-    padRadius: 3.6,
-    monumentRadius: 1.3,
-    approachHeading: Math.PI * 0.5,
+    x: 34,
+    y: 18,
+    z: -18,
+    islandRadius: 14,
+    beaconRadius: 15,
+    padRadius: 15,
+    monumentRadius: 4.2,
+    approachHeading: Math.PI * 0.4,
   },
   {
     id: "ratnagiri-beacon",
@@ -209,59 +209,78 @@ export const TRACK_STATIONS: readonly TrackStation[] = [
     stack: ["Ratnagiri", "Royal Enfield", "F1 Pit Strategy", "Remote IST"],
     repoUrl: "mailto:guravaadesh99@gmail.com?subject=Backend%20role%20at%20",
     kind: "beacon",
-    x: -11,
-    z: 3,
-    padRadius: 3.8,
-    monumentRadius: 1.3,
-    approachHeading: -Math.PI * 0.5,
+    x: -28,
+    y: 19,
+    z: 22,
+    islandRadius: 15,
+    beaconRadius: 16,
+    padRadius: 16,
+    monumentRadius: 4.5,
+    approachHeading: -Math.PI * 0.4,
   },
 ];
 
-function createInitialProps(): PropSeed[] {
-  const props: PropSeed[] = [];
+const STATION_ISLAND_KINDS: Record<StationKind, IslandKind> = {
+  senderrr: "cove",
+  fastapi: "plateau",
+  panchayat: "cove",
+  alphaforge: "cliff",
+  polystore: "plateau",
+  tiffin: "cove",
+  nebuladb: "cliff",
+  beacon: "lighthouse",
+};
 
-  // Pit-lane apex cones near the start straight and corners.
-  const conePositions: readonly [number, number][] = [
-    [-8, 15.5], [-6, 15.5], [-4, 15.5],
-    [6, 15.5], [8, 15.5],
-    [25, 11], [27, 8.5],
-    [-25, 11], [-27, 8.5],
-    [25, -11], [27, -8.5],
-    [-25, -11], [-27, -8.5],
-    [-7.5, -19], [-9.2, -17.8], [-9.2, -20.2],
-  ];
+export const ISLANDS: readonly IslandSpec[] = [
+  ...TRACK_STATIONS.map((station) => ({
+    id: `island-${station.id}`,
+    stationId: station.id,
+    name: station.label,
+    kind: STATION_ISLAND_KINDS[station.kind],
+    x: station.x,
+    z: station.z,
+    radius: station.islandRadius,
+    height: Math.max(5, station.y - 6),
+  })),
+  { id: "konkan-stack-north", stationId: null, name: "Vijaydurg Sea Stack", kind: "seastack", x: 4, z: -115, radius: 11, height: 18 },
+  { id: "konkan-stack-south", stationId: null, name: "Jaigad Arch Islet", kind: "seastack", x: 10, z: 106, radius: 9.5, height: 13 },
+];
 
-  conePositions.forEach(([x, z], index) => {
-    props.push({
-      id: `cone-${index + 1}`,
-      kind: "cone",
+const RING_WAYPOINTS: readonly [number, number, number, number][] = [
+  [0, 16, 122, 6.8],      // 01: Takeoff gate
+  [36, 14, 102, 6.8],     // 02: Toward Jaigad / Senderrr
+  [98, 17, 46, 6.6],      // 03: East coastal climb
+  [114, 21, 18, 6.6],     // 04: FastAPI approach
+  [104, 25, -48, 6.6],    // 05: High ridge east
+  [88, 19, -72, 6.6],     // 06: Panchayat dive
+  [42, 23, -104, 6.8],    // 07: North channel
+  [2, 29, -115, 7.2],     // 08: Over Vijaydurg sea stack
+  [-42, 24, -104, 6.8],   // 09: AlphaForge approach
+  [-96, 20, -56, 6.6],    // 10: Northwest cliffs
+  [-116, 14, -24, 6.6],   // 11: Polystore descent
+  [-102, 11, 44, 6.8],    // 12: Low skim west bay
+  [-54, 15, 86, 6.6],     // 13: Tiffin curve
+  [-18, 12, 64, 6.8],     // 14: South inner lagoon
+  [-24, 24, 20, 6.8],     // 15: Over Ratnagiri Beacon
+  [6, 32, 0, 7.2],        // 16: High apex pass
+  [32, 26, -16, 6.8],     // 17: Over NebulaDB spire
+  [54, 38, 18, 7.2],      // 18: Thermal climb peak
+  [28, 34, 66, 7.0],      // 19: Scenic descent
+  [6, 10, 96, 7.2],       // 20: Low wave-skim sprint
+];
+
+function createSkyRings(): SkyRingSeed[] {
+  return RING_WAYPOINTS.map(([x, y, z, radius], idx) => {
+    const [nx, , nz] = RING_WAYPOINTS[(idx + 1) % RING_WAYPOINTS.length];
+    return {
+      id: `ring-${String(idx + 1).padStart(2, "0")}`,
       x,
+      y,
       z,
-      radius: 0.45,
-      mass: 0.7,
-    });
+      yaw: Math.atan2(-(nx - x), -(nz - z)),
+      radius,
+    };
   });
-
-  // Knockable server-rack crates clustered near the infield and corners.
-  const cratePositions: readonly [number, number][] = [
-    [6, -6], [7.4, -6], [6.7, -7.3],
-    [-8, -7], [-9.4, -7], [-8.7, -8.3],
-    [24, -4], [25.3, -4],
-    [-24, 5], [-25.3, 5],
-  ];
-
-  cratePositions.forEach(([x, z], index) => {
-    props.push({
-      id: `crate-${index + 1}`,
-      kind: "crate",
-      x,
-      z,
-      radius: 0.65,
-      mass: 1.35,
-    });
-  });
-
-  return props;
 }
 
-export const INITIAL_PROPS: readonly PropSeed[] = createInitialProps();
+export const SKY_RINGS: readonly SkyRingSeed[] = createSkyRings();

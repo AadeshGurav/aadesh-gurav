@@ -1,64 +1,73 @@
 /**
- * Shared state and event interfaces for the deterministic drive engine.
+ * Shared state and event interfaces for the deterministic 3D aircraft flight engine.
  */
 
-import type { PropKind } from "./track.ts";
-
-export interface DriveInput {
-  throttle: number;
-  steer: number;
+export interface FlightInput {
+  pitchUp: boolean;
+  pitchDown: boolean;
+  turnLeft: boolean;
+  turnRight: boolean;
   boost: boolean;
-  hop: boolean;
+  brake: boolean;
+  rollLeft: boolean;
+  rollRight: boolean;
+  /** Analog roll/turn axis in [-1, 1]: -1 = left, +1 = right. */
+  stickX: number;
+  /** Analog pitch axis in [-1, 1]: -1 = dive (pitch down), +1 = climb (pitch up). */
+  stickY: number;
 }
 
-export interface VehicleState {
+export interface AircraftState {
   x: number;
   y: number;
   z: number;
   vx: number;
   vy: number;
   vz: number;
-  heading: number;
-  speed: number;
-  steerAngle: number;
-  wheelSpin: number;
+  /** Heading in radians: 0 faces -Z (North), +PI/2 faces -X (West). */
+  yaw: number;
+  /** Nose pitch in radians: > 0 climbs, < 0 dives. */
   pitch: number;
+  /** Coordinated bank angle in radians: > 0 banks left, < 0 banks right. */
   roll: number;
-  grounded: boolean;
+  /** Extra 360-degree aileron stunt roll offset in radians. */
+  barrelRoll: number;
+  barrelRollTimer: number;
+  barrelRollDir: -1 | 0 | 1;
+  speed: number;
   boostEnergy: number;
   isBoosting: boolean;
-  isDrifting: boolean;
+  airbraking: boolean;
+  seaSkimming: boolean;
+  combo: number;
+  comboTimer: number;
 }
 
-export interface PropState {
+export interface SkyRingState {
   id: string;
-  kind: PropKind;
   x: number;
   y: number;
   z: number;
-  vx: number;
-  vy: number;
-  vz: number;
   yaw: number;
-  tiltX: number;
-  tiltZ: number;
-  spin: number;
   radius: number;
-  mass: number;
+  cleared: boolean;
+  cooldown: number;
 }
 
 export interface WorldState {
-  vehicle: VehicleState;
-  props: PropState[];
+  aircraft: AircraftState;
+  rings: SkyRingState[];
   activeStationId: string | null;
   visitedStations: string[];
+  ringsCleared: number;
   elapsed: number;
-  knockCount: number;
 }
 
-export interface StepEvents {
+export interface FlightStepEvents {
   activeStationId: string | null;
   enteredStationId: string | null;
-  propImpactIntensity: number;
-  landedIntensity: number;
+  ringClearedId: string | null;
+  combo: number;
+  seaSkimming: boolean;
+  barrelRollStarted: boolean;
 }
