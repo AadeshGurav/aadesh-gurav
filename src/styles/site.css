@@ -248,7 +248,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .stack__pop-title { color: var(--color-muted); font-size: var(--text-sm); }
 .stack__pop-list { margin: 0; padding: 0; list-style: none; display: grid; gap: var(--space-2xs); }
 .stack__pop-link { display: inline-flex; align-items: center; min-block-size: 44px; font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rule); }
-.stack__pop-filter { justify-self: start; }
+.stack__pop-filter { justify-self: start; white-space: nowrap; }
 @media (hover: hover) {
   .stack__link:hover, .stack__pop-link:hover { color: var(--color-accent); text-decoration-color: var(--color-accent); }
 }

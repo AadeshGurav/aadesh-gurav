@@ -125,9 +125,9 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <div class="stage__foot">
           <figcaption data-stage-caption>{opening.caption}</figcaption>
           <div class="stage__toolbar" role="toolbar" {...focusgroupToolbar} aria-label="Stage controls" aria-controls="stage-canvas" data-js-only>
-            <button type="button" class="btn btn--quiet btn--small" data-stage-prev aria-label="Previous system" aria-disabled="true">Prev</button>
+            <button type="button" class="btn btn--quiet btn--small" data-stage-prev aria-disabled="true">Previous<span class="visually-hidden"> system</span></button>
             <span class="stage__index" data-stage-index>1 / {projects.length}</span>
-            <button type="button" class="btn btn--quiet btn--small" data-stage-next aria-label="Next system">Next</button>
+            <button type="button" class="btn btn--quiet btn--small" data-stage-next>Next<span class="visually-hidden"> system</span></button>
             <button type="button" class="btn btn--quiet btn--small" data-stage-reset data-live-only>Reset view</button>
             <button class="btn btn--quiet btn--small stage__loop" type="button" data-loop-toggle aria-pressed="false" data-live-only>Pause</button>
           </div>
