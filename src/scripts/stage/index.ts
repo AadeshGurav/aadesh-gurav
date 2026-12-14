@@ -2,6 +2,7 @@
  * Wires the passive work stage, scroll/hover/focus formation morphing, and stack filters.
  * three.js loads lazily once the stage nears the viewport; without script, captions carry every fact.
  */
+import { mountAxisControls } from "../landing/axis-ui";
 import type { FormationId } from "./formations";
 import type { RGB, Stage, StagePalette } from "./scene";
 
@@ -24,6 +25,10 @@ function init(el: HTMLElement): void {
   const syncAmbient = () => {
     const run = ambient.seen && !ambient.hover && !reduced.matches && document.visibilityState === "visible";
     stage?.setAmbient(run);
+  };
+  const onReducedChange = () => {
+    stage?.setReducedMotion(reduced.matches);
+    syncAmbient();
   };
 
   function activate(chapter: HTMLElement): void {
@@ -59,7 +64,7 @@ function init(el: HTMLElement): void {
   el.addEventListener("pointerenter", () => ((ambient.hover = true), syncAmbient()));
   el.addEventListener("pointerleave", () => ((ambient.hover = false), syncAmbient()));
   document.addEventListener("visibilitychange", syncAmbient);
-  reduced.addEventListener("change", syncAmbient);
+  reduced.addEventListener("change", onReducedChange);
   new IntersectionObserver(([e]) => ((ambient.seen = e.isIntersecting), syncAmbient())).observe(el);
 
   const load = async () => {
@@ -67,6 +72,7 @@ function init(el: HTMLElement): void {
       const { createStage } = await import("./scene");
       stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
       el.dataset.state = "live";
+      mountAxisControls(el, stage.axis, { label: "System diagram rotation axis controls" });
       if (active !== "senderrr") stage.show(active);
       syncAmbient();
     } catch (error) {
