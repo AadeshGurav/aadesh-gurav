@@ -1,6 +1,7 @@
 ---
 import Base from "@/layouts/Base.astro";
 import CoastalDrive from "@/components/CoastalDrive.astro";
+import MobileNavDrawer from "@/components/MobileNavDrawer.astro";
 import WorkSection from "@/components/WorkSection.astro";
 import { allProjects, content } from "@/content";
 import { curlQuotes, slugOf } from "@/lib/typography";
@@ -73,7 +74,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 
   <header class="container masthead" id="home">
     <a class="wordmark" href="/" aria-label="Aadesh Gurav, home">{profile.name}</a>
-    <nav aria-label="Sections">
+    <nav class="masthead__nav" aria-label="Sections">
       <ul>
         <li><a href="#work">Work</a></li>
         <li><a href="#practice">How I build</a></li>
@@ -86,7 +87,20 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
       {linkedin && <a class="text-link" href={linkedin.href}>LinkedIn</a>}
       <a class="text-link" href="#contact">Contact</a>
     </p>
+    <button
+      type="button"
+      class="masthead__menu-btn"
+      aria-label="Open menu"
+      aria-expanded="false"
+      aria-controls="mobile-nav-drawer"
+      data-nav-open
+    >
+      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
+        <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+      </svg>
+    </button>
   </header>
+  <MobileNavDrawer brandName={profile.name} linkedinHref={linkedin?.href} />
 
   <main id="main">
     <section class="container hero" aria-labelledby="hero-title">
@@ -225,10 +239,12 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
   <script>
     import { initLandingHero } from "@/scripts/landing/index";
     import { initPullUpReveals } from "@/scripts/motion/pull-up";
+    import { initMobileNavDrawer } from "@/scripts/nav/drawer";
     import "@/scripts/stage/index.ts";
 
     initLandingHero();
     initPullUpReveals();
+    initMobileNavDrawer();
 
     // Hero copy entrance: settles once from an already-visible default without script.
     requestAnimationFrame(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in")));
