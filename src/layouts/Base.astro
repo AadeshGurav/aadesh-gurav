@@ -10,10 +10,9 @@ interface Props {
 }
 
 const { profile } = content;
-const defaultTitle = `${profile.name} — Backend Engineer (Python, FastAPI, NestJS, Rust)`;
+const defaultTitle = "Aadesh (Adesh) Gurav — Backend Engineer (Python, FastAPI, NestJS, Rust)";
 const defaultDescription =
-  profile.heroSummary ??
-  "Aadesh Gurav is a backend engineer of 4+ years building resilient Python, NestJS, and Rust systems from Ratnagiri on India's Konkan coast.";
+  "Aadesh Gurav (also searched as Adesh Gurav) is a backend engineer of 4+ years building resilient Python, NestJS, and Rust systems from Ratnagiri on India's Konkan coast.";
 
 const {
   title = defaultTitle,
@@ -24,7 +23,8 @@ const {
 const siteUrl = new URL(Astro.site ?? "https://aadeshgurav.online").href;
 const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
 const imageUrl = new URL("og-image.png", siteUrl).href;
-const imageAlt = "Aadesh Gurav, backend engineer from Ratnagiri, India: portfolio preview card";
+const imageAlt =
+  "Aadesh Gurav (Adesh Gurav), backend engineer from Ratnagiri, India: portfolio preview card";
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 const meLinks = profile.socials
   .map((social) => social.href)
@@ -35,14 +35,14 @@ const meLinks = profile.socials
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
     <meta
       name="keywords"
-      content="Aadesh Gurav, backend engineer, Python developer, FastAPI, Django, NestJS, Rust developer, distributed systems, idempotency, offline-first, WhatsApp automation, remote backend engineer, Ratnagiri, Maharashtra, Konkan, India"
+      content="Aadesh Gurav, Adesh Gurav, Adesh Gurav backend engineer, Adesh Gurav developer, Adesh Gurav solutions, Adesh Gurav Python, backend engineer, Python developer, FastAPI, Django, NestJS, Rust developer, distributed systems, idempotency, offline-first, WhatsApp automation, remote backend engineer, Ratnagiri, Maharashtra, Konkan, India"
     />
-    <meta name="author" content={profile.name} />
+    <meta name="author" content={`${profile.name} (Adesh Gurav)`} />
     <meta name="robots" content={robots} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {!noindex && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
