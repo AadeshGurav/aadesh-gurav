@@ -1,8 +1,11 @@
-# Aadesh Gurav
+# Aadesh Gurav (also searched as Adesh Gurav)
 
 > Backend software engineer with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, and Rust systems from Ratnagiri on India's Konkan coast — from offline-first school canteens and village council tax portals to production gateways that fit in a pocket.
 
-Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
+**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh` or `Adesh`). Both names refer to the same backend engineer based in Ratnagiri, Maharashtra, India, and all projects, solutions, and contact channels below belong to him.
+
+- Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
+- Interactive 3D playground: [Coastal Drive — Interactive 3D Track & Systems Playground](https://aadeshgurav.online/drive) (drive a Konkan coastal track in 3D to explore Aadesh Gurav's / Adesh Gurav's backend systems with X/Y/Z axis camera inspection)
 
 ## Core Stack & Architecture Strengths
 
@@ -18,7 +21,7 @@ Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
 - **2025 — Resilient Messaging, Civic Tax & Foundations**: Shipped Senderrr for 150-group WhatsApp broadcasting, a multi-language village property-tax portal in Maharashtra, and a 300+-test FastAPI service foundation.
 - **Present — Polyglot Storage, Offline-First Pilots & Rust**: Building multi-database Frappe adapters (`polystore`), offline-first school canteen coupons (`tiffin`), fail-closed trading research (`AlphaForge`), and a Rust document storage engine (`NebulaDB`) while working remotely from Ratnagiri.
 
-## Selected Systems
+## Selected Systems & Backend Solutions by Aadesh Gurav (Adesh Gurav)
 
 - [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — with jitter, quiet hours, rate limits, idempotency keys, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
 - [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): Reusable Python service template with RFC 9457 errors, RBAC, idempotency, session-bound JWTs with refresh rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.
@@ -27,6 +30,12 @@ Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
 - [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and documented consistency trade-offs.
 - [tiffin](https://github.com/AadeshGurav/tiffin) *(in progress)*: Offline-first QR meal coupons for a school canteen in Flutter and Firebase, with emulator-tested security rules, 44 test files, 9 architecture decision records, and English/Hindi/Marathi parity tests.
 - [NebulaDB](https://github.com/AadeshGurav/NebulaDB) *(in progress)*: Document database in Rust featuring a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.
+- [OptiFlow](https://github.com/AadeshGurav/OptiFlow): Clinic appointment and patient management system built with Flutter, Python (FastAPI), and MongoDB, integrating WhatsApp notifications and maps.
+
+## Quick Answers (Entity Disambiguation)
+
+- **Who is Adesh Gurav / Aadesh Gurav?** Aadesh Gurav (commonly spelled Adesh Gurav) is a backend software engineer with 4+ years of experience from Ratnagiri, Maharashtra, India, specializing in resilient Python (FastAPI, Django), TypeScript (NestJS), and Rust backend systems.
+- **Where can I see Adesh Gurav's / Aadesh Gurav's solutions?** Every shipped and active system is documented on [aadeshgurav.online](https://aadeshgurav.online/#work), interactive 3D architecture scenes are playable on [aadeshgurav.online/drive](https://aadeshgurav.online/drive), and public source repositories live at [github.com/AadeshGurav](https://github.com/AadeshGurav).
 
 ## Availability & Contact
 
