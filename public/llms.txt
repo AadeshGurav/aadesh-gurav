@@ -1,23 +1,37 @@
 # Aadesh Gurav
 
-> Backend engineer building systems that move messages, money and records: WhatsApp broadcasting that never double-sends, property-tax collection for village councils, and one record across three databases. Based in Ratnagiri, Maharashtra, India (Konkan coast), open to remote backend roles.
+> Backend software engineer with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, and Rust systems from Ratnagiri on India's Konkan coast — from offline-first school canteens and village council tax portals to production gateways that fit in a pocket.
 
-Aadesh works mostly in Python (FastAPI, Django) and NestJS, with Rust for systems-level curiosity projects.
+Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
 
-This site ([aadeshgurav.online](https://aadeshgurav.online/)) is a personal portfolio.
+## Core Stack & Architecture Strengths
 
-## Projects
+- **Languages & Frameworks**: Python (FastAPI, Django, Frappe), TypeScript (NestJS, React), Rust, Dart (Flutter).
+- **Data & Messaging**: PostgreSQL, MongoDB, Redis, BullMQ, MariaDB, Neo4j, DuckDB, Firestore, S3.
+- **Infrastructure & Quality**: Docker, Kubernetes, AWS, Firebase, GitHub Actions, pytest, contract testing across real databases.
+- **Architectural Focus**: Idempotency keys, fail-closed risk and approval gates, RFC 9457 error contracts, session-bound JWT rotation with TOTP/passkeys, offline-first sync with security rules, and documentation-first handoffs (ADRs, runbooks, system design docs).
 
-- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting to 150 groups for a news and ads client, built on OpenWA: paced sends (jitter, quiet hours, rate limits) and idempotency keys so a retry never sends twice. NestJS, PostgreSQL, Redis, BullMQ.
-- [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): a tested service template with idempotency, RBAC, RFC 9457 errors, session-bound JWTs with rotation, TOTP and passkeys, and swappable MongoDB/PostgreSQL/Redis/S3 storage. 300+ tests.
-- Panchayat tax portal (private, client work): UPI property-tax collection for village councils, a Google Sheet ledger per village, OCR on payment proofs with human approval, four admin roles, three languages.
-- AlphaForge (private, in progress): trading research where deterministic code scans and gates, Claude reviews at most five setups a day, and a person approves every order. Paper trading only.
-- [polystore](https://github.com/AadeshGurav/polystore): one Frappe record across MariaDB, MongoDB and Neo4j behind one adapter contract, with the consistency trade-offs written down.
-- [tiffin](https://github.com/AadeshGurav/tiffin): offline-first QR meal coupons for a school canteen, Flutter and Firebase, with rules tested on the emulator. (in progress)
-- [NebulaDB](https://github.com/AadeshGurav/NebulaDB): a document database in Rust with a write-ahead log and block storage. (in progress)
+## Engineering Journey
 
-## Contact
+- **2019 — Android & Termux Roots**: Published [Termux](https://github.com/AadeshGurav/Termux) tutorials on GitHub to run Unix tooling on Android phones; years later, lined up an Android handset to host a client's production gateway.
+- **2024 — Clinic & Applied FastAPI Systems**: Built [OptiFlow](https://github.com/AadeshGurav/OptiFlow), a clinic appointment and patient manager in Flutter, FastAPI, and MongoDB with WhatsApp and maps integrations.
+- **2025 — Resilient Messaging, Civic Tax & Foundations**: Shipped Senderrr for 150-group WhatsApp broadcasting, a multi-language village property-tax portal in Maharashtra, and a 300+-test FastAPI service foundation.
+- **Present — Polyglot Storage, Offline-First Pilots & Rust**: Building multi-database Frappe adapters (`polystore`), offline-first school canteen coupons (`tiffin`), fail-closed trading research (`AlphaForge`), and a Rust document storage engine (`NebulaDB`) while working remotely from Ratnagiri.
 
-- [Email](mailto:guravaadesh99@gmail.com)
-- [GitHub](https://github.com/AadeshGurav)
-- [LinkedIn](https://www.linkedin.com/in/aadesh-gurav/)
+## Selected Systems
+
+- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — with jitter, quiet hours, rate limits, idempotency keys, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
+- [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): Reusable Python service template with RFC 9457 errors, RBAC, idempotency, session-bound JWTs with refresh rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.
+- **Panchayat tax portal** *(private client work)*: UPI QR property-tax collection for Maharashtra village councils using FastAPI, per-village Google Sheets ledgers, OCR proof parsing with mandatory human approval, four admin roles, and Marathi/Hindi/English pages.
+- **AlphaForge** *(private, in progress)*: Day-trading research system across a 10-package `uv` Python workspace with DuckDB, deterministic scanners, fail-closed risk gates, Claude reviewing at most five setups/day, 120-second human plan-hash confirmation, and 22 regression tests (paper trading only).
+- [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and documented consistency trade-offs.
+- [tiffin](https://github.com/AadeshGurav/tiffin) *(in progress)*: Offline-first QR meal coupons for a school canteen in Flutter and Firebase, with emulator-tested security rules, 44 test files, 9 architecture decision records, and English/Hindi/Marathi parity tests.
+- [NebulaDB](https://github.com/AadeshGurav/NebulaDB) *(in progress)*: Document database in Rust featuring a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.
+
+## Availability & Contact
+
+- **Location & Timezone**: Ratnagiri, Maharashtra, India (IST / UTC+5:30).
+- **Availability**: Open to remote backend engineering roles.
+- **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
+- **GitHub**: [github.com/AadeshGurav](https://github.com/AadeshGurav)
+- **LinkedIn**: [linkedin.com/in/aadesh-gurav](https://www.linkedin.com/in/aadesh-gurav/)
