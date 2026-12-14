@@ -1,4 +1,4 @@
-/* ── Coastal Drive 3D Stage, Launch Gate & Station Warp ── */
+/* ── Konkan Coastal Flight 3D Stage, Launch Gate & Island Warp ── */
 @import url("./drive-hud.css");
 
 .drive-section {
@@ -39,7 +39,14 @@
   height: clamp(460px, 68vh, 680px);
   border-radius: var(--radius-glass);
   border: var(--rule-hair) solid var(--glass-border);
-  background: radial-gradient(circle at 50% 42%, var(--color-paper-2), var(--color-paper));
+  background:
+    radial-gradient(62% 52% at 50% 34%, oklch(0.7 0.15 42 / 0.16), transparent 68%),
+    radial-gradient(
+      88% 72% at 50% 48%,
+      var(--color-paper-3) 0%,
+      var(--color-paper-2) 48%,
+      var(--color-paper) 100%
+    );
   box-shadow: var(--glass-shadow-lg);
   overflow: hidden;
   isolation: isolate;
@@ -90,7 +97,10 @@
   font-weight: 600;
   white-space: nowrap;
   cursor: pointer;
-  transition: border-color var(--dur-short) var(--ease-out), background-color var(--dur-short) var(--ease-out);
+  transition:
+    border-color var(--dur-short) var(--ease-out),
+    background-color var(--dur-short) var(--ease-out),
+    color var(--dur-short) var(--ease-out);
 }
 
 .drive-label[data-visited="true"] {
@@ -110,9 +120,11 @@
   display: grid;
   place-items: center;
   padding: var(--space-lg);
-  background: oklch(0.13 0.02 225 / 0.48);
-  backdrop-filter: blur(4px);
-  -webkit-backdrop-filter: blur(4px);
+  background:
+    radial-gradient(circle at 50% 42%, oklch(0.7 0.15 42 / 0.12), transparent 64%),
+    oklch(0.13 0.02 225 / 0.56);
+  backdrop-filter: blur(5px);
+  -webkit-backdrop-filter: blur(5px);
 }
 
 .drive-root[data-drive-active="true"] .drive-gate {
@@ -124,12 +136,12 @@
   gap: var(--space-sm);
   justify-items: center;
   text-align: center;
-  max-width: 28rem;
+  max-width: 31rem;
   padding: var(--space-lg) var(--space-xl);
   border-radius: var(--radius-glass);
   border: var(--rule-hair) solid var(--glass-border);
   background: var(--glass-bg-elevated);
-  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow-lg);
+  box-shadow: inset 0 1px 0 var(--glass-specular-strong), var(--glass-shadow-lg);
 }
 
 .drive-gate__title {
@@ -141,6 +153,7 @@
 .drive-gate__hint {
   font-size: var(--text-sm);
   color: var(--color-ink-2);
+  line-height: 1.5;
 }
 
 .drive-warp {
@@ -153,17 +166,18 @@
 .drive-root[data-drive-mode="fullscreen"] .drive-warp {
   position: absolute;
   left: 50%;
-  bottom: var(--space-sm);
+  bottom: max(var(--space-sm), env(safe-area-inset-bottom, 0px));
   transform: translateX(-50%);
   z-index: 3;
   max-width: calc(100% - 2rem);
   justify-content: center;
   padding: 6px;
   border-radius: var(--radius-glass-sm);
-  background: var(--glass-bg);
+  background: var(--glass-bg-elevated);
   backdrop-filter: var(--glass-blur);
   -webkit-backdrop-filter: var(--glass-blur);
   border: var(--rule-hair) solid var(--glass-border);
+  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);
 }
 
 @media (pointer: coarse), (max-width: 52rem) {
@@ -188,6 +202,10 @@
   font-size: var(--text-xs);
   font-weight: 600;
   cursor: pointer;
+  transition:
+    border-color var(--dur-micro) var(--ease-out),
+    background-color var(--dur-micro) var(--ease-out),
+    color var(--dur-micro) var(--ease-out);
 }
 
 .drive-warp__btn:hover {

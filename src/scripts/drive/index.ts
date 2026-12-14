@@ -1,8 +1,9 @@
 /**
- * Mounts the Coastal Drive playground on any `[data-drive-root]` element,
- * managing lazy Three.js loading, HUD telemetry, station cards, and cleanup.
+ * Mounts the Konkan Coastal Flight playground on any `[data-drive-root]` element,
+ * managing lazy Three.js loading, Web Audio synthesis, HUD telemetry, and cleanup.
  */
 
+import { createFlightAudio } from "./audio.ts";
 import { attachDriveControls, type DriveControls } from "./controls.ts";
 import { FALLBACK_DRIVE_PALETTE, type DrivePalette, type RGB } from "./palette.ts";
 import { TRACK_STATIONS } from "./track.ts";
@@ -23,14 +24,17 @@ function readDrivePalette(): DrivePalette {
     return [r / 255, g / 255, b / 255];
   };
 
-  return {
+  const paper2 = readToken("--color-paper-2", FALLBACK_DRIVE_PALETTE.paper2);
+  const palette: DrivePalette & { paper3?: RGB } = {
     paper: readToken("--color-paper", FALLBACK_DRIVE_PALETTE.paper),
-    paper2: readToken("--color-paper-2", FALLBACK_DRIVE_PALETTE.paper2),
+    paper2,
+    paper3: readToken("--color-paper-3", paper2),
     muted: readToken("--color-muted", FALLBACK_DRIVE_PALETTE.muted),
     ink: readToken("--color-ink", FALLBACK_DRIVE_PALETTE.ink),
     accent: readToken("--color-accent", FALLBACK_DRIVE_PALETTE.accent),
     error: readToken("--color-error", FALLBACK_DRIVE_PALETTE.error),
   };
+  return palette;
 }
 
 function renderStationCard(card: HTMLElement, stationId: string | null): void {
@@ -84,12 +88,16 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const labelLayer = rootEl.querySelector<HTMLElement>("[data-drive-labels]");
   const card = rootEl.querySelector<HTMLElement>("[data-drive-card]");
   const speedEl = rootEl.querySelector<HTMLElement>("[data-drive-speed]");
+  const altitudeEl = rootEl.querySelector<HTMLElement>("[data-drive-altitude]");
   const boostFill = rootEl.querySelector<HTMLElement>("[data-drive-boost-fill]");
+  const ringsEl = rootEl.querySelector<HTMLElement>("[data-drive-rings]");
   const visitedEl = rootEl.querySelector<HTMLElement>("[data-drive-visited]");
-  const anglesEl = rootEl.querySelector<HTMLElement>("[data-drive-angles]");
+  const muteBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-mute]");
   const startBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-start]");
   const exitBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-exit]");
-  const resetCarBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-car]");
+  const resetFlightBtn =
+    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-flight]") ??
+    rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-car]");
   const resetCamBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-reset-cam]");
   const cardCloseBtn = rootEl.querySelector<HTMLButtonElement>("[data-drive-card-close]");
   const warpBtns = Array.from(rootEl.querySelectorAll<HTMLButtonElement>("[data-drive-warp]"));
@@ -98,6 +106,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
 
   const isFullscreen = rootEl.dataset.driveMode === "fullscreen";
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+  const audio = createFlightAudio();
 
   let active = isFullscreen;
   let visible = isFullscreen;
@@ -105,10 +114,31 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   let world: DriveWorld | null = null;
   let controls: DriveControls | null = null;
 
+  const isFlightRunning = () => active && visible && document.visibilityState === "visible";
+
+  const pushAudioTelemetry = (snap: DriveSnapshot) => {
+    audio.updateTelemetry({
+      speedRatio: Math.max(0, snap.speedKts / 260),
+      boosting: snap.isBoosting,
+      seaSkimming: snap.seaSkimming,
+      active: isFlightRunning(),
+    });
+  };
+
+  const syncMuteButton = () => {
+    if (!muteBtn) return;
+    const muted = audio.isMuted();
+    muteBtn.textContent = muted ? "Music: Off" : "Music: On";
+    muteBtn.setAttribute("aria-pressed", String(!muted));
+  };
+
   const syncState = () => {
     rootEl.dataset.driveActive = String(active);
     controls?.syncActive(active);
     world?.setActive(visible && document.visibilityState === "visible");
+    if (world) {
+      pushAudioTelemetry(world.getSnapshot());
+    }
   };
 
   const setActive = (next: boolean) => {
@@ -117,12 +147,13 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   };
 
   const applySnapshot = (snap: DriveSnapshot) => {
-    if (speedEl) speedEl.textContent = `${snap.speedKmh}`;
+    if (speedEl) speedEl.textContent = `${snap.speedKts}`;
+    if (altitudeEl) altitudeEl.textContent = `${snap.altitudeM}`;
     if (boostFill) boostFill.style.transform = `scaleX(${snap.boostEnergy.toFixed(3)})`;
+    rootEl.dataset.driveBoosting = String(snap.isBoosting);
+    if (ringsEl) ringsEl.textContent = `${snap.ringsCleared}/${snap.totalRings}`;
     if (visitedEl) visitedEl.textContent = `${snap.visitedCount}/${TRACK_STATIONS.length}`;
-    if (anglesEl) {
-      anglesEl.textContent = `X ${snap.anglesDeg.x}° · Y ${snap.anglesDeg.y}° · Z ${snap.anglesDeg.z}°`;
-    }
+    pushAudioTelemetry(snap);
   };
 
   const highlightStation = (stationId: string | null) => {
@@ -133,6 +164,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   };
 
   const warpTo = (stationId: string) => {
+    audio.unlockAndStart();
     setActive(true);
     if (world) {
       world.warpToStation(stationId);
@@ -141,9 +173,20 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     }
   };
 
-  startBtn?.addEventListener("click", () => setActive(true));
+  syncMuteButton();
+
+  muteBtn?.addEventListener("click", () => {
+    audio.toggleMute();
+    if (!audio.isMuted()) audio.unlockAndStart();
+    syncMuteButton();
+  });
+
+  startBtn?.addEventListener("click", () => {
+    audio.unlockAndStart();
+    setActive(true);
+  });
   exitBtn?.addEventListener("click", () => setActive(false));
-  resetCarBtn?.addEventListener("click", () => world?.resetCar());
+  resetFlightBtn?.addEventListener("click", () => world?.resetAircraft());
   resetCamBtn?.addEventListener("click", () => world?.resetCamera());
   cardCloseBtn?.addEventListener("click", () => {
     if (card) card.hidden = true;
@@ -174,6 +217,8 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
       if (tornDown || !canvas.isConnected) return;
       world = createDriveWorld(canvas, labelLayer, readDrivePalette(), reducedQuery.matches, {
         onStationChange: highlightStation,
+        onStationDiscovered: () => audio.playStationChord(),
+        onRingCleared: (combo) => audio.playRingChime(combo),
         onSnapshot: applySnapshot,
       });
       controls = attachDriveControls({
@@ -181,13 +226,14 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
         canvas,
         world,
         isActive: () => active,
-        onResetCar: () => world?.resetCar(),
+        onResetFlight: () => world?.resetAircraft(),
+        onUserGesture: () => audio.unlockAndStart(),
       });
       rootEl.dataset.driveReady = "live";
       applySnapshot(world.getSnapshot());
       syncState();
     } catch (error) {
-      console.warn("Coastal Drive WebGL unavailable; station explorer remains active.", error);
+      console.warn("Konkan Coastal Flight WebGL unavailable; island explorer remains active.", error);
       rootEl.dataset.driveReady = "static";
     }
   };
@@ -214,6 +260,7 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     document.removeEventListener("visibilitychange", onVisibility);
     controls?.dispose();
     world?.dispose();
+    audio.dispose();
   };
 }
 

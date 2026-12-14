@@ -1,0 +1,22 @@
+---
+import Base from "@/layouts/Base.astro";
+import CoastalDrive from "@/components/CoastalDrive.astro";
+import "@/styles/site.css";
+---
+
+<Base
+  title="Konkan Coastal Flight | Aadesh Gurav — Interactive 3D Flight & Systems Playground"
+  description="Fly over Aadesh (Adesh) Gurav's Konkan coast in 3D: pilot a jet across Ratnagiri project islands (Senderrr, FastAPI, Panchayat Tax, AlphaForge, polystore, tiffin, NebulaDB), thread sky rings, and enjoy procedural synth audio."
+>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0b1a22" />
+  </Fragment>
+
+  <main id="main">
+    <h1 class="visually-hidden">Konkan Coastal Flight — Interactive 3D Portfolio Flight</h1>
+    <CoastalDrive mode="fullscreen" />
+  </main>
+</Base>
