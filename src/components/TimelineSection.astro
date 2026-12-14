@@ -1,0 +1,70 @@
+---
+import type { TimelineEntry } from "@/content";
+import { curlQuotes } from "@/lib/typography";
+
+export interface TimelineProjectTarget {
+  id: string;
+  name: string;
+}
+
+interface Props {
+  entries: TimelineEntry[];
+  visibleTargets: Map<string, TimelineProjectTarget>;
+}
+
+const { entries, visibleTargets } = Astro.props;
+---
+
+<section class="timeline" id="timeline" aria-labelledby="timeline-title">
+  <div class="container">
+    <div class="timeline__head">
+      <h2 id="timeline-title">From pocket shells to distributed systems</h2>
+      <p class="timeline__lede">
+        A chronological thread from writing Termux workflows on Android in 2019 to building resilient backends, civic tooling, and Rust storage internals.
+      </p>
+    </div>
+    <ol class="timeline__track" role="list" aria-label="Engineering timeline">
+      {entries.map((entry) => {
+        const linkedTargets = (entry.projectIds ?? [])
+          .map((pid) => visibleTargets.get(pid))
+          .filter((target): target is TimelineProjectTarget => Boolean(target));
+        return (
+          <li
+            class="timeline__item"
+            data-timeline-id={entry.id}
+            data-current={entry.period === "Present" ? "true" : undefined}
+          >
+            <div class="timeline__meta">
+              <span class="timeline__period num">{entry.period}</span>
+              <span class="timeline__rule" aria-hidden="true"></span>
+            </div>
+            <h3 class="timeline__title">{entry.title}</h3>
+            <p class="timeline__summary">{curlQuotes(entry.summary)}</p>
+            {entry.highlights && entry.highlights.length > 0 && (
+              <details class="timeline__details">
+                <summary>Milestones</summary>
+                <ul class="timeline__highlights">
+                  {entry.highlights.map((item) => <li>{curlQuotes(item)}</li>)}
+                </ul>
+                {linkedTargets.length > 0 && (
+                  <div class="timeline__links">
+                    {linkedTargets.map((target) => (
+                      <a class="text-link" href={`#${target.id}`} data-jump-project={target.id}>
+                        {target.name}
+                      </a>
+                    ))}
+                  </div>
+                )}
+              </details>
+            )}
+            {entry.tags && entry.tags.length > 0 && (
+              <ul class="timeline__tags" role="list" aria-label={`${entry.period} technologies`}>
+                {entry.tags.map((tag) => <li>{tag}</li>)}
+              </ul>
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  </div>
+</section>
