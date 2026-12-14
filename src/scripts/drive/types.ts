@@ -1,6 +1,8 @@
 /**
- * Shared state and event interfaces for the deterministic 3D aircraft flight engine.
+ * Shared state and event interfaces for the Konkan open-world flight game.
  */
+
+export type TerrainSampler = (x: number, z: number) => number;
 
 export interface FlightInput {
   pitchUp: boolean;
@@ -45,6 +47,7 @@ export interface AircraftState {
 
 export interface SkyRingState {
   id: string;
+  label: string;
   x: number;
   y: number;
   z: number;
@@ -54,20 +57,50 @@ export interface SkyRingState {
   cooldown: number;
 }
 
+export interface BuoyState {
+  id: string;
+  x: number;
+  y: number;
+  z: number;
+  homeX: number;
+  homeY: number;
+  homeZ: number;
+  vx: number;
+  vy: number;
+  vz: number;
+  radius: number;
+  popped: boolean;
+  respawnTimer: number;
+  tone: number;
+}
+
+export interface PatrolBoatState {
+  id: string;
+  name: string;
+  x: number;
+  y: number;
+  z: number;
+  yaw: number;
+  speed: number;
+  waypointIndex: number;
+  path: Array<{ x: number; z: number }>;
+}
+
 export interface WorldState {
   aircraft: AircraftState;
   rings: SkyRingState[];
-  activeStationId: string | null;
-  visitedStations: string[];
+  buoys: BuoyState[];
+  patrolBoats: PatrolBoatState[];
   ringsCleared: number;
+  buoysClipped: number;
   elapsed: number;
 }
 
 export interface FlightStepEvents {
-  activeStationId: string | null;
-  enteredStationId: string | null;
   ringClearedId: string | null;
+  buoyClippedId: string | null;
   combo: number;
   seaSkimming: boolean;
   barrelRollStarted: boolean;
+  boostIgnited: boolean;
 }
