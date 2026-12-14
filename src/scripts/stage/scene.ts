@@ -41,9 +41,9 @@ const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
 export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, initialReducedMotion: boolean): Stage {
   let reducedMotion = initialReducedMotion;
-  const renderer = new WebGLRenderer({ canvas, antialias: false, alpha: true, powerPreference: "low-power" });
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
-  renderer.setPixelRatio(pixelRatio);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 3);
+  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  renderer.setPixelRatio(getDpr());
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene();
@@ -73,7 +73,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   geometry.setAttribute("aOrder", orderAttr);
 
   const uniforms = {
-    uPixelRatio: { value: pixelRatio }, uScale: { value: 1 }, uTime: { value: 0 },
+    uPixelRatio: { value: renderer.getPixelRatio() }, uScale: { value: 1 }, uTime: { value: 0 },
     uWave: { value: reducedMotion ? 0 : 1 }, uLens: { value: 0 }, uAspect: { value: 1 },
     uPointer: { value: [0, 0] as [number, number] },
     uPaper: { value: palette.paper }, uMuted: { value: palette.muted },
@@ -163,6 +163,8 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   function resize(): void {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
+    renderer.setPixelRatio(getDpr());
+    uniforms.uPixelRatio.value = renderer.getPixelRatio();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     uniforms.uAspect.value = w / h;

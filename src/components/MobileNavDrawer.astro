@@ -1,0 +1,58 @@
+---
+interface Props {
+  brandName: string;
+  linkedinHref?: string;
+}
+
+const { brandName, linkedinHref } = Astro.props;
+---
+
+<dialog
+  class="nav-drawer"
+  id="mobile-nav-drawer"
+  aria-label="Site navigation"
+  data-nav-drawer
+>
+  <div class="nav-drawer__scroller" data-nav-scroller>
+    <div class="nav-drawer__sheet" data-nav-sheet>
+      <div class="nav-drawer__head">
+        <span class="wordmark">{brandName}</span>
+        <button
+          type="button"
+          class="nav-drawer__close"
+          aria-label="Close menu"
+          data-nav-close
+          autofocus
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </div>
+
+      <nav class="nav-drawer__nav" aria-label="Sections">
+        <ul class="nav-drawer__links" role="list">
+          <li><a href="#work">Work</a></li>
+          <li><a href="#practice">How I build</a></li>
+          <li><a href="#skills">Stack</a></li>
+          <li><a href="#drive">Fly</a></li>
+          <li><a href="#about">About</a></li>
+        </ul>
+      </nav>
+
+      <div class="nav-drawer__footer">
+        {linkedinHref && <a class="text-link" href={linkedinHref}>LinkedIn</a>}
+        <a class="text-link" href="#contact">Contact</a>
+      </div>
+    </div>
+  </div>
+</dialog>

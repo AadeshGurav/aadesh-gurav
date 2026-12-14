@@ -36,16 +36,16 @@ const clampUnit = (v: number) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, 
 
 /** Mounts the interactive 3-axis Liquid-Glass Signal Manifold onto `canvas`. */
 export function createLandingSculpture(canvas: HTMLCanvasElement, palette: LandingPalette, reducedMotion: boolean): LandingSculpture {
-  const pixelRatio = Math.min(window.devicePixelRatio || 1, window.matchMedia("(pointer: coarse)").matches ? 1.5 : 2);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 3);
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
-  renderer.setPixelRatio(pixelRatio);
+  renderer.setPixelRatio(getDpr());
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
 
   const scene = new Scene(), camera = new PerspectiveCamera(35, 1, 0.1, 40), world = new Group();
   scene.add(world);
-  const uTime = { value: STATIC_TIME }, uPixelRatio = { value: pixelRatio }, uPointer = { value: [0, 0] as [number, number] };
+  const uTime = { value: STATIC_TIME }, uPixelRatio = { value: renderer.getPixelRatio() }, uPointer = { value: [0, 0] as [number, number] };
   const colors = {
     uPaper: { value: toLinear(palette.paper) }, uMuted: { value: toLinear(palette.muted) },
     uInk: { value: toLinear(palette.ink) }, uAccent: { value: toLinear(palette.accent) },
@@ -154,6 +154,8 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   const resize = () => {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h || disposed) return;
+    renderer.setPixelRatio(getDpr());
+    uPixelRatio.value = renderer.getPixelRatio();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
     camera.position.z = 6.2 * Math.max(1, 1.02 / camera.aspect);
