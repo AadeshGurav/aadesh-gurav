@@ -47,6 +47,7 @@ export const clampAbs = (v: number, limit: number): number => Math.max(-limit, M
 /** Wraps an angle in radians into `(-PI, PI]`. */
 export function wrapAngle(angle: number): number {
   if (!Number.isFinite(angle)) return 0;
+  if (angle > -Math.PI && angle <= Math.PI) return angle === 0 ? 0 : angle;
   let wrapped = (angle + Math.PI) % TWO_PI;
   if (wrapped <= 0) wrapped += TWO_PI;
   const result = wrapped - Math.PI;
