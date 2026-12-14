@@ -221,6 +221,19 @@
       "source_location": "L16"
     },
     {
+      "id": "src_scripts_motion_pull_up_test_fakeel",
+      "label": "FakeEl",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "fakeel",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L5"
+    },
+    {
       "id": "src_components_ui_toast_toastactionelement",
       "label": "ToastActionElement",
       "_callable": true,
@@ -312,32 +325,6 @@
       "source_location": "L11"
     },
     {
-      "id": "src_components_timelinesection_props",
-      "label": "Props",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "props",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L10"
-    },
-    {
-      "id": "src_components_timelinesection_timelineprojecttarget",
-      "label": "TimelineProjectTarget",
-      "_callable": true,
-      "_callable_class": true,
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "timelineprojecttarget",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L5"
-    },
-    {
       "id": "src_components_worksection_props",
       "label": "Props",
       "_callable": true,
@@ -362,6 +349,19 @@
       "norm_label": "stageconfig",
       "source_file": "src/components/WorkSection.astro",
       "source_location": "L5"
+    },
+    {
+      "id": "src_pages_index_projecttarget",
+      "label": "ProjectTarget",
+      "_callable": true,
+      "_callable_class": true,
+      "_origin": "ast",
+      "community": 4,
+      "community_name": "index.astro",
+      "file_type": "code",
+      "norm_label": "projecttarget",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L8"
     },
     {
       "id": "src_scripts_stage_formations_builder",
@@ -1265,6 +1265,102 @@
       "source_location": "L17"
     },
     {
+      "id": "src_scripts_motion_pull_up_initpullupreveals",
+      "label": "initPullUpReveals()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "initpullupreveals()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L22"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "label": "cleanup()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "cleanup()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L54"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_reveal",
+      "label": "reveal()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "reveal()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L47"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
+      "label": "scheduleSweep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "schedulesweep()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L84"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "label": "sweep()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "sweep()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L67"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_shouldrevealrect",
+      "label": "shouldRevealRect()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "shouldrevealrect()",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L11"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test_makeel",
+      "label": "makeEl()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "makeel()",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L10"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test_setupdom",
+      "label": "setupDom()",
+      "_callable": true,
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "setupdom()",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L18"
+    },
+    {
       "id": "src_components_ui_toaster_toaster",
       "label": "Toaster()",
       "_callable": true,
@@ -1645,6 +1741,17 @@
       "norm_label": "admin_password",
       "source_file": "src/admin/Admin.tsx",
       "source_location": "L16"
+    },
+    {
+      "id": "src_admin_generators",
+      "label": "generators.ts",
+      "_origin": "ast",
+      "community": 0,
+      "community_name": "Admin.tsx",
+      "file_type": "code",
+      "norm_label": "generators.ts",
+      "source_file": "src/admin/generators.ts",
+      "source_location": "L1"
     },
     {
       "id": "src_admin_profileeditor",
@@ -2329,6 +2436,28 @@
       "source_location": "L1"
     },
     {
+      "id": "src_scripts_motion_pull_up",
+      "label": "pull-up.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "pull-up.ts",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L1"
+    },
+    {
+      "id": "src_scripts_motion_pull_up_test",
+      "label": "pull-up.test.ts",
+      "_origin": "ast",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
+      "file_type": "code",
+      "norm_label": "pull-up.test.ts",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L1"
+    },
+    {
       "id": "astro_config",
       "label": "astro.config.mjs",
       "_origin": "ast",
@@ -2846,17 +2975,6 @@
       "source_location": "L56"
     },
     {
-      "id": "src_components_timelinesection",
-      "label": "TimelineSection.astro",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "timelinesection.astro",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L1"
-    },
-    {
       "id": "src_components_worksection",
       "label": "WorkSection.astro",
       "_origin": "ast",
@@ -2898,7 +3016,7 @@
       "file_type": "code",
       "norm_label": "[biointro, bioproblems, biophones, biocraft, bioyears, bioopen]",
       "source_file": "src/pages/index.astro",
-      "source_location": "L49"
+      "source_location": "L50"
     },
     {
       "id": "src_pages_index_copy",
@@ -2909,7 +3027,7 @@
       "file_type": "code",
       "norm_label": "copy",
       "source_file": "src/pages/index.astro",
-      "source_location": "L252"
+      "source_location": "L250"
     },
     {
       "id": "src_pages_index_filtertechs",
@@ -2920,7 +3038,7 @@
       "file_type": "code",
       "norm_label": "filtertechs",
       "source_file": "src/pages/index.astro",
-      "source_location": "L42"
+      "source_location": "L43"
     },
     {
       "id": "src_pages_index_focusgrouptoolbar",
@@ -2931,7 +3049,7 @@
       "file_type": "code",
       "norm_label": "focusgrouptoolbar",
       "source_file": "src/pages/index.astro",
-      "source_location": "L43"
+      "source_location": "L44"
     },
     {
       "id": "src_pages_index_github",
@@ -2942,7 +3060,7 @@
       "file_type": "code",
       "norm_label": "github",
       "source_file": "src/pages/index.astro",
-      "source_location": "L45"
+      "source_location": "L46"
     },
     {
       "id": "src_pages_index_herosummary",
@@ -2953,7 +3071,7 @@
       "file_type": "code",
       "norm_label": "herosummary",
       "source_file": "src/pages/index.astro",
-      "source_location": "L48"
+      "source_location": "L49"
     },
     {
       "id": "src_pages_index_linkedin",
@@ -2964,7 +3082,7 @@
       "file_type": "code",
       "norm_label": "linkedin",
       "source_file": "src/pages/index.astro",
-      "source_location": "L46"
+      "source_location": "L47"
     },
     {
       "id": "src_pages_index_listformat",
@@ -2975,7 +3093,7 @@
       "file_type": "code",
       "norm_label": "listformat",
       "source_file": "src/pages/index.astro",
-      "source_location": "L53"
+      "source_location": "L54"
     },
     {
       "id": "src_pages_index_nebula",
@@ -2986,7 +3104,7 @@
       "file_type": "code",
       "norm_label": "nebula",
       "source_file": "src/pages/index.astro",
-      "source_location": "L10"
+      "source_location": "L14"
     },
     {
       "id": "src_pages_index_primarytechorder",
@@ -2997,7 +3115,7 @@
       "file_type": "code",
       "norm_label": "primarytechorder",
       "source_file": "src/pages/index.astro",
-      "source_location": "L41"
+      "source_location": "L42"
     },
     {
       "id": "src_pages_index_projectsbytech",
@@ -3008,7 +3126,7 @@
       "file_type": "code",
       "norm_label": "projectsbytech",
       "source_file": "src/pages/index.astro",
-      "source_location": "L23"
+      "source_location": "L27"
     },
     {
       "id": "src_pages_index_spotlight",
@@ -3019,7 +3137,7 @@
       "file_type": "code",
       "norm_label": "spotlight",
       "source_file": "src/pages/index.astro",
-      "source_location": "L228"
+      "source_location": "L226"
     },
     {
       "id": "src_pages_index_stagefor",
@@ -3030,18 +3148,7 @@
       "file_type": "code",
       "norm_label": "stagefor",
       "source_file": "src/pages/index.astro",
-      "source_location": "L13"
-    },
-    {
-      "id": "src_pages_index_visibletargetbyid",
-      "label": "visibleTargetById",
-      "_origin": "ast",
-      "community": 4,
-      "community_name": "index.astro",
-      "file_type": "code",
-      "norm_label": "visibletargetbyid",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L24"
+      "source_location": "L17"
     },
     {
       "id": "src_pages_index_year",
@@ -3052,7 +3159,7 @@
       "file_type": "code",
       "norm_label": "year",
       "source_file": "src/pages/index.astro",
-      "source_location": "L50"
+      "source_location": "L51"
     },
     {
       "id": "src_scripts_stage_formations",
@@ -3118,17 +3225,6 @@
       "file_type": "code",
       "norm_label": "formations.test.ts",
       "source_file": "src/scripts/stage/formations.test.ts",
-      "source_location": "L1"
-    },
-    {
-      "id": "src_admin_generators",
-      "label": "generators.ts",
-      "_origin": "ast",
-      "community": 6,
-      "community_name": "content/index.ts",
-      "file_type": "code",
-      "norm_label": "generators.ts",
-      "source_file": "src/admin/generators.ts",
       "source_location": "L1"
     },
     {
@@ -4219,8 +4315,8 @@
     {
       "id": "ref_node_assert",
       "label": "ref_node_assert",
-      "community": 10,
-      "community_name": "hero-math.ts",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_assert",
@@ -4230,8 +4326,8 @@
     {
       "id": "ref_node_test",
       "label": "ref_node_test",
-      "community": 10,
-      "community_name": "hero-math.ts",
+      "community": 19,
+      "community_name": "pull-up.test.ts",
       "external": true,
       "file_type": "concept",
       "norm_label": "ref_node_test",
@@ -5355,6 +5451,66 @@
       "weight": 1.0
     },
     {
+      "source": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L89",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "target": "src_scripts_motion_pull_up_shouldrevealrect",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L76",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_reveal",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L77",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L81",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "relation": "calls",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L79",
+      "weight": 1.0
+    },
+    {
       "source": "src_scripts_stage_formations_alphaforge",
       "target": "src_scripts_stage_formations_seeded",
       "relation": "calls",
@@ -6204,6 +6360,66 @@
       "context": "call",
       "source_file": "src/admin/SkillsEditor.tsx",
       "source_location": "L21",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_reveal",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L47",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L54",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_sweep",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L67",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_test_makeel",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L10",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_test_setupdom",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "call",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L18",
       "weight": 1.0
     },
     {
@@ -7134,30 +7350,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_components_timelinesection",
-      "target": "src_content_types_timelineentry",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L2",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_timelinesection",
-      "target": "src_lib_typography_curlquotes",
-      "relation": "imports",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
       "source": "src_components_ui_button",
       "target": "src_lib_utils_cn",
       "relation": "imports",
@@ -7550,19 +7742,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L219",
+      "source_location": "L215",
       "weight": 1.0
     },
     {
       "source": "src_pages_index",
-      "target": "src_components_timelinesection_timelineprojecttarget",
+      "target": "src_scripts_motion_pull_up_initpullupreveals",
       "relation": "imports",
       "_origin": "ast",
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L3",
+      "source_location": "L216",
       "weight": 1.0
     },
     {
@@ -7574,7 +7766,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -7586,7 +7778,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -7598,7 +7790,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -7779,6 +7971,30 @@
       "context": "import",
       "source_file": "src/scripts/landing/index.ts",
       "source_location": "L5",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_initpullupreveals",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L3",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_shouldrevealrect",
+      "relation": "imports",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -8554,30 +8770,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_components_timelinesection",
-      "target": "src_content_index",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L2",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_timelinesection",
-      "target": "src_lib_typography",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L3",
-      "weight": 1.0
-    },
-    {
       "source": "src_components_ui_button",
       "target": "ref_react",
       "relation": "imports_from",
@@ -9144,7 +9336,19 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L219",
+      "source_location": "L215",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
+      "target": "src_scripts_motion_pull_up",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/pages/index.astro",
+      "source_location": "L216",
       "weight": 1.0
     },
     {
@@ -9156,19 +9360,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L220",
-      "weight": 1.0
-    },
-    {
-      "source": "src_pages_index",
-      "target": "src_components_timelinesection",
-      "relation": "imports_from",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "context": "import",
-      "source_file": "src/pages/index.astro",
-      "source_location": "L3",
+      "source_location": "L217",
       "weight": 1.0
     },
     {
@@ -9180,7 +9372,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L4",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -9192,7 +9384,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L5",
+      "source_location": "L4",
       "weight": 1.0
     },
     {
@@ -9204,7 +9396,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L6",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -9216,7 +9408,7 @@
       "confidence_score": 1.0,
       "context": "import",
       "source_file": "src/pages/index.astro",
-      "source_location": "L7",
+      "source_location": "L6",
       "weight": 1.0
     },
     {
@@ -9290,6 +9482,42 @@
       "source_file": "src/scripts/landing/index.ts",
       "source_location": "L5",
       "type_only": true,
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "ref_node_test",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L1",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "ref_node_assert",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L2",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up",
+      "relation": "imports_from",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "context": "import",
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L3",
       "weight": 1.0
     },
     {
@@ -10299,28 +10527,6 @@
       "weight": 1.0
     },
     {
-      "source": "src_components_timelinesection",
-      "target": "src_components_timelinesection_props",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L10",
-      "weight": 1.0
-    },
-    {
-      "source": "src_components_timelinesection",
-      "target": "src_components_timelinesection_timelineprojecttarget",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/components/TimelineSection.astro",
-      "source_location": "L5",
-      "weight": 1.0
-    },
-    {
       "source": "src_components_ui_button",
       "target": "src_components_ui_button_buttonprops",
       "relation": "contains",
@@ -10999,7 +11205,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L10",
+      "source_location": "L14",
       "weight": 1.0
     },
     {
@@ -11010,7 +11216,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L13",
+      "source_location": "L17",
       "weight": 1.0
     },
     {
@@ -11021,29 +11227,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L228",
-      "weight": 1.0
-    },
-    {
-      "source": "src_pages_index",
-      "target": "src_pages_index_projectsbytech",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/pages/index.astro",
-      "source_location": "L23",
-      "weight": 1.0
-    },
-    {
-      "source": "src_pages_index",
-      "target": "src_pages_index_visibletargetbyid",
-      "relation": "contains",
-      "_origin": "ast",
-      "confidence": "EXTRACTED",
-      "confidence_score": 1.0,
-      "source_file": "src/pages/index.astro",
-      "source_location": "L24",
+      "source_location": "L226",
       "weight": 1.0
     },
     {
@@ -11054,7 +11238,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L252",
+      "source_location": "L250",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
+      "target": "src_pages_index_projectsbytech",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/index.astro",
+      "source_location": "L27",
       "weight": 1.0
     },
     {
@@ -11065,7 +11260,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L41",
+      "source_location": "L42",
       "weight": 1.0
     },
     {
@@ -11076,7 +11271,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L42",
+      "source_location": "L43",
       "weight": 1.0
     },
     {
@@ -11087,7 +11282,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L43",
+      "source_location": "L44",
       "weight": 1.0
     },
     {
@@ -11098,7 +11293,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L45",
+      "source_location": "L46",
       "weight": 1.0
     },
     {
@@ -11109,7 +11304,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L46",
+      "source_location": "L47",
       "weight": 1.0
     },
     {
@@ -11120,7 +11315,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L48",
+      "source_location": "L49",
       "weight": 1.0
     },
     {
@@ -11131,7 +11326,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L49",
+      "source_location": "L50",
       "weight": 1.0
     },
     {
@@ -11142,7 +11337,7 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L50",
+      "source_location": "L51",
       "weight": 1.0
     },
     {
@@ -11153,7 +11348,18 @@
       "confidence": "EXTRACTED",
       "confidence_score": 1.0,
       "source_file": "src/pages/index.astro",
-      "source_location": "L53",
+      "source_location": "L54",
+      "weight": 1.0
+    },
+    {
+      "source": "src_pages_index",
+      "target": "src_pages_index_projecttarget",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/pages/index.astro",
+      "source_location": "L8",
       "weight": 1.0
     },
     {
@@ -11561,6 +11767,39 @@
       "confidence_score": 1.0,
       "source_file": "src/scripts/landing/index.ts",
       "source_location": "L7",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up",
+      "target": "src_scripts_motion_pull_up_shouldrevealrect",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L11",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up",
+      "target": "src_scripts_motion_pull_up_initpullupreveals",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L22",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_test",
+      "target": "src_scripts_motion_pull_up_test_fakeel",
+      "relation": "contains",
+      "_origin": "ast",
+      "confidence": "EXTRACTED",
+      "confidence_score": 1.0,
+      "source_file": "src/scripts/motion/pull-up.test.ts",
+      "source_location": "L5",
       "weight": 1.0
     },
     {
@@ -12210,7 +12449,31 @@
       "confidence_score": 0.85,
       "context": "argument",
       "source_file": "src/pages/index.astro",
-      "source_location": "L49",
+      "source_location": "L50",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L110",
+      "weight": 1.0
+    },
+    {
+      "source": "src_scripts_motion_pull_up_initpullupreveals_cleanup",
+      "target": "src_scripts_motion_pull_up_initpullupreveals_schedulesweep",
+      "relation": "indirect_call",
+      "_origin": "ast",
+      "confidence": "INFERRED",
+      "confidence_score": 0.85,
+      "context": "argument",
+      "source_file": "src/scripts/motion/pull-up.ts",
+      "source_location": "L59",
       "weight": 1.0
     },
     {
@@ -12506,5 +12769,5 @@
       "source_file": "public/llms.txt"
     }
   ],
-  "built_at_commit": "6a724b394bbbf01f1e00723da47675f7de5dbae7"
+  "built_at_commit": "1292ed2d79e19511c6b7a1dbea5ec920bcac89dd"
 }

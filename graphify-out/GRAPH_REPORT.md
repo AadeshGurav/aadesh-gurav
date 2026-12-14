@@ -1,17 +1,17 @@
-# Graph Report - subagent-Graphify-Updater-self-5f0b9c5a  (2026-12-14)
+# Graph Report - subagent-Graphify-Updater-self-1287e0dc  (2026-12-14)
 
 ## Corpus Check
-- 48 files · ~39,813 words
+- 49 files · ~40,511 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 16 file(s) not represented in the graph (top: .css 7, (none) 3, .woff2 3)
 
 ## Summary
-- 362 nodes · 705 edges · 19 communities (13 shown, 6 thin omitted)
-- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 13 edges (avg confidence: 0.84)
+- 370 nodes · 719 edges · 20 communities (14 shown, 6 thin omitted)
+- Extraction: 98% EXTRACTED · 2% INFERRED · 0% AMBIGUOUS · INFERRED: 15 edges (avg confidence: 0.84)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `6a724b39`
+- Built from commit: `1292ed2d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -34,6 +34,7 @@
 - Placeholder image
 - security.txt vulnerability contact
 - Static deployment on Render
+- pull-up.test.ts
 
 ## God Nodes (most connected - your core abstractions)
 1. `cn()` - 22 edges
@@ -65,7 +66,7 @@
 ## Hyperedges (group relationships)
 - **Portfolio projects listed in llms.txt** — public_llms_senderrr, public_llms_fastapi_foundation, public_llms_panchayat_tax_portal, public_llms_alphaforge, public_llms_polystore, public_llms_tiffin, public_llms_nebuladb [EXTRACTED 1.00]
 
-## Communities (19 total, 6 thin omitted)
+## Communities (20 total, 6 thin omitted)
 
 ### Community 0 - "Admin.tsx"
 Cohesion: 0.10
@@ -85,7 +86,7 @@ Nodes (25): Toast, ToastAction, ToastActionElement, ToastClose, ToastDescription
 
 ### Community 4 - "index.astro"
 Cohesion: 0.10
-Nodes (22): Props, TimelineProjectTarget, Props, StageConfig, curlQuotes(), slugOf(), splitLead(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] (+14 more)
+Nodes (20): Props, StageConfig, curlQuotes(), slugOf(), splitLead(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen], copy, filterTechs (+12 more)
 
 ### Community 5 - "formations.ts"
 Cohesion: 0.21
@@ -119,25 +120,29 @@ Nodes (11): astro/tsconfigs/base, compilerOptions, baseUrl, jsx, jsxImportSource
 Cohesion: 0.18
 Nodes (10): humans.txt team and stack credits, Aadesh Gurav (backend engineer), AlphaForge trading research (private), FastAPI foundation template, NebulaDB Rust database, Panchayat tax portal (private), polystore multi-database record, Senderrr WhatsApp broadcasting (+2 more)
 
+### Community 19 - "pull-up.test.ts"
+Cohesion: 0.26
+Nodes (7): initPullUpReveals(), cleanup(), reveal(), scheduleSweep(), sweep(), shouldRevealRect(), FakeEl
+
 ## Knowledge Gaps
 - **136 isolated node(s):** `$schema`, `style`, `rsc`, `tsx`, `config` (+131 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 157 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 159 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
 - **6 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `scene.ts` to `package.json`, `hero-math.ts`?**
-  _High betweenness centrality (0.223) - this node is a cross-community bridge._
+  _High betweenness centrality (0.219) - this node is a cross-community bridge._
 - **What connects `$schema`, `style`, `rsc` to the rest of the system?**
   _136 weakly-connected nodes found - possible documentation gaps or missing edges._
 - **Should `Admin.tsx` be split into smaller, more focused modules?**
-  _Cohesion score 0.09506531204644413 - nodes in this community are weakly interconnected._
+  _Cohesion score 0.09643605870020965 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Admin.tsx` to `package.json`, `use-toast.ts`?**
-  _High betweenness centrality (0.135) - this node is a cross-community bridge._
+  _High betweenness centrality (0.130) - this node is a cross-community bridge._
 - **Should `scene.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.10967741935483871 - nodes in this community are weakly interconnected._
 - **Why does `dependencies` connect `dependencies` to `package.json`?**
-  _High betweenness centrality (0.070) - this node is a cross-community bridge._
+  _High betweenness centrality (0.068) - this node is a cross-community bridge._
 - **Should `package.json` be split into smaller, more focused modules?**
   _Cohesion score 0.07196969696969698 - nodes in this community are weakly interconnected._
