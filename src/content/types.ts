@@ -9,10 +9,22 @@ export interface Profile {
   role: string;
   location: string;
   tagline: string;
+  heroHeadline?: string;
+  heroSummary?: string;
   bio: string[];
   avatarUrl?: string;
   socials: SocialLink[];
   email: string;
+}
+
+export interface TimelineEntry {
+  id: string;
+  period: string;
+  title: string;
+  summary: string;
+  highlights?: string[];
+  tags?: string[];
+  projectIds?: string[];
 }
 
 export interface SkillGroup {
@@ -54,5 +66,6 @@ export interface SiteContent {
   profile: Profile;
   skills: SkillGroup[];
   projects: Project[];
+  timeline: TimelineEntry[];
   contact: ContactInfo;
 }

@@ -5,7 +5,10 @@ export const profile: Profile = {
   role: "Software Engineer",
   location: "Ratnagiri, Maharashtra, India",
   tagline:
-    "I build backends for the real world: canteen counters, clinic queues, and WhatsApp messages that land exactly once.\nBackend engineer from the Konkan coast. Some of my production servers fit in a pocket.",
+    "Backend engineer of 4+ years building resilient Python, NestJS, and Rust systems from Ratnagiri on India's Konkan coast — from offline-first school canteens and village tax portals to servers that fit in a pocket.",
+  heroHeadline: "I build resilient backends for the real world.",
+  heroSummary:
+    "4+ years shipping Python (FastAPI, Django), NestJS, and Rust systems from Ratnagiri on India's Konkan coast — from offline-first school canteens and village tax portals to production gateways that fit in a pocket.",
   bio: [
     "I'm Aadesh, a backend engineer from Ratnagiri, on India's Konkan coast. I build the part of software nobody sees and everybody depends on.",
     "My favourite problems don't come from textbooks. They come from a school canteen still running on a paper register, or a client who needs one message delivered to 150 WhatsApp groups without WhatsApp noticing, or a system that has to keep working when the only server is a phone on a hotspot. I once had to intercept WhatsApp's own link-preview request at the Chrome DevTools level just to make a thumbnail show up. I enjoyed it more than I should admit.",
