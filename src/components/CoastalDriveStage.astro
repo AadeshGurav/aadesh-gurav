@@ -1,0 +1,109 @@
+---
+import { TRACK_STATIONS } from "@/scripts/drive/track";
+
+interface Props {
+  isFullscreen: boolean;
+}
+
+const { isFullscreen } = Astro.props;
+---
+
+<div
+  class="drive-root"
+  data-drive-root
+  data-drive-mode={isFullscreen ? "fullscreen" : "embedded"}
+  data-drive-active={isFullscreen ? "true" : "false"}
+>
+  <div class="drive-stage">
+    <canvas
+      class="drive-canvas"
+      data-drive-canvas
+      aria-label="Interactive 3D Konkan coastal driving track"
+    ></canvas>
+    <div class="drive-labels" data-drive-labels></div>
+
+    {!isFullscreen && (
+      <div class="drive-gate">
+        <div class="drive-gate__panel">
+          <p class="drive-gate__title">Konkan Coastal Circuit</p>
+          <p class="drive-gate__hint">
+            WASD / Arrows to drive · Shift to boost · Space to hop · Drag canvas to inspect X/Y/Z axes
+          </p>
+          <button type="button" class="btn btn--primary" data-drive-start>
+            Start Driving
+          </button>
+        </div>
+      </div>
+    )}
+
+    <div class="drive-hud-top">
+      <div class="drive-pill-group">
+        {isFullscreen && <a class="drive-hud-btn" href="/">← Portfolio</a>}
+        <span class="drive-speed num"><span data-drive-speed>0</span> km/h</span>
+        <span class="drive-boost-track" aria-label="Boost energy">
+          <span class="drive-boost-fill" data-drive-boost-fill></span>
+        </span>
+        <span class="num" data-drive-visited>0/{TRACK_STATIONS.length}</span>
+      </div>
+
+      <div class="drive-pill-group" role="group" aria-label="3D camera axis inspection">
+        <button type="button" class="drive-hud-btn" data-drive-axis="free" aria-pressed="true">Free</button>
+        <button type="button" class="drive-hud-btn" data-drive-axis="x" aria-pressed="false">X</button>
+        <button type="button" class="drive-hud-btn" data-drive-axis="y" aria-pressed="false">Y</button>
+        <button type="button" class="drive-hud-btn" data-drive-axis="z" aria-pressed="false">Z</button>
+        <span class="drive-angles" data-drive-angles>X -32° · Y 32° · Z 0°</span>
+        <button type="button" class="drive-hud-btn" data-drive-reset-cam>Reset view</button>
+        <button type="button" class="drive-hud-btn" data-drive-reset-car>Reset car (R)</button>
+        {!isFullscreen && (
+          <button type="button" class="drive-hud-btn" data-drive-exit>Exit / Scroll</button>
+        )}
+      </div>
+    </div>
+
+    <aside class="drive-card" data-drive-card hidden aria-live="polite">
+      <div class="drive-card__head">
+        <div>
+          <p class="drive-card__eyebrow" data-drive-card-eyebrow></p>
+          {isFullscreen
+            ? <h2 class="drive-card__title" data-drive-card-title></h2>
+            : <h3 class="drive-card__title" data-drive-card-title></h3>}
+        </div>
+        <button type="button" class="drive-hud-btn" data-drive-card-close aria-label="Close station card">Close</button>
+      </div>
+      <p class="drive-card__summary" data-drive-card-summary></p>
+      <p class="drive-card__detail" data-drive-card-detail></p>
+      <ul class="drive-card__stack" data-drive-card-stack></ul>
+      <a class="text-link" data-drive-card-link href={isFullscreen ? "/" : "#work"}>Open project</a>
+      <p class="drive-card__private" data-drive-card-private hidden>
+        Private client repository. Ask Aadesh for a walkthrough.
+      </p>
+    </aside>
+
+    <div class="drive-touch" aria-label="Touch driving controls">
+      <div class="drive-stick" data-drive-stick aria-label="Steering and throttle thumbstick">
+        <div class="drive-stick__knob" data-drive-knob></div>
+      </div>
+      <div class="drive-actions">
+        <button type="button" class="drive-pad-btn" data-drive-hop>Hop</button>
+        <button type="button" class="drive-pad-btn" data-drive-boost>Boost</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="drive-warp" role="toolbar" aria-label="Warp to project station">
+    {!isFullscreen && <span class="drive-warp__label">Warp to station:</span>}
+    {TRACK_STATIONS.map((station) => (
+      <button type="button" class="drive-warp__btn" data-drive-warp={station.id} aria-pressed="false">
+        {station.label}
+      </button>
+    ))}
+  </nav>
+
+  {!isFullscreen && (
+    <noscript>
+      <p class="drive-noscript">
+        Interactive 3D driving requires JavaScript and WebGL. All projects remain readable in the Work section above.
+      </p>
+    </noscript>
+  )}
+</div>
