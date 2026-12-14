@@ -45,12 +45,14 @@ const focusgroupToolbar = { focusgroup: "toolbar wrap" } as Record<string, strin
 
 const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
+const instagram = profile.socials.find((s) => s.icon === "instagram");
 const heroHeadline = profile.heroHeadline ?? profile.tagline;
 const heroSummary = curlQuotes(profile.heroSummary ?? profile.tagline);
 const [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] = profile.bio.map(curlQuotes);
 const year = new Date().getFullYear();
 // A ready subject line: one less thing to decide before writing.
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Backend role at ")}`;
+const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
 const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 ---
 
@@ -193,12 +195,16 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
           <h2 id="contact-title">Need a backend that never double-sends?</h2>
           <p class="contact__lede">I work remotely from Ratnagiri, India, on IST (UTC+5:30). A line about the role and the stack is enough to start.</p>
         </div>
-        <a class="contact__mail" href={mailto}>{contact.email}</a>
+        <div class="contact__direct">
+          <a class="contact__mail" href={mailto}>{contact.email}</a>
+          {phoneHref && contact.phone && <a class="contact__phone" href={phoneHref}>{contact.phone}</a>}
+        </div>
         <div class="contact__side">
           <ul class="contact__links" role="list">
             <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
             {github && <li><a href={github.href}>GitHub</a></li>}
             {linkedin && <li><a href={linkedin.href}>LinkedIn</a></li>}
+            {instagram && <li><a href={instagram.href}>Instagram</a></li>}
           </ul>
           <p class="contact__aside">{bioOpen}</p>
         </div>

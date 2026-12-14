@@ -101,8 +101,10 @@
 .contact__side { display: grid; gap: var(--space-lg); align-items: start; min-width: 0; }
 @media (min-width: 60rem) { .contact__side { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); } }
 .contact__lede { font-size: var(--text-lead); max-width: 45ch; }
+.contact__direct { display: grid; gap: var(--space-sm); justify-items: start; min-width: 0; }
 .contact__mail { font-family: var(--font-display); font-size: var(--text-mail); line-height: 1.05; letter-spacing: -0.02em; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 0.14em; width: fit-content; max-width: 100%; }
-.contact__mail:hover { color: var(--color-paper); }
+.contact__phone { font-family: var(--font-display); font-size: var(--text-title); line-height: 1.2; letter-spacing: -0.015em; font-variant-numeric: tabular-nums; white-space: nowrap; text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 0.16em; display: inline-flex; align-items: center; min-height: 44px; width: fit-content; max-width: 100%; }
+.contact__mail:hover, .contact__phone:hover { color: var(--color-paper); }
 .contact__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-lg); margin: 0; padding: 0; list-style: none; font-weight: 600; }
 .contact__links a:hover, .contact__copy:hover { color: var(--color-paper); }
 .contact__links a { display: inline-flex; align-items: center; min-height: 44px; }
