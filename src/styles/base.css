@@ -84,6 +84,29 @@ button, input, select, textarea { font: inherit; }
   white-space: nowrap;
 }
 
+/* ── Smooth scroll pull-up reveals ─────────────────────── */
+
+[data-pull] {
+  opacity: 1;
+  transform: none;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .js [data-pull] {
+    opacity: 0;
+    transform: translateY(36px);
+    transition:
+      opacity 700ms var(--ease-out),
+      transform 820ms var(--ease-out);
+    transition-delay: calc(var(--pull-i, 0) * 55ms);
+  }
+
+  .js [data-pull].is-pulled {
+    opacity: 1;
+    transform: none;
+  }
+}
+
 @media (max-width: 60rem) {
   :root {
     --gutter: 24px;

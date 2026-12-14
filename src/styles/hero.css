@@ -15,7 +15,7 @@
 
 .skip:focus-visible { transform: none; }
 html:not(.js) [data-js-only] { display: none; }
-html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-color: transparent; }
+html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-color: transparent; text-decoration-color: transparent; }
 
 /* ── Ambient radial pointer spotlight ──────────────────── */
 
@@ -84,33 +84,23 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .text-link { font-weight: 600; text-decoration: underline; text-decoration-color: var(--color-rule); }
 .text-link:hover { text-decoration-color: var(--color-accent); }
 
-/* ── Floating liquid-glass masthead ────────────────────── */
-
-.masthead-wrap {
-  position: relative;
-  z-index: var(--z-sticky-nav);
-  padding: var(--space-sm) var(--gutter) 0;
-}
+/* ── Architectural running masthead ────────────────────── */
 
 .masthead {
-  width: 100%;
-  max-width: var(--container);
-  margin-inline: auto;
+  position: relative;
+  z-index: var(--z-sticky-nav);
   min-height: var(--nav-height);
-  padding: var(--space-xs) var(--space-lg);
+  padding-block: var(--space-md) var(--space-xs);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: var(--space-lg);
-  border-radius: var(--radius-pill);
-  background: var(--glass-bg);
-  backdrop-filter: var(--glass-blur);
-  -webkit-backdrop-filter: var(--glass-blur);
-  border: var(--rule-hair) solid var(--glass-border);
-  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow);
 }
 
 .wordmark {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
   font-family: var(--font-display);
   font-weight: 500;
   font-size: var(--text-lg);
@@ -122,7 +112,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .masthead nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-lg);
+  gap: var(--space-xl);
   margin: 0;
   padding: 0;
   list-style: none;
@@ -130,24 +120,47 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 }
 
 .masthead nav a {
+  position: relative;
   text-decoration: none;
   color: var(--color-ink-2);
   display: inline-flex;
   align-items: center;
-  min-height: 44px;
+  min-block-size: 44px;
+  line-height: 1.2;
 }
 
-.masthead nav a:hover { color: var(--color-ink); }
+.masthead nav a::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0.7em;
+  height: 1px;
+  background: var(--color-accent);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+.masthead nav a:is(:hover, :focus-visible) { color: var(--color-ink); }
+.masthead nav a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+
+@media (prefers-reduced-motion: no-preference) {
+  .masthead nav a { transition: color var(--dur-short) var(--ease-out); }
+  .masthead nav a::after { transition: transform var(--dur-short) var(--ease-out); }
+}
+
 .masthead__end { display: flex; align-items: center; gap: var(--space-lg); font-size: var(--text-sm); white-space: nowrap; }
+.masthead__end a { display: inline-flex; align-items: center; min-block-size: 44px; }
 
 @media (max-width: 60rem) {
-  .masthead { flex-wrap: wrap; border-radius: var(--radius-glass); padding: var(--space-sm) var(--space-md); row-gap: var(--space-2xs); }
+  .masthead { flex-wrap: wrap; row-gap: var(--space-2xs); padding-block: var(--space-sm) var(--space-2xs); }
   .masthead nav { order: 3; flex-basis: 100%; }
   .masthead nav ul { gap: var(--space-2xs) var(--space-md); }
 }
 
 @media (forced-colors: active) {
-  .masthead { border-color: CanvasText; }
+  .masthead nav a::after { background: LinkText; }
 }
 
 /* ── Landing hero & dedicated 3D sculpture ─────────────── */
