@@ -18,20 +18,20 @@ export const pointVertex = /* glsl */ `
     c = mix(c, uAccent, core);
 
     // The activity wave: work moving through the system in its real order.
-    float wave = uWave * smoothstep(0.035, 0.0, abs(fract(uTime * 0.07) - aOrder)) * unit * (1.0 - core);
+    float wave = uWave * smoothstep(0.055, 0.0, abs(fract(uTime * 0.08) - aOrder)) * unit * (1.0 - core);
     c = mix(c, uAccent, wave);
 
     // Depth: farther points sink toward the paper, so the cloud reads as a solid.
     float depth = smoothstep(3.6, 6.8, -mv.z);
-    vColor = mix(c, uPaper, depth * 0.6);
+    vColor = mix(c, uPaper, depth * 0.32);
 
     // The lens: the part of the system under the pointer comes forward, so you can read it closely.
     vec2 toPointer = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
     float lens = uLens * smoothstep(0.34, 0.0, length(toPointer));
     vColor = mix(vColor, mix(uInk, uAccent, max(unit, core)), lens * 0.85);
 
-    float size = (2.0 + 0.6 * unit + 0.8 * core + 1.6 * wave) * uScale * (1.0 + lens * 0.9);
-    gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 14.0 * uPixelRatio);
+    float size = (2.75 + 0.75 * unit + 1.0 * core + 2.0 * wave) * uScale * (1.0 + lens * 0.9);
+    gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 16.0 * uPixelRatio);
   }
 `;
 
