@@ -53,15 +53,21 @@ export function generateProfileFile(profile: Profile): string {
   const socialLines = profile.socials
     .map((s) => `    { label: "${esc(s.label)}", href: "${esc(s.href)}"${s.icon ? `, icon: "${s.icon}"` : ""} },`)
     .join("\n");
+  const aliasesLine = profile.nameAliases?.length
+    ? `\n  nameAliases: [${profile.nameAliases.map((a) => `"${esc(a)}"`).join(", ")}],`
+    : "";
+  const alternateLine = profile.alternateNote ? `\n  alternateNote: "${esc(profile.alternateNote)}",` : "";
+  const headlineLine = profile.heroHeadline ? `\n  heroHeadline: "${esc(profile.heroHeadline)}",` : "";
+  const summaryLine = profile.heroSummary ? `\n  heroSummary: "${esc(profile.heroSummary)}",` : "";
   const phoneLine = profile.phone ? `\n  phone: "${esc(profile.phone)}",` : "";
 
   return `import type { Profile } from "./types";
 
 export const profile: Profile = {
-  name: "${esc(profile.name)}",
+  name: "${esc(profile.name)}",${aliasesLine}${alternateLine}
   role: "${esc(profile.role)}",
   location: "${esc(profile.location)}",
-  tagline: "${esc(profile.tagline)}",
+  tagline: "${esc(profile.tagline)}",${headlineLine}${summaryLine}
   bio: [
 ${bioLines}
   ],
