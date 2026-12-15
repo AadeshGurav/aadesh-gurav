@@ -27,4 +27,5 @@ export const profile: Profile = {
   ],
   email: "guravaadesh99@gmail.com",
   phone: "+91 9158031972",
+  resumeUrl: "/resume.pdf",
 };
