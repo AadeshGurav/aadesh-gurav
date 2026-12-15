@@ -112,7 +112,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .masthead nav ul {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-xl);
+  gap: clamp(var(--space-md), 2.5vw, var(--space-xl));
   margin: 0;
   padding: 0;
   list-style: none;
@@ -160,7 +160,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
   .masthead nav a::after { transition: transform var(--dur-short) var(--ease-out); }
 }
 
-.masthead__end { display: flex; align-items: center; gap: var(--space-lg); font-size: var(--text-sm); white-space: nowrap; }
+.masthead__end { display: flex; align-items: center; gap: clamp(var(--space-sm), 1.7vw, var(--space-lg)); font-size: var(--text-sm); white-space: nowrap; }
 .masthead__end a { display: inline-flex; align-items: center; justify-content: center; min-block-size: 44px; min-inline-size: 44px; }
 
 .masthead__menu-btn {
