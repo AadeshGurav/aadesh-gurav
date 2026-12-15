@@ -66,10 +66,53 @@ export interface ContactInfo {
   availability?: string;
 }
 
+export interface ServiceOffering {
+  id: string;
+  title: string;
+  shortTitle?: string;
+  category: string;
+  summary: string;
+  deliverables: string[];
+  stack: string[];
+  proofProjectIds: string[];
+  idealFor: string;
+  /** Canonical path + hash for this service on the site, e.g. "/services#backend-engineering". */
+  url: string;
+}
+
+export interface EngagementModel {
+  id: string;
+  title: string;
+  cadence: string;
+  summary: string;
+  bestFor: string;
+  deliverables: string[];
+}
+
+export interface FaqEntry {
+  id: string;
+  question: string;
+  answer: string;
+  scope?: "all" | "home" | "services";
+}
+
+export interface ServiceArea {
+  id: string;
+  name: string;
+  type: "City" | "Region" | "State" | "Country" | "Global";
+  description: string;
+  region?: string;
+  country?: string;
+}
+
 export interface SiteContent {
   profile: Profile;
   skills: SkillGroup[];
   projects: Project[];
   timeline: TimelineEntry[];
   contact: ContactInfo;
+  services: ServiceOffering[];
+  engagementModels: EngagementModel[];
+  serviceFaqs: FaqEntry[];
+  serviceAreas: ServiceArea[];
 }

@@ -3,6 +3,7 @@ import { skills } from "./skills";
 import { projects as rawProjects } from "./projects";
 import { timeline } from "./timeline";
 import { contact } from "./contact";
+import { services, engagementModels, serviceFaqs, serviceAreas } from "./services";
 import type { SiteContent } from "./types";
 
 export const content: SiteContent = {
@@ -10,20 +11,29 @@ export const content: SiteContent = {
   skills,
   contact,
   timeline,
+  services,
+  engagementModels,
+  serviceFaqs,
+  serviceAreas,
   projects: rawProjects.filter((p) => p.show).sort((a, b) => a.order - b.order),
 };
 
 /** Unfiltered project list (including hidden ones), for the admin editor. */
 export const allProjects = rawProjects;
 
-export { timeline };
+export { timeline, services, engagementModels, serviceFaqs, serviceAreas };
 
 export type {
   SiteContent,
   Profile,
   SkillGroup,
   Project,
+  ProjectMedia,
   TimelineEntry,
   ContactInfo,
   SocialLink,
+  ServiceOffering,
+  EngagementModel,
+  FaqEntry,
+  ServiceArea,
 } from "./types";
