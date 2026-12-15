@@ -146,6 +146,14 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 
 .masthead nav a:is(:hover, :focus-visible) { color: var(--color-ink); }
 .masthead nav a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.masthead nav a[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+}
+.masthead nav a[aria-current="page"]::after {
+  height: 2px;
+  transform: scaleX(1);
+}
 
 @media (prefers-reduced-motion: no-preference) {
   .masthead nav a { transition: color var(--dur-short) var(--ease-out); }
@@ -200,6 +208,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 
 @media (forced-colors: active) {
   .masthead nav a::after { background: LinkText; }
+  .masthead nav a[aria-current="page"]::after { background: Highlight; }
 }
 
 /* ── Landing hero & dedicated 3D sculpture ─────────────── */

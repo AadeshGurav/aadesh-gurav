@@ -136,4 +136,5 @@
 
 .colophon { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--space-md); padding-block: var(--space-xl) max(var(--space-xl), env(safe-area-inset-bottom, 0px)); font-size: var(--text-sm); color: var(--color-muted); }
 .colophon p { min-inline-size: 0; }
+.colophon__links { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-xs) var(--space-sm); }
 .colophon .wordmark { font-size: var(--text-md); color: var(--color-ink); }

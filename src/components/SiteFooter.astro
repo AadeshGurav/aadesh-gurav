@@ -1,0 +1,23 @@
+---
+interface Props {
+  brandName: string;
+  currentPath?: string;
+}
+
+const { brandName, currentPath = Astro.url.pathname } = Astro.props;
+const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
+const isHome = normalizedPath === "/";
+const isServices = normalizedPath === "/services/";
+const year = new Date().getFullYear();
+---
+
+<footer class="container colophon">
+  <a class="wordmark" href={isHome ? "#home" : "/"}>{brandName}</a>
+  <p class="colophon__links">
+    <a class="text-link" href="/services/" aria-current={isServices ? "page" : undefined}>
+      Services &amp; Consulting
+    </a>
+    <span aria-hidden="true">·</span>
+    <span>Built with Astro and three.js on the Konkan coast. © {year}</span>
+  </p>
+</footer>

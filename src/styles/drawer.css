@@ -130,6 +130,20 @@
   color: var(--color-accent);
 }
 
+.nav-drawer__links a[aria-current="page"] {
+  color: var(--color-ink);
+  font-weight: 600;
+  border-inline-start: 3px solid var(--color-accent);
+  padding-inline-start: calc(var(--space-xs) + var(--space-xs));
+  background: var(--glass-bg-subtle);
+}
+
+@media (forced-colors: active) {
+  .nav-drawer__links a[aria-current="page"] {
+    border-inline-start-color: Highlight;
+  }
+}
+
 .nav-drawer__footer {
   display: flex;
   flex-wrap: wrap;

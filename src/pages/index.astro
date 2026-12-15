@@ -1,7 +1,8 @@
 ---
 import Base from "@/layouts/Base.astro";
 import CoastalDrive from "@/components/CoastalDrive.astro";
-import MobileNavDrawer from "@/components/MobileNavDrawer.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
 import WorkSection from "@/components/WorkSection.astro";
 import { allProjects, content } from "@/content";
 import { curlQuotes, slugOf } from "@/lib/typography";
@@ -51,16 +52,16 @@ const instagram = profile.socials.find((s) => s.icon === "instagram");
 const heroHeadline = profile.heroHeadline ?? profile.tagline;
 const heroSummary = curlQuotes(profile.heroSummary ?? profile.tagline);
 const [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] = profile.bio.map(curlQuotes);
-const year = new Date().getFullYear();
 // A ready subject line: one less thing to decide before writing.
-const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Backend role at ")}`;
+const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Engineering or consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
 const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
 ---
 
 <Base
-  title="Aadesh Gurav | Backend Engineer, Python, FastAPI, WhatsApp Automation"
-  description="Aadesh Gurav (Adesh Gurav) is a backend engineer from Ratnagiri, Maharashtra, India, building in Python (FastAPI, Django) and NestJS: WhatsApp broadcasting that never double-sends, tax collection for village councils, and one record across three databases. Open to remote roles."
+  title="Aadesh Gurav | Software Engineer, AI Engineer & Consultant"
+  description="Aadesh Gurav (Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant from Ratnagiri, Maharashtra, India, building Python (FastAPI, Django), NestJS, Rust, and applied LLM/OCR systems for freelance, consulting, and remote roles."
+  page="home"
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
@@ -72,35 +73,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
   <a class="skip" href="#main">Skip to the work</a>
   <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
 
-  <header class="container masthead" id="home">
-    <a class="wordmark" href="/" aria-label="Aadesh Gurav, home">{profile.name}</a>
-    <nav class="masthead__nav" aria-label="Sections">
-      <ul>
-        <li><a href="#work">Work</a></li>
-        <li><a href="#practice">How I build</a></li>
-        <li><a href="#skills">Stack</a></li>
-        <li><a href="#drive">Fly</a></li>
-        <li><a href="#about">About</a></li>
-      </ul>
-    </nav>
-    <p class="masthead__end">
-      {linkedin && <a class="text-link" href={linkedin.href}>LinkedIn</a>}
-      <a class="text-link" href="#contact">Contact</a>
-    </p>
-    <button
-      type="button"
-      class="masthead__menu-btn"
-      aria-label="Open menu"
-      aria-expanded="false"
-      aria-controls="mobile-nav-drawer"
-      data-nav-open
-    >
-      <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" aria-hidden="true">
-        <path d="M3 5.5h14M3 10h14M3 14.5h14" />
-      </svg>
-    </button>
-  </header>
-  <MobileNavDrawer brandName={profile.name} linkedinHref={linkedin?.href} />
+  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/" />
 
   <main id="main">
     <section class="container hero" aria-labelledby="hero-title">
@@ -109,7 +82,8 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <p class="hero__lede" data-reveal style="--i: 0">{heroSummary}</p>
         <div class="hero__actions" data-reveal style="--i: 1">
           <a class="btn btn--primary" href={mailto}>Email me</a>
-          {github && <a class="btn btn--quiet" href={github.href}>See my GitHub</a>}
+          <a class="btn btn--quiet" href="/services/">Services &amp; consulting</a>
+          {github && <a class="text-link" href={github.href}>See my GitHub</a>}
           <a class="text-link" href="#work">Explore systems</a>
         </div>
       </div>
@@ -156,7 +130,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
     <section class="container stack" id="skills" aria-labelledby="skills-title">
       <div class="stack__intro" data-pull>
         <h2 id="skills-title">Python first, Rust for curiosity</h2>
-        <p>Mostly Python (FastAPI, Django) and NestJS.</p>
+        <p>Mostly Python (FastAPI, Django), NestJS, and applied LLM workflows.</p>
       </div>
       <dl class="stack__run">
         {skills.map((group, index) => (
@@ -212,7 +186,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
       <div class="container contact__grid" data-pull>
         <div class="contact__main">
           <h2 id="contact-title">Need a backend that never double-sends?</h2>
-          <p class="contact__lede">I work remotely from Ratnagiri, India, on IST (UTC+5:30). A line about the role and the stack is enough to start.</p>
+          <p class="contact__lede">Available for remote software &amp; AI engineering roles, freelance MVP builds, and architecture consulting from Ratnagiri, Maharashtra, India (IST UTC+5:30). A line about the problem and stack is enough to start.</p>
         </div>
         <div class="contact__direct">
           <a class="contact__mail" href={mailto}>{contact.email}</a>
@@ -221,6 +195,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
         <div class="contact__side">
           <ul class="contact__links" role="list">
             <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
+            <li><a href="/services/">Services &amp; consulting</a></li>
             {github && <li><a href={github.href}>GitHub</a></li>}
             {linkedin && <li><a href={linkedin.href}>LinkedIn</a></li>}
             {instagram && <li><a href={instagram.href}>Instagram</a></li>}
@@ -231,61 +206,14 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
     </section>
   </main>
 
-  <footer class="container colophon">
-    <a class="wordmark" href="#home">{profile.name}</a>
-    <p>Built with Astro and three.js on the Konkan coast. © {year}</p>
-  </footer>
+  <SiteFooter brandName={profile.name} currentPath="/" />
 
   <script>
     import { initLandingHero } from "@/scripts/landing/index";
-    import { initPullUpReveals } from "@/scripts/motion/pull-up";
-    import { initMobileNavDrawer } from "@/scripts/nav/drawer";
+    import { initPageChrome } from "@/scripts/page-chrome";
     import "@/scripts/stage/index.ts";
 
     initLandingHero();
-    initPullUpReveals();
-    initMobileNavDrawer();
-
-    // Hero copy entrance: settles once from an already-visible default without script.
-    requestAnimationFrame(() => document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in")));
-
-    // Subtle radial pointer spotlight on fine-pointer devices without reduced motion.
-    const spotlight = document.querySelector<HTMLElement>("[data-spotlight]");
-    const allowSpotlight = window.matchMedia("(prefers-reduced-motion: no-preference) and (hover: hover) and (pointer: fine)").matches;
-    if (spotlight && allowSpotlight) {
-      let rafId = 0;
-      let nextX = 0;
-      let nextY = 0;
-      window.addEventListener(
-        "pointermove",
-        (event) => {
-          if (event.pointerType === "touch") return;
-          nextX = event.clientX;
-          nextY = event.clientY;
-          if (rafId) return;
-          rafId = window.requestAnimationFrame(() => {
-            rafId = 0;
-            spotlight.style.setProperty("--spot-x", `${nextX}px`);
-            spotlight.style.setProperty("--spot-y", `${nextY}px`);
-          });
-        },
-        { passive: true },
-      );
-    }
-
-    // Copy, for readers on webmail where a mailto link opens nothing useful. Shown only where the clipboard works.
-    const copy = document.querySelector<HTMLButtonElement>("[data-copy]");
-    if (copy && navigator.clipboard) {
-      copy.hidden = false;
-      copy.addEventListener("click", async () => {
-        try {
-          await navigator.clipboard.writeText(copy.dataset.copy ?? "");
-          copy.textContent = "Copied";
-        } catch {
-          copy.textContent = "Copy failed: select the address above";
-        }
-        window.setTimeout(() => (copy.textContent = "Copy address"), 2400);
-      });
-    }
+    initPageChrome();
   </script>
 </Base>

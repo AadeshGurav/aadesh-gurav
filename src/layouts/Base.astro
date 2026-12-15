@@ -5,30 +5,39 @@ import { buildStructuredData } from "@/lib/structured-data";
 interface Props {
   title?: string;
   description?: string;
+  /** Structured data page context ("home" or "services"). */
+  page?: "home" | "services";
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
 }
 
 const { profile } = content;
-const defaultTitle = `${profile.name} — Backend Engineer (Python, FastAPI, NestJS, Rust)`;
+const defaultTitle = `${profile.name} — Software Engineer, AI Engineer & Software Consultant`;
 const defaultDescription =
-  "Aadesh Gurav (also searched as Adesh Gurav) is a backend engineer of 4+ years building resilient Python, NestJS, and Rust systems from Ratnagiri on India's Konkan coast.";
+  "Aadesh Gurav (also searched as Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience building Python (FastAPI, Django), NestJS, Rust, and applied LLM systems from Ratnagiri, Maharashtra, India.";
 
 const {
   title = defaultTitle,
   description = defaultDescription,
+  page = "home",
   noindex = false,
 } = Astro.props;
 
 const siteUrl = new URL(Astro.site ?? "https://aadeshgurav.online").href;
-const canonicalUrl = new URL(Astro.url.pathname, siteUrl).href;
+const rawPath = Astro.url.pathname;
+const normalizedPath =
+  rawPath === "/" || rawPath.endsWith("/") || /\.[a-z0-9]+$/i.test(rawPath)
+    ? rawPath
+    : `${rawPath}/`;
+const canonicalUrl = new URL(normalizedPath, siteUrl).href;
 const imageUrl = new URL("og-image.png", siteUrl).href;
 const imageAlt =
-  "Aadesh Gurav (Adesh Gurav), backend engineer from Ratnagiri, India: portfolio preview card";
+  "Aadesh Gurav (Adesh Gurav), software engineer, AI engineer, and consultant from Ratnagiri, India: portfolio preview card";
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 const meLinks = profile.socials
   .map((social) => social.href)
   .filter((href) => href.startsWith("https://"));
+const ogType = page === "services" ? "website" : "profile";
 ---
 
 <!doctype html>
@@ -40,22 +49,41 @@ const meLinks = profile.socials
     <meta name="description" content={description} />
     <meta
       name="keywords"
-      content="Aadesh Gurav, Adesh Gurav, Adesh Gurav backend engineer, Adesh Gurav developer, Adesh Gurav solutions, Adesh Gurav Python, backend engineer, Python developer, FastAPI, Django, NestJS, Rust developer, distributed systems, idempotency, offline-first, WhatsApp automation, remote backend engineer, Ratnagiri, Maharashtra, Konkan, India"
+      content="Aadesh Gurav, Adesh Gurav, software engineer, freelance software engineer, AI engineer, applied LLM systems, software consultant, architecture consulting, Python, FastAPI, Django, NestJS, Rust, Flutter, Ratnagiri, Konkan, Maharashtra, India, remote software engineer"
     />
     <meta name="author" content={`${profile.name} (Adesh Gurav)`} />
     <meta name="robots" content={robots} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
     {!noindex && <link rel="sitemap" type="application/xml" href="/sitemap.xml" />}
     {!noindex && <link rel="alternate" type="text/plain" href="/llms.txt" title="LLM summary" />}
+    {!noindex && (
+      <link rel="alternate" type="text/plain" href="/llms-full.txt" title="LLM full dossier" />
+    )}
+    {!noindex && (
+      <link
+        rel="alternate"
+        type="text/markdown"
+        href="/services.md"
+        title="Services specification (Markdown)"
+      />
+    )}
+    {!noindex && (
+      <link
+        rel="ai-catalog"
+        type="application/json"
+        href="/.well-known/ai-catalog.json"
+        title="AI discovery catalog"
+      />
+    )}
     {!noindex && meLinks.map((href) => <link rel="me" href={href} />)}
 
     <meta property="og:site_name" content={profile.name} />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
-    <meta property="og:type" content="profile" />
-    <meta property="profile:first_name" content="Aadesh" />
-    <meta property="profile:last_name" content="Gurav" />
-    <meta property="profile:username" content="AadeshGurav" />
+    <meta property="og:type" content={ogType} />
+    {page !== "services" && <meta property="profile:first_name" content="Aadesh" />}
+    {page !== "services" && <meta property="profile:last_name" content="Gurav" />}
+    {page !== "services" && <meta property="profile:username" content="AadeshGurav" />}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:image" content={imageUrl} />
@@ -74,7 +102,14 @@ const meLinks = profile.socials
     <link rel="icon" href="/favicon.ico" sizes="any" />
     <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
 
-    {!noindex && <script type="application/ld+json" set:html={JSON.stringify(buildStructuredData(siteUrl))} />}
+    {!noindex && (
+      <script
+        type="application/ld+json"
+        set:html={JSON.stringify(
+          buildStructuredData(siteUrl, { page, canonicalUrl, title, description }),
+        )}
+      />
+    )}
     <slot name="head" />
   </head>
   <body>
