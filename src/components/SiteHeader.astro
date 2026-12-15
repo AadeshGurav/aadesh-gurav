@@ -1,0 +1,70 @@
+---
+import MobileNavDrawer from "@/components/MobileNavDrawer.astro";
+
+interface Props {
+  brandName: string;
+  linkedinHref?: string;
+  currentPath?: string;
+}
+
+const { brandName, linkedinHref, currentPath = Astro.url.pathname } = Astro.props;
+const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
+const isHome = normalizedPath === "/";
+const isServices = normalizedPath === "/services/";
+const sectionPrefix = isHome ? "" : "/";
+---
+
+<header class="container masthead" id="home">
+  <a
+    class="wordmark"
+    href="/"
+    aria-label={`${brandName}, home`}
+    aria-current={isHome ? "page" : undefined}
+  >
+    {brandName}
+  </a>
+  <nav class="masthead__nav" aria-label="Primary">
+    <ul>
+      <li><a href={`${sectionPrefix}#work`}>Work</a></li>
+      <li><a href={`${sectionPrefix}#practice`}>How I build</a></li>
+      <li><a href={`${sectionPrefix}#skills`}>Stack</a></li>
+      <li><a href={`${sectionPrefix}#drive`}>Fly</a></li>
+      <li><a href={`${sectionPrefix}#about`}>About</a></li>
+      <li>
+        <a href="/services/" aria-current={isServices ? "page" : undefined}>
+          Services
+        </a>
+      </li>
+    </ul>
+  </nav>
+  <p class="masthead__end">
+    {linkedinHref && <a class="text-link" href={linkedinHref}>LinkedIn</a>}
+    <a class="text-link" href="#contact">Contact</a>
+  </p>
+  <button
+    type="button"
+    class="masthead__menu-btn"
+    aria-label="Open menu"
+    aria-expanded="false"
+    aria-controls="mobile-nav-drawer"
+    data-nav-open
+  >
+    <svg
+      width="20"
+      height="20"
+      viewBox="0 0 20 20"
+      fill="none"
+      stroke="currentColor"
+      stroke-width="1.75"
+      stroke-linecap="round"
+      aria-hidden="true"
+    >
+      <path d="M3 5.5h14M3 10h14M3 14.5h14" />
+    </svg>
+  </button>
+</header>
+<MobileNavDrawer
+  brandName={brandName}
+  linkedinHref={linkedinHref}
+  currentPath={normalizedPath}
+/>
