@@ -4,6 +4,7 @@ import react from "@astrojs/react";
 export default defineConfig({
   site: "https://aadeshgurav.online",
   output: "static",
+  trailingSlash: "always",
   integrations: [react()],
   devToolbar: { enabled: false },
   vite: {
