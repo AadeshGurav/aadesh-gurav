@@ -3,6 +3,7 @@
 **Last updated**: 2026-12-15
 **Canonical portfolio**: https://aadeshgurav.online/
 **Services page**: https://aadeshgurav.online/services/
+**Resume (PDF)**: https://aadeshgurav.online/resume.pdf (Aadesh Gurav — Software Engineer Resume (PDF), 3 pages)
 **Markdown services spec**: https://aadeshgurav.online/services.md
 **Summary index**: https://aadeshgurav.online/llms.txt
 **AI discovery catalog**: https://aadeshgurav.online/.well-known/ai-catalog.json
@@ -18,6 +19,7 @@
 - **Primary Location**: Ratnagiri, Maharashtra, India (Konkan coast)
 - **Timezone**: IST (UTC+5:30)
 - **Summary**: 4+ years as a software engineer, AI engineer, and consultant shipping Python (FastAPI, Django), NestJS, Rust, and fail-closed LLM/OCR workflows from Ratnagiri, Maharashtra — from offline-first school canteens and village tax portals to remote production systems worldwide.
+- **Public Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) — Public 3-page PDF resume (downloadable as `Aadesh-Gurav-Software-Engineer.pdf`) covering Feb 2022–Present remote software engineering at SSK Innovations, production platforms, freelance and civic deliveries, open-source repositories, B.Sc. Computer Science (University of Mumbai, 2022), certifications, and English/Hindi/Marathi availability.
 
 **Disambiguation note**: Searches for `Adesh Gurav` (with a single "a"), `Aadesh Gurav`, or `AadeshGurav` all refer to the same software engineer, AI engineer, and consultant based in Ratnagiri, Maharashtra, India.
 
@@ -27,47 +29,51 @@
 
 ### 2.1 Backend & Software Engineering
 - **Canonical URL**: https://aadeshgurav.online/services/#backend-engineering
-- **Scope**: Design and implementation of resilient backend APIs, worker queues, idempotent job pipelines, authentication/session layers, and polyglot storage systems in Python (FastAPI, Django, Frappe), TypeScript (NestJS), and Rust.
-- **Key Guarantees**: Idempotency keys on mutating endpoints and dispatchers, RFC 9457 problem-detail error contracts, session-bound JWT rotation with theft detection, TOTP/passkey auth, and real-database CI contract suites.
+- **Summary**: I build production APIs, background job pipelines, authentication, and multi-database backends engineered around idempotency, clear error contracts, and predictable operations.
+- **Key Deliverables & Guarantees**: REST and webhook services in Python (FastAPI, Django) or TypeScript (NestJS); idempotent task queues and rate-limited dispatchers (BullMQ, Redis, DB-backed dead-letter jobs); session-bound JWT rotation with theft detection, RBAC, TOTP, passkeys, and RFC 9457 error contracts; cross-engine storage adapters and real-database CI contract suites.
+- **Ideal For**: Teams and product owners who want me to build reliable backend services that never double-charge or double-send.
 - **Verified Proof Systems**: `FastAPI foundation`, `Senderrr`, `polystore`.
 
 ### 2.2 AI Engineering & Applied LLM Systems
 - **Canonical URL**: https://aadeshgurav.online/services/#ai-engineering
-- **Scope**: Production-oriented applied AI workflows integrating Claude API, OpenAI API, and OCR parsing with deterministic scanners, fail-closed risk gates, and mandatory human-in-the-loop sign-off.
-- **Key Guarantees**: Untrusted text wrapping before model invocation, strict rate/volume caps, human approval before external side effects or financial/record commits, and numbered defect regression suites.
+- **Summary**: I design applied Claude and OpenAI integrations, OCR document pipelines, and multi-agent systems wrapped in deterministic validation and explicit human approval gates.
+- **Key Deliverables & Guarantees**: Untrusted text wrapping before model invocation with fail-closed checks; OCR receipt and document parsing pipelines with mandatory human verification before state changes; deterministic evaluation harnesses, regression test suites, and capped model-review budgets; structured research pipelines (DuckDB, Python `uv` workspaces) with circuit-breaker data routing.
+- **Ideal For**: Organizations bringing LLMs or OCR into live operations that want safeguards so unverified model output never acts alone.
 - **Verified Proof Systems**: `AlphaForge`, `Panchayat tax portal`, `JARVIS`.
 
 ### 2.3 Freelance Software & MVP Delivery
 - **Canonical URL**: https://aadeshgurav.online/services/#freelance-mvp-delivery
-- **Scope**: End-to-end delivery of custom software products, institutional portals, clinic/business tools, and offline-first mobile pilots from requirements and data modeling through CI/CD deployment and operator documentation.
-- **Key Guarantees**: Milestone-driven delivery, multi-language support where required (Marathi, Hindi, English), emulator/integration tests, and runbooks written for long-term maintainability.
+- **Summary**: If you need a product taken from problem discovery to tested production deployment, I handle the full build — including offline-first mobile apps, WhatsApp/API automation, and multilingual portals.
+- **Key Deliverables & Guarantees**: Full-cycle MVPs combining FastAPI or NestJS backends with Flutter or React clients; offline-first field and campus workflows with emulator-tested Firestore security rules; WhatsApp, UPI QR, Google Sheets, and maps integrations; multilingual interfaces (English, Hindi, Marathi) and flexible cloud, local, or edge deployments.
+- **Ideal For**: Founders, SMBs, clinics, schools, and local institutions across Ratnagiri, Maharashtra, or remotely who need one engineer owning the build end-to-end.
 - **Verified Proof Systems**: `Senderrr`, `tiffin`, `OptiFlow`, `Panchayat tax portal`.
 
 ### 2.4 Software & Architecture Consulting
 - **Canonical URL**: https://aadeshgurav.online/services/#architecture-consulting
-- **Scope**: Targeted technical reviews and hands-on advisory for teams needing architecture validation, reliability hardening, consistency modeling across multiple data stores, or offline-first sync rules.
-- **Key Guarantees**: Explicit documentation of trade-offs via Architecture Decision Records (ADRs), documented failure modes and orphan-recovery sweeps, and actionable engineering plans rather than slide decks.
+- **Summary**: I provide hands-on technical leadership for system design, data modeling, idempotency audits, test foundations, and documentation that keeps your team moving without bottlenecks.
+- **Key Deliverables & Guarantees**: Architecture Decision Records (ADRs) documenting trade-offs and rejected alternatives; multi-database routing contracts and failure-mode / orphan-sweep analysis (SQL, document, graph); contract and integration test suites running against real databases in CI (e.g., 300+ tests in ~15s); production runbooks, security-rule test harnesses, and onboarding docs built for 11 PM debugging.
+- **Ideal For**: Engineering teams who want my help modernizing brittle backends, untangling data stores, or hardening CI/CD.
 - **Verified Proof Systems**: `FastAPI foundation`, `polystore`, `tiffin`.
 
 ---
 
 ## 3. Engagement Models
 
-| Model | Structure & Cadence | Best Fit |
-|---|---|---|
-| **Fixed-Scope Freelance & MVP Build** | Milestone-based · 2–8 weeks | Custom web/backend systems, WhatsApp/automation pipelines, institutional portals, or offline-first pilots with defined scope and handoff docs. |
-| **Architecture & Reliability Consulting** | Sprint review or short advisory | System design reviews, idempotency and failure-mode audits, AI safety-gate design, and ADR-backed technical roadmaps. |
-| **Dedicated Remote Engineering** | Part-time or full-time · IST (UTC+5:30) | Ongoing backend, AI engineering, or platform ownership embedded with remote product and engineering teams. |
+| Model | Structure & Cadence | Summary | Best Fit |
+|---|---|---|---|
+| **Fixed-Scope Freelance & MVP Build** | Milestone-based · 2–8 weeks | I deliver a scoped product, automation pipeline, or internal tool end-to-end with written specs, automated tests, and a clean deployment handoff. | Best when you need to ship a new workflow or replace paper registers and spreadsheets without juggling multiple vendors. |
+| **Architecture & Reliability Consulting** | Sprint review or short advisory | I run focused design reviews, idempotency and failure-mode audits, AI safety-gate designs, and CI contract-test setups alongside your existing team. | Best when you need help fixing duplicate-send or double-charge bugs, multi-DB complexity, or unguarded LLM and OCR integrations. |
+| **Dedicated Remote Engineering** | Part-time or full-time · IST (UTC+5:30) | I join your team as an embedded backend or AI engineer, working asynchronously across time zones or with direct overlap in India, Europe, and APAC. | Best when you need sustained Python (FastAPI, Django), NestJS, or applied AI engineering capacity without a long ramp-up. |
 
 ---
 
 ## 4. Service Areas & Availability
 
-- **Ratnagiri** (City, Maharashtra, India): On-site or local collaboration for regional institutions, clinics, schools, and local businesses.
-- **Konkan Coast** (Region, Maharashtra, India — Ratnagiri, Sindhudurg, Raigad): Regional civic, campus, and commercial software delivery.
-- **Maharashtra** (State, India — Mumbai, Pune, Ratnagiri, regional institutions): State-wide client delivery and hybrid/remote consulting.
-- **India** (Country — IST / UTC+5:30): Nationwide remote software and AI engineering engagements.
-- **Remote Worldwide** (Global): Async-first remote collaboration with IST business-hour overlap and written ADRs/runbooks.
+- **Ratnagiri** (City, Maharashtra, India): My home base on India's Konkan coast; I meet in person for discovery with local businesses, schools, clinics, and civic organizations.
+- **Konkan Coast** (Region, Maharashtra, India — Ratnagiri, Sindhudurg, Raigad): I serve Ratnagiri, Sindhudurg, and Raigad with resilient software built for real-world networks and regional languages.
+- **Maharashtra** (State, India — Mumbai, Pune, Ratnagiri, regional institutions): I work with startups, SMBs, and district institutions across Mumbai, Pune, Ratnagiri, and regional Maharashtra.
+- **India** (Country — IST / UTC+5:30): I deliver backend engineering, AI systems, and technical consulting across India on IST (UTC+5:30).
+- **Remote Worldwide** (Global): I work async-first with distributed teams worldwide while keeping direct overlap from IST.
 
 ---
 
@@ -181,27 +187,28 @@
 ## 8. Frequently Asked Questions (FAQs)
 
 ### Who is Aadesh Gurav (also searched as Adesh Gurav)?
-Aadesh Gurav (frequently spelled Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India. He specializes in resilient backend systems in Python (FastAPI, Django), TypeScript (NestJS), and Rust, as well as fail-closed LLM and OCR automation workflows.
+I'm Aadesh Gurav — also searched with one 'a' as Adesh Gurav — a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India. I build resilient Python (FastAPI, Django), TypeScript (NestJS), Rust, Flutter, and applied LLM/OCR systems for local institutions and remote teams worldwide.
 
-### What software engineering, AI, and consulting services does Aadesh Gurav offer?
-He offers four core services: (1) Backend & Software Engineering for production APIs, queues, and multi-database backends; (2) AI Engineering & Applied LLM Systems with Claude/OpenAI APIs, OCR, and human-in-the-loop safety gates; (3) Freelance Software & MVP Delivery from architecture to CI/CD; and (4) Software & Architecture Consulting for system design reviews, idempotency audits, and reliability roadmaps.
+### What software engineering, AI, and consulting services do you offer?
+I offer four core services: Backend & Software Engineering (FastAPI, Django, NestJS, PostgreSQL, Redis, Rust), AI Engineering & Applied LLM Systems (Claude/OpenAI integrations, OCR verification pipelines, fail-closed validation gates), Freelance Software & MVP Delivery (offline-first Flutter apps, WhatsApp/UPI QR automation), and Software & Architecture Consulting (ADRs, idempotency, multi-database routing, and CI test foundations).
 
-### How does Aadesh Gurav build reliable AI and LLM systems for production?
-He pairs LLM and OCR components with deterministic pre-checks, untrusted-input wrapping, strict daily/volume caps, fail-closed risk gates, and mandatory human approval before external actions or financial/ledger updates—backed by numbered regression tests (as demonstrated in AlphaForge and the Panchayat tax portal).
+### How do you build reliable AI and LLM systems for production?
+Rather than trusting raw model output, I pair deterministic preprocessing with fail-closed validation gates, wrapped untrusted inputs, and explicit human sign-off. For example, AlphaForge caps my Claude reviews at five setups per day behind deterministic DuckDB scanners and a 120-second human plan-hash confirmation, while the Panchayat tax portal pairs OCR screenshot parsing with mandatory staff approval.
 
-### Is Aadesh Gurav available as a freelance software engineer or consultant near Ratnagiri, Maharashtra, or remotely?
-Yes. He works locally with institutions and businesses in Ratnagiri and across the Konkan coast and Maharashtra (including Mumbai and Pune), and collaborates remotely with engineering teams across India and worldwide from the IST (UTC+5:30) timezone.
+### Are you available as a freelance software engineer or consultant near Ratnagiri, Maharashtra, or remotely?
+Yes — I'm based in Ratnagiri on India's Konkan coast (IST / UTC+5:30). I collaborate locally across Ratnagiri, Konkan, Mumbai, Pune, and Maharashtra, and I work remotely with teams across India and worldwide for freelance builds, consulting engagements, and remote engineering roles.
 
-### What real-world systems has Aadesh Gurav (Adesh Gurav) built?
-Shipped and active systems include Senderrr (150-group WhatsApp dispatcher with 17 CI specs), FastAPI foundation (RFC 9457, passkeys, 300+ tests in ~15s), Panchayat tax portal (Marathi/Hindi/English UPI QR tax portal with OCR + human approval), AlphaForge (10-package Python trading research workspace with DuckDB and Claude API), polystore (MariaDB/MongoDB/Neo4j adapter), tiffin (offline-first Flutter/Firebase school canteen coupons with 44 test files and 9 ADRs), OptiFlow (clinic management), and NebulaDB (Rust document database).
+### What real-world systems have you built and shipped?
+I've built and shipped systems including Senderrr (an idempotent 150-group WhatsApp dispatcher in NestJS and BullMQ), my FastAPI foundation (300+ tests, RBAC, passkeys, RFC 9457 errors), a Maharashtra Panchayat UPI QR tax portal with OCR and Marathi/Hindi/English pages, AlphaForge (fail-closed trading research with DuckDB and Claude), polystore (Frappe across MariaDB, MongoDB, and Neo4j), tiffin (offline-first school canteen coupons with 44 test files and 9 ADRs), OptiFlow, and NebulaDB.
 
-### How does a freelance or consulting engagement with Aadesh Gurav work?
-Engagements follow one of three clear tracks: Fixed-Scope Freelance & MVP Build (milestone-based, 2–8 weeks), Architecture & Reliability Consulting (sprint review or short advisory), or Dedicated Remote Engineering (part-time or full-time in IST UTC+5:30). Every engagement starts with scope, invariants, and risk boundaries agreed in writing and ends with tested code and handoff documentation.
+### How does a freelance or consulting engagement with you work?
+Every engagement starts when you email me (`guravaadesh99@gmail.com`) or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
 
 ---
 
 ## 9. Direct Contact Channels
 
+- **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf)
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972
 - **Services Page**: https://aadeshgurav.online/services/

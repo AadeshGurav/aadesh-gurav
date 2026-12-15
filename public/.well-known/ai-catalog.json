@@ -15,6 +15,7 @@
     "timezone": "IST (UTC+5:30)",
     "email": "guravaadesh99@gmail.com",
     "phone": "+91 9158031972",
+    "resume": "https://aadeshgurav.online/resume.pdf",
     "sameAs": [
       "https://github.com/AadeshGurav",
       "https://www.linkedin.com/in/aadesh-gurav/",
@@ -43,10 +44,19 @@
     {
       "id": "services-md",
       "title": "Services & Consulting Specification (Markdown)",
-      "description": "Agent-readable Markdown specification of Software Engineering, AI Engineering, Freelance Delivery, and Software Consulting offerings, engagement models, and proof mapping.",
+      "description": "Agent-readable first-person Markdown specification of Software Engineering, AI Engineering, Freelance Delivery, and Software Consulting offerings, engagement models, proof mapping, FAQs, and resume/contact details.",
       "path": "/services.md",
       "url": "https://aadeshgurav.online/services.md",
       "mediaType": "text/markdown",
+      "rel": "alternate"
+    },
+    {
+      "id": "resume-pdf",
+      "title": "Aadesh Gurav — Software Engineer Resume (PDF)",
+      "description": "Public 3-page PDF resume covering 4+ years of software engineering experience (Feb 2022–Present at SSK Innovations), backend and applied AI/LLM systems, freelance and civic deliveries, open-source repositories, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.",
+      "path": "/resume.pdf",
+      "url": "https://aadeshgurav.online/resume.pdf",
+      "mediaType": "application/pdf",
       "rel": "alternate"
     },
     {
