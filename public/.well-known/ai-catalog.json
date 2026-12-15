@@ -1,0 +1,120 @@
+{
+  "version": "1.0.0",
+  "updated": "2026-12-15",
+  "site": "https://aadeshgurav.online/",
+  "publisher": {
+    "name": "Aadesh Gurav",
+    "alternateNames": [
+      "Adesh Gurav",
+      "Aadesh",
+      "Adesh",
+      "AadeshGurav"
+    ],
+    "role": "Software Engineer, AI Engineer & Software Consultant",
+    "location": "Ratnagiri, Maharashtra, India",
+    "timezone": "IST (UTC+5:30)",
+    "email": "guravaadesh99@gmail.com",
+    "phone": "+91 9158031972",
+    "sameAs": [
+      "https://github.com/AadeshGurav",
+      "https://www.linkedin.com/in/aadesh-gurav/",
+      "https://www.instagram.com/aadeshgurav99/"
+    ]
+  },
+  "resources": [
+    {
+      "id": "llms-txt",
+      "title": "LLM Summary Index (llms.txt)",
+      "description": "Concise AI-readable overview of Aadesh Gurav (Adesh Gurav), roles, services, key projects, FAQs, and contact details.",
+      "path": "/llms.txt",
+      "url": "https://aadeshgurav.online/llms.txt",
+      "mediaType": "text/plain",
+      "rel": "alternate"
+    },
+    {
+      "id": "llms-full-txt",
+      "title": "LLM Full Technical Dossier (llms-full.txt)",
+      "description": "Complete plain-text dossier covering services, engagement models, service areas, verified project case studies with exact metrics, full stack, engineering principles, and FAQs.",
+      "path": "/llms-full.txt",
+      "url": "https://aadeshgurav.online/llms-full.txt",
+      "mediaType": "text/plain",
+      "rel": "alternate"
+    },
+    {
+      "id": "services-md",
+      "title": "Services & Consulting Specification (Markdown)",
+      "description": "Agent-readable Markdown specification of Software Engineering, AI Engineering, Freelance Delivery, and Software Consulting offerings, engagement models, and proof mapping.",
+      "path": "/services.md",
+      "url": "https://aadeshgurav.online/services.md",
+      "mediaType": "text/markdown",
+      "rel": "alternate"
+    },
+    {
+      "id": "services-page",
+      "title": "Services & Consulting | Aadesh Gurav — Software Engineer, AI Engineer & Consultant",
+      "description": "HTML services and consulting page with JSON-LD ProfessionalService, Service, and FAQPage structured data.",
+      "path": "/services/",
+      "url": "https://aadeshgurav.online/services/",
+      "mediaType": "text/html",
+      "rel": "service-desc"
+    },
+    {
+      "id": "sitemap-xml",
+      "title": "XML Sitemap",
+      "description": "Canonical XML sitemap for all indexable HTML pages.",
+      "path": "/sitemap.xml",
+      "url": "https://aadeshgurav.online/sitemap.xml",
+      "mediaType": "application/xml",
+      "rel": "sitemap"
+    },
+    {
+      "id": "home-page",
+      "title": "Aadesh Gurav (Adesh Gurav) — Portfolio Home",
+      "description": "Canonical portfolio, bio, timeline, stack, and project showcase.",
+      "path": "/",
+      "url": "https://aadeshgurav.online/",
+      "mediaType": "text/html",
+      "rel": "canonical"
+    },
+    {
+      "id": "flight-playground",
+      "title": "Konkan Coastal Flight — Interactive 3D Playground",
+      "description": "Interactive 3D coastal flight experience showcasing project islands.",
+      "path": "/flight/",
+      "url": "https://aadeshgurav.online/flight/",
+      "mediaType": "text/html",
+      "rel": "related"
+    },
+    {
+      "id": "drive-playground",
+      "title": "Konkan Coastal Systems Track — Interactive 3D Experience",
+      "description": "Alternate route to the interactive 3D coastal systems showcase.",
+      "path": "/drive/",
+      "url": "https://aadeshgurav.online/drive/",
+      "mediaType": "text/html",
+      "rel": "related"
+    }
+  ],
+  "services": [
+    {
+      "id": "backend-engineering",
+      "title": "Backend & Software Engineering",
+      "url": "https://aadeshgurav.online/services/#backend-engineering"
+    },
+    {
+      "id": "ai-engineering",
+      "title": "AI Engineering & Applied LLM Systems",
+      "url": "https://aadeshgurav.online/services/#ai-engineering"
+    },
+    {
+      "id": "freelance-mvp-delivery",
+      "title": "Freelance Software & MVP Delivery",
+      "url": "https://aadeshgurav.online/services/#freelance-mvp-delivery"
+    },
+    {
+      "id": "architecture-consulting",
+      "title": "Software & Architecture Consulting",
+      "url": "https://aadeshgurav.online/services/#architecture-consulting"
+    }
+  ]
+}
