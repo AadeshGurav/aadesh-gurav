@@ -21,7 +21,7 @@ export const services: ServiceOffering[] = [
     stack: ["Python", "FastAPI", "Django", "NestJS", "TypeScript", "PostgreSQL", "MongoDB", "Redis", "Rust", "Flutter"],
     proofProjectIds: ["fast-api-boilerplate", "senderrr", "polystore"],
     idealFor: "Teams and product owners who need reliable backend services that never double-charge or double-send.",
-    url: "/services#backend-engineering",
+    url: "/services/#backend-engineering",
   },
   {
     id: "ai-engineering",
@@ -39,7 +39,7 @@ export const services: ServiceOffering[] = [
     stack: ["Python", "Claude API", "OpenAI API", "OCR", "DuckDB", "FastAPI", "pytest"],
     proofProjectIds: ["alphaforge", "panchayat-tax", "jarvis"],
     idealFor: "Organizations adding LLMs or OCR to real operations without trusting unverified model output.",
-    url: "/services#ai-engineering",
+    url: "/services/#ai-engineering",
   },
   {
     id: "freelance-mvp-delivery",
@@ -57,7 +57,7 @@ export const services: ServiceOffering[] = [
     stack: ["FastAPI", "NestJS", "Flutter", "Firebase", "PostgreSQL", "MongoDB", "Docker"],
     proofProjectIds: ["senderrr", "tiffin", "optiflow", "panchayat-tax"],
     idealFor: "Founders, SMBs, clinics, schools, and local institutions across Ratnagiri, Maharashtra, or remotely.",
-    url: "/services#freelance-mvp-delivery",
+    url: "/services/#freelance-mvp-delivery",
   },
   {
     id: "architecture-consulting",
@@ -75,7 +75,7 @@ export const services: ServiceOffering[] = [
     stack: ["Python", "TypeScript", "PostgreSQL", "MongoDB", "Redis", "Neo4j", "Docker", "GitHub Actions"],
     proofProjectIds: ["fast-api-boilerplate", "polystore", "tiffin"],
     idealFor: "Engineering teams modernizing brittle backends, untangling data stores, or hardening CI/CD.",
-    url: "/services#architecture-consulting",
+    url: "/services/#architecture-consulting",
   },
 ];
 

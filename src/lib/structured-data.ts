@@ -43,7 +43,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const page = options.page ?? "home";
   const baseUrl = normalizeBaseUrl(siteUrl);
   const defaultCanonical =
-    page === "services" ? resolveSiteHref(baseUrl, "/services") : baseUrl;
+    page === "services" ? resolveSiteHref(baseUrl, "/services/") : baseUrl;
   const canonicalUrl = options.canonicalUrl ?? defaultCanonical;
 
   const personId = `${baseUrl}#person`;

@@ -76,7 +76,7 @@ export interface ServiceOffering {
   stack: string[];
   proofProjectIds: string[];
   idealFor: string;
-  /** Canonical path + hash for this service on the site, e.g. "/services#backend-engineering". */
+  /** Canonical path + hash for this service on the site, e.g. "/services/#backend-engineering". */
   url: string;
 }
 

@@ -83,7 +83,7 @@ export function buildProfessionalServiceNode(
   address: Record<string, string>,
 ) {
   const { profile, services, serviceAreas } = content;
-  const servicesPageUrl = resolveSiteHref(baseUrl, "/services");
+  const servicesPageUrl = resolveSiteHref(baseUrl, "/services/");
   const areaServed = buildAreaServedNodes(serviceAreas);
   const offers = services.map((service) =>
     buildServiceOffer(baseUrl, personId, service, areaServed),
