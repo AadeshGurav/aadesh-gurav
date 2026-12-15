@@ -26,16 +26,16 @@ const openNote = curlQuotes(profile.bio[5] ?? profile.tagline);
 
 const proofByEngagement: Record<string, string> = {
   "project-mvp":
-    "Senderrr (150-group WhatsApp dispatcher, 17 CI specs), Maharashtra Panchayat UPI QR tax portal (OCR + human sign-off, EN/HI/MR), tiffin (offline QR, 44 test files, 9 ADRs).",
+    "Senderrr (150-group WhatsApp dispatcher I built, 17 CI specs), Maharashtra Panchayat UPI QR tax portal (OCR + human sign-off, EN/HI/MR), tiffin (offline QR, 44 test files, 9 ADRs).",
   "architecture-advisory":
-    "FastAPI foundation (300+ tests in ~15s across PostgreSQL/MongoDB/Redis, RFC 9457, passkeys), AlphaForge (fail-closed risk gate, 22 regression tests), polystore (MariaDB/MongoDB/Neo4j).",
+    "My FastAPI foundation (300+ tests in ~15s across PostgreSQL/MongoDB/Redis, RFC 9457, passkeys), AlphaForge (fail-closed risk gate, 22 regression tests), polystore (MariaDB/MongoDB/Neo4j).",
   "contract-engineering":
     "4+ years shipping Python (FastAPI, Django), TypeScript (NestJS), Rust, and applied LLM/OCR workflows remotely from Ratnagiri on IST (UTC+5:30).",
 };
 
 const pageTitle = "Services & Consulting | Aadesh Gurav — Software Engineer, AI Engineer & Consultant";
 const pageDescription =
-  "Hire Aadesh Gurav (Adesh Gurav) for software engineering, applied AI & LLM systems, freelance MVP delivery, and architecture consulting — based in Ratnagiri, Maharashtra, India and working remotely worldwide (IST UTC+5:30).";
+  "Work with me — Aadesh Gurav (Adesh Gurav) — for software engineering, applied AI & LLM systems, freelance MVP delivery, and architecture consulting from Ratnagiri, Maharashtra, India (IST UTC+5:30).";
 ---
 
 <Base title={pageTitle} description={pageDescription} page="services">
@@ -61,23 +61,24 @@ const pageDescription =
       </nav>
       <h1 id="services-title">Software Engineering, AI Systems &amp; Consulting</h1>
       <p class="services-hero__definition" data-reveal style="--i: 0">
-        <strong>Aadesh Gurav</strong> (also searched as <strong>Adesh Gurav</strong>) is a Software Engineer,
+        I&apos;m <strong>Aadesh Gurav</strong> (also searched as <strong>Adesh Gurav</strong>), a Software Engineer,
         AI Engineer, and Software Consultant with 4+ years of experience based in
-        <strong>Ratnagiri, Maharashtra, India</strong>. He builds resilient Python (FastAPI, Django),
-        TypeScript (NestJS), Rust, and fail-closed LLM/OCR systems for freelance builds, architecture
+        <strong>Ratnagiri, Maharashtra, India</strong>. I build resilient Python (FastAPI, Django),
+        TypeScript (NestJS), Rust, and fail-closed LLM/OCR systems for freelance projects, architecture
         consulting, and remote teams worldwide on IST (UTC+5:30).
       </p>
       <div class="services-hero__actions" data-reveal style="--i: 1">
         <a class="btn btn--primary" href={mailto}>Start a project</a>
-        <a class="btn btn--quiet" href="#offerings">Explore offerings</a>
-        <a class="text-link" href="/#work">View shipped work</a>
+        <a class="btn btn--quiet" href="#offerings">What I do</a>
+        <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
+        <a class="text-link" href="/#work">View my work</a>
       </div>
     </section>
 
     <section class="container services-pillars" id="offerings" aria-labelledby="offerings-title">
       <div class="services-section-head" data-pull>
-        <h2 id="offerings-title">Core Engineering &amp; Consulting Pillars</h2>
-        <p>Four focused practices grounded in shipped production repositories, real CI suites, and documented failure modes.</p>
+        <h2 id="offerings-title">What I Build &amp; Consult On</h2>
+        <p>Four areas I build and consult in, grounded in shipped production repositories, real CI suites, and documented failure modes.</p>
       </div>
       <div class="pillars-grid">
         {services.map((service, index) => {
@@ -104,7 +105,7 @@ const pageDescription =
               </p>
               {proofProjects.length > 0 && (
                 <div class="service-pillar__proof">
-                  <span class="service-pillar__proof-label">Shipped proof:</span>
+                  <span class="service-pillar__proof-label">What I&apos;ve shipped:</span>
                   {proofProjects.map((project) => {
                     const href =
                       !project.private && project.repoUrl
@@ -131,13 +132,13 @@ const pageDescription =
 
     <section class="container services-matrix" id="engagement-models" aria-labelledby="engagement-title">
       <div class="services-section-head" data-pull>
-        <h2 id="engagement-title">Engagement Models &amp; Verified Proof</h2>
-        <p>Clear scope, measurable deliverables, and documented engineering evidence before any code ships.</p>
+        <h2 id="engagement-title">How We Can Work Together</h2>
+        <p>Clear scope, measurable deliverables, and documented engineering evidence before I ship a line of code.</p>
       </div>
       <div tabindex="0" role="region" aria-labelledby="engagement-table-caption" class="table-wrapper" data-pull>
         <table class="engagement-table">
           <caption id="engagement-table-caption">
-            Comparison of engagement models, typical scope, verified production proof, and ideal fit
+            How I structure engagements, typical scope, what I&apos;ve shipped as proof, and ideal fit
           </caption>
           <thead>
             <tr>
@@ -166,8 +167,8 @@ const pageDescription =
 
     <section class="container services-areas" id="service-areas" aria-labelledby="areas-title">
       <div class="services-section-head" data-pull>
-        <h2 id="areas-title">Service Area &amp; Availability</h2>
-        <p>Working locally on India&apos;s Konkan coast and remotely across IST (UTC+5:30) in English, Hindi, and Marathi.</p>
+        <h2 id="areas-title">Where I Work &amp; Availability</h2>
+        <p>I work locally on India&apos;s Konkan coast and remotely across IST (UTC+5:30) in English, Hindi, and Marathi.</p>
       </div>
       <dl class="areas-grid">
         {serviceAreas.map((area, index) => (
@@ -182,7 +183,7 @@ const pageDescription =
     <section class="container services-faq" id="faq" aria-labelledby="faq-title">
       <div class="services-section-head" data-pull>
         <h2 id="faq-title">Frequently Asked Questions</h2>
-        <p>Direct answers on services, AI reliability practices, local availability, and engagement workflow.</p>
+        <p>Direct answers on how I work, build reliable AI, and take on projects.</p>
       </div>
       <div class="faq-list" data-pull>
         {serviceFaqs.map((item) => (
@@ -201,8 +202,8 @@ const pageDescription =
         <div class="contact__main">
           <h2 id="contact-title">Ready to scope a system, AI pipeline, or architecture review?</h2>
           <p class="contact__lede">
-            Based in Ratnagiri, Maharashtra, India (IST UTC+5:30). Send a short note on your problem,
-            stack, and timeline.
+            I&apos;m based in Ratnagiri, Maharashtra, India (IST UTC+5:30). Send me a short note on your
+            problem, stack, and timeline.
           </p>
         </div>
         <div class="contact__direct">
@@ -214,7 +215,8 @@ const pageDescription =
         <div class="contact__side">
           <ul class="contact__links" role="list">
             <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
-            <li><a href="/#work">Shipped work</a></li>
+            <li><a href="/resume.pdf" download="Aadesh-Gurav-Software-Engineer.pdf">Resume (PDF)</a></li>
+            <li><a href="/#work">My shipped work</a></li>
             <li><a href="/flight/">Konkan 3D flight</a></li>
             {github && <li><a href={github.href}>GitHub</a></li>}
             {linkedin && <li><a href={linkedin.href}>LinkedIn</a></li>}
