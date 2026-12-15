@@ -15,6 +15,7 @@ export interface Profile {
   heroSummary?: string;
   bio: string[];
   avatarUrl?: string;
+  resumeUrl?: string;
   socials: SocialLink[];
   email: string;
   phone?: string;
