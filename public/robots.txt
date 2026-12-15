@@ -2,16 +2,50 @@ User-agent: *
 Allow: /
 Disallow: /admin
 
-# AI crawlers are explicitly welcome: the owner wants to be found.
+# Search-discovery crawlers (explicitly allowed for Google, Bing/ChatGPT, Claude, Perplexity, and Meta AI)
+User-agent: Googlebot
+Allow: /
+Disallow: /admin
+
+User-agent: Bingbot
+Allow: /
+Disallow: /admin
+
+User-agent: OAI-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: Claude-SearchBot
+Allow: /
+Disallow: /admin
+
+User-agent: PerplexityBot
+Allow: /
+Disallow: /admin
+
+User-agent: meta-webindexer
+Allow: /
+Disallow: /admin
+
+# User-triggered retrieval fetchers
+User-agent: ChatGPT-User
+Allow: /
+Disallow: /admin
+
+User-agent: Claude-User
+Allow: /
+Disallow: /admin
+
+User-agent: Perplexity-User
+Allow: /
+Disallow: /admin
+
+# Model-training and grounding crawlers (explicitly allowed: the owner wants maximum discoverability)
 User-agent: GPTBot
 Allow: /
 Disallow: /admin
 
 User-agent: ClaudeBot
-Allow: /
-Disallow: /admin
-
-User-agent: PerplexityBot
 Allow: /
 Disallow: /admin
 
