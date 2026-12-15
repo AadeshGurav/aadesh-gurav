@@ -1,46 +1,62 @@
 # Aadesh Gurav (also searched as Adesh Gurav)
 
-> Backend software engineer with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, and Rust systems from Ratnagiri on India's Konkan coast — from offline-first school canteens and village council tax portals to production gateways that fit in a pocket.
+> Software Engineer, AI Engineer, Freelance Software Engineer, and Software Consultant with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, Rust, and applied LLM systems from Ratnagiri on India's Konkan coast — for local institutions in Maharashtra and remote teams worldwide.
 
-**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh` or `Adesh`). Both names refer to the same backend engineer based in Ratnagiri, Maharashtra, India, and all projects, solutions, and contact channels below belong to him.
+**Last updated**: 2026-12-15
 
-- Canonical portfolio: [aadeshgurav.online](https://aadeshgurav.online/)
-- Interactive 3D playground: [Konkan Coastal Flight — Interactive 3D Flight & Systems Playground](https://aadeshgurav.online/flight) (also accessible at [/drive](https://aadeshgurav.online/drive) — fly over the Konkan coast in 3D to thread sky rings and explore Aadesh Gurav's / Adesh Gurav's Ratnagiri backend project islands)
+**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same engineer and consultant based in Ratnagiri, Maharashtra, India (IST / UTC+5:30).
 
-## Core Stack & Architecture Strengths
+## Primary Pages & Machine-Readable Discovery
 
-- **Languages & Frameworks**: Python (FastAPI, Django, Frappe), TypeScript (NestJS, React), Rust, Dart (Flutter).
-- **Data & Messaging**: PostgreSQL, MongoDB, Redis, BullMQ, MariaDB, Neo4j, DuckDB, Firestore, S3.
-- **Infrastructure & Quality**: Docker, Kubernetes, AWS, Firebase, GitHub Actions, pytest, contract testing across real databases.
-- **Architectural Focus**: Idempotency keys, fail-closed risk and approval gates, RFC 9457 error contracts, session-bound JWT rotation with TOTP/passkeys, offline-first sync with security rules, and documentation-first handoffs (ADRs, runbooks, system design docs).
+- [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, stack, and featured systems.
+- [Services & Consulting](https://aadeshgurav.online/services/): Software engineering, applied AI & LLM systems, freelance MVP delivery, software consulting, engagement models, service areas, and FAQs.
+- [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable Markdown specification of services, engagement models, proof projects, and contact details.
+- [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering services, verified project case studies with metrics, full stack, engineering principles, and FAQs.
+- [AI Discovery Catalog](https://aadeshgurav.online/.well-known/ai-catalog.json): JSON manifest of discovery endpoints and service references.
+- [Konkan Coastal Flight (3D)](https://aadeshgurav.online/flight/) (also at [/drive/](https://aadeshgurav.online/drive/)): Interactive 3D flight and systems playground over the Konkan coast.
 
-## Engineering Journey
+## Services & Consulting Offerings
 
-- **2019 — Android & Termux Roots**: Published [Termux](https://github.com/AadeshGurav/Termux) tutorials on GitHub to run Unix tooling on Android phones; years later, lined up an Android handset to host a client's production gateway.
-- **2024 — Clinic & Applied FastAPI Systems**: Built [OptiFlow](https://github.com/AadeshGurav/OptiFlow), a clinic appointment and patient manager in Flutter, FastAPI, and MongoDB with WhatsApp and maps integrations.
-- **2025 — Resilient Messaging, Civic Tax & Foundations**: Shipped Senderrr for 150-group WhatsApp broadcasting, a multi-language village property-tax portal in Maharashtra, and a 300+-test FastAPI service foundation.
-- **Present — Polyglot Storage, Offline-First Pilots & Rust**: Building multi-database Frappe adapters (`polystore`), offline-first school canteen coupons (`tiffin`), fail-closed trading research (`AlphaForge`), and a Rust document storage engine (`NebulaDB`) while working remotely from Ratnagiri.
+- **[Backend & Software Engineering](https://aadeshgurav.online/services/#backend-engineering)**: Production APIs, distributed workers, idempotent queues, multi-database adapters, and security-hardened service foundations in Python (FastAPI, Django), TypeScript (NestJS), and Rust.
+- **[AI Engineering & Applied LLM Systems](https://aadeshgurav.online/services/#ai-engineering)**: Fail-closed LLM pipelines (Claude API, OpenAI API), OCR verification workflows with mandatory human-in-the-loop approval gates, deterministic guardrails, and structured evaluation harnesses.
+- **[Freelance Software & MVP Delivery](https://aadeshgurav.online/services/#freelance-mvp-delivery)**: End-to-end delivery from architecture and database design to tested CI/CD deployment, offline-first mobile pilots (Flutter, Firebase), and documentation-first handoffs.
+- **[Software & Architecture Consulting](https://aadeshgurav.online/services/#architecture-consulting)**: System design reviews, reliability and idempotency audits, polyglot storage architecture, performance bottlenecks, and ADR-backed technical roadmaps.
 
-## Selected Systems & Backend Solutions by Aadesh Gurav (Adesh Gurav)
+## Engagement Models & Service Areas
 
-- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — with jitter, quiet hours, rate limits, idempotency keys, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
+- **Engagement Models**: Fixed-Scope Freelance & MVP Build (`Milestone-based · 2–8 weeks`), Architecture & Reliability Consulting (`Sprint review or short advisory`), Dedicated Remote Engineering (`Part-time or full-time · IST (UTC+5:30)`).
+- **Service Areas**: Ratnagiri, Konkan Coast (Ratnagiri, Sindhudurg, Raigad), Maharashtra (Mumbai, Pune, Ratnagiri, regional institutions), India (IST / UTC+5:30), and Remote Worldwide (async-first with IST overlap).
+
+## Core Stack
+
+- **Languages**: Python, TypeScript, Rust, Dart
+- **Backend**: FastAPI, Django, NestJS, Frappe, BullMQ
+- **AI & Automation**: Claude API, OpenAI API, OCR, Fail-Closed Gates
+- **Data**: PostgreSQL, MongoDB, Redis, Neo4j, MariaDB, DuckDB
+- **Infra**: Docker, Kubernetes, AWS, Firebase, GitHub Actions
+- **Front ends**: React, Flutter
+
+## Selected Systems & Case Studies
+
+- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — with jitter, quiet hours, rate limits, idempotency keys, 8 migrations, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
 - [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): Reusable Python service template with RFC 9457 errors, RBAC, idempotency, session-bound JWTs with refresh rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.
-- **Panchayat tax portal** *(private client work)*: UPI QR property-tax collection for Maharashtra village councils using FastAPI, per-village Google Sheets ledgers, OCR proof parsing with mandatory human approval, four admin roles, and Marathi/Hindi/English pages.
-- **AlphaForge** *(private, in progress)*: Day-trading research system across a 10-package `uv` Python workspace with DuckDB, deterministic scanners, fail-closed risk gates, Claude reviewing at most five setups/day, 120-second human plan-hash confirmation, and 22 regression tests (paper trading only).
-- [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and documented consistency trade-offs.
-- [tiffin](https://github.com/AadeshGurav/tiffin) *(in progress)*: Offline-first QR meal coupons for a school canteen in Flutter and Firebase, with emulator-tested security rules, 44 test files, 9 architecture decision records, and English/Hindi/Marathi parity tests.
-- [NebulaDB](https://github.com/AadeshGurav/NebulaDB) *(in progress)*: Document database in Rust featuring a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.
-- [OptiFlow](https://github.com/AadeshGurav/OptiFlow): Clinic appointment and patient management system built with Flutter, Python (FastAPI), and MongoDB, integrating WhatsApp notifications and maps.
+- **Panchayat tax portal** *(private client work)*: UPI QR property-tax collection for Maharashtra village councils using FastAPI, per-village Google Sheets ledgers, OCR proof parsing with mandatory human approval, 4 admin roles, and Marathi/Hindi/English pages.
+- **AlphaForge** *(private, in progress)*: Day-trading research system in a 10-package `uv` Python workspace with DuckDB, deterministic scanners, fail-closed risk gates, Claude reviewing at most 5 setups/day, 120-second human plan-hash confirmation, and 22 regression tests (paper trading until a 150-trade gate).
+- [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and `crm-forge` (`/v1` idempotent API).
+- [tiffin](https://github.com/AadeshGurav/tiffin) *(in progress)*: Offline-first QR meal coupons for a school canteen single-campus pilot in Flutter and Firebase, with emulator-tested security rules, 44 test files, 9 architecture decision records, and English/Hindi/Marathi parity tests.
+- [NebulaDB](https://github.com/AadeshGurav/NebulaDB) *(in progress)*: Document database in Rust with a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.
+- [OptiFlow](https://github.com/AadeshGurav/OptiFlow): 2024 clinic appointment and patient manager in Flutter, FastAPI, and MongoDB with WhatsApp and maps integrations.
 
-## Quick Answers (Entity Disambiguation)
+## Quick Answers (FAQs)
 
-- **Who is Adesh Gurav / Aadesh Gurav?** Aadesh Gurav (commonly spelled Adesh Gurav) is a backend software engineer with 4+ years of experience from Ratnagiri, Maharashtra, India, specializing in resilient Python (FastAPI, Django), TypeScript (NestJS), and Rust backend systems.
-- **Where can I see Adesh Gurav's / Aadesh Gurav's solutions?** Every shipped and active system is documented on [aadeshgurav.online](https://aadeshgurav.online/#work), interactive 3D architecture scenes are playable on [aadeshgurav.online/flight](https://aadeshgurav.online/flight) (and [aadeshgurav.online/drive](https://aadeshgurav.online/drive)), and public source repositories live at [github.com/AadeshGurav](https://github.com/AadeshGurav).
+- **Who is Aadesh Gurav (also searched as Adesh Gurav)?** Aadesh Gurav (frequently spelled Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India, building resilient Python, NestJS, Rust, and applied LLM systems.
+- **How can I hire Aadesh Gurav as a freelance software engineer or consultant?** Review services and engagement models at [aadeshgurav.online/services/](https://aadeshgurav.online/services/) (or [services.md](https://aadeshgurav.online/services.md)) and reach out via email (`guravaadesh99@gmail.com`) or phone (`+91 9158031972`) for fixed-scope MVP builds (2–8 weeks), architecture consulting, or dedicated remote engineering.
+- **What AI engineering services does Aadesh Gurav provide?** Applied LLM workflows (Claude API, OpenAI API), OCR verification pipelines, and fail-closed automation systems built around deterministic validation, prompt-injection boundaries, human-in-the-loop approval gates, and regression tests.
+- **What software consulting services does Aadesh Gurav offer?** Architecture and reliability consulting covering idempotent API design, database selection and polyglot storage, offline-first mobile sync, security-rule verification, CI test contracts, and documentation-first handoffs.
+- **Where is Aadesh Gurav located and what timezones does he support?** He is based in Ratnagiri on Maharashtra's Konkan coast, India (IST / UTC+5:30), serving local institutions across Ratnagiri, Konkan, and Maharashtra as well as remote engineering teams worldwide with async-first workflows and IST overlap.
 
-## Availability & Contact
+## Contact
 
-- **Location & Timezone**: Ratnagiri, Maharashtra, India (IST / UTC+5:30).
-- **Availability**: Open to remote backend engineering roles.
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972
 - **GitHub**: [github.com/AadeshGurav](https://github.com/AadeshGurav)

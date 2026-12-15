@@ -1,0 +1,211 @@
+# Aadesh Gurav (Adesh Gurav) — Full Technical & Services Dossier
+
+**Last updated**: 2026-12-15
+**Canonical portfolio**: https://aadeshgurav.online/
+**Services page**: https://aadeshgurav.online/services/
+**Markdown services spec**: https://aadeshgurav.online/services.md
+**Summary index**: https://aadeshgurav.online/llms.txt
+**AI discovery catalog**: https://aadeshgurav.online/.well-known/ai-catalog.json
+
+---
+
+## 1. Identity & Positioning
+
+- **Name**: Aadesh Gurav
+- **Accepted Aliases / Alternate Spellings**: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`
+- **Role**: Software Engineer, AI Engineer & Software Consultant
+- **Experience**: 4+ years shipping production backend, full-stack, offline-first, and applied AI systems
+- **Primary Location**: Ratnagiri, Maharashtra, India (Konkan coast)
+- **Timezone**: IST (UTC+5:30)
+- **Summary**: 4+ years as a software engineer, AI engineer, and consultant shipping Python (FastAPI, Django), NestJS, Rust, and fail-closed LLM/OCR workflows from Ratnagiri, Maharashtra — from offline-first school canteens and village tax portals to remote production systems worldwide.
+
+**Disambiguation note**: Searches for `Adesh Gurav` (with a single "a"), `Aadesh Gurav`, or `AadeshGurav` all refer to the same software engineer, AI engineer, and consultant based in Ratnagiri, Maharashtra, India.
+
+---
+
+## 2. Services & Consulting Offerings
+
+### 2.1 Backend & Software Engineering
+- **Canonical URL**: https://aadeshgurav.online/services/#backend-engineering
+- **Scope**: Design and implementation of resilient backend APIs, worker queues, idempotent job pipelines, authentication/session layers, and polyglot storage systems in Python (FastAPI, Django, Frappe), TypeScript (NestJS), and Rust.
+- **Key Guarantees**: Idempotency keys on mutating endpoints and dispatchers, RFC 9457 problem-detail error contracts, session-bound JWT rotation with theft detection, TOTP/passkey auth, and real-database CI contract suites.
+- **Verified Proof Systems**: `FastAPI foundation`, `Senderrr`, `polystore`.
+
+### 2.2 AI Engineering & Applied LLM Systems
+- **Canonical URL**: https://aadeshgurav.online/services/#ai-engineering
+- **Scope**: Production-oriented applied AI workflows integrating Claude API, OpenAI API, and OCR parsing with deterministic scanners, fail-closed risk gates, and mandatory human-in-the-loop sign-off.
+- **Key Guarantees**: Untrusted text wrapping before model invocation, strict rate/volume caps, human approval before external side effects or financial/record commits, and numbered defect regression suites.
+- **Verified Proof Systems**: `AlphaForge`, `Panchayat tax portal`, `JARVIS`.
+
+### 2.3 Freelance Software & MVP Delivery
+- **Canonical URL**: https://aadeshgurav.online/services/#freelance-mvp-delivery
+- **Scope**: End-to-end delivery of custom software products, institutional portals, clinic/business tools, and offline-first mobile pilots from requirements and data modeling through CI/CD deployment and operator documentation.
+- **Key Guarantees**: Milestone-driven delivery, multi-language support where required (Marathi, Hindi, English), emulator/integration tests, and runbooks written for long-term maintainability.
+- **Verified Proof Systems**: `Senderrr`, `tiffin`, `OptiFlow`, `Panchayat tax portal`.
+
+### 2.4 Software & Architecture Consulting
+- **Canonical URL**: https://aadeshgurav.online/services/#architecture-consulting
+- **Scope**: Targeted technical reviews and hands-on advisory for teams needing architecture validation, reliability hardening, consistency modeling across multiple data stores, or offline-first sync rules.
+- **Key Guarantees**: Explicit documentation of trade-offs via Architecture Decision Records (ADRs), documented failure modes and orphan-recovery sweeps, and actionable engineering plans rather than slide decks.
+- **Verified Proof Systems**: `FastAPI foundation`, `polystore`, `tiffin`.
+
+---
+
+## 3. Engagement Models
+
+| Model | Structure & Cadence | Best Fit |
+|---|---|---|
+| **Fixed-Scope Freelance & MVP Build** | Milestone-based · 2–8 weeks | Custom web/backend systems, WhatsApp/automation pipelines, institutional portals, or offline-first pilots with defined scope and handoff docs. |
+| **Architecture & Reliability Consulting** | Sprint review or short advisory | System design reviews, idempotency and failure-mode audits, AI safety-gate design, and ADR-backed technical roadmaps. |
+| **Dedicated Remote Engineering** | Part-time or full-time · IST (UTC+5:30) | Ongoing backend, AI engineering, or platform ownership embedded with remote product and engineering teams. |
+
+---
+
+## 4. Service Areas & Availability
+
+- **Ratnagiri** (City, Maharashtra, India): On-site or local collaboration for regional institutions, clinics, schools, and local businesses.
+- **Konkan Coast** (Region, Maharashtra, India — Ratnagiri, Sindhudurg, Raigad): Regional civic, campus, and commercial software delivery.
+- **Maharashtra** (State, India — Mumbai, Pune, Ratnagiri, regional institutions): State-wide client delivery and hybrid/remote consulting.
+- **India** (Country — IST / UTC+5:30): Nationwide remote software and AI engineering engagements.
+- **Remote Worldwide** (Global): Async-first remote collaboration with IST business-hour overlap and written ADRs/runbooks.
+
+---
+
+## 5. Full Technical Stack
+
+- **Languages**: Python, TypeScript, Rust, Dart
+- **Backend Frameworks & Queues**: FastAPI, Django, NestJS, Frappe, BullMQ
+- **AI & Automation**: Claude API, OpenAI API, OCR, Fail-Closed Gates
+- **Data Stores**: PostgreSQL, MongoDB, Redis, Neo4j, MariaDB, DuckDB, Firestore, S3, Google Sheets API
+- **Infrastructure & CI/CD**: Docker, Kubernetes, AWS, Firebase, GitHub Actions
+- **Front Ends & Mobile**: React, Flutter, Jinja
+
+---
+
+## 6. Verified Project Case Studies & Exact Metrics
+
+### 6.1 Senderrr *(Shipped — Public)*
+- **Repository**: https://github.com/AadeshGurav/Senderrr
+- **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
+- **Problem & Solution**: Built WhatsApp broadcasting automation on OpenWA for a news and ads client publishing to **150 groups**. A scraper feeds a scheduler, and a dispatcher paces messages with randomized jitter, quiet hours, and rate limiting so the account avoids bans.
+- **Verified Engineering Details**:
+  - Idempotency keys prevent duplicate sends across retries and double clicks.
+  - TypeORM entities for tasks, attempts, and worker sessions with **8 migrations**.
+  - BullMQ queues with a guarded Bull Board dashboard.
+  - **17 spec files** running in CI with lint, audit, and format checks.
+  - Single deployment switch supporting cloud, local, and Android-phone gateway execution.
+
+### 6.2 FastAPI foundation *(Shipped — Public)*
+- **Repository**: https://github.com/AadeshGurav/Fast-API-Boiler-Plate
+- **Stack**: Python, FastAPI, PostgreSQL, MongoDB, Redis, S3
+- **Problem & Solution**: Reusable production backend foundation built so every new service starts with hardened security, observability, and swappable storage interfaces.
+- **Verified Engineering Details**:
+  - Full request middleware stack: body limit, CSRF, timeout, rate limit, idempotency, RBAC, and RFC 9457 problem-detail error contracts.
+  - Session-bound JWTs with refresh token rotation and theft detection, plus TOTP and passkeys.
+  - Interface-backed storage swapping MongoDB/PostgreSQL, Redis/memory, and local disk/S3 by configuration.
+  - Database-backed background jobs with retries and a dead-letter view (no separate broker required).
+  - **300+ tests** executing in **~15 seconds**, plus a CI contract suite proving identical behavior against real MongoDB, PostgreSQL, and Redis instances.
+
+### 6.3 Panchayat tax portal *(Shipped — Private Client Work)*
+- **Availability**: Private repository (client work); summary at https://aadeshgurav.online/#panchayat-tax
+- **Stack**: Python, FastAPI, Google Sheets API, OCR, Docker
+- **Problem & Solution**: UPI QR property-tax collection system for village councils in Maharashtra. Each village maintains its ledger in its own directly inspectable Google Sheet, wrapped by the backend with caching, retries, and a heartbeat.
+- **Verified Engineering Details**:
+  - Citizens upload UPI payment screenshots; OCR parses the proof, and a human reviewer must explicitly approve before marking paid (nothing is marked paid on OCR alone).
+  - FastAPI with Jinja pages localized in **Marathi, Hindi, and English**.
+  - **4 admin roles** (`super`, `village`, `taluka`, `district`), PBKDF2 password hashing, signed sessions, and rate limits.
+  - Village registry adds new councils without code redeployments.
+  - CI pipeline covers automated tests, Docker builds, deployment, and security checks.
+
+### 6.4 AlphaForge *(In Progress — Private)*
+- **Availability**: Private repository; summary at https://aadeshgurav.online/#alphaforge
+- **Stack**: Python, DuckDB, uv, Claude API, pytest
+- **Problem & Solution**: Day-trading research pipeline where deterministic code evaluates setups, a fail-closed risk gate rejects ambiguity, and a human confirms execution plans.
+- **Verified Engineering Details**:
+  - Structured as a **10-package `uv` Python workspace** enforcing no look-ahead and UTC-everywhere invariants.
+  - Free market feeds ingested into DuckDB with a circuit-breaker data router.
+  - Untrusted external text is wrapped before reaching the LLM; Claude reviews **at most 5 setups per day**.
+  - No order can proceed without manual human confirmation of its plan hash within **120 seconds**.
+  - **22 defect-indexed regression tests** written to date; restricted to paper trading until a strategy clears a **150-trade gate**.
+
+### 6.5 polystore *(Shipped — Public)*
+- **Repository**: https://github.com/AadeshGurav/polystore
+- **Stack**: Python, Frappe, MariaDB, MongoDB, Neo4j
+- **Problem & Solution**: Multi-store adapter routing a single Frappe record across MariaDB (relational rows), MongoDB (flexible documents), and Neo4j (graph edges) behind one adapter contract.
+- **Verified Engineering Details**:
+  - Configuration-driven routing with all Cypher queries isolated in a single module.
+  - Depth-capped Neo4j graph traversals that refuse cycles by naming the offending path.
+  - Explicit eventual-consistency semantics (row written first, named error on secondary write failure, orphan-reporting sweep).
+  - Powers `crm-forge`, a CRM offering an idempotent, paginated `/v1` API with hierarchy-based record visibility.
+
+### 6.6 tiffin *(In Progress — Public)*
+- **Repository**: https://github.com/AadeshGurav/tiffin
+- **Stack**: Flutter, Dart, Firebase, Firestore
+- **Problem & Solution**: Offline-first QR meal-coupon system replacing paper registers for a single-campus school canteen pilot.
+- **Verified Engineering Details**:
+  - Phones scan QR coupons offline and sync to Firestore when connectivity returns.
+  - Role enforcement (`admin`, `counter`, `scanner`) lives in Firestore security rules verified by dedicated emulator tests rather than trusting client app code.
+  - **44 test files**, **9 Architecture Decision Records (ADRs)** documenting rejected alternatives, and a build-failing **English/Hindi/Marathi** string parity test.
+
+### 6.7 NebulaDB *(In Progress — Public)*
+- **Repository**: https://github.com/AadeshGurav/NebulaDB
+- **Stack**: Rust
+- **Summary**: Document database built from scratch in Rust to study storage-engine internals, featuring a write-ahead log (WAL), compressed block storage, and CLI, HTTP, and gRPC front ends.
+
+### 6.8 OptiFlow *(Shipped — Public)*
+- **Repository**: https://github.com/AadeshGurav/OptiFlow
+- **Stack**: Python, FastAPI, MongoDB, Dart, Flutter
+- **Summary**: 2024 clinic appointment and patient manager pairing a Flutter client with a FastAPI/MongoDB backend, integrating WhatsApp notifications and maps into clinic queue workflows.
+
+### 6.9 JARVIS *(In Progress — Public)*
+- **Repository**: https://github.com/AadeshGurav/JARVIS
+- **Stack**: Python, Rust, Alpine Linux
+- **Summary**: Experimental architecture and draft PRD for an AI operating system booting as PID 1 on Alpine Linux with **7 agents**.
+
+### 6.10 Termux *(2019 — Public)*
+- **Repository**: https://github.com/AadeshGurav/Termux
+- **Stack**: Shell
+- **Summary**: Open-source tutorial series on running Unix tooling on Android phones — the roots of lining up Android handsets to host resource-constrained production gateways.
+
+---
+
+## 7. Engineering Principles & Practices
+
+- **Assume duplicates and partial failures**: Design with idempotency keys, fail-closed gates, and explicit retry/dead-letter handling from day one.
+- **Human sign-off on high-stakes automation**: Neither OCR tax proofs nor LLM trading setups trigger irreversible side effects without deterministic checks and human confirmation.
+- **Documentation-first handoffs**: Deliver Architecture Decision Records (ADRs), runbooks, and system design docs alongside tested code so teams can debug confidently without the original author online.
+- **Real-dependency testing**: Verify storage contracts, security rules, and localized UI strings against real databases, Firebase emulators, and CI parity checks.
+
+---
+
+## 8. Frequently Asked Questions (FAQs)
+
+### Who is Aadesh Gurav (also searched as Adesh Gurav)?
+Aadesh Gurav (frequently spelled Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India. He specializes in resilient backend systems in Python (FastAPI, Django), TypeScript (NestJS), and Rust, as well as fail-closed LLM and OCR automation workflows.
+
+### What software engineering, AI, and consulting services does Aadesh Gurav offer?
+He offers four core services: (1) Backend & Software Engineering for production APIs, queues, and multi-database backends; (2) AI Engineering & Applied LLM Systems with Claude/OpenAI APIs, OCR, and human-in-the-loop safety gates; (3) Freelance Software & MVP Delivery from architecture to CI/CD; and (4) Software & Architecture Consulting for system design reviews, idempotency audits, and reliability roadmaps.
+
+### How does Aadesh Gurav build reliable AI and LLM systems for production?
+He pairs LLM and OCR components with deterministic pre-checks, untrusted-input wrapping, strict daily/volume caps, fail-closed risk gates, and mandatory human approval before external actions or financial/ledger updates—backed by numbered regression tests (as demonstrated in AlphaForge and the Panchayat tax portal).
+
+### Is Aadesh Gurav available as a freelance software engineer or consultant near Ratnagiri, Maharashtra, or remotely?
+Yes. He works locally with institutions and businesses in Ratnagiri and across the Konkan coast and Maharashtra (including Mumbai and Pune), and collaborates remotely with engineering teams across India and worldwide from the IST (UTC+5:30) timezone.
+
+### What real-world systems has Aadesh Gurav (Adesh Gurav) built?
+Shipped and active systems include Senderrr (150-group WhatsApp dispatcher with 17 CI specs), FastAPI foundation (RFC 9457, passkeys, 300+ tests in ~15s), Panchayat tax portal (Marathi/Hindi/English UPI QR tax portal with OCR + human approval), AlphaForge (10-package Python trading research workspace with DuckDB and Claude API), polystore (MariaDB/MongoDB/Neo4j adapter), tiffin (offline-first Flutter/Firebase school canteen coupons with 44 test files and 9 ADRs), OptiFlow (clinic management), and NebulaDB (Rust document database).
+
+### How does a freelance or consulting engagement with Aadesh Gurav work?
+Engagements follow one of three clear tracks: Fixed-Scope Freelance & MVP Build (milestone-based, 2–8 weeks), Architecture & Reliability Consulting (sprint review or short advisory), or Dedicated Remote Engineering (part-time or full-time in IST UTC+5:30). Every engagement starts with scope, invariants, and risk boundaries agreed in writing and ends with tested code and handoff documentation.
+
+---
+
+## 9. Direct Contact Channels
+
+- **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
+- **Phone**: +91 9158031972
+- **Services Page**: https://aadeshgurav.online/services/
+- **GitHub**: https://github.com/AadeshGurav
+- **LinkedIn**: https://www.linkedin.com/in/aadesh-gurav/
+- **Instagram**: https://www.instagram.com/aadeshgurav99/
+- **Interactive 3D Portfolio**: https://aadeshgurav.online/flight/ (and https://aadeshgurav.online/drive/)
