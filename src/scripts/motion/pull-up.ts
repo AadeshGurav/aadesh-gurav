@@ -71,12 +71,11 @@ export function initPullUpReveals(root?: ParentNode): () => void {
     const atPageBottom =
       window.scrollY + viewportHeight >= scrollHeight - PAGE_BOTTOM_TOLERANCE_PX;
 
-    for (const el of Array.from(pending)) {
+    const toReveal = Array.from(pending).filter((el) => {
       const { top, bottom } = el.getBoundingClientRect();
-      if (shouldRevealRect(top, bottom, viewportHeight, atPageBottom)) {
-        reveal(el);
-      }
-    }
+      return shouldRevealRect(top, bottom, viewportHeight, atPageBottom);
+    });
+    for (const el of toReveal) reveal(el);
 
     if (pending.size === 0) cleanup();
   }

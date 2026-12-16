@@ -20,6 +20,8 @@ function init(el: HTMLElement): void {
   let stage: Stage | null = null;
   let active: FormationId = "senderrr";
   let scrollLockUntil = 0;
+  let loadStarted = false;
+  let nearObserver: IntersectionObserver | null = null;
   const ambient = { seen: false, hover: false };
 
   const syncAmbient = () => {
@@ -29,6 +31,26 @@ function init(el: HTMLElement): void {
   const onReducedChange = () => {
     stage?.setReducedMotion(reduced.matches);
     syncAmbient();
+  };
+
+  const load = async () => {
+    try {
+      const { createStage } = await import("./scene");
+      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
+      el.dataset.state = "live";
+      if (active !== "senderrr") stage.show(active);
+      syncAmbient();
+    } catch (error) {
+      console.warn("Work stage unavailable, showing captions only.", error);
+      el.dataset.state = "static";
+    }
+  };
+
+  const ensureLoaded = (): void => {
+    if (loadStarted) return;
+    loadStarted = true;
+    nearObserver?.disconnect();
+    void load();
   };
 
   function activate(chapter: HTMLElement): void {
@@ -47,7 +69,7 @@ function init(el: HTMLElement): void {
   };
 
   initFocusGroupFallbacks();
-  initWorkFilterAndStackLinks(projects, () => active, activate, scrollToTarget);
+  initWorkFilterAndStackLinks(projects, () => active, activate, scrollToTarget, ensureLoaded);
 
   const sideBySide = window.matchMedia("(min-width: 60rem)").matches;
   const chapterObserver = new IntersectionObserver(
@@ -57,9 +79,19 @@ function init(el: HTMLElement): void {
   chapters.forEach((c) => chapterObserver.observe(c));
 
   projects.forEach((project) => {
-    project.addEventListener("pointerenter", () => activate(project));
-    project.addEventListener("focusin", () => activate(project));
+    project.addEventListener("pointerenter", () => {
+      ensureLoaded();
+      activate(project);
+    });
+    project.addEventListener("focusin", () => {
+      ensureLoaded();
+      activate(project);
+    });
   });
+
+  el.querySelectorAll<HTMLElement>("[data-stage-prev], [data-stage-next]").forEach((btn) =>
+    btn.addEventListener("click", ensureLoaded),
+  );
 
   el.addEventListener("pointerenter", () => ((ambient.hover = true), syncAmbient()));
   el.addEventListener("pointerleave", () => ((ambient.hover = false), syncAmbient()));
@@ -67,21 +99,13 @@ function init(el: HTMLElement): void {
   reduced.addEventListener("change", onReducedChange);
   new IntersectionObserver(([e]) => ((ambient.seen = e.isIntersecting), syncAmbient())).observe(el);
 
-  const load = async () => {
-    try {
-      const { createStage } = await import("./scene");
-      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
-      el.dataset.state = "live";
-      if (active !== "senderrr") stage.show(active);
-      syncAmbient();
-    } catch (error) {
-      console.warn("Work stage unavailable, showing captions only.", error);
-      el.dataset.state = "static";
-    }
-  };
-  const nearObserver = new IntersectionObserver(
-    ([e]) => e.isIntersecting && (nearObserver.disconnect(), (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200)))(() => void load())),
-    { rootMargin: "0px" },
+  nearObserver = new IntersectionObserver(
+    ([e]) => {
+      if (!e.isIntersecting || loadStarted) return;
+      nearObserver?.disconnect();
+      (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200)))(ensureLoaded);
+    },
+    { threshold: 0.35 },
   );
   nearObserver.observe(el);
 }
@@ -111,6 +135,7 @@ function initFocusGroupFallbacks(): void {
 function initWorkFilterAndStackLinks(
   projects: HTMLElement[], getActive: () => FormationId,
   activate: (chapter: HTMLElement) => void, scrollToTarget: (target: HTMLElement) => void,
+  ensureLoaded: () => void,
 ): void {
   const filterStatus = document.querySelector<HTMLElement>("[data-filter-status]"), clearBtn = document.querySelector<HTMLButtonElement>("[data-filter-clear]");
   const allBtn = document.querySelector<HTMLButtonElement>("[data-filter-all]"), techBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stack-filter]"));
@@ -137,7 +162,12 @@ function initWorkFilterAndStackLinks(
   };
   allBtn?.addEventListener("click", () => applyFilter(null));
   clearBtn?.addEventListener("click", () => applyFilter(null, true));
-  techBtns.forEach((b) => b.addEventListener("click", () => applyFilter(currentTech === (b.dataset.stackFilter ?? null) ? null : (b.dataset.stackFilter ?? null))));
+  techBtns.forEach((b) =>
+    b.addEventListener("click", () => {
+      ensureLoaded();
+      applyFilter(currentTech === (b.dataset.stackFilter ?? null) ? null : (b.dataset.stackFilter ?? null));
+    }),
+  );
 
   const hasPopover = "popover" in HTMLElement.prototype, popovers = Array.from(document.querySelectorAll<HTMLElement>(".stack__popover"));
   const closePopovers = (except?: HTMLElement) => popovers.forEach((pop) => {
@@ -166,14 +196,19 @@ function initWorkFilterAndStackLinks(
     link.addEventListener("click", (e) => {
       const id = link.dataset.jumpProject ?? "", target = document.getElementById(id);
       if (!target) return;
-      e.preventDefault(); closePopovers();
+      e.preventDefault(); closePopovers(); ensureLoaded();
       if (target.hidden || (id === "work-more" && currentTech !== null)) setFilter(null);
       if (target.dataset.formation) activate(target);
       scrollToTarget(target);
     }),
   );
   document.querySelectorAll<HTMLButtonElement>("[data-filter-and-jump]").forEach((b) =>
-    b.addEventListener("click", () => { closePopovers(); const first = setFilter(b.dataset.filterAndJump ?? null); if (first) { activate(first); scrollToTarget(first); } }),
+    b.addEventListener("click", () => {
+      closePopovers();
+      ensureLoaded();
+      const first = setFilter(b.dataset.filterAndJump ?? null);
+      if (first) { activate(first); scrollToTarget(first); }
+    }),
   );
 }
 

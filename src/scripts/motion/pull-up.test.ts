@@ -117,3 +117,28 @@ test("initPullUpReveals manual cleanup cancels pending rAF and detaches observer
   assert.equal(env.isDisconnected(), true);
   assert.equal(env.listeners.get("resize")?.size, 0);
 });
+
+test("sweep batches all layout reads before DOM class writes", () => {
+  const ops: string[] = [];
+  const tracked = (label: string, top: number, bottom: number): FakeEl => {
+    const classes = new Set<string>();
+    return {
+      classList: {
+        add: (c) => {
+          ops.push(`write:${label}:${c}`);
+          classes.add(c);
+        },
+        contains: (c) => classes.has(c),
+      },
+      getBoundingClientRect: () => {
+        ops.push(`read:${label}`);
+        return { top, bottom };
+      },
+    };
+  };
+
+  setupDom([tracked("a", 100, 200), tracked("b", 300, 400), tracked("c", 1500, 1600)]);
+  const cleanup = initPullUpReveals();
+  assert.deepEqual(ops, ["read:a", "read:b", "read:c", "write:a:is-pulled", "write:b:is-pulled"]);
+  cleanup();
+});
