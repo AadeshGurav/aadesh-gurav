@@ -7,11 +7,12 @@
  */
 import {
   BufferAttribute, BufferGeometry, DynamicDrawUsage, Group,
-  PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
+  PerspectiveCamera, Points, Scene, ShaderMaterial, WebGLRenderer,
 } from "three";
 import { attachAxisDragControls, lockOriginPosition, type AxisDragHandle } from "../landing/axis-drag";
 import { createWebGLFrameGuard } from "../landing/webgl-guard";
-import { POINTS, buildFormation, partLabels, type FormationId } from "./formations";
+import { POINTS, buildFormation, type FormationId } from "./formations";
+import { createLabelOverlay } from "./labels";
 import { discFragment, pointVertex } from "./shaders";
 
 export type RGB = [number, number, number];
@@ -27,9 +28,11 @@ export interface Stage {
 }
 
 const VIEWS: Record<FormationId, { tilt: number; z: number }> = {
-  senderrr: { tilt: 0.28, z: 5.3 }, fastapi: { tilt: 0.22, z: 5.2 },
-  panchayat: { tilt: 0.45, z: 5.0 }, alphaforge: { tilt: 0.3, z: 5.0 },
-  polystore: { tilt: 0.4, z: 5.0 }, tiffin: { tilt: 0.32, z: 5.0 },
+  autoballooning: { tilt: 0.22, z: 5.2 }, rag: { tilt: 0.24, z: 5.1 },
+  alphaforge: { tilt: 0.3, z: 5.0 }, fastapi: { tilt: 0.22, z: 5.2 },
+  plmlite: { tilt: 0.34, z: 5.2 }, clockapp: { tilt: 0.24, z: 5.2 },
+  panchayat: { tilt: 0.45, z: 5.0 }, senderrr: { tilt: 0.28, z: 5.3 },
+  tiffin: { tilt: 0.32, z: 5.0 }, polystore: { tilt: 0.4, z: 5.0 },
 };
 
 const MORPH_MS = 1500;
@@ -40,7 +43,12 @@ const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 
 /** A fixed per-point random in 0..1, so each point starts its trip at its own moment. */
 const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
-export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, initialReducedMotion: boolean): Stage {
+export function createStage(
+  canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette,
+  initialReducedMotion: boolean, initialFormation?: FormationId,
+): Stage {
+  const requested = (initialFormation ?? canvas.closest<HTMLElement>("[data-stage]")?.dataset.active) as FormationId | undefined;
+  const startId: FormationId = requested && requested in VIEWS ? requested : "autoballooning";
   let reducedMotion = initialReducedMotion;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   const frameGuard = createWebGLFrameGuard(renderer.getContext());
@@ -61,7 +69,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     return formations.get(id)!;
   };
 
-  const start = formationOf("senderrr");
+  const start = formationOf(startId);
   const current = Float32Array.from(start.position);
   const from = Float32Array.from(start.position);
   const roleNow = Float32Array.from(start.role);
@@ -89,11 +97,11 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   world.add(new Points(geometry, material));
 
   const state = {
-    target: "senderrr" as FormationId, morphStart: -1, ambient: false, ambientYaw: 0,
+    target: startId as FormationId, morphStart: -1, ambient: false, ambientYaw: 0,
     last: performance.now(), lensTarget: 0,
     parallaxX: 0, parallaxY: 0, parallaxTargetX: 0, parallaxTargetY: 0,
   };
-  const view = { ...VIEWS.senderrr };
+  const view = { ...VIEWS[startId] };
   world.rotation.x = view.tilt;
 
   function fitDistance(z: number): number {
@@ -125,37 +133,12 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   }
 
   // Part labels: HTML over the canvas, pinned to their 3D anchors and redrawn as the system turns.
-  const anchor = new Vector3();
-  const centre = new Vector3();
-  let labels: { at: Vector3; el: HTMLElement }[] = [];
-  function setLabels(id: FormationId): void {
-    labels = partLabels(id).map(({ at, text }) => {
-      const el = document.createElement("span");
-      el.className = "stage__label";
-      el.textContent = text;
-      return { at: new Vector3(...at), el };
-    });
-    labelLayer.replaceChildren(...labels.map((l) => l.el));
-  }
-  function placeLabels(visible: boolean): void {
-    labelLayer.dataset.visible = String(visible);
-    if (!visible) return;
-    const { clientWidth: w, clientHeight: h } = canvas;
-    centre.setFromMatrixPosition(world.matrixWorld).project(camera);
-    for (const { at, el } of labels) {
-      anchor.copy(at).applyMatrix4(world.matrixWorld).project(camera);
-      const x = ((anchor.x + 1) / 2) * w;
-      const y = ((1 - anchor.y) / 2) * h;
-      el.style.transform = `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px)`;
-      el.dataset.side = x > w * 0.62 ? "left" : "right";
-      el.dataset.back = String(anchor.z > centre.z + 0.0005); // turned away: recede
-    }
-  }
-  setLabels("senderrr");
+  const labels = createLabelOverlay(labelLayer);
+  labels.set(startId);
 
   function renderOnce(): void {
     renderer.render(scene, camera);
-    placeLabels(state.morphStart < 0);
+    labels.place(state.morphStart < 0, canvas, world, camera);
   }
 
   function resize(): void {
@@ -258,14 +241,14 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   return {
     axis,
     show(id) {
-      if (id === state.target) return;
+      if (id === state.target || !(id in VIEWS)) return;
       from.set(current);
       roleFrom.set(roleNow);
       orderAttr.copyArray(formationOf(id).order);
       orderAttr.needsUpdate = true;
       state.target = id;
       state.morphStart = performance.now();
-      setLabels(id);
+      labels.set(id);
       wake();
     },
     setAmbient(on) {
@@ -286,7 +269,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
       canvas.removeEventListener("pointermove", onMove);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("webglcontextrestored", resize);
-      labelLayer.replaceChildren();
+      labels.clear();
       geometry.dispose();
       material.dispose();
       renderer.dispose();
