@@ -102,7 +102,6 @@ export function buildProfessionalServiceNode(
         "Software engineering, applied AI and LLM systems, freelance MVP delivery, and technical architecture consulting by Aadesh Gurav (Adesh Gurav) from Ratnagiri, Maharashtra, India and remotely worldwide.",
       url: servicesPageUrl,
       image: `${baseUrl}og-image.png`,
-      logo: `${baseUrl}icon-512.png`,
       founder: { "@id": personId },
       provider: { "@id": personId },
       address,

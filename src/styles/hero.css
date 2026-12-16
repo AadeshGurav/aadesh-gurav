@@ -100,7 +100,6 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .wordmark {
   display: inline-flex;
   align-items: center;
-  gap: 0.55rem;
   min-block-size: 44px;
   font-family: var(--font-display);
   font-weight: 500;
@@ -108,13 +107,6 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
   letter-spacing: -0.015em;
   text-decoration: none;
   white-space: nowrap;
-}
-
-.wordmark__mark {
-  display: block;
-  block-size: 1.25em;
-  inline-size: auto;
-  flex-shrink: 0;
 }
 
 .masthead nav ul {
