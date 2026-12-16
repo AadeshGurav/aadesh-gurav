@@ -10,6 +10,7 @@ import {
   PerspectiveCamera, Points, Scene, ShaderMaterial, Vector3, WebGLRenderer,
 } from "three";
 import { attachAxisDragControls, lockOriginPosition, type AxisDragHandle } from "../landing/axis-drag";
+import { createWebGLFrameGuard } from "../landing/webgl-guard";
 import { POINTS, buildFormation, partLabels, type FormationId } from "./formations";
 import { discFragment, pointVertex } from "./shaders";
 
@@ -41,10 +42,12 @@ const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
 export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, initialReducedMotion: boolean): Stage {
   let reducedMotion = initialReducedMotion;
-  const getDpr = () => Math.min(window.devicePixelRatio || 1, 3);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
   renderer.setPixelRatio(getDpr());
   renderer.setClearColor(0x000000, 0);
+  const frameGuard = createWebGLFrameGuard(renderer.getContext());
+  let frameRaf = 0;
 
   const scene = new Scene();
   const camera = new PerspectiveCamera(35, 1, 0.1, 50);
@@ -86,14 +89,9 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   world.add(new Points(geometry, material));
 
   const state = {
-    target: "senderrr" as FormationId,
-    morphStart: -1,
-    ambient: false,
-    ambientYaw: 0,
-    last: performance.now(),
-    lensTarget: 0,
-    parallaxX: 0, parallaxY: 0,
-    parallaxTargetX: 0, parallaxTargetY: 0,
+    target: "senderrr" as FormationId, morphStart: -1, ambient: false, ambientYaw: 0,
+    last: performance.now(), lensTarget: 0,
+    parallaxX: 0, parallaxY: 0, parallaxTargetX: 0, parallaxTargetY: 0,
   };
   const view = { ...VIEWS.senderrr };
   world.rotation.x = view.tilt;
@@ -106,7 +104,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   function stepMorph(now: number): boolean {
     if (state.morphStart < 0) return false;
     const target = formationOf(state.target);
-    const elapsed = reducedMotion ? MORPH_MS * 2 : now - state.morphStart;
+    const elapsed = reducedMotion || frameGuard.isStaticOnly() ? MORPH_MS * 2 : now - state.morphStart;
     let moving = false;
     for (let i = 0; i < POINTS; i++) {
       const delay = hash(i) * 0.4;
@@ -176,20 +174,22 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
   }
 
   function frame(now: number): void {
+    const staticOnly = frameGuard.isStaticOnly();
+    const instant = reducedMotion || staticOnly;
     const dt = Math.min(0.05, (now - state.last) / 1000);
     state.last = now;
     const morphing = stepMorph(now);
 
     const goal = VIEWS[state.target];
-    const ease = reducedMotion ? 1 : 1 - Math.exp(-dt * 3);
+    const ease = instant ? 1 : 1 - Math.exp(-dt * 3);
     view.tilt += (goal.tilt - view.tilt) * ease;
     view.z += (goal.z - view.z) * ease;
 
-    const parallaxEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 6);
+    const parallaxEase = instant ? 1 : 1 - Math.exp(-dt * 6);
     state.parallaxX += (state.parallaxTargetX - state.parallaxX) * parallaxEase;
     state.parallaxY += (state.parallaxTargetY - state.parallaxY) * parallaxEase;
 
-    if (state.ambient && !reducedMotion && !axis.isDragging()) {
+    if (state.ambient && !instant && !axis.isDragging()) {
       uniforms.uTime.value += dt;
       state.ambientYaw += dt * 0.07;
     }
@@ -202,51 +202,49 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     lockOriginPosition(world);
     camera.position.z = fitDistance(view.z);
 
-    const lensEase = reducedMotion ? 1 : 1 - Math.exp(-dt * 8);
+    const lensEase = instant ? 1 : 1 - Math.exp(-dt * 8);
     uniforms.uLens.value += (state.lensTarget - uniforms.uLens.value) * lensEase;
 
-    renderOnce();
+    const renderMs = frameGuard.measure(renderOnce);
+    if (frameGuard.recordFrame(renderMs)) { renderer.setAnimationLoop(null); return; }
 
     const settling =
-      Math.abs(goal.z - view.z) > 0.002 ||
-      Math.abs(goal.tilt - view.tilt) > 0.001 ||
+      Math.abs(goal.z - view.z) > 0.002 || Math.abs(goal.tilt - view.tilt) > 0.001 ||
       Math.abs(state.lensTarget - uniforms.uLens.value) > 0.01 ||
-      Math.abs(state.parallaxTargetX - state.parallaxX) > 0.001 ||
-      Math.abs(state.parallaxTargetY - state.parallaxY) > 0.001;
+      Math.abs(state.parallaxTargetX - state.parallaxX) > 0.001 || Math.abs(state.parallaxTargetY - state.parallaxY) > 0.001;
     if (!state.ambient && !morphing && !settling && !dragActive) renderer.setAnimationLoop(null);
   }
 
+  function requestFrame(): void {
+    if (frameRaf) return;
+    frameRaf = requestAnimationFrame(() => { frameRaf = 0; state.last = performance.now(); frame(state.last); });
+  }
+
   function wake(): void {
+    if (frameGuard.isStaticOnly()) { requestFrame(); return; }
     state.last = performance.now();
     renderer.setAnimationLoop(frame);
   }
 
+  const clearHover = () => { state.lensTarget = 0; state.parallaxTargetX = 0; state.parallaxTargetY = 0; };
   const axis = attachAxisDragControls(canvas, world, {
     reducedMotion,
-    onDragStart: () => {
-      state.lensTarget = 0;
-      state.parallaxTargetX = 0;
-      state.parallaxTargetY = 0;
-      wake();
-    },
-    onChange: () => wake(),
+    onDragStart: () => { clearHover(); wake(); },
+    onChange: wake,
   });
 
   const onMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch" || axis.isDragging()) return;
+    if (e.pointerType === "touch" || axis.isDragging() || frameGuard.isStaticOnly()) return;
     const rect = canvas.getBoundingClientRect();
     if (!rect.width || !rect.height) return;
     const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
     const ny = Math.max(-1, Math.min(1, -((e.clientY - rect.top) / rect.height) * 2 + 1));
     uniforms.uPointer.value = [nx, ny];
     state.lensTarget = 1;
-    if (!reducedMotion) {
-      state.parallaxTargetX = -ny * MAX_PARALLAX;
-      state.parallaxTargetY = nx * MAX_PARALLAX;
-    }
+    if (!reducedMotion) { state.parallaxTargetX = -ny * MAX_PARALLAX; state.parallaxTargetY = nx * MAX_PARALLAX; }
     wake();
   };
-  const onLeave = () => { state.lensTarget = 0; state.parallaxTargetX = 0; state.parallaxTargetY = 0; wake(); };
+  const onLeave = () => { clearHover(); if (!frameGuard.isStaticOnly()) wake(); };
   canvas.addEventListener("pointermove", onMove);
   canvas.addEventListener("pointerleave", onLeave);
 
@@ -271,7 +269,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     },
     setAmbient(on) {
       state.ambient = on;
-      if (on) wake();
+      if (on && !frameGuard.isStaticOnly()) wake();
     },
     setReducedMotion(nextReduced) {
       reducedMotion = nextReduced;
@@ -280,6 +278,7 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
       wake();
     },
     dispose() {
+      if (frameRaf) cancelAnimationFrame(frameRaf);
       renderer.setAnimationLoop(null);
       axis.dispose();
       resizeObserver.disconnect();

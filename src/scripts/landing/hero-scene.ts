@@ -16,6 +16,7 @@ import {
 import {
   MANIFOLD_FRAG, MANIFOLD_VERT, MOTE_FRAG, MOTE_VERT, RING_FRAG, RING_VERT,
 } from "./hero-shaders";
+import { createWebGLFrameGuard } from "./webgl-guard";
 
 export type RGB = [number, number, number];
 export interface LandingPalette { paper: RGB; muted: RGB; ink: RGB; accent: RGB; }
@@ -36,12 +37,13 @@ const clampUnit = (v: number) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, 
 
 /** Mounts the interactive 3-axis Liquid-Glass Signal Manifold onto `canvas`. */
 export function createLandingSculpture(canvas: HTMLCanvasElement, palette: LandingPalette, reducedMotion: boolean): LandingSculpture {
-  const getDpr = () => Math.min(window.devicePixelRatio || 1, 3);
+  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   renderer.setPixelRatio(getDpr());
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
+  const frameGuard = createWebGLFrameGuard(renderer.getContext());
 
   const scene = new Scene(), camera = new PerspectiveCamera(35, 1, 0.1, 40), world = new Group();
   scene.add(world);
@@ -114,13 +116,17 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   };
   const scheduleStaticRender = () => {
     if (disposed || contextLost || staticRaf) return;
-    staticRaf = requestAnimationFrame(() => { staticRaf = 0; applyPose(1 / 60, reduced ? 0 : ambientBlend); renderOnce(); });
+    staticRaf = requestAnimationFrame(() => {
+      staticRaf = 0;
+      applyPose(1 / 60, reduced || frameGuard.isStaticOnly() ? 0 : ambientBlend);
+      renderOnce();
+    });
   };
 
   const axis = attachAxisDragControls(canvas, world, {
     reducedMotion,
     onDragStart: () => pointerTarget.fill(0),
-    onChange: () => { if (reduced || !ambient) scheduleStaticRender(); },
+    onChange: () => { if (reduced || !ambient || frameGuard.isStaticOnly()) scheduleStaticRender(); },
   });
 
   const applyRestingPose = () => {
@@ -144,11 +150,12 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
     uTime.value = STATIC_TIME + elapsed;
     applyPose(dt, ambientBlend);
     ringGroups.forEach((ring) => (ring.obj.rotation.y = elapsed * ring.speed));
-    renderOnce();
+    const renderMs = frameGuard.measure(renderOnce);
+    if (frameGuard.recordFrame(renderMs)) renderer.setAnimationLoop(null);
   };
 
   const syncLoop = () => {
-    if (!disposed && !reduced && ambient && !contextLost) { timer.reset(); renderer.setAnimationLoop(animate); }
+    if (!disposed && !reduced && ambient && !contextLost && !frameGuard.isStaticOnly()) { timer.reset(); renderer.setAnimationLoop(animate); }
     else renderer.setAnimationLoop(null);
   };
   const resize = () => {
@@ -164,7 +171,7 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   };
   const setPointer = (nx: number, ny: number) => { pointerTarget[0] = clampUnit(nx); pointerTarget[1] = clampUnit(ny); };
   const onPointerMove = (e: PointerEvent) => {
-    if (disposed || reduced || axis.isDragging() || (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen")) return;
+    if (disposed || reduced || frameGuard.isStaticOnly() || axis.isDragging() || (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen")) return;
     const r = canvas.getBoundingClientRect();
     if (r.width && r.height) setPointer((e.clientX - (r.left + r.width * 0.5)) / Math.max(r.width * 0.65, 240), -(e.clientY - (r.top + r.height * 0.5)) / Math.max(r.height * 0.65, 240));
   };
