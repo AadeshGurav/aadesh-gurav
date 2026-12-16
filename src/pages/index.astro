@@ -86,9 +86,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
           <a class="btn btn--primary" href={mailto}>Email me</a>
           <a
             class="btn btn--quiet"
-            href={calendlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
+            href="/book/"
             data-calendly-trigger
           >
             Book a call
@@ -214,12 +212,7 @@ const listFormat = new Intl.ListFormat("en-GB", { type: "conjunction" });
           <ul class="contact__links" role="list">
             <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
             <li>
-              <a
-                href={calendlyUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                data-calendly-trigger
-              >
+              <a href="/book/" data-calendly-trigger>
                 Schedule a call
               </a>
             </li>

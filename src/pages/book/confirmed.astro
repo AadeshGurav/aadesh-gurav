@@ -1,0 +1,105 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { content } from "@/content";
+import { CALENDLY_DEFAULT_URL } from "@/scripts/calendly/embed";
+import "@/styles/site.css";
+
+const { profile, contact } = content;
+const linkedin = profile.socials.find((s) => s.icon === "linkedin");
+const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Notes ahead of our call")}`;
+const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? CALENDLY_DEFAULT_URL;
+
+const pageTitle = "Booking confirmed | Aadesh Gurav";
+const pageDescription =
+  "Your 30-minute engineering or consulting call with Aadesh Gurav is confirmed.";
+---
+
+<Base title={pageTitle} description={pageDescription} page="book" noindex={true}>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0b1a22" />
+  </Fragment>
+
+  <a class="skip" href="#main">Skip to confirmation</a>
+  <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
+
+  <SiteHeader
+    brandName={profile.name}
+    linkedinHref={linkedin?.href}
+    currentPath="/book/confirmed/"
+  />
+
+  <main id="main" class="container book-page">
+    <nav class="book-crumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/book/">Book a call</a></li>
+        <li aria-current="page">Confirmed</li>
+      </ol>
+    </nav>
+
+    <section class="book-confirmed-card" aria-labelledby="confirmed-title">
+      <div class="book-confirmed__badge" aria-hidden="true">
+        <svg
+          width="24"
+          height="24"
+          viewBox="0 0 24 24"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="2"
+          stroke-linecap="round"
+          stroke-linejoin="round"
+        >
+          <path d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </div>
+
+      <p class="book-copy__eyebrow">Confirmed · IST (UTC+5:30)</p>
+      <h1 id="confirmed-title">Booking confirmed</h1>
+      <p class="book-copy__lede">
+        Your 30-minute call with Aadesh Gurav is scheduled. A calendar invite and meeting link are
+        on the way to your inbox.
+      </p>
+
+      <ul class="book-confirmed__steps">
+        <li>
+          Check your email for the Google Meet link and calendar invitation from Calendly.
+        </li>
+        <li>
+          If helpful, reply to the invite or email{" "}
+          <a class="text-link" href={mailto}>{contact.email}</a> ahead of time with a repository
+          link, architecture notes, or context.
+        </li>
+        <li>
+          Need to adjust the slot? Use the reschedule link inside your calendar invitation
+          anytime.
+        </li>
+      </ul>
+
+      <div class="book-confirmed__actions">
+        <a class="btn btn--primary" href="/services/">Services &amp; Consulting</a>
+        <a class="btn btn--quiet" href="/book/">Schedule another time</a>
+        <a class="text-link" href="/#work">View my work</a>
+        <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter
+    brandName={profile.name}
+    currentPath="/book/confirmed/"
+    calendlyUrl={calendlyUrl}
+    includeDialog={false}
+  />
+
+  <script>
+    import { initPageChrome } from "@/scripts/page-chrome";
+
+    initPageChrome();
+  </script>
+</Base>

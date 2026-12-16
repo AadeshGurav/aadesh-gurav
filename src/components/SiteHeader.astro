@@ -11,7 +11,9 @@ const { brandName, linkedinHref, currentPath = Astro.url.pathname } = Astro.prop
 const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
 const isHome = normalizedPath === "/";
 const isServices = normalizedPath === "/services/";
+const isBook = normalizedPath === "/book/" || normalizedPath === "/book/confirmed/";
 const sectionPrefix = isHome ? "" : "/";
+const contactHref = isHome || isServices ? "#contact" : "/#contact";
 ---
 
 <header class="container masthead" id="home">
@@ -38,9 +40,12 @@ const sectionPrefix = isHome ? "" : "/";
     </ul>
   </nav>
   <p class="masthead__end">
+    <a class="text-link" href="/book/" aria-current={isBook ? "page" : undefined}>
+      Book
+    </a>
     <a class="text-link" href="/resume.pdf">Resume</a>
     {linkedinHref && <a class="text-link" href={linkedinHref}>LinkedIn</a>}
-    <a class="text-link" href="#contact">Contact</a>
+    <a class="text-link" href={contactHref}>Contact</a>
   </p>
   <button
     type="button"
