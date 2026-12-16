@@ -3,6 +3,7 @@ import type { ContactInfo } from "./types";
 export const contact: ContactInfo = {
   email: "guravaadesh99@gmail.com",
   phone: "+91 9158031972",
+  calendlyUrl: "https://calendly.com/guravaadesh99",
   socials: [
     { label: "GitHub", href: "https://github.com/AadeshGurav", icon: "github" },
     { label: "LinkedIn", href: "https://www.linkedin.com/in/aadesh-gurav/", icon: "linkedin" },

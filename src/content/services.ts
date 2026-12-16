@@ -197,7 +197,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "engagement-process",
     question: "How does a freelance or consulting engagement with you work?",
     answer:
-      "Every engagement starts when you email me (guravaadesh99@gmail.com) or call (+91 9158031972) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.",
+      "Every engagement starts when you schedule a meet directly via Calendly (https://calendly.com/guravaadesh99), email me (guravaadesh99@gmail.com), or call (+91 9158031972) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.",
     scope: "all",
   },
 ];
