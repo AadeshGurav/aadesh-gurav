@@ -63,7 +63,7 @@
     },
     {
       "id": "auto-ballooning-case-study",
-      "title": "SSK Auto-Ballooning Case Study",
+      "title": "Auto-Ballooning Case Study",
       "description": "Technical case study on tiled Claude/Gemini vision-LLM engineering-drawing inspection, TILE_SCHEMA grounding, cross-model verification, spend controls (HTTP 402), and human review.",
       "path": "/projects/ssk-auto-ballooning/",
       "url": "https://aadeshgurav.online/projects/ssk-auto-ballooning/",

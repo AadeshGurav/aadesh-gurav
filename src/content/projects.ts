@@ -8,7 +8,7 @@ import type { Project } from "./types";
 export const projects: Project[] = [
   {
     id: "ssk-auto-ballooning",
-    name: "SSK Auto-Ballooning",
+    name: "Auto-Ballooning",
     category: "applied-ai",
     deploymentLabel: "In-house Product",
     description:
@@ -34,7 +34,7 @@ export const projects: Project[] = [
     caseStudyUrl: "/projects/ssk-auto-ballooning/",
     show: true,
     order: 1,
-    media: { kind: "gradient", value: "185", alt: "SSK Auto-Ballooning preview" },
+    media: { kind: "gradient", value: "185", alt: "Auto-Ballooning preview" },
   },
   {
     id: "rag-document-assistant",
@@ -77,7 +77,7 @@ export const projects: Project[] = [
   {
     id: "fast-api-boilerplate",
     name: "FastAPI Foundation",
-    category: "backend-distributed",
+    category: "open-source-experimental",
     deploymentLabel: "Open Source",
     description:
       "The backend I start every service from, built once and tested hard. Every request passes a middleware stack: body limit, CSRF, timeout, rate limit, idempotency, RBAC, and errors as RFC 9457 problem details. Sessions are bound JWTs with refresh rotation and theft detection, plus TOTP and passkeys.",
@@ -87,7 +87,7 @@ export const projects: Project[] = [
     metrics: ["300+ tests in ~15s", "Real-DB CI contract suite"],
     repoUrl: "https://github.com/AadeshGurav/Fast-API-Boiler-Plate",
     show: true,
-    order: 4,
+    order: 9,
     media: { kind: "gradient", value: "165", alt: "FastAPI Foundation preview" },
   },
   {
@@ -115,7 +115,7 @@ export const projects: Project[] = [
     repoUrl: "",
     private: true,
     show: true,
-    order: 5,
+    order: 4,
     media: { kind: "gradient", value: "245", alt: "PLM Lite preview" },
   },
   {
@@ -132,14 +132,14 @@ export const projects: Project[] = [
     repoUrl: "",
     private: true,
     show: true,
-    order: 6,
+    order: 5,
     media: { kind: "gradient", value: "285", alt: "Clock App preview" },
   },
   {
     id: "panchayat-tax",
     name: "GPOSR — Gram Panchayat Tax Portal",
-    category: "backend-distributed",
-    deploymentLabel: "Government Partnership",
+    category: "freelance",
+    deploymentLabel: "Freelance · Government Partnership",
     description:
       "Property and water tax digitization platform for Ratnagiri District Administration serving thousands of registered citizens with UPI QR payments, OCR receipt reading, and mandatory human approval.",
     longDescription:
@@ -151,16 +151,15 @@ export const projects: Project[] = [
     ],
     repoUrl: "",
     private: true,
-    liveUrl: "https://gposr.in",
     show: true,
-    order: 7,
+    order: 6,
     media: { kind: "gradient", value: "45", alt: "GPOSR Gram Panchayat Tax Portal preview" },
   },
   {
     id: "senderrr",
     name: "Senderrr",
-    category: "backend-distributed",
-    deploymentLabel: "Client Deployment",
+    category: "freelance",
+    deploymentLabel: "Freelance · Client Deployment",
     description:
       "WhatsApp broadcasting for a client publishing news and ads to 150 groups, cutting manual operators from 6 to 1 (83% labor reduction) with zero account suspensions.",
     longDescription:
@@ -181,14 +180,14 @@ export const projects: Project[] = [
     ],
     repoUrl: "https://github.com/AadeshGurav/Senderrr",
     show: true,
-    order: 8,
+    order: 7,
     media: { kind: "gradient", value: "200", alt: "Senderrr preview" },
   },
   {
     id: "tiffin",
     name: "tiffin",
-    category: "open-source-experimental",
-    deploymentLabel: "Single-Campus Pilot",
+    category: "freelance",
+    deploymentLabel: "Freelance · Single-Campus Pilot",
     description:
       "Meal coupons for a school canteen that still ran on a paper register, built for a single-campus pilot. Each phone scans QR coupons offline and syncs to Firestore when the network returns. Security rules, not app code, decide what an admin, a counter or a scanner may do, and the rules have their own emulator tests.",
     longDescription:
@@ -197,7 +196,7 @@ export const projects: Project[] = [
     metrics: ["44 test files", "9 ADRs", "EN/HI/MR parity test"],
     repoUrl: "https://github.com/AadeshGurav/tiffin",
     show: true,
-    order: 9,
+    order: 8,
     status: "wip",
     media: { kind: "gradient", value: "45", alt: "tiffin coupon system preview" },
   },

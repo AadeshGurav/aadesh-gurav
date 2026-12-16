@@ -68,7 +68,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: `${profile.name} — ${profile.role}`,
     services: `${profile.name} — Applied AI, Python Backend & Consulting Services`,
     book: `${profile.name} — Book a Discovery Call`,
-    "case-study": "SSK Auto-Ballooning Case Study | Aadesh Gurav",
+    "case-study": "Auto-Ballooning Case Study | Aadesh Gurav",
   };
   const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
@@ -217,7 +217,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
         ? [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
             { "@type": "ListItem", position: 2, name: "AI Engineering Work", item: `${baseUrl}#work` },
-            { "@type": "ListItem", position: 3, name: "SSK Auto-Ballooning", item: canonicalUrl },
+            { "@type": "ListItem", position: 3, name: "Auto-Ballooning", item: canonicalUrl },
           ]
         : [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },

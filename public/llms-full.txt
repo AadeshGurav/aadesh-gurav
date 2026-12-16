@@ -39,7 +39,7 @@
 
 ## 3. Verified Project Case Studies & Exact Metrics
 
-### 3.1 SSK Auto-Ballooning *(Applied AI — In-house Product, SSK Innovations)*
+### 3.1 Auto-Ballooning *(Applied AI — In-house Product, SSK Innovations)*
 - **Case Study URL**: https://aadeshgurav.online/projects/ssk-auto-ballooning/ *(private repository)*
 - **Stack**: Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini
 - **Problem & Architecture**: Multimodal engineering-drawing inspection pipeline for manufacturing QA:
@@ -63,7 +63,7 @@
   - Fail-closed risk gate requires single-use **120s** human plan-hash confirmation (`YES <TICKER> <HASH_6>`); remains on paper trading until clearing a **150-trade** statistical graduation gate.
   - **381 Python tests** and **35 resolved defect fixes (`IF-01–IF-35`)**.
 
-### 3.4 FastAPI Foundation *(Backend & Distributed — Open Source)*
+### 3.4 FastAPI Foundation *(Open Source)*
 - **Repository**: https://github.com/AadeshGurav/Fast-API-Boiler-Plate
 - **Stack**: Python, FastAPI, PostgreSQL, MongoDB, Redis, S3
 - **Verified Engineering Details**:
@@ -82,22 +82,22 @@
 - **Stack**: Python, Frappe, Vue 3, MariaDB, MongoDB, Neo4j
 - **Verified Engineering Details**: Multi-tenant platform spanning **55 DocTypes** and **300+ automated tests**, backed by the open-source `polystore` adapter (`https://github.com/AadeshGurav/polystore`) routing relational rows, flexible documents, and graph relationships.
 
-### 3.7 GPOSR — Gram Panchayat Tax Portal *(Backend & Distributed — Government Partnership)*
-- **URL**: https://gposr.in *(private repository)*
+### 3.7 GPOSR — Gram Panchayat Tax Portal *(Freelance — Government Partnership)*
+- **Visibility**: Private repository (no public portal link)
 - **Stack**: Python, FastAPI, Google Sheets API, OCR, Docker
 - **Verified Engineering Details**:
   - Ratnagiri District Administration property and water tax digitization serving **thousands of registered citizens**.
   - FastAPI + Jinja pages localized in **Marathi, Hindi, and English**; **4 admin roles** (`super`, `village`, `taluka`, `district`), PBKDF2 passwords, signed sessions, and village registry without redeployment.
   - Per-village Google Sheets ledgers wrapped with caching, retries, and heartbeat; UPI QR + OCR payment screenshot parsing with **mandatory human approval** (nothing marked paid on OCR alone).
 
-### 3.8 Senderrr *(Backend & Distributed — Client Deployment)*
+### 3.8 Senderrr *(Freelance — Client Deployment)*
 - **Repository**: https://github.com/AadeshGurav/Senderrr
 - **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
 - **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **150 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions**, idempotency keys, jitter, quiet hours, 8 migrations, **17 CI spec files**, and cloud/local/Android-phone deployment switch.
 
 ### 3.9 Open Source, Experimental & Earlier Shipped Systems
 - **SSK Innovations Core Backends (2022–2024)**: BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** workflow implementation time reduction) with Win32/FastAPI IPC; Matplus GmbH CAE/CAD middleware (Simufact/Abaqus); Sparkline Equipments Industrial Crane Costing Engine (**70%** manual estimation time reduction).
-- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **44 test files**, **9 ADRs**, EN/HI/MR parity test.
+- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance — Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **44 test files**, **9 ADRs**, EN/HI/MR parity test.
 - **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`.
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, WIP)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
 - **[OptiFlow](https://github.com/AadeshGurav/OptiFlow)** *(2024)*: Flutter + FastAPI + MongoDB clinic appointment manager with WhatsApp and maps.

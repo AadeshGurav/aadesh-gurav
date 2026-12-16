@@ -1,0 +1,42 @@
+---
+const principles = [
+  {
+    index: "01",
+    title: "The unglamorous parts",
+    body: "Idempotency, timezone-correct timestamps, and READMEs for whoever is debugging at 11 PM without me.",
+  },
+  {
+    index: "02",
+    title: "Code that reads like prose",
+    body: "Small, explicit modules with clear invariants so the next developer never has to guess my intent.",
+  },
+  {
+    index: "03",
+    title: "Docs past the point of reason",
+    body: "Test cases, user docs, dev docs, and system design docs as insurance against my own future amnesia.",
+  },
+];
+---
+
+<section class="practice" id="practice" aria-labelledby="practice-title">
+  <div class="container practice__grid" data-pull>
+    <div class="practice__lead">
+      <h2 id="practice-title" class="practice__eyebrow">How I build</h2>
+      <blockquote>
+        <p>If a system can send a message twice, I assume it will.</p>
+        <footer>So I design for it from the start.</footer>
+      </blockquote>
+    </div>
+    <dl class="practice__list">
+      {principles.map((item, idx) => (
+        <div class="practice__item" data-pull style={idx > 0 ? `--pull-i: ${idx}` : undefined}>
+          <span class="practice__index num" aria-hidden="true">{item.index}</span>
+          <div class="practice__item-body">
+            <dt>{item.title}</dt>
+            <dd>{item.body}</dd>
+          </div>
+        </div>
+      ))}
+    </dl>
+  </div>
+</section>

@@ -8,7 +8,7 @@ import {
   type Formation, type PartLabel, type Vec,
 } from "./primitives.ts";
 
-/** SSK Auto-Ballooning: CAD sheet -> 1536px overlapping tiles -> Claude <-> Gemini (<0.7) -> Human approval -> CMM. */
+/** Auto-Ballooning: CAD sheet -> 1536px overlapping tiles -> Claude <-> Gemini (<0.7) -> Human approval -> CMM. */
 export function autoballooning(): Formation {
   const rand = seeded(1536);
   const b = new Builder();

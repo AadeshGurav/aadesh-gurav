@@ -29,10 +29,16 @@ const CATEGORIES: { id: ProjectCategory; title: string; subtitle: string }[] = [
       "Resilient Python and TypeScript platforms engineered around idempotency, multi-tenancy, and transactional outbox sync.",
   },
   {
+    id: "freelance",
+    title: "Freelance & Client Systems",
+    subtitle:
+      "End-to-end civic portals, paced automation dispatchers, and offline-first field pilots built for clients.",
+  },
+  {
     id: "open-source-experimental",
     title: "Open Source & Experimental Engineering",
     subtitle:
-      "Polyglot storage adapters, offline-first field pilots, and database internals from scratch.",
+      "Reusable service foundations, polyglot storage adapters, and database internals from scratch.",
   },
 ];
 
@@ -177,7 +183,7 @@ const stageProjectsCount = projects.filter((project) => Boolean(stageFor[project
         <span aria-hidden="true">←</span>
       </button>
       <p class="stage__switch-meta">
-        <span class="stage__switch-name" data-stage-name>{projects[0]?.name ?? "SSK Auto-Ballooning"}</span>
+        <span class="stage__switch-name" data-stage-name>{projects[0]?.name ?? "Auto-Ballooning"}</span>
         <span class="stage__switch-count num" data-stage-count>1 / {stageProjectsCount}</span>
       </p>
       <button type="button" class="stage__switch-btn" data-stage-next aria-label="Next system formation">

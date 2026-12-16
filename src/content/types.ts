@@ -7,6 +7,7 @@ export interface SocialLink {
 export type ProjectCategory =
   | "applied-ai"
   | "backend-distributed"
+  | "freelance"
   | "open-source-experimental";
 
 export interface Profile {

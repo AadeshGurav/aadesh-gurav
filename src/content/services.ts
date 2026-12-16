@@ -238,7 +238,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "ai-reliability",
     question: "How do you engineer reliable, production-grade AI and LLM systems?",
     answer:
-      "Rather than trusting raw model output, I combine strict schema validation, deterministic checks, confidence gating, and human-in-the-loop approval. In SSK Auto-Ballooning, overlapping drawing tiles return strict text_id-only schemas with cross-model verification below 0.7 confidence, monthly spend caps (HTTP 402), and mandatory human approval. In AlphaForge, deterministic DuckDB scanners and prompt-fenced inputs feed a capped 5-setup/day LLM council behind a 120-second human plan-hash gate.",
+      "Rather than trusting raw model output, I combine strict schema validation, deterministic checks, confidence gating, and human-in-the-loop approval. In Auto-Ballooning, overlapping drawing tiles return strict text_id-only schemas with cross-model verification below 0.7 confidence, monthly spend caps (HTTP 402), and mandatory human approval. In AlphaForge, deterministic DuckDB scanners and prompt-fenced inputs feed a capped 5-setup/day LLM council behind a 120-second human plan-hash gate.",
     scope: "all",
   },
   {
@@ -252,7 +252,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "shipped-systems",
     question: "What Applied AI and backend systems have you built?",
     answer:
-      "Key systems include SSK Auto-Ballooning (Claude/Gemini vision-LLM drawing inspection, 0.96 precision / 0.88 recall early evaluation, 800+ mocked/stubbed tests), RAG Document Assistant (local Ollama offline Q&A/summarisation), AlphaForge (fail-closed quant + dual-brain LLM gate, 381 Python tests), FastAPI Foundation (300+ tests in ~15s), PLM Lite (2M parts / 6M attribute rows load-tested, sub-ms p95), Clock App (55 DocTypes, 300+ tests, polystore), GPOSR (Ratnagiri District Administration tax portal at gposr.in), Senderrr (150 WhatsApp groups, 6→1 operators), and tiffin (44 test files, 9 ADRs).",
+      "Key systems include Auto-Ballooning (Claude/Gemini vision-LLM drawing inspection, 0.96 precision / 0.88 recall early evaluation, 800+ mocked/stubbed tests), RAG Document Assistant (local Ollama offline Q&A/summarisation), AlphaForge (fail-closed quant + dual-brain LLM gate, 381 Python tests), FastAPI Foundation (300+ tests in ~15s), PLM Lite (2M parts / 6M attribute rows load-tested, sub-ms p95), Clock App (55 DocTypes, 300+ tests, polystore), GPOSR (Ratnagiri District Administration tax portal), Senderrr (150 WhatsApp groups, 6→1 operators), and tiffin (44 test files, 9 ADRs).",
     scope: "all",
   },
   {

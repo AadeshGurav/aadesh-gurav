@@ -3,7 +3,7 @@
  * is present, reads `:root` colour tokens, and manages visibility / reduced-motion lifecycle.
  */
 import "../../styles/axis-controls.css";
-import type { LandingPalette, LandingSculpture, RGB } from "./hero-scene";
+import type { LandingPalette, LandingSculpture, RGB, SculptureVariant } from "./hero-scene";
 
 const FALLBACK_PALETTE: LandingPalette = {
   paper: [0.043, 0.102, 0.133],
@@ -47,14 +47,20 @@ function readLandingPalette(): LandingPalette {
   };
 }
 
-/** Finds `[data-hero-canvas]` within `root` and mounts the Liquid-Glass hero sculpture. */
-export function initLandingHero(root: ParentNode = document): void {
-  const canvas = root.querySelector<HTMLCanvasElement>("[data-hero-canvas]");
+interface MountTarget {
+  canvasSelector: string;
+  visualSelector: string;
+  stateKey: "heroState" | "aboutState";
+  variant: SculptureVariant;
+}
+
+function mountSculptureTarget(root: ParentNode, target: MountTarget): void {
+  const canvas = root.querySelector<HTMLCanvasElement>(target.canvasSelector);
   if (!canvas) return;
 
   activeCleanups.get(canvas)?.();
 
-  const visual = canvas.closest<HTMLElement>("[data-hero-visual]") ?? root.querySelector<HTMLElement>("[data-hero-visual]");
+  const visual = canvas.closest<HTMLElement>(target.visualSelector) ?? root.querySelector<HTMLElement>(target.visualSelector);
   const reducedQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   let sculpture: LandingSculpture | null = null;
@@ -111,7 +117,13 @@ export function initLandingHero(root: ParentNode = document): void {
         cleanup();
         return;
       }
-      const created = await createLandingSculpture(canvas, readLandingPalette(), reducedQuery.matches, abortController.signal);
+      const created = await createLandingSculpture(
+        canvas,
+        readLandingPalette(),
+        reducedQuery.matches,
+        abortController.signal,
+        { variant: target.variant },
+      );
       if (tornDown || !canvas.isConnected) {
         created.dispose();
         cleanup();
@@ -119,12 +131,12 @@ export function initLandingHero(root: ParentNode = document): void {
       }
       sculpture = created;
       if (visual) {
-        visual.dataset.heroState = "live";
+        visual.dataset[target.stateKey] = "live";
       }
       syncAmbient();
     } catch (error) {
-      console.warn("Landing sculpture unavailable, falling back to static visual.", error);
-      if (visual) visual.dataset.heroState = "static";
+      console.warn(`Sculpture (${target.variant}) unavailable, falling back to static visual.`, error);
+      if (visual) visual.dataset[target.stateKey] = "static";
       cleanup();
     }
   };
@@ -136,4 +148,20 @@ export function initLandingHero(root: ParentNode = document): void {
     });
   });
   cancelDeferred = () => cancelAnimationFrame(rafId);
+}
+
+/** Finds hero and about sculpture canvases within `root` and mounts their Liquid-Glass scenes. */
+export function initLandingHero(root: ParentNode = document): void {
+  mountSculptureTarget(root, {
+    canvasSelector: "[data-hero-canvas]",
+    visualSelector: "[data-hero-visual]",
+    stateKey: "heroState",
+    variant: "hero",
+  });
+  mountSculptureTarget(root, {
+    canvasSelector: "[data-about-canvas]",
+    visualSelector: "[data-about-visual]",
+    stateKey: "aboutState",
+    variant: "about",
+  });
 }

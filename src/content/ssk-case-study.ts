@@ -40,7 +40,7 @@ export const sskSections: CaseStudySection[] = [
     title: "Why single-shot vision-LLM calls fail on engineering drawings",
     paragraphs: [
       "Manufacturing quality engineers manually annotate ('balloon') every dimension, tolerance, GD&T frame, and surface finish on 2D engineering drawings before building AS9102 or PPAP inspection sheets. Sending a full engineering sheet to a vision-LLM in one prompt fails predictably: dense tolerances blur when downscaled, models invent bounding-box coordinates when asked for pixel locations, and unguarded retries burn API budget silently.",
-      "SSK Auto-Ballooning was engineered at SSK Innovations to treat vision-LLMs as bounded extractors inside a deterministic backend pipeline — never as an unverified source of truth.",
+      "Auto-Ballooning was engineered at SSK Innovations to treat vision-LLMs as bounded extractors inside a deterministic backend pipeline — never as an unverified source of truth.",
     ],
     bullets: [
       "No unanchored coordinates: models reference verified extracted text tokens rather than inventing pixel boxes.",
