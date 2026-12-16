@@ -156,7 +156,7 @@ export function aiSystemLabels(id: "autoballooning" | "rag"): PartLabel[] {
         { at: [-1.45, 0.7, 0], text: "Local document chunks" },
         { at: [-0.56, -0.62, 0], text: "Local retrieval & context" },
         { at: [0.42, 0.62, 0], text: "Local Ollama LLM (offline)" },
-        { at: [1.46, -0.6, 0], text: "Answer & citation summary" },
+        { at: [1.46, -0.6, 0], text: "Local Q&A & summary" },
       ];
   }
 }
