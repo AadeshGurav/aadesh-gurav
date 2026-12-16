@@ -69,10 +69,10 @@ const ogType = page === "services" ? "website" : "profile";
     )}
     {!noindex && (
       <link
-        rel="ai-catalog"
+        rel="ard"
         type="application/json"
-        href="/.well-known/ai-catalog.json"
-        title="AI discovery catalog"
+        href="/.well-known/ard.json"
+        title="Agentic Resource Discovery"
       />
     )}
     {!noindex && meLinks.map((href) => <link rel="me" href={href} />)}

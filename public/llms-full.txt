@@ -6,6 +6,7 @@
 **Resume (PDF)**: https://aadeshgurav.online/resume.pdf (Aadesh Gurav — Software Engineer Resume (PDF), 3 pages)
 **Markdown services spec**: https://aadeshgurav.online/services.md
 **Summary index**: https://aadeshgurav.online/llms.txt
+**Agentic Resource Discovery (ARD)**: https://aadeshgurav.online/.well-known/ard.json
 **AI discovery catalog**: https://aadeshgurav.online/.well-known/ai-catalog.json
 
 ---
