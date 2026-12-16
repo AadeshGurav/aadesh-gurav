@@ -15,6 +15,8 @@ function init(el: HTMLElement): void {
   const caption = q<HTMLElement>("[data-stage-caption]");
   const chapters = Array.from(document.querySelectorAll<HTMLElement>("[data-formation]"));
   const projects = Array.from(document.querySelectorAll<HTMLElement>("article.project[data-formation]"));
+  const allCards = Array.from(document.querySelectorAll<HTMLElement>("article.project"));
+  const workGroups = Array.from(document.querySelectorAll<HTMLElement>("[data-work-group]"));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
   const firstFormation = projects[0]?.dataset.formation as FormationId | undefined;
@@ -71,7 +73,7 @@ function init(el: HTMLElement): void {
   };
 
   initFocusGroupFallbacks();
-  initWorkFilterAndStackLinks(projects, () => active, activate, scrollToTarget, ensureLoaded);
+  initWorkFilterAndStackLinks(allCards, projects, workGroups, () => active, activate, scrollToTarget, ensureLoaded);
 
   const sideBySide = window.matchMedia("(min-width: 60rem)").matches;
   const chapterObserver = new IntersectionObserver(
@@ -135,9 +137,9 @@ function initFocusGroupFallbacks(): void {
 
 /** Filters #work by stack tag and jumps from #skills links/popovers. */
 function initWorkFilterAndStackLinks(
-  projects: HTMLElement[], getActive: () => FormationId,
-  activate: (chapter: HTMLElement) => void, scrollToTarget: (target: HTMLElement) => void,
-  ensureLoaded: () => void,
+  allCards: HTMLElement[], stageProjects: HTMLElement[], workGroups: HTMLElement[],
+  getActive: () => FormationId, activate: (chapter: HTMLElement) => void,
+  scrollToTarget: (target: HTMLElement) => void, ensureLoaded: () => void,
 ): void {
   const filterStatus = document.querySelector<HTMLElement>("[data-filter-status]"), clearBtn = document.querySelector<HTMLButtonElement>("[data-filter-clear]");
   const allBtn = document.querySelector<HTMLButtonElement>("[data-filter-all]"), techBtns = Array.from(document.querySelectorAll<HTMLButtonElement>("[data-stack-filter]"));
@@ -145,10 +147,14 @@ function initWorkFilterAndStackLinks(
 
   const setFilter = (tech: string | null): HTMLElement | null => {
     currentTech = tech; let shown = 0, firstMatch: HTMLElement | null = null;
-    for (const card of projects) {
+    for (const card of allCards) {
       const match = tech === null || (card.dataset.stack ?? "").split("|").includes(tech);
       card.hidden = !match; card.dataset.match = String(match);
       if (match) { shown += 1; firstMatch ??= card; }
+    }
+    for (const group of workGroups) {
+      const groupCards = Array.from(group.querySelectorAll<HTMLElement>("article.project"));
+      group.hidden = !groupCards.some((card) => card.dataset.match !== "false");
     }
     allBtn?.setAttribute("aria-pressed", String(tech === null));
     techBtns.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.stackFilter === tech)));
@@ -158,7 +164,10 @@ function initWorkFilterAndStackLinks(
   };
   const applyFilter = (tech: string | null, refocus = false) => {
     const first = setFilter(tech);
-    if (first && !projects.some((p) => !p.hidden && p.dataset.formation === getActive())) activate(first);
+    if (first && !stageProjects.some((p) => !p.hidden && p.dataset.formation === getActive())) {
+      const nextStage = stageProjects.find((p) => !p.hidden);
+      if (nextStage) activate(nextStage);
+    }
     if (refocus) allBtn?.focus();
     return first;
   };
@@ -199,7 +208,7 @@ function initWorkFilterAndStackLinks(
       const id = link.dataset.jumpProject ?? "", target = document.getElementById(id);
       if (!target) return;
       e.preventDefault(); closePopovers(); ensureLoaded();
-      if (target.hidden || (id === "work-more" && currentTech !== null)) setFilter(null);
+      if (target.hidden) setFilter(null);
       if (target.dataset.formation) activate(target);
       scrollToTarget(target);
     }),
@@ -209,7 +218,10 @@ function initWorkFilterAndStackLinks(
       closePopovers();
       ensureLoaded();
       const first = setFilter(b.dataset.filterAndJump ?? null);
-      if (first) { activate(first); scrollToTarget(first); }
+      if (first) {
+        if (first.dataset.formation) activate(first);
+        scrollToTarget(first);
+      }
     }),
   );
 }

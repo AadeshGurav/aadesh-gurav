@@ -25,18 +25,20 @@ const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : u
 const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? "https://calendly.com/guravaadesh99";
 const openNote = curlQuotes(profile.bio[5] ?? profile.tagline);
 
+const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
+
 const proofByEngagement: Record<string, string> = {
-  "project-mvp":
-    "Senderrr (150 WhatsApp groups, 6→1 operators / 83% labor reduction, 17 CI specs), GPOSR (Ratnagiri District Administration property & water tax platform with OCR + human sign-off), and tiffin (offline QR, 44 test files, 9 ADRs).",
-  "architecture-advisory":
-    "FastAPI foundation (300+ tests in ~15s across PostgreSQL/MongoDB/Redis, RFC 9457, passkeys), SSK Auto-Ballooning (Claude/Gemini vision LLM drawing inspection, 0.96 precision / 0.88 recall, 800+ tests), and PLM Lite / polystore (2M parts / 6M attribute rows, sub-ms p95).",
   "contract-engineering":
-    "4+ years shipping Python (FastAPI, Django), TypeScript (NestJS), Rust, and applied LLM/OCR workflows for SSK Innovations (including Matplus GmbH Germany and Sparkline Equipments — 70% faster industrial crane estimation) remotely from Ratnagiri/Mumbai on IST (UTC+5:30).",
+    "SSK Auto-Ballooning (Claude/Gemini tiled vision-LLM drawing inspection, 0.96 precision / 0.88 recall early evaluation, 800+ mocked/stubbed tests), AlphaForge (fail-closed quant + Ollama/Claude council, 381 Python tests), and nearly 5 years of Python (FastAPI, Django, Celery) & distributed systems at SSK Innovations (PLM Lite, Clock App, Matplus GmbH CAE/CAD middleware, Sparkline crane costing — 70% faster estimation) remotely on IST (UTC+5:30).",
+  "architecture-advisory":
+    "SSK Auto-Ballooning (strict TILE_SCHEMA text_id grounding, <0.7 cross-model verification, HTTP 402 spend caps, human approval), AlphaForge (prompt-injection fencing, 120s plan-hash confirmation, 35 defect fixes), FastAPI Foundation (300+ tests in ~15s, RFC 9457, real-DB CI suite), and PLM Lite / polystore (2M parts / 6M attribute rows, sub-ms p95, transactional outbox across PostgreSQL, MongoDB, and Neo4j).",
+  "project-mvp":
+    "GPOSR — Gram Panchayat Tax Portal (Ratnagiri District Administration property & water tax digitization at gposr.in with OCR + mandatory human approval), Senderrr (150 WhatsApp groups, 6→1 operators / 83% labor reduction, zero suspensions, 17 CI specs), Clock App (55 DocTypes, 300+ tests), and tiffin (offline QR campus pilot, 44 test files, 9 ADRs).",
 };
 
-const pageTitle = "Freelance Software & AI Engineer, Consultant | Aadesh Gurav";
+const pageTitle = "Applied AI Engineer, Python Backend & Architecture Consulting | Aadesh Gurav";
 const pageDescription =
-  "Work with Aadesh Gurav (Adesh Gurav) — Freelance Software Engineer, AI Engineer & Consultant in Ratnagiri, India & remotely worldwide on IST.";
+  "Work with Aadesh Gurav (Adesh Gurav) — Applied AI Engineer, LLM Engineer & Python Backend Consultant in Ratnagiri / Mumbai, India & remotely worldwide on IST (UTC+5:30).";
 ---
 
 <Base title={pageTitle} description={pageDescription} page="services">
@@ -61,16 +63,16 @@ const pageDescription =
           <li aria-current="page">Services &amp; Consulting</li>
         </ol>
       </nav>
-      <h1 id="services-title">Freelance Software Engineer, AI Engineer &amp; Software Consultant</h1>
+      <h1 id="services-title">Applied AI Engineer, Python Backend &amp; Architecture Consultant</h1>
       <p class="services-hero__definition" data-reveal style="--i: 0">
-        I&apos;m <strong>Aadesh Gurav</strong> (also searched as <strong>Adesh Gurav</strong>), a Software Engineer,
-        AI Engineer, and Software Consultant with 4+ years of experience based in
-        <strong>Ratnagiri, Maharashtra, India</strong>. I build resilient Python (FastAPI, Django),
-        TypeScript (NestJS), Rust, and fail-closed LLM/OCR systems for freelance projects, architecture
-        consulting, and remote teams worldwide on IST (UTC+5:30).
+        I&apos;m <strong>Aadesh Gurav</strong> (also searched as <strong>Adesh Gurav</strong>), an Applied AI Engineer
+        and Python backend engineer with nearly 5 years of experience based in
+        <strong>Ratnagiri / Mumbai, India</strong>. I build schema-constrained LLM and multimodal pipelines (Claude,
+        Gemini, Ollama), local RAG workflows, and resilient Python (FastAPI, Django, Celery) and TypeScript (NestJS)
+        systems for full-time teams and select consulting clients worldwide on IST (UTC+5:30).
       </p>
       <div class="services-hero__actions" data-reveal style="--i: 1">
-        <a class="btn btn--primary" href={mailto}>Start a project</a>
+        <a class="btn btn--primary" href={mailto}>Start a conversation</a>
         <a
           class="btn btn--quiet"
           href="/book/"
@@ -78,8 +80,9 @@ const pageDescription =
         >
           Book a call
         </a>
-        <a class="btn btn--quiet" href="#offerings">What I do</a>
-        <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
+        <a class="btn btn--quiet" href="/projects/ssk-auto-ballooning/">SSK Auto-Ballooning case study</a>
+        <a class="text-link" href={resumeUrl}>Résumé (PDF)</a>
+        <a class="text-link" href={resumeUrl} download="Aadesh_Gurav_AI_Engineer_v2.pdf">Download Résumé</a>
         <a class="text-link" href="/#work">View my work</a>
       </div>
     </section>
@@ -117,12 +120,13 @@ const pageDescription =
                   <span class="service-pillar__proof-label">What I&apos;ve shipped:</span>
                   {proofProjects.map((project) => {
                     const href =
-                      !project.private && project.repoUrl
+                      project.caseStudyUrl ??
+                      (!project.private && project.repoUrl
                         ? project.repoUrl
-                        : `/#${project.id}`;
+                        : `/#${project.id}`);
                     return (
                       <a class="text-link" href={href}>
-                        {project.name}
+                        {project.caseStudyUrl ? `${project.name} (Case Study)` : project.name}
                       </a>
                     );
                   })}
@@ -229,7 +233,7 @@ const pageDescription =
                 Schedule a call
               </a>
             </li>
-            <li><a href="/resume.pdf" download="Aadesh-Gurav-Software-Engineer.pdf">Resume (PDF)</a></li>
+            <li><a href={resumeUrl} download="Aadesh_Gurav_AI_Engineer_v2.pdf">Download Résumé (PDF)</a></li>
             <li><a href="/#work">My shipped work</a></li>
             <li><a href="/flight/">Konkan 3D flight</a></li>
             {github && <li><a href={github.href}>GitHub</a></li>}

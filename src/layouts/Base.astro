@@ -5,8 +5,8 @@ import { buildStructuredData } from "@/lib/structured-data";
 interface Props {
   title?: string;
   description?: string;
-  /** Structured data page context ("home", "services", or "book"). */
-  page?: "home" | "services" | "book";
+  /** Structured data page context ("home", "services", "book", or "case-study"). */
+  page?: "home" | "services" | "book" | "case-study";
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
 }
