@@ -104,6 +104,11 @@ export function buildProfessionalServiceNode(
       founder: { "@id": personId },
       provider: { "@id": personId },
       address,
+      geo: {
+        "@type": "GeoCoordinates",
+        latitude: 16.9902,
+        longitude: 73.312,
+      },
       areaServed,
       serviceType: services.map((service) => service.title),
       contactPoint: {

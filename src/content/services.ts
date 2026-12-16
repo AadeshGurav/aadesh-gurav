@@ -119,6 +119,14 @@ export const serviceAreas: ServiceArea[] = [
     description: "My home base on India's Konkan coast; I meet in person for discovery with local businesses, schools, clinics, and civic organizations.",
   },
   {
+    id: "mumbai",
+    name: "Mumbai",
+    type: "City",
+    region: "Maharashtra",
+    country: "IN",
+    description: "I collaborate remotely and in person with startups, SMBs, and engineering teams across Mumbai on IST (UTC+5:30).",
+  },
+  {
     id: "konkan",
     name: "Konkan Coast",
     type: "Region",
