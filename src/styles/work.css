@@ -100,7 +100,7 @@
 }
 
 .project--flagship {
-  padding-inline-start: var(--space-md);
+  padding-inline: var(--space-md);
   border-inline-start: 2px solid var(--color-accent);
   background: var(--color-surface-wash);
 }
