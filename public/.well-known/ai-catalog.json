@@ -15,6 +15,7 @@
     "timezone": "IST (UTC+5:30)",
     "email": "guravaadesh99@gmail.com",
     "phone": "+91 9158031972",
+    "bookingPage": "https://aadeshgurav.online/book/",
     "calendly": "https://calendly.com/guravaadesh99",
     "resume": "https://aadeshgurav.online/resume.pdf",
     "sameAs": [
@@ -68,6 +69,15 @@
       "url": "https://aadeshgurav.online/services/",
       "mediaType": "text/html",
       "rel": "service-desc"
+    },
+    {
+      "id": "book-page",
+      "title": "Book a Discovery Call | Aadesh Gurav",
+      "description": "Primary on-site discovery call scheduling page with JSON-LD ContactPage structured data (backed by Calendly).",
+      "path": "/book/",
+      "url": "https://aadeshgurav.online/book/",
+      "mediaType": "text/html",
+      "rel": "related"
     },
     {
       "id": "sitemap-xml",
