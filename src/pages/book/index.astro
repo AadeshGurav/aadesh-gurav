@@ -1,0 +1,162 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { content } from "@/content";
+import {
+  CALENDLY_DEFAULT_URL,
+  CALENDLY_FRAME_TITLE,
+  buildCalendlyThemedUrl,
+} from "@/scripts/calendly/embed";
+import "@/styles/site.css";
+
+const { profile, contact } = content;
+const linkedin = profile.socials.find((s) => s.icon === "linkedin");
+const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Scheduling a 30-minute call")}`;
+const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
+const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? CALENDLY_DEFAULT_URL;
+const embedSrc = buildCalendlyThemedUrl(calendlyUrl);
+
+const pageTitle = "Book a call | Aadesh Gurav";
+const pageDescription =
+  "Schedule a 30-minute software engineering, applied AI, or architecture consulting call with Aadesh Gurav (IST UTC+5:30).";
+---
+
+<Base title={pageTitle} description={pageDescription} page="book">
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0b1a22" />
+  </Fragment>
+
+  <a class="skip" href="#main">Skip to scheduler</a>
+  <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
+
+  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/book/" />
+
+  <main id="main" class="container book-page">
+    <nav class="book-crumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li aria-current="page">Book a call</li>
+      </ol>
+    </nav>
+
+    <div class="book-layout">
+      <div class="book-copy">
+        <p class="book-copy__eyebrow">30-minute intro · IST (UTC+5:30)</p>
+        <h1 id="book-title">Schedule a meeting</h1>
+        <p class="book-copy__lede" data-reveal style="--i: 0">
+          Pick a 30-minute slot to discuss a freelance MVP build, backend or applied-LLM
+          architecture review, or a remote engineering role.
+        </p>
+
+        <ul class="book-topics" data-reveal style="--i: 1">
+          <li>
+            Scope, architecture constraints, and failure modes for Python (FastAPI, Django),
+            NestJS, or Rust systems.
+          </li>
+          <li>
+            Applied LLM/OCR pipelines, human-in-the-loop verification, and latency or cost
+            tradeoffs.
+          </li>
+          <li>Availability, timelines, and delivery milestones before writing code.</li>
+        </ul>
+
+        <dl class="book-meta" data-reveal style="--i: 2">
+          <div>
+            <dt>Availability</dt>
+            <dd>
+              Monday – Saturday on IST (UTC+5:30), with overlap for Europe, Middle East, APAC,
+              and US mornings.
+            </dd>
+          </div>
+          <div>
+            <dt>Direct contact</dt>
+            <dd>
+              <a class="text-link" href={mailto}>{contact.email}</a>
+              {phoneHref && contact.phone && (
+                <>
+                  {" · "}
+                  <a class="text-link" href={phoneHref}>{contact.phone}</a>
+                </>
+              )}
+            </dd>
+          </div>
+        </dl>
+
+        <div class="book-fallbacks" data-reveal style="--i: 3">
+          <a
+            class="btn btn--quiet"
+            href={calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open Calendly in a new tab
+          </a>
+          <a class="text-link" href="/services/">Services &amp; Consulting</a>
+          <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
+        </div>
+      </div>
+
+      <section
+        class="book-embed"
+        aria-labelledby="book-embed-title"
+        data-calendly-inline
+        data-calendly-state="idle"
+      >
+        <div class="book-embed__head">
+          <span id="book-embed-title" class="book-embed__title">
+            Calendly · 30 min · Google Meet
+          </span>
+          <a
+            class="text-link"
+            href={calendlyUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            Open in new tab
+          </a>
+        </div>
+        <div class="book-embed__body">
+          <div class="book-embed__loader" role="status" aria-live="polite">
+            <span class="book-embed__spinner" aria-hidden="true"></span>
+            <p class="book-embed__status">Loading scheduler…</p>
+            <noscript>
+              <p>JavaScript is needed for the inline scheduler.</p>
+            </noscript>
+            <a
+              class="text-link"
+              href={calendlyUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Open Calendly in a new tab
+            </a>
+          </div>
+          <iframe
+            class="book-embed__frame"
+            title={CALENDLY_FRAME_TITLE}
+            data-calendly-src={embedSrc}
+            data-calendly-frame
+          ></iframe>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <SiteFooter
+    brandName={profile.name}
+    currentPath="/book/"
+    calendlyUrl={calendlyUrl}
+    includeDialog={false}
+  />
+
+  <script>
+    import { initPageChrome } from "@/scripts/page-chrome";
+
+    initPageChrome();
+  </script>
+</Base>

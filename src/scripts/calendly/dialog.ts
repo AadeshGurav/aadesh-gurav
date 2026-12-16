@@ -1,3 +1,9 @@
+import {
+  CALENDLY_CONFIRMED_PATH,
+  buildCalendlyEmbedUrl,
+  isCalendlyScheduledEvent,
+} from "./embed";
+
 /**
  * Progressive-enhancement controller for the native Calendly <dialog> scheduler.
  * Defers third-party iframe loading until a booking trigger is activated.
@@ -12,6 +18,7 @@ export function initCalendlyDialog(): () => void {
   }
 
   let tornDown = false;
+  let redirected = false;
 
   const loadFrameIfNeeded = () => {
     if (frame.getAttribute("src")) return;
@@ -19,14 +26,20 @@ export function initCalendlyDialog(): () => void {
     if (!baseSrc) return;
 
     dialog.dataset.calendlyState = "loading";
-    const domain = encodeURIComponent(window.location.hostname || "aadeshgurav.online");
-    const separator = baseSrc.includes("?") ? "&" : "?";
-    frame.src = `${baseSrc}${separator}embed_domain=${domain}&embed_type=Inline`;
+    frame.src = buildCalendlyEmbedUrl(baseSrc, window.location.hostname);
   };
 
   const onFrameLoad = () => {
     if (tornDown || !frame.getAttribute("src")) return;
     dialog.dataset.calendlyState = "ready";
+  };
+
+  const onMessage = (event: MessageEvent) => {
+    if (tornDown || redirected || !dialog.open) return;
+    if (!isCalendlyScheduledEvent(event)) return;
+    redirected = true;
+    dialog.close();
+    window.location.assign(CALENDLY_CONFIRMED_PATH);
   };
 
   const closeOpenNavDrawer = () => {
@@ -61,6 +74,7 @@ export function initCalendlyDialog(): () => void {
 
   frame.addEventListener("load", onFrameLoad);
   document.addEventListener("click", onDocumentClick);
+  window.addEventListener("message", onMessage);
 
   let cleanupClosedBy = () => {};
   if (!("closedBy" in HTMLDialogElement.prototype)) {
@@ -92,6 +106,7 @@ export function initCalendlyDialog(): () => void {
     tornDown = true;
     frame.removeEventListener("load", onFrameLoad);
     document.removeEventListener("click", onDocumentClick);
+    window.removeEventListener("message", onMessage);
     cleanupClosedBy();
   };
 }

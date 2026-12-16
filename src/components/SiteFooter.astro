@@ -1,20 +1,24 @@
 ---
 import CalendlyDialog from "@/components/CalendlyDialog.astro";
+import { CALENDLY_DEFAULT_URL } from "@/scripts/calendly/embed";
 
 interface Props {
   brandName: string;
   currentPath?: string;
   calendlyUrl?: string;
+  includeDialog?: boolean;
 }
 
 const {
   brandName,
   currentPath = Astro.url.pathname,
-  calendlyUrl = "https://calendly.com/guravaadesh99",
+  calendlyUrl = CALENDLY_DEFAULT_URL,
+  includeDialog = true,
 } = Astro.props;
 const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
 const isHome = normalizedPath === "/";
 const isServices = normalizedPath === "/services/";
+const isBook = normalizedPath === "/book/" || normalizedPath === "/book/confirmed/";
 const year = new Date().getFullYear();
 ---
 
@@ -27,9 +31,8 @@ const year = new Date().getFullYear();
     <span aria-hidden="true">·</span>
     <a
       class="text-link"
-      href={calendlyUrl}
-      target="_blank"
-      rel="noopener noreferrer"
+      href="/book/"
+      aria-current={isBook ? "page" : undefined}
       data-calendly-trigger
     >
       Book a call
@@ -40,4 +43,4 @@ const year = new Date().getFullYear();
     <span>Built with Astro and three.js on the Konkan coast. © {year}</span>
   </p>
 </footer>
-<CalendlyDialog calendlyUrl={calendlyUrl} />
+{includeDialog && <CalendlyDialog calendlyUrl={calendlyUrl} />}

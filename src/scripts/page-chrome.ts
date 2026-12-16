@@ -1,15 +1,17 @@
 import { initCalendlyDialog } from "@/scripts/calendly/dialog";
+import { initInlineCalendlyEmbed } from "@/scripts/calendly/embed";
 import { initPullUpReveals } from "@/scripts/motion/pull-up";
 import { initMobileNavDrawer } from "@/scripts/nav/drawer";
 
 /**
  * Shared page chrome: scroll pull-up reveals, mobile navigation drawer,
- * Calendly scheduler modal, pointer spotlight, and clipboard copy button.
+ * Calendly scheduler modal/inline embed, pointer spotlight, and clipboard copy button.
  */
 export function initPageChrome(): void {
   initPullUpReveals();
   initMobileNavDrawer();
   initCalendlyDialog();
+  initInlineCalendlyEmbed();
 
   requestAnimationFrame(() =>
     document.querySelectorAll("[data-reveal]").forEach((el) => el.classList.add("is-in")),

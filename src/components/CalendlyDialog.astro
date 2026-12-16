@@ -1,10 +1,16 @@
 ---
+import {
+  CALENDLY_DEFAULT_URL,
+  CALENDLY_FRAME_TITLE,
+  buildCalendlyThemedUrl,
+} from "@/scripts/calendly/embed";
+
 interface Props {
   calendlyUrl?: string;
 }
 
-const { calendlyUrl = "https://calendly.com/guravaadesh99" } = Astro.props;
-const embedSrc = `${calendlyUrl}${calendlyUrl.includes("?") ? "&" : "?"}hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742`;
+const { calendlyUrl = CALENDLY_DEFAULT_URL } = Astro.props;
+const embedSrc = buildCalendlyThemedUrl(calendlyUrl);
 const dialogClosedBy = { closedby: "any" } as Record<string, string>;
 ---
 
@@ -69,7 +75,7 @@ const dialogClosedBy = { closedby: "any" } as Record<string, string>;
     </div>
     <iframe
       class="calendly-dialog__frame"
-      title="Schedule a call with Aadesh Gurav on Calendly"
+      title={CALENDLY_FRAME_TITLE}
       data-calendly-src={embedSrc}
       data-calendly-frame
     ></iframe>
