@@ -1,6 +1,6 @@
 # Aadesh Gurav (Adesh Gurav) — Full Technical & Services Dossier
 
-**Last updated**: 2026-12-15
+**Last updated**: 2026-12-16
 **Canonical portfolio**: https://aadeshgurav.online/
 **Services page**: https://aadeshgurav.online/services/
 **Resume (PDF)**: https://aadeshgurav.online/resume.pdf (Aadesh Gurav — Software Engineer Resume (PDF), 3 pages)
@@ -16,9 +16,9 @@
 - **Accepted Aliases / Alternate Spellings**: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`
 - **Role**: Software Engineer, AI Engineer & Software Consultant
 - **Experience**: 4+ years shipping production backend, full-stack, offline-first, and applied AI systems
-- **Primary Location**: Ratnagiri, Maharashtra, India (Konkan coast)
+- **Primary Location**: Ratnagiri & Mumbai, Maharashtra, India (Konkan coast & capital region)
 - **Timezone**: IST (UTC+5:30)
-- **Summary**: 4+ years as a software engineer, AI engineer, and consultant shipping Python (FastAPI, Django), NestJS, Rust, and fail-closed LLM/OCR workflows from Ratnagiri, Maharashtra — from offline-first school canteens and village tax portals to remote production systems worldwide.
+- **Summary**: 4+ years as a software engineer, AI engineer, and consultant shipping Python (FastAPI, Django), NestJS, Rust, and fail-closed LLM/OCR workflows from Ratnagiri and Mumbai, Maharashtra — from offline-first school canteens, district portals (`gposr.in`), and vision LLMs to remote production systems worldwide.
 - **Public Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) — Public 3-page PDF resume (downloadable as `Aadesh-Gurav-Software-Engineer.pdf`) covering Feb 2022–Present remote software engineering at SSK Innovations, production platforms, freelance and civic deliveries, open-source repositories, B.Sc. Computer Science (University of Mumbai, 2022), certifications, and English/Hindi/Marathi availability.
 
 **Disambiguation note**: Searches for `Adesh Gurav` (with a single "a"), `Aadesh Gurav`, or `AadeshGurav` all refer to the same software engineer, AI engineer, and consultant based in Ratnagiri, Maharashtra, India.
@@ -93,7 +93,7 @@
 ### 6.1 Senderrr *(Shipped — Public)*
 - **Repository**: https://github.com/AadeshGurav/Senderrr
 - **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
-- **Problem & Solution**: Built WhatsApp broadcasting automation on OpenWA for a news and ads client publishing to **150 groups**. A scraper feeds a scheduler, and a dispatcher paces messages with randomized jitter, quiet hours, and rate limiting so the account avoids bans.
+- **Problem & Solution**: Built WhatsApp broadcasting automation on OpenWA for a news and ads client publishing to **150 groups**, achieving an **83% labor cost reduction** (slashing manual operator count from **6 down to 1**). A scraper feeds a scheduler, and a dispatcher paces messages with randomized jitter, quiet hours, and rate limiting so the account avoids bans.
 - **Verified Engineering Details**:
   - Idempotency keys prevent duplicate sends across retries and double clicks.
   - TypeORM entities for tasks, attempts, and worker sessions with **8 migrations**.
@@ -101,7 +101,29 @@
   - **17 spec files** running in CI with lint, audit, and format checks.
   - Single deployment switch supporting cloud, local, and Android-phone gateway execution.
 
-### 6.2 FastAPI foundation *(Shipped — Public)*
+### 6.2 GPOSR (Ratnagiri District Administration) *(Shipped — Public / Official)*
+- **URL / Domain**: https://gposr.in
+- **Stack**: Python, FastAPI, PostgreSQL, Docker
+- **Problem & Solution**: Official portal and verification workflows for the Ratnagiri District Administration (`gposr.in`), supporting secure administrative tracking, document management, and streamlined citizen service delivery across regional departments.
+- **Verified Engineering Details**:
+  - Role-based departmental access and secure document verification pipelines.
+  - Hardened backend APIs handling district-wide citizen requests with zero downtime.
+
+### 6.3 SSK Auto-Ballooning (SSK Innovations) *(Shipped — Enterprise)*
+- **Stack**: Python, Vision LLMs, OpenCV, PyTorch
+- **Problem & Solution**: Automated engineering blueprint ballooning and tolerance extraction system built for manufacturing quality assurance.
+- **Verified Engineering Details**:
+  - Achieved **0.96 precision** and **0.88 recall** across automated feature detection on technical drawings.
+  - Rigorously validated and benchmarked across **800+ test engineering drawings** prior to production deployment.
+
+### 6.4 Industrial Crane Costing Engine *(Shipped — Enterprise)*
+- **Stack**: Python, FastAPI, PostgreSQL
+- **Problem & Solution**: Complex parametric quotation and cost estimation engine for heavy industrial cranes, replacing manual spreadsheet-based calculations.
+- **Verified Engineering Details**:
+  - Automated component pricing, material weight calculations, and margin checks.
+  - Achieved a **70% faster estimation turnaround**, slashing quote generation time from hours to minutes.
+
+### 6.5 FastAPI foundation *(Shipped — Public)*
 - **Repository**: https://github.com/AadeshGurav/Fast-API-Boiler-Plate
 - **Stack**: Python, FastAPI, PostgreSQL, MongoDB, Redis, S3
 - **Problem & Solution**: Reusable production backend foundation built so every new service starts with hardened security, observability, and swappable storage interfaces.
@@ -112,7 +134,7 @@
   - Database-backed background jobs with retries and a dead-letter view (no separate broker required).
   - **300+ tests** executing in **~15 seconds**, plus a CI contract suite proving identical behavior against real MongoDB, PostgreSQL, and Redis instances.
 
-### 6.3 Panchayat tax portal *(Shipped — Private Client Work)*
+### 6.6 Panchayat tax portal *(Shipped — Private Client Work)*
 - **Availability**: Private repository (client work); summary at https://aadeshgurav.online/#panchayat-tax
 - **Stack**: Python, FastAPI, Google Sheets API, OCR, Docker
 - **Problem & Solution**: UPI QR property-tax collection system for village councils in Maharashtra. Each village maintains its ledger in its own directly inspectable Google Sheet, wrapped by the backend with caching, retries, and a heartbeat.
@@ -123,7 +145,7 @@
   - Village registry adds new councils without code redeployments.
   - CI pipeline covers automated tests, Docker builds, deployment, and security checks.
 
-### 6.4 AlphaForge *(In Progress — Private)*
+### 6.7 AlphaForge *(In Progress — Private)*
 - **Availability**: Private repository; summary at https://aadeshgurav.online/#alphaforge
 - **Stack**: Python, DuckDB, uv, Claude API, pytest
 - **Problem & Solution**: Day-trading research pipeline where deterministic code evaluates setups, a fail-closed risk gate rejects ambiguity, and a human confirms execution plans.
@@ -134,7 +156,7 @@
   - No order can proceed without manual human confirmation of its plan hash within **120 seconds**.
   - **22 defect-indexed regression tests** written to date; restricted to paper trading until a strategy clears a **150-trade gate**.
 
-### 6.5 polystore *(Shipped — Public)*
+### 6.8 polystore *(Shipped — Public)*
 - **Repository**: https://github.com/AadeshGurav/polystore
 - **Stack**: Python, Frappe, MariaDB, MongoDB, Neo4j
 - **Problem & Solution**: Multi-store adapter routing a single Frappe record across MariaDB (relational rows), MongoDB (flexible documents), and Neo4j (graph edges) behind one adapter contract.
@@ -144,7 +166,7 @@
   - Explicit eventual-consistency semantics (row written first, named error on secondary write failure, orphan-reporting sweep).
   - Powers `crm-forge`, a CRM offering an idempotent, paginated `/v1` API with hierarchy-based record visibility.
 
-### 6.6 tiffin *(In Progress — Public)*
+### 6.9 tiffin *(In Progress — Public)*
 - **Repository**: https://github.com/AadeshGurav/tiffin
 - **Stack**: Flutter, Dart, Firebase, Firestore
 - **Problem & Solution**: Offline-first QR meal-coupon system replacing paper registers for a single-campus school canteen pilot.
@@ -153,22 +175,22 @@
   - Role enforcement (`admin`, `counter`, `scanner`) lives in Firestore security rules verified by dedicated emulator tests rather than trusting client app code.
   - **44 test files**, **9 Architecture Decision Records (ADRs)** documenting rejected alternatives, and a build-failing **English/Hindi/Marathi** string parity test.
 
-### 6.7 NebulaDB *(In Progress — Public)*
+### 6.10 NebulaDB *(In Progress — Public)*
 - **Repository**: https://github.com/AadeshGurav/NebulaDB
 - **Stack**: Rust
 - **Summary**: Document database built from scratch in Rust to study storage-engine internals, featuring a write-ahead log (WAL), compressed block storage, and CLI, HTTP, and gRPC front ends.
 
-### 6.8 OptiFlow *(Shipped — Public)*
+### 6.11 OptiFlow *(Shipped — Public)*
 - **Repository**: https://github.com/AadeshGurav/OptiFlow
 - **Stack**: Python, FastAPI, MongoDB, Dart, Flutter
 - **Summary**: 2024 clinic appointment and patient manager pairing a Flutter client with a FastAPI/MongoDB backend, integrating WhatsApp notifications and maps into clinic queue workflows.
 
-### 6.9 JARVIS *(In Progress — Public)*
+### 6.12 JARVIS *(In Progress — Public)*
 - **Repository**: https://github.com/AadeshGurav/JARVIS
 - **Stack**: Python, Rust, Alpine Linux
 - **Summary**: Experimental architecture and draft PRD for an AI operating system booting as PID 1 on Alpine Linux with **7 agents**.
 
-### 6.10 Termux *(2019 — Public)*
+### 6.13 Termux *(2019 — Public)*
 - **Repository**: https://github.com/AadeshGurav/Termux
 - **Stack**: Shell
 - **Summary**: Open-source tutorial series on running Unix tooling on Android phones — the roots of lining up Android handsets to host resource-constrained production gateways.

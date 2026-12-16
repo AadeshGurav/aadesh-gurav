@@ -1,8 +1,8 @@
 # Aadesh Gurav (also searched as Adesh Gurav)
 
-> Software Engineer, AI Engineer, Freelance Software Engineer, and Software Consultant with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, Rust, and applied LLM systems from Ratnagiri on India's Konkan coast — for local institutions in Maharashtra and remote teams worldwide.
+> Software Engineer, AI Engineer, Freelance Software Engineer, and Software Consultant with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, Rust, and applied LLM systems from Ratnagiri and Mumbai on India's Konkan coast and Maharashtra — for local institutions, regional government, and remote teams worldwide.
 
-**Last updated**: 2026-12-15
+**Last updated**: 2026-12-16
 
 **Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same engineer and consultant based in Ratnagiri, Maharashtra, India (IST / UTC+5:30).
 
@@ -39,8 +39,11 @@
 
 ## Selected Systems & Case Studies
 
-- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — with jitter, quiet hours, rate limits, idempotency keys, 8 migrations, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
+- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — achieving an 83% labor cost reduction (slashing manual operator count from 6 down to 1), with jitter, quiet hours, rate limits, idempotency keys, 8 migrations, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
 - [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): Reusable Python service template with RFC 9457 errors, RBAC, idempotency, session-bound JWTs with refresh rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.
+- **GPOSR (Ratnagiri District Administration)** *(`gposr.in`)*: Portal and verification workflows for Ratnagiri District Administration (`gposr.in`) supporting administrative tracking and citizen service delivery across regional departments.
+- **SSK Auto-Ballooning (SSK Innovations)**: Vision LLM automated blueprint ballooning system achieving 0.96 precision, 0.88 recall, and verified across 800+ test drawings.
+- **Industrial Crane Costing Engine**: Automated pricing and estimation engine slashing manual estimation time by 70%.
 - **Panchayat tax portal** *(private client work)*: UPI QR property-tax collection for Maharashtra village councils using FastAPI, per-village Google Sheets ledgers, OCR proof parsing with mandatory human approval, 4 admin roles, and Marathi/Hindi/English pages.
 - **AlphaForge** *(private, in progress)*: Day-trading research system in a 10-package `uv` Python workspace with DuckDB, deterministic scanners, fail-closed risk gates, Claude reviewing at most 5 setups/day, 120-second human plan-hash confirmation, and 22 regression tests (paper trading until a 150-trade gate).
 - [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and `crm-forge` (`/v1` idempotent API).
