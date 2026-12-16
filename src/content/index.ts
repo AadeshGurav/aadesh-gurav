@@ -28,6 +28,7 @@ export type {
   Profile,
   SkillGroup,
   Project,
+  ProjectCategory,
   ProjectMedia,
   TimelineEntry,
   ContactInfo,
