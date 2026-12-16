@@ -23,7 +23,17 @@ const year = new Date().getFullYear();
 ---
 
 <footer class="container colophon">
-  <a class="wordmark" href={isHome ? "#home" : "/"}>{brandName}</a>
+  <a class="wordmark" href={isHome ? "#home" : "/"}>
+    <img
+      class="wordmark__mark"
+      src="/brand-mark.png"
+      alt=""
+      width="42"
+      height="22"
+      decoding="async"
+    />
+    {brandName}
+  </a>
   <p class="colophon__links">
     <a class="text-link" href="/services/" aria-current={isServices ? "page" : undefined}>
       Services &amp; Consulting
