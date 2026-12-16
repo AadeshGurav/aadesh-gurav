@@ -24,7 +24,7 @@ const ARCHITECTURE_TOPICS = [
 ];
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
-const LAST_MODIFIED = "2026-12-15";
+const LAST_MODIFIED = "2026-12-16";
 
 export interface StructuredDataOptions {
   page?: "home" | "services";
@@ -95,6 +95,12 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     },
     knowsAbout,
     sameAs: profile.socials.map((social) => social.href),
+    subjectOf: {
+      "@type": "DigitalDocument",
+      name: "Aadesh Gurav — Software Engineer Resume (PDF)",
+      url: `${baseUrl}resume.pdf`,
+      encodingFormat: "application/pdf",
+    },
     hasOccupation: {
       "@type": "Occupation",
       name: profile.role,
