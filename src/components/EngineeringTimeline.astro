@@ -1,0 +1,25 @@
+---
+import type { TimelineEntry } from "@/content";
+import { curlQuotes } from "@/lib/typography";
+
+interface Props {
+  entries: TimelineEntry[];
+}
+
+const { entries } = Astro.props;
+---
+
+<div class="about__timeline-wrap">
+  <h3 class="about__timeline-head">Engineering timeline</h3>
+  <ol class="about__timeline" role="list">
+    {entries.map((entry) => (
+      <li class="about__timeline-item">
+        <span class="about__timeline-period num">{entry.period}</span>
+        <div class="about__timeline-body">
+          <strong class="about__timeline-title">{curlQuotes(entry.title)}</strong>
+          <p class="about__timeline-summary">{curlQuotes(entry.summary)}</p>
+        </div>
+      </li>
+    ))}
+  </ol>
+</div>

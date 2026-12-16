@@ -26,7 +26,7 @@ export function initMobileStageSwitcher(root: ParentNode = document): void {
     const matchIndex = projects.findIndex((card) => card.dataset.formation === activeId);
     const index = matchIndex >= 0 ? matchIndex : 0;
     const current = projects[index];
-    const title = current?.querySelector("h3")?.textContent?.trim() ?? activeId;
+    const title = current?.querySelector(".project__title, h3, h4")?.textContent?.trim() ?? activeId;
 
     if (nameEl) nameEl.textContent = title;
     if (countEl) countEl.textContent = `${index + 1} / ${projects.length}`;
