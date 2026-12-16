@@ -7,26 +7,33 @@ import {
 } from "./structured-data-services";
 
 const ARCHITECTURE_TOPICS = [
-  "Software Engineering",
-  "AI Engineering",
-  "Applied LLM Systems",
-  "Software Architecture Consulting",
-  "Freelance Software Development",
-  "Backend Engineering",
+  "Applied AI",
+  "LLM Engineering",
+  "Vision-Language Models",
+  "Multimodal AI",
+  "RAG",
+  "Prompt Engineering",
+  "Structured Generation",
+  "Confidence-Based Validation",
+  "Cross-Model Verification",
+  "Human-in-the-Loop Workflows",
+  "AI Evaluation",
   "Distributed Systems",
-  "Idempotency",
+  "Multi-Tenancy",
+  "Polyglot Persistence",
   "Offline-First Architecture",
+  "BPMN 2.0",
+  "Transactional Outbox",
+  "Idempotency",
   "OCR Document Pipelines",
   "Fail-Closed Systems",
-  "WhatsApp Automation",
   "API Design",
-  "Storage Engines",
 ];
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
-const LAST_MODIFIED = "2026-12-16";
+const LAST_MODIFIED = "2026-12-17";
 
-export type StructuredDataPage = "home" | "services" | "book";
+export type StructuredDataPage = "home" | "services" | "book" | "case-study";
 
 export interface StructuredDataOptions {
   page?: StructuredDataPage;
@@ -48,6 +55,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: baseUrl,
     services: resolveSiteHref(baseUrl, "/services/"),
     book: resolveSiteHref(baseUrl, "/book/"),
+    "case-study": resolveSiteHref(baseUrl, "/projects/ssk-auto-ballooning/"),
   };
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
 
@@ -58,13 +66,18 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const summary = options.description ?? profile.heroSummary ?? profile.tagline;
   const defaultTitleByPage: Record<StructuredDataPage, string> = {
     home: `${profile.name} — ${profile.role}`,
-    services: `${profile.name} — Software Engineering, AI & Consulting Services`,
+    services: `${profile.name} — Applied AI, Python Backend & Consulting Services`,
     book: `${profile.name} — Book a Discovery Call`,
+    "case-study": "SSK Auto-Ballooning Case Study | Aadesh Gurav",
   };
   const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
   const skillItems = skills.flatMap((group) => group.items);
   const knowsAbout = Array.from(new Set([...skillItems, ...ARCHITECTURE_TOPICS]));
+  const resumeHref = resolveSiteHref(
+    baseUrl,
+    profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf",
+  );
 
   const address = {
     "@type": "PostalAddress",
@@ -90,7 +103,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     jobTitle: profile.role,
     description: profile.heroSummary ?? profile.tagline,
     disambiguatingDescription:
-      "Aadesh Gurav (also searched as Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience shipping Python (FastAPI, Django), TypeScript/NestJS, Rust, and applied LLM/OCR systems from Ratnagiri, Maharashtra, India.",
+      "Aadesh Gurav (also searched as Adesh Gurav) is an Applied AI Engineer with nearly 5 years of software engineering experience shipping multimodal LLM pipelines (Claude, Gemini, Ollama), RAG workflows, and resilient Python (FastAPI, Django, Celery) and distributed backend systems from Ratnagiri / Mumbai, India.",
     url: baseUrl,
     image: `${baseUrl}og-image.png`,
     address,
@@ -106,8 +119,8 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     ],
     subjectOf: {
       "@type": "DigitalDocument",
-      name: "Aadesh Gurav — Software Engineer Resume (PDF)",
-      url: `${baseUrl}resume.pdf`,
+      name: "Aadesh Gurav — Applied AI Engineer Resume (PDF)",
+      url: resumeHref,
       encodingFormat: "application/pdf",
     },
     hasOccupation: {
@@ -123,16 +136,17 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     makesOffer: offerRefs,
     seeks: {
       "@type": "Demand",
-      name: "Remote Software & AI Engineering Roles, Freelance Builds & Consulting",
+      name: "Applied AI Engineer, AI Engineer, LLM Engineer & AI Backend Engineer Roles",
       description:
-        "Open to remote software engineering and AI engineering roles, freelance MVP delivery, and architecture consulting locally in Ratnagiri, Konkan, and Maharashtra or remotely worldwide.",
+        profile.availabilityNote ??
+        "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.",
     },
   };
 
   const website = {
     "@type": "WebSite",
     "@id": websiteId,
-    name: `${profile.name} — Software Engineer, AI Engineer & Consultant`,
+    name: `${profile.name} — Applied AI Engineer & Python Backend Engineer`,
     alternateName: alternateNames,
     description: profile.heroSummary ?? profile.tagline,
     url: baseUrl,
@@ -154,13 +168,26 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
           author: { "@id": personId },
           mainEntity: { "@id": serviceId },
         }
-      : page === "services"
+      : page === "case-study"
+        ? {
+            "@type": "TechArticle",
+            "@id": `${canonicalUrl}#article`,
+            url: canonicalUrl,
+            headline: pageTitle,
+            name: pageTitle,
+            description: summary,
+            dateModified: LAST_MODIFIED,
+            isPartOf: { "@id": websiteId },
+            about: { "@id": personId },
+            author: { "@id": personId },
+          }
+        : page === "services"
         ? {
             "@type": "WebPage",
             "@id": `${canonicalUrl}#webpage`,
             url: canonicalUrl,
             name: pageTitle,
-            alternateName: "Adesh Gurav — Services & Consulting",
+            alternateName: "Adesh Gurav — Applied AI & Backend Services",
             description: summary,
             dateModified: LAST_MODIFIED,
             isPartOf: { "@id": websiteId },
@@ -173,7 +200,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             "@id": `${baseUrl}#profilepage`,
             url: canonicalUrl,
             name: pageTitle,
-            alternateName: "Adesh Gurav — Software Engineer, AI Engineer & Consultant",
+            alternateName: "Adesh Gurav — Applied AI Engineer & Python Backend Engineer",
             description: summary,
             dateModified: LAST_MODIFIED,
             isPartOf: { "@id": websiteId },
@@ -186,15 +213,21 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const breadcrumbItems =
     page === "home"
       ? [{ "@type": "ListItem", position: 1, name: "Home", item: baseUrl }]
-      : [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: page === "book" ? "Book a call" : "Services & Consulting",
-            item: canonicalUrl,
-          },
-        ];
+      : page === "case-study"
+        ? [
+            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+            { "@type": "ListItem", position: 2, name: "AI Engineering Work", item: `${baseUrl}#work` },
+            { "@type": "ListItem", position: 3, name: "SSK Auto-Ballooning", item: canonicalUrl },
+          ]
+        : [
+            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: page === "book" ? "Book a call" : "Services & Consulting",
+              item: canonicalUrl,
+            },
+          ];
 
   const breadcrumbList = {
     "@type": "BreadcrumbList",
@@ -205,7 +238,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const projectList = {
     "@type": "ItemList",
     "@id": `${baseUrl}#projects`,
-    name: "Selected Systems & Projects",
+    name: "Selected AI & Backend Systems",
     numberOfItems: projects.length,
     itemListElement: projects.map((project, index) => ({
       "@type": "ListItem",
@@ -215,11 +248,12 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
         name: project.name,
         description: project.description,
         programmingLanguage: project.stack,
-        url:
-          project.liveUrl ??
-          (!project.private && project.repoUrl
-            ? project.repoUrl
-            : `${baseUrl}#${project.id}`),
+        url: project.caseStudyUrl
+          ? resolveSiteHref(baseUrl, project.caseStudyUrl)
+          : project.liveUrl ??
+            (!project.private && project.repoUrl
+              ? project.repoUrl
+              : `${baseUrl}#${project.id}`),
         author: { "@id": personId },
         creator: { "@id": personId },
         ...(project.status === "wip" ? { creativeWorkStatus: "In progress" } : {}),
@@ -241,7 +275,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const graph =
-    page === "book"
+    page === "book" || page === "case-study"
       ? [person, professionalService, website, pageNode, breadcrumbList]
       : page === "services"
         ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]

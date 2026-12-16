@@ -1,7 +1,6 @@
 import type { Project, Profile, SkillGroup } from "@/content/types";
 
-/** Escapes a string for safe embedding inside a single-quoted-ish TS template
- * literal / double-quoted string. */
+/** Escapes a string for safe embedding inside a double-quoted TS string. */
 function esc(s: string): string {
   return s.replace(/\\/g, "\\\\").replace(/"/g, '\\"');
 }
@@ -14,13 +13,19 @@ export function generateProjectsFile(projects: Project[]): string {
         `  {`,
         `    id: "${esc(p.id)}",`,
         `    name: "${esc(p.name)}",`,
-        `    description: "${esc(p.description)}",`,
       ];
+      if (p.category) lines.push(`    category: "${esc(p.category)}",`);
+      if (p.deploymentLabel) lines.push(`    deploymentLabel: "${esc(p.deploymentLabel)}",`);
+      lines.push(`    description: "${esc(p.description)}",`);
       if (p.longDescription) lines.push(`    longDescription: "${esc(p.longDescription)}",`);
       lines.push(`    stack: [${p.stack.map((t) => `"${esc(t)}"`).join(", ")}],`);
+      if (p.metrics?.length) {
+        lines.push(`    metrics: [${p.metrics.map((m) => `"${esc(m)}"`).join(", ")}],`);
+      }
       lines.push(`    repoUrl: "${esc(p.repoUrl)}",`);
       if (p.private) lines.push(`    private: true,`);
       if (p.liveUrl) lines.push(`    liveUrl: "${esc(p.liveUrl)}",`);
+      if (p.caseStudyUrl) lines.push(`    caseStudyUrl: "${esc(p.caseStudyUrl)}",`);
       if (p.highlight) lines.push(`    highlight: "${esc(p.highlight)}",`);
       lines.push(`    show: ${p.show},`);
       lines.push(`    order: ${p.order},`);
@@ -57,6 +62,12 @@ export function generateProfileFile(profile: Profile): string {
     ? `\n  nameAliases: [${profile.nameAliases.map((a) => `"${esc(a)}"`).join(", ")}],`
     : "";
   const alternateLine = profile.alternateNote ? `\n  alternateNote: "${esc(profile.alternateNote)}",` : "";
+  const positioningLine = profile.positioningLine
+    ? `\n  positioningLine: "${esc(profile.positioningLine)}",`
+    : "";
+  const availabilityLine = profile.availabilityNote
+    ? `\n  availabilityNote: "${esc(profile.availabilityNote)}",`
+    : "";
   const headlineLine = profile.heroHeadline ? `\n  heroHeadline: "${esc(profile.heroHeadline)}",` : "";
   const summaryLine = profile.heroSummary ? `\n  heroSummary: "${esc(profile.heroSummary)}",` : "";
   const phoneLine = profile.phone ? `\n  phone: "${esc(profile.phone)}",` : "";
@@ -67,7 +78,7 @@ export function generateProfileFile(profile: Profile): string {
 export const profile: Profile = {
   name: "${esc(profile.name)}",${aliasesLine}${alternateLine}
   role: "${esc(profile.role)}",
-  location: "${esc(profile.location)}",
+  location: "${esc(profile.location)}",${positioningLine}${availabilityLine}
   tagline: "${esc(profile.tagline)}",${headlineLine}${summaryLine}
   bio: [
 ${bioLines}

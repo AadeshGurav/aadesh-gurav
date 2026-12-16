@@ -1,0 +1,287 @@
+/* ── /projects/ssk-auto-ballooning/: Applied AI case study ─ */
+
+.case-page {
+  position: relative;
+  z-index: var(--z-raised);
+  display: grid;
+  gap: var(--space-2xl);
+  padding-block: var(--space-xl) var(--section-gap);
+}
+
+.case-crumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-xs) var(--space-md);
+}
+
+.case-crumb ol {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-xs);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.case-crumb li + li::before {
+  content: "/";
+  margin-inline-end: var(--space-xs);
+  color: var(--color-rule);
+}
+
+.case-crumb [aria-current="page"] {
+  color: var(--color-ink-2);
+}
+
+.case-back {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+  font-size: var(--text-sm);
+}
+
+.case-hero {
+  display: grid;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-2xl);
+  border-bottom: var(--rule-hair) solid var(--color-rule);
+}
+
+.case-hero__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--color-accent);
+}
+
+.case-hero h1 {
+  max-width: 18ch;
+}
+
+.case-hero__meta {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-xs) var(--space-md);
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.case-hero__meta span {
+  padding-inline-start: var(--space-xs);
+  border-inline-start: 2px solid var(--color-rule);
+}
+
+.case-hero__lede {
+  font-size: var(--text-lead);
+  line-height: 1.55;
+  color: var(--color-ink-2);
+  max-width: 64ch;
+}
+
+/* ── Verified metrics strip ────────────────────────────── */
+
+.case-metrics {
+  display: grid;
+  gap: var(--space-md);
+}
+
+@media (min-width: 52rem) {
+  .case-metrics {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: var(--space-lg);
+  }
+}
+
+.case-metric {
+  display: grid;
+  align-content: start;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-inline-start: 2px solid var(--color-accent);
+  border-radius: var(--radius-card);
+}
+
+.case-metric__value {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.case-metric__label {
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--color-accent);
+}
+
+.case-metric__caveat {
+  font-size: var(--text-xs);
+  line-height: 1.5;
+  color: var(--color-muted);
+}
+
+/* ── Architecture diagram frame ────────────────────────── */
+
+.case-diagram {
+  margin: 0;
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-lg);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.case-diagram__head {
+  display: grid;
+  gap: var(--space-2xs);
+}
+
+.case-diagram__title {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-ink);
+}
+
+.case-diagram__sub {
+  font-size: var(--text-sm);
+  color: var(--color-muted);
+}
+
+.case-diagram__scroll {
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+}
+
+.case-diagram__svg {
+  width: 100%;
+  min-width: 720px;
+  height: auto;
+  display: block;
+}
+
+.case-diagram__caption {
+  padding-top: var(--space-sm);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  font-size: var(--text-sm);
+  color: var(--color-ink-2);
+  max-width: 72ch;
+}
+
+/* ── Engineering sections & scope note ─────────────────── */
+
+.case-sections {
+  display: grid;
+  gap: var(--space-2xl);
+}
+
+@media (min-width: 60rem) {
+  .case-sections {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2xl) var(--gap-columns);
+  }
+}
+
+.case-section {
+  display: grid;
+  align-content: start;
+  gap: var(--space-sm);
+  padding-top: var(--space-lg);
+  border-top: var(--rule-hair) solid var(--color-rule);
+  min-inline-size: 0;
+}
+
+.case-section__eyebrow {
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--color-accent);
+}
+
+.case-section h2 {
+  font-size: var(--text-2xl);
+  line-height: 1.15;
+  max-width: 28ch;
+}
+
+.case-section p {
+  color: var(--color-ink-2);
+  max-width: 62ch;
+}
+
+.case-section ul {
+  margin: var(--space-2xs) 0 0;
+  padding-inline-start: 1.25rem;
+  display: grid;
+  gap: var(--space-xs);
+  color: var(--color-ink-2);
+}
+
+.case-section li::marker {
+  color: var(--color-accent);
+}
+
+.case-scope {
+  display: grid;
+  gap: var(--space-xs);
+  padding: var(--space-lg);
+  background: var(--color-surface-wash);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-inline-start: 2px solid var(--color-accent);
+  border-radius: var(--radius-card);
+  max-width: 72ch;
+}
+
+.case-scope h2 {
+  font-size: var(--text-xl);
+}
+
+.case-scope p {
+  color: var(--color-ink-2);
+  font-size: var(--text-sm);
+  line-height: 1.6;
+}
+
+/* ── Bottom conversion block ───────────────────────────── */
+
+.case-cta {
+  display: grid;
+  gap: var(--space-md);
+  padding: var(--space-xl);
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+}
+
+.case-cta h2 {
+  font-size: var(--text-2xl);
+  max-width: 26ch;
+}
+
+.case-cta p {
+  color: var(--color-ink-2);
+  max-width: 60ch;
+}
+
+.case-cta__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-sm) var(--space-md);
+  padding-top: var(--space-2xs);
+}
+
+.case-cta__actions .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

@@ -39,3 +39,16 @@ test("every formation names its parts, each pinned inside the stage", () => {
     }
   }
 });
+
+test("Applied AI and distributed system formations are registered with core, flow, and structural roles", () => {
+  const newIds = ["autoballooning", "rag", "plmlite", "clockapp"] as const;
+  for (const id of newIds) {
+    assert.ok(FORMATION_IDS.includes(id), `${id} missing from FORMATION_IDS`);
+    const f = buildFormation(id);
+    const roles = new Set(f.role);
+    assert.ok(roles.has(0), `${id}: missing structure role (0)`);
+    assert.ok(roles.has(1), `${id}: missing work-unit role (1)`);
+    assert.ok(roles.has(2), `${id}: missing core role (2)`);
+    assert.ok(f.order.some((v) => v === 0 || v < 0.1) && f.order.some((v) => v > 0.9), `${id}: order should span start to end`);
+  }
+});

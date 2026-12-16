@@ -1,0 +1,147 @@
+---
+/**
+ * Semantic SVG architecture diagram for SSK Auto-Ballooning.
+ * Styled strictly with existing CSS custom properties and Gambetta/Switzer fonts.
+ */
+---
+
+<figure class="case-diagram" aria-labelledby="diagram-title">
+  <div class="case-diagram__head">
+    <h2 class="case-diagram__title" id="diagram-title">End-to-End Multimodal Verification Architecture</h2>
+    <p class="case-diagram__sub">
+      Eight-stage pipeline anchoring vision-LLM outputs to deterministic OCR/CAD extraction, cross-model checks, spend caps, and human sign-off.
+    </p>
+  </div>
+
+  <div class="case-diagram__scroll">
+    <svg
+      class="case-diagram__svg"
+      viewBox="0 0 960 440"
+      role="img"
+      aria-labelledby="svg-arch-title svg-arch-desc"
+    >
+      <title id="svg-arch-title">SSK Auto-Ballooning 8-stage pipeline architecture</title>
+      <desc id="svg-arch-desc">
+        Flow from Drawing Ingestion (PDF, Tesseract OCR, DXF ezdxf, DWG via ezdwg) through Spend Gate & Auth (Fernet, RBAC, HTTP 402),
+        Celery Chord Prep (300 DPI, LAYOUT_SCHEMA, bigram recall >= 0.8), and Tiled Vision-LLM (1536px/1024px, TILE_SCHEMA, text_id-only),
+        then continuing to Cross-Model Check (Claude/Gemini under 0.7 confidence), Deterministic Checks & Revision Diff (DXF DIMENSION, 0.15 diagonal),
+        Human Approval & Learning (audit_events, lesson mining), and Exports & CMM (PDF/PNG/AS9102/PPAP/ISO 2768-1).
+      </desc>
+      <defs>
+        <marker id="ab-arrow" viewBox="0 0 10 10" refX="8.5" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+          <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="var(--color-accent)" />
+        </marker>
+      </defs>
+
+      <!-- Row 1 connectors -->
+      <path d="M 224 96 L 252 96" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+      <path d="M 464 96 L 492 96" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+      <path d="M 704 96 L 732 96" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+
+      <!-- Row 1 to Row 2 routed connector -->
+      <path
+        d="M 840 164 L 840 202 L 120 202 L 120 232"
+        stroke="var(--color-accent)"
+        stroke-width="1.75"
+        stroke-dasharray="5 4"
+        fill="none"
+        marker-end="url(#ab-arrow)"
+      />
+
+      <!-- Row 2 connectors -->
+      <path d="M 224 310 L 252 310" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+      <path d="M 464 310 L 492 310" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+      <path d="M 704 310 L 732 310" stroke="var(--color-accent)" stroke-width="1.75" fill="none" marker-end="url(#ab-arrow)" />
+
+      <!-- Stage 1 -->
+      <g>
+        <rect x="16" y="28" width="208" height="136" rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" stroke-width="1.25" />
+        <text x="32" y="54" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">01 · INGESTION</text>
+        <text x="32" y="78" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Drawing Ingestion</text>
+        <text x="32" y="106" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">PDF &amp; Raster (Tesseract OCR)</text>
+        <text x="32" y="126" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">DXF (ezdxf) · DWG→DXF (ezdwg)</text>
+        <text x="32" y="146" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">MinIO + verified text_id tokens</text>
+      </g>
+
+      <!-- Stage 2 -->
+      <g>
+        <rect x="256" y="28" width="208" height="136" rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" stroke-width="1.25" />
+        <text x="272" y="54" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">02 · SECURITY &amp; BUDGET</text>
+        <text x="272" y="78" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Spend Gate &amp; Auth</text>
+        <text x="272" y="106" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Fernet-encrypted provider keys</text>
+        <text x="272" y="126" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">RBAC workspace isolation</text>
+        <text x="272" y="146" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">HTTP 402 monthly USD cap gate</text>
+      </g>
+
+      <!-- Stage 3 -->
+      <g>
+        <rect x="496" y="28" width="208" height="136" rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" stroke-width="1.25" />
+        <text x="512" y="54" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">03 · ORCHESTRATION</text>
+        <text x="512" y="78" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Celery Chord Prep</text>
+        <text x="512" y="106" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">300 DPI render + overview pass</text>
+        <text x="512" y="126" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Strict LAYOUT_SCHEMA map</text>
+        <text x="512" y="146" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">Bigram lesson recall (≥ 0.8)</text>
+      </g>
+
+      <!-- Stage 4 (Highlighted AI Core) -->
+      <g>
+        <rect x="736" y="28" width="208" height="136" rx="4" fill="var(--color-paper-3)" stroke="var(--color-accent)" stroke-width="1.75" />
+        <text x="752" y="54" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">04 · GROUNDED VLM</text>
+        <text x="752" y="78" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Tiled Vision-LLM</text>
+        <text x="752" y="106" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">1536px / 1024px overlapping tiles</text>
+        <text x="752" y="126" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Strict TILE_SCHEMA contract</text>
+        <text x="752" y="146" fill="var(--color-ink)" font-family="var(--font-body)" font-size="11" font-weight="600">text_id-only coordinate grounding</text>
+      </g>
+
+      <!-- Stage 5 (Highlighted Cross-Model) -->
+      <g>
+        <rect x="16" y="240" width="208" height="142" rx="4" fill="var(--color-paper-3)" stroke="var(--color-accent)" stroke-width="1.75" />
+        <text x="32" y="266" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">05 · ESCALATION</text>
+        <text x="32" y="290" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Cross-Model Check</text>
+        <text x="32" y="318" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Triggered when confidence &lt; 0.7</text>
+        <text x="32" y="338" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Alternate Claude ↔ Gemini pass</text>
+        <text x="32" y="358" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">Independent re-read (no lessons)</text>
+      </g>
+
+      <!-- Stage 6 -->
+      <g>
+        <rect x="256" y="240" width="208" height="142" rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" stroke-width="1.25" />
+        <text x="272" y="266" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">06 · VERIFICATION</text>
+        <text x="272" y="290" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Deterministic &amp; Diff</text>
+        <text x="272" y="318" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Nominal &amp; tolerance sanity checks</text>
+        <text x="272" y="338" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">DXF DIMENSION cross-check</text>
+        <text x="272" y="358" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">Revision diff (0.15 diagonal)</text>
+      </g>
+
+      <!-- Stage 7 (Highlighted Human Gate) -->
+      <g>
+        <rect x="496" y="240" width="208" height="142" rx="4" fill="var(--color-paper-3)" stroke="var(--color-accent)" stroke-width="1.75" />
+        <text x="512" y="266" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">07 · HUMAN GATE</text>
+        <text x="512" y="290" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Approval &amp; Learning</text>
+        <text x="512" y="318" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Mandatory reviewer sign-off</text>
+        <text x="512" y="338" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Append-only audit_events log</text>
+        <text x="512" y="358" fill="var(--color-ink)" font-family="var(--font-body)" font-size="11" font-weight="600">Corrections feed lesson mining</text>
+      </g>
+
+      <!-- Stage 8 -->
+      <g>
+        <rect x="736" y="240" width="208" height="142" rx="4" fill="var(--color-paper)" stroke="var(--color-rule)" stroke-width="1.25" />
+        <text x="752" y="266" fill="var(--color-accent)" font-family="var(--font-body)" font-size="11" font-weight="600" letter-spacing="0.06em">08 · DELIVERABLES</text>
+        <text x="752" y="290" fill="var(--color-ink)" font-family="var(--font-display)" font-size="16" font-weight="500">Exports &amp; CMM</text>
+        <text x="752" y="318" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">Ballooned PDF / PNG / Excel</text>
+        <text x="752" y="338" fill="var(--color-ink-2)" font-family="var(--font-body)" font-size="12">AS9102 / PPAP / customer sheets</text>
+        <text x="752" y="358" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">CMM .xlsx ISO 2768-1 OK/Not OK</text>
+      </g>
+
+      <!-- Legend note inside canvas -->
+      <text x="16" y="420" fill="var(--color-muted)" font-family="var(--font-body)" font-size="11">
+        Highlighted borders mark AI grounding, secondary-model verification (&lt; 0.7), and mandatory human-in-the-loop accountability gates.
+      </text>
+    </svg>
+  </div>
+
+  <figcaption class="case-diagram__caption">
+    Architecture summary: FastAPI and Celery orchestrate multi-format drawing parsing, spend-capped vision-LLM tiling (Claude &amp; Gemini),
+    deterministic verification, mandatory human approval, and AS9102 / PPAP / CMM inspection outputs across PostgreSQL, Redis, and MinIO.
+  </figcaption>
+</figure>
