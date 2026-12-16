@@ -15,6 +15,7 @@ body {
   color: var(--color-ink);
   font-family: var(--font-body);
   font-size: var(--text-md);
+  font-size-adjust: from-font;
   line-height: 1.55;
   font-feature-settings: "ss01";
   -webkit-font-smoothing: antialiased;
@@ -48,6 +49,7 @@ h1, h2, h3 {
   margin: 0;
   font-family: var(--font-display);
   font-weight: 500;
+  font-size-adjust: from-font;
   letter-spacing: var(--tracking-display);
   color: var(--color-ink);
   font-synthesis: none;

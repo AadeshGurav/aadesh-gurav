@@ -231,7 +231,7 @@ html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-colo
 .hero__visual {
   position: relative;
   width: 100%;
-  height: clamp(13.5rem, 32dvh, 20rem);
+  height: clamp(13.5rem, 32svh, 20rem);
   padding-inline: var(--space-xs);
   min-width: 0;
 }
@@ -260,7 +260,7 @@ html:not(.js) .hero__visual,
 /* ── Hero entrance settle ──────────────────────────────── */
 
 @media (prefers-reduced-motion: no-preference) {
-  .js [data-reveal] {
+  .js [data-reveal]:not(.hero__lede, .services-hero__definition) {
     opacity: 0;
     transform: translateY(8px);
     transition:
