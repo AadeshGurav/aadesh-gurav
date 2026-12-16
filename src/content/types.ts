@@ -63,6 +63,7 @@ export interface Project {
 export interface ContactInfo {
   email: string;
   phone?: string;
+  calendlyUrl?: string;
   socials: SocialLink[];
   availability?: string;
 }
