@@ -44,44 +44,39 @@ const pageDescription =
       </ol>
     </nav>
 
-    <div class="book-layout">
-      <div class="book-copy">
-        <p class="book-copy__eyebrow">30-minute intro · IST (UTC+5:30)</p>
-        <h1 id="book-title">Schedule a meeting</h1>
-        <p class="book-copy__lede" data-reveal style="--i: 0">
-          Pick a 30-minute slot to discuss a freelance MVP build, backend or applied-LLM
-          architecture review, or a remote engineering role.
-        </p>
+    <div class="book-header">
+      <p class="book-copy__eyebrow">30-minute intro · IST (UTC+5:30)</p>
+      <h1 id="book-title">Schedule a meeting</h1>
+      <p class="book-copy__lede" data-reveal style="--i: 0">
+        Pick a 30-minute slot to discuss a freelance MVP build, backend or applied-LLM
+        architecture review, or a remote engineering role.
+      </p>
+    </div>
 
-        <ul class="book-topics" data-reveal style="--i: 1">
-          <li>
-            Scope, architecture constraints, and failure modes for Python (FastAPI, Django),
-            NestJS, or Rust systems.
-          </li>
-          <li>
-            Applied LLM/OCR pipelines, human-in-the-loop verification, and latency or cost
-            tradeoffs.
-          </li>
-          <li>Availability, timelines, and delivery milestones before writing code.</li>
-        </ul>
+    <div class="book-layout">
+      <aside class="book-copy" aria-label="Meeting details and direct contact">
+        <div class="book-section">
+          <h2 class="book-section__title">What we&apos;ll cover</h2>
+          <ul class="book-topics" data-reveal style="--i: 1">
+            <li>Scope, architecture constraints, and failure modes for Python, NestJS, or Rust systems.</li>
+            <li>Applied LLM/OCR pipelines, human-in-the-loop verification, and latency or cost tradeoffs.</li>
+            <li>Availability, milestones, and delivery timelines before writing code.</li>
+          </ul>
+        </div>
 
         <dl class="book-meta" data-reveal style="--i: 2">
           <div>
             <dt>Availability</dt>
             <dd>
-              Monday – Saturday on IST (UTC+5:30), with overlap for Europe, Middle East, APAC,
-              and US mornings.
+              Monday – Saturday on IST (UTC+5:30), overlapping Europe, Middle East, APAC, and US mornings.
             </dd>
           </div>
           <div>
             <dt>Direct contact</dt>
-            <dd>
+            <dd class="book-direct">
               <a class="text-link" href={mailto}>{contact.email}</a>
               {phoneHref && contact.phone && (
-                <>
-                  {" · "}
-                  <a class="text-link" href={phoneHref}>{contact.phone}</a>
-                </>
+                <a class="text-link num" href={phoneHref}>{contact.phone}</a>
               )}
             </dd>
           </div>
@@ -89,17 +84,20 @@ const pageDescription =
 
         <div class="book-fallbacks" data-reveal style="--i: 3">
           <a
-            class="btn btn--quiet"
+            class="btn btn--quiet btn--small"
             href={calendlyUrl}
             target="_blank"
             rel="noopener noreferrer"
           >
             Open Calendly in a new tab
           </a>
-          <a class="text-link" href="/services/">Services &amp; Consulting</a>
-          <a class="text-link" href="/Aadesh_Gurav_AI_Engineer_v2.pdf">Résumé (PDF)</a>
+          <div class="book-fallbacks__links">
+            <a class="text-link" href="/services/">Services</a>
+            <span aria-hidden="true">·</span>
+            <a class="text-link" href="/Aadesh_Gurav_AI_Engineer_v2.pdf">Résumé (PDF)</a>
+          </div>
         </div>
-      </div>
+      </aside>
 
       <section
         class="book-embed"

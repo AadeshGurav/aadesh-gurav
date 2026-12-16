@@ -99,7 +99,7 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
                 <Input
                   id={`category-${project.id}`}
                   value={project.category ?? ""}
-                  placeholder="applied-ai | backend-distributed | open-source-experimental"
+                  placeholder="applied-ai | backend-distributed | freelance | open-source-experimental"
                   onChange={(e) =>
                     update(project.id, {
                       category: (e.target.value.trim() || undefined) as ProjectCategory | undefined,

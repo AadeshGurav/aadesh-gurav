@@ -14,6 +14,9 @@ import {
   buildTelemetryRings, computeParallaxTilt,
 } from "./hero-math";
 import {
+  ABOUT_BASE_ROTATION, ABOUT_MANIFOLD_OPTIONS, ABOUT_MOTE_COUNT, ABOUT_MOTE_SEED, ABOUT_RING_SPECS,
+} from "./about-math";
+import {
   MANIFOLD_FRAG, MANIFOLD_VERT, MOTE_FRAG, MOTE_VERT, RING_FRAG, RING_VERT,
 } from "./hero-shaders";
 import { createWebGLFrameGuard, yieldToMain } from "./webgl-guard";
@@ -28,20 +31,25 @@ export interface LandingSculpture {
   dispose(): void;
 }
 
-const BASE_ROTATION: readonly [number, number, number] = [0.28, -0.36, 0.08];
+export type SculptureVariant = "hero" | "about";
+export interface LandingSculptureOptions { variant?: SculptureVariant; }
+const HERO_BASE_ROTATION: readonly [number, number, number] = [0.28, -0.36, 0.08];
 const STATIC_TIME = 1.15;
 const RING_SPEEDS = [0.045, -0.032, 0.022] as const;
 
 const toLinear = (rgb: RGB) => new Color().setRGB(rgb[0], rgb[1], rgb[2], SRGBColorSpace);
 const clampUnit = (v: number) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
-/** Mounts the interactive 3-axis Liquid-Glass Signal Manifold onto `canvas`. */
+/** Mounts an interactive 3-axis Liquid-Glass sculpture onto `canvas`. */
 export async function createLandingSculpture(
   canvas: HTMLCanvasElement,
   palette: LandingPalette,
   reducedMotion: boolean,
   signal?: AbortSignal,
+  options: LandingSculptureOptions = {},
 ): Promise<LandingSculpture> {
+  const isAbout = options.variant === "about";
+  const baseRotation = isAbout ? ABOUT_BASE_ROTATION : HERO_BASE_ROTATION;
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
   const frameGuard = createWebGLFrameGuard(renderer.getContext());
   const getDpr = () => (frameGuard.isStaticOnly() ? 1 : Math.min(window.devicePixelRatio || 1, 2));
@@ -111,10 +119,11 @@ export async function createLandingSculpture(
     return mat;
   };
 
+  const manifoldOpts = isAbout ? ABOUT_MANIFOLD_OPTIONS : DEFAULT_MANIFOLD_OPTIONS;
   const mf = buildSignalManifold(
     frameGuard.isStaticOnly()
-      ? { ...DEFAULT_MANIFOLD_OPTIONS, uSegments: 96, vSegments: 20 }
-      : DEFAULT_MANIFOLD_OPTIONS,
+      ? { ...manifoldOpts, uSegments: 96, vSegments: 20 }
+      : manifoldOpts,
   );
   const mfGeo = makeGeo({ position: [mf.position, 3], normal: [mf.normal, 3], uv: [mf.uv, 2], aRidge: [mf.ridge, 1] }, mf.index);
   for (const [side, sideSign, depthWrite, order] of [[BackSide, -1, false, 1], [FrontSide, 1, true, 2]] as const) {
@@ -123,7 +132,7 @@ export async function createLandingSculpture(
     world.add(mesh);
   }
 
-  const ringGroups = buildTelemetryRings().map((ring, idx) => {
+  const ringGroups = buildTelemetryRings(isAbout ? ABOUT_RING_SPECS : undefined).map((ring, idx) => {
     const geo = makeGeo({ position: [ring.position, 3], aProgress: [ring.progress, 1] });
     const mat = makeMat(RING_VERT, RING_FRAG, { uPhase: { value: idx * 0.31 }, uHasPulse: { value: ring.kind === "loop" ? 1 : 0 } }, false);
     const obj = ring.kind === "loop" ? new Line(geo, mat) : new LineSegments(geo, mat);
@@ -135,7 +144,9 @@ export async function createLandingSculpture(
     return { obj, speed: RING_SPEEDS[idx] ?? 0.03 };
   });
 
-  const md = buildBioluminescentMotes();
+  const md = isAbout
+    ? buildBioluminescentMotes(ABOUT_MOTE_COUNT, ABOUT_MOTE_SEED)
+    : buildBioluminescentMotes();
   const motes = new Points(
     makeGeo({ position: [md.position, 3], aSeed: [md.seed, 1], aScale: [md.scale, 1], aTone: [md.tone, 1] }),
     makeMat(MOTE_VERT, MOTE_FRAG, { uPixelRatio }, false),
@@ -160,9 +171,9 @@ export async function createLandingSculpture(
     const [dx, dy, dz] = dragAxis.getRotation();
     const [tiltX, tiltY] = computeParallaxTilt(pointerCurrent[0], pointerCurrent[1], MAX_PARALLAX_RAD);
     world.rotation.set(
-      BASE_ROTATION[0] + Math.sin(elapsed * 0.31) * 0.06 * blend + tiltX * blend + dx,
-      BASE_ROTATION[1] + elapsed * 0.09 + tiltY * blend + dy,
-      BASE_ROTATION[2] + Math.cos(elapsed * 0.23) * 0.04 * blend + dz,
+      baseRotation[0] + Math.sin(elapsed * 0.31) * 0.06 * blend + tiltX * blend + dx,
+      baseRotation[1] + elapsed * 0.09 + tiltY * blend + dy,
+      baseRotation[2] + Math.cos(elapsed * 0.23) * 0.04 * blend + dz,
     );
     lockOriginPosition(world);
   };

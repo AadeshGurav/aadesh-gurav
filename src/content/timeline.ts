@@ -54,7 +54,7 @@ export const timeline: TimelineEntry[] = [
     summary:
       "Combining nearly five years of Python and distributed backend architecture with production Applied AI engineering — vision-LLM inspection, local RAG, fail-closed trading gates, and high-scale data platforms.",
     highlights: [
-      "SSK Auto-Ballooning: tiled Claude/Gemini vision-LLM engineering-drawing pipeline achieving 0.96 precision / 0.88 recall (early evaluation on 4 hand-ballooned customer drawings) and 800+ automated tests (mocked/stubbed).",
+      "Auto-Ballooning: tiled Claude/Gemini vision-LLM engineering-drawing pipeline achieving 0.96 precision / 0.88 recall (early evaluation on 4 hand-ballooned customer drawings) and 800+ automated tests (mocked/stubbed).",
       "RAG Document Assistant: local Ollama retrieval-augmented Q&A and summarisation workflow running completely offline.",
       "AlphaForge: fail-closed quant + dual-brain LLM decision gate (Ollama + Claude capped at 5 setups/day) with 381 Python tests and 120s human plan-hash confirmation.",
       "PLM Lite & Clock App: PLM Lite load-tested at 2M parts / 6M attribute rows with sub-ms p95 queries; Clock App spanning 55 DocTypes, 300+ tests, and polystore routing across MariaDB, MongoDB, and Neo4j; plus Tiffin single-campus pilot.",
