@@ -33,7 +33,7 @@ const ARCHITECTURE_TOPICS = [
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
 const LAST_MODIFIED = "2026-12-17";
 
-export type StructuredDataPage = "home" | "services" | "book";
+export type StructuredDataPage = "home" | "services" | "book" | "case-study";
 
 export interface StructuredDataOptions {
   page?: StructuredDataPage;
@@ -55,6 +55,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: baseUrl,
     services: resolveSiteHref(baseUrl, "/services/"),
     book: resolveSiteHref(baseUrl, "/book/"),
+    "case-study": resolveSiteHref(baseUrl, "/projects/ssk-auto-ballooning/"),
   };
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
 
@@ -67,6 +68,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: `${profile.name} — ${profile.role}`,
     services: `${profile.name} — Applied AI, Python Backend & Consulting Services`,
     book: `${profile.name} — Book a Discovery Call`,
+    "case-study": "SSK Auto-Ballooning Case Study | Aadesh Gurav",
   };
   const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
@@ -166,7 +168,20 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
           author: { "@id": personId },
           mainEntity: { "@id": serviceId },
         }
-      : page === "services"
+      : page === "case-study"
+        ? {
+            "@type": "TechArticle",
+            "@id": `${canonicalUrl}#article`,
+            url: canonicalUrl,
+            headline: pageTitle,
+            name: pageTitle,
+            description: summary,
+            dateModified: LAST_MODIFIED,
+            isPartOf: { "@id": websiteId },
+            about: { "@id": personId },
+            author: { "@id": personId },
+          }
+        : page === "services"
         ? {
             "@type": "WebPage",
             "@id": `${canonicalUrl}#webpage`,
@@ -198,15 +213,21 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const breadcrumbItems =
     page === "home"
       ? [{ "@type": "ListItem", position: 1, name: "Home", item: baseUrl }]
-      : [
-          { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-          {
-            "@type": "ListItem",
-            position: 2,
-            name: page === "book" ? "Book a call" : "Services & Consulting",
-            item: canonicalUrl,
-          },
-        ];
+      : page === "case-study"
+        ? [
+            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+            { "@type": "ListItem", position: 2, name: "AI Engineering Work", item: `${baseUrl}#work` },
+            { "@type": "ListItem", position: 3, name: "SSK Auto-Ballooning", item: canonicalUrl },
+          ]
+        : [
+            { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
+            {
+              "@type": "ListItem",
+              position: 2,
+              name: page === "book" ? "Book a call" : "Services & Consulting",
+              item: canonicalUrl,
+            },
+          ];
 
   const breadcrumbList = {
     "@type": "BreadcrumbList",
@@ -254,7 +275,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const graph =
-    page === "book"
+    page === "book" || page === "case-study"
       ? [person, professionalService, website, pageNode, breadcrumbList]
       : page === "services"
         ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]

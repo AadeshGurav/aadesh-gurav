@@ -148,7 +148,7 @@ export function buildProfessionalServiceNode(
 
 export function buildFaqEntities(
   faqs: FaqEntry[],
-  page: "home" | "services" | "book",
+  page: "home" | "services" | "book" | "case-study",
 ) {
   return faqs
     .filter((entry) => !entry.scope || entry.scope === "all" || entry.scope === page)
