@@ -3,6 +3,22 @@ import Base from "@/layouts/Base.astro";
 import Admin from "@/admin/Admin";
 ---
 
-<Base title="Admin | Aadesh Gurav" description="Portfolio content editor." noindex>
+<Base
+  title="Admin | Aadesh Gurav"
+  description="Private portfolio content administration console for Aadesh Gurav's software and AI engineering website."
+  noindex
+>
+  <h1 class="visually-hidden">Portfolio content editor</h1>
   <Admin client:only="react" />
 </Base>
+
+<style>
+  .visually-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+</style>

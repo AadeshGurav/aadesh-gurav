@@ -104,7 +104,7 @@ dialog.calendly-dialog[open]::backdrop {
   font-weight: 600;
 }
 
-.calendly-dialog__head h1 {
+.calendly-dialog__head h2 {
   font-size: var(--text-title);
   line-height: 1.15;
   letter-spacing: -0.015em;
