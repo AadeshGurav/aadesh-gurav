@@ -6,7 +6,7 @@ import { Textarea } from "@/components/ui/textarea";
 import { Switch } from "@/components/ui/switch";
 import { Label } from "@/components/ui/label";
 import { toast } from "@/hooks/use-toast";
-import type { Project } from "@/content/types";
+import type { Project, ProjectCategory } from "@/content/types";
 import { generateProjectsFile } from "./generators";
 
 export default function ProjectsEditor({ initialProjects }: { initialProjects: Project[] }) {
@@ -95,6 +95,27 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
                 />
               </div>
               <div>
+                <Label htmlFor={`category-${project.id}`}>Category</Label>
+                <Input
+                  id={`category-${project.id}`}
+                  value={project.category ?? ""}
+                  placeholder="applied-ai | backend-distributed | open-source-experimental"
+                  onChange={(e) =>
+                    update(project.id, {
+                      category: (e.target.value.trim() || undefined) as ProjectCategory | undefined,
+                    })
+                  }
+                />
+              </div>
+              <div>
+                <Label htmlFor={`deployment-${project.id}`}>Deployment Label</Label>
+                <Input
+                  id={`deployment-${project.id}`}
+                  value={project.deploymentLabel ?? ""}
+                  onChange={(e) => update(project.id, { deploymentLabel: e.target.value || undefined })}
+                />
+              </div>
+              <div>
                 <Label htmlFor={`stack-${project.id}`}>Stack (comma-separated)</Label>
                 <Input
                   id={`stack-${project.id}`}
@@ -104,6 +125,17 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
                       stack: e.target.value.split(",").map((s) => s.trim()).filter(Boolean),
                     })
                   }
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor={`metrics-${project.id}`}>Metrics (comma-separated)</Label>
+                <Input
+                  id={`metrics-${project.id}`}
+                  value={(project.metrics ?? []).join(", ")}
+                  onChange={(e) => {
+                    const metrics = e.target.value.split(",").map((s) => s.trim()).filter(Boolean);
+                    update(project.id, { metrics: metrics.length ? metrics : undefined });
+                  }}
                 />
               </div>
               <div className="sm:col-span-2">
@@ -129,6 +161,14 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
                   id={`live-${project.id}`}
                   value={project.liveUrl ?? ""}
                   onChange={(e) => update(project.id, { liveUrl: e.target.value || undefined })}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor={`case-${project.id}`}>Case Study URL (optional)</Label>
+                <Input
+                  id={`case-${project.id}`}
+                  value={project.caseStudyUrl ?? ""}
+                  onChange={(e) => update(project.id, { caseStudyUrl: e.target.value || undefined })}
                 />
               </div>
             </div>
