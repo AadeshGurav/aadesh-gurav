@@ -84,6 +84,7 @@ export function buildProfessionalServiceNode(
 ) {
   const { profile, contact, services, serviceAreas } = content;
   const servicesPageUrl = resolveSiteHref(baseUrl, "/services/");
+  const bookPageUrl = resolveSiteHref(baseUrl, "/book/");
   const areaServed = buildAreaServedNodes(serviceAreas);
   const offers = services.map((service) =>
     buildServiceOffer(baseUrl, personId, service, areaServed),
@@ -111,22 +112,29 @@ export function buildProfessionalServiceNode(
       },
       areaServed,
       serviceType: services.map((service) => service.title),
-      contactPoint: {
-        "@type": "ContactPoint",
-        contactType: "project and consulting inquiries",
-        url: `${baseUrl}#contact`,
-        availableLanguage: ["English", "Hindi", "Marathi"],
-        areaServed: ["IN", "Worldwide"],
+      contactPoint: [
+        {
+          "@type": "ContactPoint",
+          contactType: "project and consulting inquiries",
+          url: `${baseUrl}#contact`,
+          availableLanguage: ["English", "Hindi", "Marathi"],
+          areaServed: ["IN", "Worldwide"],
+        },
+        {
+          "@type": "ContactPoint",
+          contactType: "discovery call scheduling",
+          url: bookPageUrl,
+          availableLanguage: ["English", "Hindi", "Marathi"],
+          areaServed: ["IN", "Worldwide"],
+        },
+      ],
+      potentialAction: {
+        "@type": "ScheduleAction",
+        name: "Book a discovery call",
+        target: contact.calendlyUrl
+          ? [bookPageUrl, contact.calendlyUrl]
+          : [bookPageUrl],
       },
-      ...(contact.calendlyUrl
-        ? {
-            potentialAction: {
-              "@type": "ScheduleAction",
-              name: "Book a meeting on Calendly",
-              target: contact.calendlyUrl,
-            },
-          }
-        : {}),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         "@id": `${baseUrl}#service-catalog`,
@@ -138,7 +146,10 @@ export function buildProfessionalServiceNode(
   };
 }
 
-export function buildFaqEntities(faqs: FaqEntry[], page: "home" | "services") {
+export function buildFaqEntities(
+  faqs: FaqEntry[],
+  page: "home" | "services" | "book",
+) {
   return faqs
     .filter((entry) => !entry.scope || entry.scope === "all" || entry.scope === page)
     .map((entry) => ({
