@@ -22,6 +22,7 @@ const projectById = new Map(allProjects.map((project) => [project.id, project]))
 
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Services & consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
+const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? "https://calendly.com/guravaadesh99";
 const openNote = curlQuotes(profile.bio[5] ?? profile.tagline);
 
 const proofByEngagement: Record<string, string> = {
@@ -70,6 +71,15 @@ const pageDescription =
       </p>
       <div class="services-hero__actions" data-reveal style="--i: 1">
         <a class="btn btn--primary" href={mailto}>Start a project</a>
+        <a
+          class="btn btn--quiet"
+          href={calendlyUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-calendly-trigger
+        >
+          Book a call
+        </a>
         <a class="btn btn--quiet" href="#offerings">What I do</a>
         <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
         <a class="text-link" href="/#work">View my work</a>
@@ -216,6 +226,16 @@ const pageDescription =
         <div class="contact__side">
           <ul class="contact__links" role="list">
             <li><button class="contact__copy" type="button" data-copy={contact.email} hidden>Copy address</button></li>
+            <li>
+              <a
+                href={calendlyUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                data-calendly-trigger
+              >
+                Schedule a call
+              </a>
+            </li>
             <li><a href="/resume.pdf" download="Aadesh-Gurav-Software-Engineer.pdf">Resume (PDF)</a></li>
             <li><a href="/#work">My shipped work</a></li>
             <li><a href="/flight/">Konkan 3D flight</a></li>
@@ -228,7 +248,7 @@ const pageDescription =
     </section>
   </main>
 
-  <SiteFooter brandName={profile.name} currentPath="/services/" />
+  <SiteFooter brandName={profile.name} currentPath="/services/" calendlyUrl={calendlyUrl} />
 
   <script>
     import { initPageChrome } from "@/scripts/page-chrome";
