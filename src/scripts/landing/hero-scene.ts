@@ -8,15 +8,15 @@ import {
   Group, Line, LineSegments, Mesh, PerspectiveCamera, Points, Scene, ShaderMaterial,
   SRGBColorSpace, Timer, WebGLRenderer, type Side,
 } from "three";
-import { attachAxisDragControls, lockOriginPosition, type AxisDragHandle } from "./axis-drag";
+import { attachAxisDragControls, createAxisDragController, lockOriginPosition, type AxisDragHandle } from "./axis-drag";
 import {
-  MAX_PARALLAX_RAD, buildBioluminescentMotes, buildSignalManifold,
+  DEFAULT_MANIFOLD_OPTIONS, MAX_PARALLAX_RAD, buildBioluminescentMotes, buildSignalManifold,
   buildTelemetryRings, computeParallaxTilt,
 } from "./hero-math";
 import {
   MANIFOLD_FRAG, MANIFOLD_VERT, MOTE_FRAG, MOTE_VERT, RING_FRAG, RING_VERT,
 } from "./hero-shaders";
-import { createWebGLFrameGuard } from "./webgl-guard";
+import { createWebGLFrameGuard, yieldToMain } from "./webgl-guard";
 
 export type RGB = [number, number, number];
 export interface LandingPalette { paper: RGB; muted: RGB; ink: RGB; accent: RGB; }
@@ -36,14 +36,19 @@ const toLinear = (rgb: RGB) => new Color().setRGB(rgb[0], rgb[1], rgb[2], SRGBCo
 const clampUnit = (v: number) => (Number.isFinite(v) ? Math.max(-1, Math.min(1, v)) : 0);
 
 /** Mounts the interactive 3-axis Liquid-Glass Signal Manifold onto `canvas`. */
-export function createLandingSculpture(canvas: HTMLCanvasElement, palette: LandingPalette, reducedMotion: boolean): LandingSculpture {
-  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
+export async function createLandingSculpture(
+  canvas: HTMLCanvasElement,
+  palette: LandingPalette,
+  reducedMotion: boolean,
+  signal?: AbortSignal,
+): Promise<LandingSculpture> {
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "high-performance" });
+  const frameGuard = createWebGLFrameGuard(renderer.getContext());
+  const getDpr = () => (frameGuard.isStaticOnly() ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setPixelRatio(getDpr());
   renderer.toneMapping = ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.08;
   renderer.setClearColor(0x000000, 0);
-  const frameGuard = createWebGLFrameGuard(renderer.getContext());
 
   const scene = new Scene(), camera = new PerspectiveCamera(35, 1, 0.1, 40), world = new Group();
   scene.add(world);
@@ -54,6 +59,45 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   };
   const geometries: BufferGeometry[] = [];
   const materials: ShaderMaterial[] = [];
+
+  const wasConnected = canvas.isConnected;
+  let disposed = Boolean(signal?.aborted), cleanedUp = false, staticRaf = 0;
+  let timer: Timer | null = null, axis: AxisDragHandle | null = null, resizeObserver: ResizeObserver | null = null;
+  let detachListeners: (() => void)[] = [];
+  const onAbort = () => { disposed = true; };
+  signal?.addEventListener("abort", onAbort, { once: true });
+
+  const dispose = () => {
+    if (cleanedUp) return;
+    cleanedUp = true;
+    disposed = true;
+    signal?.removeEventListener("abort", onAbort);
+    if (staticRaf) cancelAnimationFrame(staticRaf);
+    renderer.setAnimationLoop(null);
+    axis?.dispose();
+    timer?.dispose();
+    resizeObserver?.disconnect();
+    detachListeners.forEach((off) => off());
+    scene.traverse((obj) => { const d = obj as { dispose?: () => void }; if (typeof d.dispose === "function") d.dispose(); });
+    geometries.forEach((g) => g.dispose());
+    materials.forEach((m) => m.dispose());
+    renderer.dispose();
+  };
+  const checkDisposed = () => {
+    if (wasConnected && !canvas.isConnected) disposed = true;
+    if (!disposed) return false;
+    dispose();
+    return true;
+  };
+  const abortedHandle = (): LandingSculpture => ({
+    axis: { ...createAxisDragController({ reducedMotion }), dispose },
+    setAmbient() {}, setReducedMotion() {}, setPointer() {}, dispose,
+  });
+
+  if (checkDisposed()) return abortedHandle();
+  await yieldToMain();
+  if (checkDisposed()) return abortedHandle();
+
   const makeGeo = (attrs: Record<string, [Float32Array, number]>, index?: Uint16Array | Uint32Array) => {
     const geo = new BufferGeometry();
     for (const [name, [data, size]] of Object.entries(attrs)) geo.setAttribute(name, new BufferAttribute(data, size));
@@ -67,7 +111,11 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
     return mat;
   };
 
-  const mf = buildSignalManifold();
+  const mf = buildSignalManifold(
+    frameGuard.isStaticOnly()
+      ? { ...DEFAULT_MANIFOLD_OPTIONS, uSegments: 96, vSegments: 20 }
+      : DEFAULT_MANIFOLD_OPTIONS,
+  );
   const mfGeo = makeGeo({ position: [mf.position, 3], normal: [mf.normal, 3], uv: [mf.uv, 2], aRidge: [mf.ridge, 1] }, mf.index);
   for (const [side, sideSign, depthWrite, order] of [[BackSide, -1, false, 1], [FrontSide, 1, true, 2]] as const) {
     const mesh = new Mesh(mfGeo, makeMat(MANIFOLD_VERT, MANIFOLD_FRAG, { uPointer, uSide: { value: sideSign } }, depthWrite, side));
@@ -95,17 +143,21 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   motes.renderOrder = 4;
   world.add(motes);
 
-  const timer = new Timer();
-  timer.connect(document);
+  await yieldToMain();
+  if (checkDisposed()) return abortedHandle();
 
-  let ambient = false, reduced = reducedMotion, disposed = false, contextLost = false, elapsed = 0, ambientBlend = 1, staticRaf = 0;
+  const localTimer = new Timer();
+  localTimer.connect(document);
+  timer = localTimer;
+
+  let ambient = false, reduced = reducedMotion, contextLost = false, elapsed = 0, ambientBlend = 1;
   const pointerTarget: [number, number] = [0, 0];
   const pointerCurrent: [number, number] = [0, 0];
 
   const renderOnce = () => !disposed && !contextLost && renderer.render(scene, camera);
   const applyPose = (dt: number, blend: number) => {
-    axis.step(dt);
-    const [dx, dy, dz] = axis.getRotation();
+    dragAxis.step(dt);
+    const [dx, dy, dz] = dragAxis.getRotation();
     const [tiltX, tiltY] = computeParallaxTilt(pointerCurrent[0], pointerCurrent[1], MAX_PARALLAX_RAD);
     world.rotation.set(
       BASE_ROTATION[0] + Math.sin(elapsed * 0.31) * 0.06 * blend + tiltX * blend + dx,
@@ -123,11 +175,12 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
     });
   };
 
-  const axis = attachAxisDragControls(canvas, world, {
+  const dragAxis = attachAxisDragControls(canvas, world, {
     reducedMotion,
     onDragStart: () => pointerTarget.fill(0),
     onChange: () => { if (reduced || !ambient || frameGuard.isStaticOnly()) scheduleStaticRender(); },
   });
+  axis = dragAxis;
 
   const applyRestingPose = () => {
     uTime.value = STATIC_TIME;
@@ -138,9 +191,9 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
 
   const animate = (timestamp: number) => {
     if (disposed || reduced || !ambient || contextLost) return;
-    timer.update(timestamp);
-    const dt = Math.min(0.05, Math.max(0, timer.getDelta()));
-    const dragging = axis.isDragging();
+    localTimer.update(timestamp);
+    const dt = Math.min(0.05, Math.max(0, localTimer.getDelta()));
+    const dragging = dragAxis.isDragging();
     ambientBlend += ((dragging ? 0 : 1) - ambientBlend) * (1 - Math.exp(-dt * 8));
     if (!dragging) elapsed += dt * ambientBlend;
     const smooth = 1 - Math.exp(-dt * 4.5);
@@ -155,7 +208,7 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
   };
 
   const syncLoop = () => {
-    if (!disposed && !reduced && ambient && !contextLost && !frameGuard.isStaticOnly()) { timer.reset(); renderer.setAnimationLoop(animate); }
+    if (!disposed && !reduced && ambient && !contextLost && !frameGuard.isStaticOnly()) { localTimer.reset(); renderer.setAnimationLoop(animate); }
     else renderer.setAnimationLoop(null);
   };
   const resize = () => {
@@ -167,11 +220,12 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
     camera.aspect = w / h;
     camera.position.z = 6.2 * Math.max(1, 1.02 / camera.aspect);
     camera.updateProjectionMatrix();
-    renderOnce();
+    const renderMs = frameGuard.measure(renderOnce);
+    if (frameGuard.recordFrame(renderMs)) renderer.setAnimationLoop(null);
   };
   const setPointer = (nx: number, ny: number) => { pointerTarget[0] = clampUnit(nx); pointerTarget[1] = clampUnit(ny); };
   const onPointerMove = (e: PointerEvent) => {
-    if (disposed || reduced || frameGuard.isStaticOnly() || axis.isDragging() || (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen")) return;
+    if (disposed || reduced || frameGuard.isStaticOnly() || dragAxis.isDragging() || (e.pointerType && e.pointerType !== "mouse" && e.pointerType !== "pen")) return;
     const r = canvas.getBoundingClientRect();
     if (r.width && r.height) setPointer((e.clientX - (r.left + r.width * 0.5)) / Math.max(r.width * 0.65, 240), -(e.clientY - (r.top + r.height * 0.5)) / Math.max(r.height * 0.65, 240));
   };
@@ -179,41 +233,28 @@ export function createLandingSculpture(canvas: HTMLCanvasElement, palette: Landi
     target.addEventListener(type, fn, opts);
     return () => target.removeEventListener(type, fn, opts);
   };
-  const detachListeners = [
+  detachListeners = [
     listen(window, "pointermove", onPointerMove as EventListener, { passive: true }),
     listen(document, "mouseleave", () => setPointer(0, 0)),
     listen(canvas, "webglcontextlost", (e) => { e.preventDefault(); contextLost = true; renderer.setAnimationLoop(null); }),
     listen(canvas, "webglcontextrestored", () => { contextLost = false; resize(); syncLoop(); }),
   ];
-  const resizeObserver = new ResizeObserver(resize);
+  resizeObserver = new ResizeObserver(resize);
   resizeObserver.observe(canvas);
   applyRestingPose();
   resize();
 
   return {
-    axis,
+    axis: dragAxis,
     setAmbient(active) { ambient = active; syncLoop(); },
     setReducedMotion(nextReduced) {
       reduced = nextReduced;
-      axis.setReducedMotion(nextReduced);
+      dragAxis.setReducedMotion(nextReduced);
       if (reduced) { pointerTarget.fill(0); pointerCurrent.fill(0); applyRestingPose(); }
       syncLoop();
       if (reduced) renderOnce();
     },
     setPointer,
-    dispose() {
-      if (disposed) return;
-      disposed = true;
-      if (staticRaf) cancelAnimationFrame(staticRaf);
-      renderer.setAnimationLoop(null);
-      axis.dispose();
-      timer.dispose();
-      resizeObserver.disconnect();
-      detachListeners.forEach((off) => off());
-      scene.traverse((obj) => { const d = obj as { dispose?: () => void }; if (typeof d.dispose === "function") d.dispose(); });
-      geometries.forEach((g) => g.dispose());
-      materials.forEach((m) => m.dispose());
-      renderer.dispose();
-    },
+    dispose,
   };
 }

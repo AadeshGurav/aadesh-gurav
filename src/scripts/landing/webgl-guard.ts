@@ -5,8 +5,22 @@
  */
 
 const SOFTWARE_RASTERIZER_RE = /swiftshader|llvmpipe|software|microsoft basic render driver/i;
-const SLOW_FRAME_MS = 80;
-const CONSECUTIVE_SLOW_LIMIT = 2;
+const SLOW_FRAME_MS = 45;
+const CONSECUTIVE_SLOW_LIMIT = 1;
+
+interface SchedulerWithYield {
+  yield?: () => Promise<void>;
+}
+
+/** Yields to the browser main thread so pending input and paint can run between setup chunks. */
+export async function yieldToMain(): Promise<void> {
+  const sched = (globalThis as { scheduler?: SchedulerWithYield }).scheduler;
+  if (sched && typeof sched.yield === "function") {
+    await sched.yield();
+    return;
+  }
+  await new Promise<void>((resolve) => setTimeout(resolve, 0));
+}
 
 export interface WebGLFrameGuard {
   isStaticOnly(): boolean;

@@ -61,6 +61,7 @@ export function initLandingHero(root: ParentNode = document): void {
   let seen = false;
   let tornDown = false;
   let cancelDeferred = () => {};
+  const abortController = new AbortController();
 
   const syncAmbient = () => {
     if (!sculpture || tornDown) return;
@@ -85,6 +86,7 @@ export function initLandingHero(root: ParentNode = document): void {
   const cleanup = () => {
     if (tornDown) return;
     tornDown = true;
+    abortController.abort();
     cancelDeferred();
     intersectionObserver.disconnect();
     document.removeEventListener("visibilitychange", syncAmbient);
@@ -109,7 +111,13 @@ export function initLandingHero(root: ParentNode = document): void {
         cleanup();
         return;
       }
-      sculpture = createLandingSculpture(canvas, readLandingPalette(), reducedQuery.matches);
+      const created = await createLandingSculpture(canvas, readLandingPalette(), reducedQuery.matches, abortController.signal);
+      if (tornDown || !canvas.isConnected) {
+        created.dispose();
+        cleanup();
+        return;
+      }
+      sculpture = created;
       if (visual) {
         visual.dataset.heroState = "live";
       }
