@@ -4,12 +4,19 @@ export interface SocialLink {
   icon?: "github" | "linkedin" | "instagram" | "mail";
 }
 
+export type ProjectCategory =
+  | "applied-ai"
+  | "backend-distributed"
+  | "open-source-experimental";
+
 export interface Profile {
   name: string;
   nameAliases?: string[];
   alternateNote?: string;
   role: string;
   location: string;
+  positioningLine?: string;
+  availabilityNote?: string;
   tagline: string;
   heroHeadline?: string;
   heroSummary?: string;
@@ -45,13 +52,17 @@ export interface ProjectMedia {
 export interface Project {
   id: string;
   name: string;
+  category?: ProjectCategory;
+  deploymentLabel?: string;
   description: string;
   longDescription?: string;
   stack: string[];
+  metrics?: string[];
   repoUrl: string;
   /** A private repository: the page says so and links nowhere. */
   private?: boolean;
   liveUrl?: string;
+  caseStudyUrl?: string;
   highlight?: string;
   show: boolean;
   order: number;
