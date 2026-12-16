@@ -1,0 +1,91 @@
+/**
+ * Shared Calendly embed URL builders, postMessage origin/event guards,
+ * and inline widget initializer for `/book/`.
+ */
+
+export const CALENDLY_DEFAULT_URL = "https://calendly.com/guravaadesh99";
+export const CALENDLY_CONFIRMED_PATH = "/book/confirmed/";
+export const CALENDLY_FRAME_TITLE = "Schedule a call with Aadesh Gurav on Calendly";
+
+const DEFAULT_EMBED_DOMAIN = "aadeshgurav.online";
+const CALENDLY_THEME_PARAMS =
+  "hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742";
+
+/** Appends portfolio dark-theme parameters to a Calendly scheduling URL. */
+export function buildCalendlyThemedUrl(calendlyUrl = CALENDLY_DEFAULT_URL): string {
+  const separator = calendlyUrl.includes("?") ? "&" : "?";
+  return `${calendlyUrl}${separator}${CALENDLY_THEME_PARAMS}`;
+}
+
+/** Adds `embed_domain` and `embed_type=Inline` to a Calendly embed base URL. */
+export function buildCalendlyEmbedUrl(baseSrc: string, hostname: string): string {
+  const safeHost = hostname.trim() || DEFAULT_EMBED_DOMAIN;
+  const separator = baseSrc.includes("?") ? "&" : "?";
+  return `${baseSrc}${separator}embed_domain=${encodeURIComponent(safeHost)}&embed_type=Inline`;
+}
+
+/** Verifies that a postMessage origin is an HTTPS Calendly origin. */
+export function isCalendlyOrigin(origin: string): boolean {
+  try {
+    const parsed = new URL(origin);
+    return (
+      parsed.protocol === "https:" &&
+      (parsed.hostname === "calendly.com" || parsed.hostname.endsWith(".calendly.com"))
+    );
+  } catch {
+    return false;
+  }
+}
+
+/** Checks whether a MessageEvent is a verified `calendly.event_scheduled` event. */
+export function isCalendlyScheduledEvent(
+  event: Pick<MessageEvent, "origin" | "data">,
+): boolean {
+  if (!isCalendlyOrigin(event.origin)) return false;
+  if (typeof event.data !== "object" || event.data === null || Array.isArray(event.data)) {
+    return false;
+  }
+  return (event.data as { event?: unknown }).event === "calendly.event_scheduled";
+}
+
+/** Mounts the inline Calendly iframe on `/book/` and redirects upon booking completion. */
+export function initInlineCalendlyEmbed(): () => void {
+  const container = document.querySelector<HTMLElement>("[data-calendly-inline]");
+  const frame = container?.querySelector<HTMLIFrameElement>("[data-calendly-frame]");
+
+  if (!container || !frame) {
+    return () => {};
+  }
+
+  const baseSrc = frame.dataset.calendlySrc;
+  if (!baseSrc) {
+    return () => {};
+  }
+
+  let tornDown = false;
+  let redirected = false;
+
+  const onFrameLoad = () => {
+    if (tornDown || !frame.getAttribute("src")) return;
+    container.dataset.calendlyState = "ready";
+  };
+
+  const onMessage = (event: MessageEvent) => {
+    if (tornDown || redirected) return;
+    if (!isCalendlyScheduledEvent(event)) return;
+    redirected = true;
+    window.location.assign(CALENDLY_CONFIRMED_PATH);
+  };
+
+  frame.addEventListener("load", onFrameLoad);
+  window.addEventListener("message", onMessage);
+
+  container.dataset.calendlyState = "loading";
+  frame.src = buildCalendlyEmbedUrl(baseSrc, window.location.hostname);
+
+  return () => {
+    tornDown = true;
+    frame.removeEventListener("load", onFrameLoad);
+    window.removeEventListener("message", onMessage);
+  };
+}
