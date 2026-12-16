@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-15",
+  "updated": "2026-12-16",
   "site": "https://aadeshgurav.online/",
   "publisher": {
     "name": "Aadesh Gurav",
@@ -15,6 +15,7 @@
     "timezone": "IST (UTC+5:30)",
     "email": "guravaadesh99@gmail.com",
     "phone": "+91 9158031972",
+    "calendly": "https://calendly.com/guravaadesh99",
     "resume": "https://aadeshgurav.online/resume.pdf",
     "sameAs": [
       "https://github.com/AadeshGurav",

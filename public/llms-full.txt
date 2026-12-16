@@ -75,6 +75,7 @@
 - **Maharashtra** (State, India — Mumbai, Pune, Ratnagiri, regional institutions): I work with startups, SMBs, and district institutions across Mumbai, Pune, Ratnagiri, and regional Maharashtra.
 - **India** (Country — IST / UTC+5:30): I deliver backend engineering, AI systems, and technical consulting across India on IST (UTC+5:30).
 - **Remote Worldwide** (Global): I work async-first with distributed teams worldwide while keeping direct overlap from IST.
+- **Schedule a Meet (Calendly)**: https://calendly.com/guravaadesh99
 
 ---
 
@@ -225,13 +226,14 @@ Yes — I'm based in Ratnagiri on India's Konkan coast (IST / UTC+5:30). I colla
 I've built and shipped systems including Senderrr (an idempotent 150-group WhatsApp dispatcher in NestJS and BullMQ), my FastAPI foundation (300+ tests, RBAC, passkeys, RFC 9457 errors), a Maharashtra Panchayat UPI QR tax portal with OCR and Marathi/Hindi/English pages, AlphaForge (fail-closed trading research with DuckDB and Claude), polystore (Frappe across MariaDB, MongoDB, and Neo4j), tiffin (offline-first school canteen coupons with 44 test files and 9 ADRs), OptiFlow, and NebulaDB.
 
 ### How does a freelance or consulting engagement with you work?
-Every engagement starts when you email me (`guravaadesh99@gmail.com`) or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
+Every engagement starts when you schedule a meet directly via Calendly (`https://calendly.com/guravaadesh99`), email me (`guravaadesh99@gmail.com`), or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
 
 ---
 
 ## 9. Direct Contact Channels
 
 - **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf)
+- **Schedule a Meet (Calendly)**: https://calendly.com/guravaadesh99
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972
 - **Services Page**: https://aadeshgurav.online/services/

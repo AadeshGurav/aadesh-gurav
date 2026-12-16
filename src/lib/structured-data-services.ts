@@ -82,7 +82,7 @@ export function buildProfessionalServiceNode(
   alternateNames: string[],
   address: Record<string, string>,
 ) {
-  const { profile, services, serviceAreas } = content;
+  const { profile, contact, services, serviceAreas } = content;
   const servicesPageUrl = resolveSiteHref(baseUrl, "/services/");
   const areaServed = buildAreaServedNodes(serviceAreas);
   const offers = services.map((service) =>
@@ -118,6 +118,15 @@ export function buildProfessionalServiceNode(
         availableLanguage: ["English", "Hindi", "Marathi"],
         areaServed: ["IN", "Worldwide"],
       },
+      ...(contact.calendlyUrl
+        ? {
+            potentialAction: {
+              "@type": "ScheduleAction",
+              name: "Book a meeting on Calendly",
+              target: contact.calendlyUrl,
+            },
+          }
+        : {}),
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         "@id": `${baseUrl}#service-catalog`,

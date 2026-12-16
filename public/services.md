@@ -2,7 +2,7 @@
 
 I'm **Aadesh Gurav (Adesh Gurav)** — a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in **Ratnagiri, Maharashtra, India** (IST / UTC+5:30). I build resilient Python (FastAPI, Django), TypeScript (NestJS), Rust, Flutter, and fail-closed LLM/OCR systems for local institutions across Konkan and Maharashtra and for remote teams worldwide.
 
-**Last updated**: 2026-12-15
+**Last updated**: 2026-12-16
 **HTML Services Page**: https://aadeshgurav.online/services/
 **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) *(3-page PDF)*
 **Full Technical Dossier**: https://aadeshgurav.online/llms-full.txt
@@ -77,7 +77,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — a Software Engineer, AI Engineer, and Sof
 
 ## How I work
 
-Every engagement starts when you email me (`guravaadesh99@gmail.com`) or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
+Every engagement starts when you schedule a meet directly via Calendly (`https://calendly.com/guravaadesh99`), email me (`guravaadesh99@gmail.com`), or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
 
 | Engagement Model | Cadence | Summary | Best For |
 |---|---|---|---|
@@ -106,13 +106,14 @@ I work in English, Hindi, and Marathi from Ratnagiri, Maharashtra, India (IST / 
 - **How do you build reliable AI and LLM systems for production?** Rather than trusting raw model output, I pair deterministic preprocessing with fail-closed validation gates, wrapped untrusted inputs, and explicit human sign-off. For example, AlphaForge caps my Claude reviews at five setups per day behind deterministic DuckDB scanners and a 120-second human plan-hash confirmation, while the Panchayat tax portal pairs OCR screenshot parsing with mandatory staff approval.
 - **Are you available as a freelance software engineer or consultant near Ratnagiri, Maharashtra, or remotely?** Yes — I'm based in Ratnagiri on India's Konkan coast (IST / UTC+5:30). I collaborate locally across Ratnagiri, Konkan, Mumbai, Pune, and Maharashtra, and I work remotely with teams across India and worldwide for freelance builds, consulting engagements, and remote engineering roles.
 - **What real-world systems have you built and shipped?** I've built and shipped systems including Senderrr (an idempotent 150-group WhatsApp dispatcher in NestJS and BullMQ), my FastAPI foundation (300+ tests, RBAC, passkeys, RFC 9457 errors), a Maharashtra Panchayat UPI QR tax portal with OCR and Marathi/Hindi/English pages, AlphaForge (fail-closed trading research with DuckDB and Claude), polystore (Frappe across MariaDB, MongoDB, and Neo4j), tiffin (offline-first school canteen coupons with 44 test files and 9 ADRs), OptiFlow, and NebulaDB.
-- **How does a freelance or consulting engagement with you work?** Every engagement starts when you email me (`guravaadesh99@gmail.com`) or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
+- **How does a freelance or consulting engagement with you work?** Every engagement starts when you schedule a meet directly via Calendly (`https://calendly.com/guravaadesh99`), email me (`guravaadesh99@gmail.com`), or call (`+91 9158031972`) with a brief summary of your problem and stack. From there, I write a clear scope or Architecture Decision Record (ADR), build in testable milestones with idempotency and failure modes handled up front, and hand over automated tests, operator runbooks, and developer documentation.
 
 ---
 
 ## Contact & Resume
 
 - **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) *(3-page PDF, downloadable as `Aadesh-Gurav-Software-Engineer.pdf`)*
+- **Schedule a Meet (Calendly)**: https://calendly.com/guravaadesh99
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone / WhatsApp**: +91 9158031972
 - **Services Page**: https://aadeshgurav.online/services/

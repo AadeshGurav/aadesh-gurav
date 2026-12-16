@@ -39,7 +39,7 @@ export interface StructuredDataOptions {
  * deliberately omitted: structured data is scraped wholesale.
  */
 export function buildStructuredData(siteUrl: string, options: StructuredDataOptions = {}) {
-  const { profile, skills, projects, serviceFaqs } = content;
+  const { profile, contact, skills, projects, serviceFaqs } = content;
   const page = options.page ?? "home";
   const baseUrl = normalizeBaseUrl(siteUrl);
   const defaultCanonical =
@@ -94,7 +94,10 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       address,
     },
     knowsAbout,
-    sameAs: profile.socials.map((social) => social.href),
+    sameAs: [
+      ...profile.socials.map((social) => social.href),
+      ...(contact.calendlyUrl ? [contact.calendlyUrl] : []),
+    ],
     subjectOf: {
       "@type": "DigitalDocument",
       name: "Aadesh Gurav — Software Engineer Resume (PDF)",
