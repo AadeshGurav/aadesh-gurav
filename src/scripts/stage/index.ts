@@ -81,7 +81,7 @@ function init(el: HTMLElement): void {
   };
   const nearObserver = new IntersectionObserver(
     ([e]) => e.isIntersecting && (nearObserver.disconnect(), (window.requestIdleCallback ?? ((cb: () => void) => setTimeout(cb, 200)))(() => void load())),
-    { rootMargin: "200px" },
+    { rootMargin: "0px" },
   );
   nearObserver.observe(el);
 }

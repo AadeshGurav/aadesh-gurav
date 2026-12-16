@@ -5,7 +5,6 @@
 
 import { createFlightAudio } from "./audio.ts";
 import { attachDriveControls, type DriveControls } from "./controls.ts";
-import { readDrivePalette } from "./palette.ts";
 import type { DriveSnapshot, DriveWorld } from "./world.ts";
 
 export function initCoastalDrive(rootEl: HTMLElement): () => void {
@@ -68,7 +67,11 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const applySnapshot = (snap: DriveSnapshot) => {
     if (speedEl) speedEl.textContent = `${snap.speedKts}`;
     if (altitudeEl) altitudeEl.textContent = `${snap.altitudeM}`;
-    if (boostFill) boostFill.style.transform = `scaleX(${snap.boostEnergy.toFixed(3)})`;
+    if (boostFill instanceof HTMLProgressElement) {
+      boostFill.value = Math.round(snap.boostEnergy * 100);
+    } else if (boostFill) {
+      boostFill.style.transform = `scaleX(${snap.boostEnergy.toFixed(3)})`;
+    }
     rootEl.dataset.driveBoosting = String(snap.isBoosting);
     if (ringsEl) ringsEl.textContent = `${snap.ringsCleared}/${snap.totalRings}`;
     pushAudioTelemetry(snap);
@@ -97,7 +100,10 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const loadWorld = async () => {
     if (world || tornDown) return;
     try {
-      const { createDriveWorld } = await import("./world.ts");
+      const [{ createDriveWorld }, { readDrivePalette }] = await Promise.all([
+        import("./world.ts"),
+        import("./palette.ts"),
+      ]);
       if (tornDown || !canvas.isConnected) return;
       world = createDriveWorld(canvas, readDrivePalette(), reducedQuery.matches, {
         onRingCleared: (combo) => audio.playRingChime(combo),

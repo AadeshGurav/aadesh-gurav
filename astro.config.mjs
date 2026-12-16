@@ -7,6 +7,7 @@ export default defineConfig({
   trailingSlash: "always",
   integrations: [react()],
   devToolbar: { enabled: false },
+  build: { inlineStylesheets: "always" },
   vite: {
     assetsInclude: ["**/*.wasm"],
     optimizeDeps: {

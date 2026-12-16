@@ -14,6 +14,15 @@ const FALLBACK_PALETTE: LandingPalette = {
 
 const activeCleanups = new WeakMap<HTMLCanvasElement, () => void>();
 
+function scheduleIdle(cb: () => void): () => void {
+  if (typeof window.requestIdleCallback === "function") {
+    const id = window.requestIdleCallback(cb, { timeout: 450 });
+    return () => window.cancelIdleCallback(id);
+  }
+  const id = window.setTimeout(cb, 120);
+  return () => window.clearTimeout(id);
+}
+
 /** Reads `:root` CSS colour tokens (converting OKLCH via 2D canvas) into normalized sRGB triples. */
 function readLandingPalette(): LandingPalette {
   const probe = document.createElement("canvas").getContext("2d", { willReadFrequently: true });
@@ -51,6 +60,7 @@ export function initLandingHero(root: ParentNode = document): void {
   let sculpture: LandingSculpture | null = null;
   let seen = false;
   let tornDown = false;
+  let cancelDeferred = () => {};
 
   const syncAmbient = () => {
     if (!sculpture || tornDown) return;
@@ -75,6 +85,7 @@ export function initLandingHero(root: ParentNode = document): void {
   const cleanup = () => {
     if (tornDown) return;
     tornDown = true;
+    cancelDeferred();
     intersectionObserver.disconnect();
     document.removeEventListener("visibilitychange", syncAmbient);
     reducedQuery.removeEventListener("change", onReducedChange);
@@ -90,7 +101,8 @@ export function initLandingHero(root: ParentNode = document): void {
   window.addEventListener("pagehide", onPageHide);
   activeCleanups.set(canvas, cleanup);
 
-  void (async () => {
+  const mountSculpture = async () => {
+    if (tornDown || !canvas.isConnected) return;
     try {
       const { createLandingSculpture } = await import("./hero-scene");
       if (tornDown || !canvas.isConnected) {
@@ -107,5 +119,13 @@ export function initLandingHero(root: ParentNode = document): void {
       if (visual) visual.dataset.heroState = "static";
       cleanup();
     }
-  })();
+  };
+
+  const rafId = requestAnimationFrame(() => {
+    if (tornDown || !canvas.isConnected) return;
+    cancelDeferred = scheduleIdle(() => {
+      void mountSculpture();
+    });
+  });
+  cancelDeferred = () => cancelAnimationFrame(rafId);
 }
