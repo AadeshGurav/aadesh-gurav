@@ -42,9 +42,13 @@ const { isFullscreen } = Astro.props;
         <span class="drive-telemetry num">
           <span data-drive-speed>0</span> kts · <span data-drive-altitude>0</span> m · <span data-drive-rings>0/{SKY_RINGS.length}</span>
         </span>
-        <span class="drive-boost-track" aria-label="Afterburner">
-          <span class="drive-boost-fill" data-drive-boost-fill></span>
-        </span>
+        <progress
+          class="drive-boost-track"
+          max="100"
+          value="100"
+          aria-label="Afterburner"
+          data-drive-boost-fill
+        ></progress>
       </div>
 
       <div class="drive-pill-group drive-pill-group--controls" role="group" aria-label="Flight controls">
