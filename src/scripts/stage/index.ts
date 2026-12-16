@@ -17,8 +17,9 @@ function init(el: HTMLElement): void {
   const projects = Array.from(document.querySelectorAll<HTMLElement>("article.project[data-formation]"));
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)");
 
+  const firstFormation = projects[0]?.dataset.formation as FormationId | undefined;
   let stage: Stage | null = null;
-  let active: FormationId = "senderrr";
+  let active: FormationId = (el.dataset.active || firstFormation || "autoballooning") as FormationId;
   let scrollLockUntil = 0;
   let loadStarted = false;
   let nearObserver: IntersectionObserver | null = null;
@@ -36,9 +37,10 @@ function init(el: HTMLElement): void {
   const load = async () => {
     try {
       const { createStage } = await import("./scene");
-      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches);
+      const bootFormation = active;
+      stage = createStage(canvas, q<HTMLElement>("[data-stage-labels]"), readPalette(), reduced.matches, bootFormation);
       el.dataset.state = "live";
-      if (active !== "senderrr") stage.show(active);
+      if (active !== bootFormation) stage.show(active);
       syncAmbient();
     } catch (error) {
       console.warn("Work stage unavailable, showing captions only.", error);
