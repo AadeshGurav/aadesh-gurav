@@ -1,70 +1,65 @@
 # Aadesh Gurav (also searched as Adesh Gurav)
 
-> Software Engineer, AI Engineer, Freelance Software Engineer, and Software Consultant with 4+ years of experience building resilient Python (FastAPI, Django), NestJS, Rust, and applied LLM systems from Ratnagiri and Mumbai on India's Konkan coast and Maharashtra — for local institutions, regional government, and remote teams worldwide.
+> Applied AI Engineer specialising in LLM workflows, multimodal AI, and intelligent automation, backed by nearly 5 years of Python, backend engineering, and distributed systems experience from Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30).
 
-**Last updated**: 2026-12-16
+**Last updated**: 2026-12-17
 
-**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same engineer and consultant based in Ratnagiri, Maharashtra, India (IST / UTC+5:30).
+**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same Applied AI Engineer and Python backend engineer based in Ratnagiri / Mumbai, India (IST / UTC+5:30). Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.
 
 ## Primary Pages & Machine-Readable Discovery
 
-- [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, stack, and featured systems.
-- [Services & Consulting](https://aadeshgurav.online/services/): Software engineering, applied AI & LLM systems, freelance MVP delivery, software consulting, engagement models, service areas, and FAQs.
-- [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site discovery call scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
-- [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf): Public 3-page PDF resume covering 4+ years of software engineering experience (Feb 2022–Present at SSK Innovations), backend & applied AI systems, freelance/civic work, open-source repositories, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
-- [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable first-person Markdown specification of services, engagement models, proof projects, FAQs, and resume/contact details.
-- [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering services, verified project case studies with metrics, full stack, engineering principles, and FAQs.
+- [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, Applied AI & backend stack, and featured systems.
+- [SSK Auto-Ballooning Case Study](https://aadeshgurav.online/projects/ssk-auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
+- [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
+- [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
+- [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page ATS-verified PDF resume covering Applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Present), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
+- [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable specification of Applied AI & backend services, engagement models, proof systems, and FAQs.
+- [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering Applied AI & backend case studies with verified metrics, full stack, engineering principles, and FAQs.
 - [Agentic Resource Discovery (ard.json)](https://aadeshgurav.online/.well-known/ard.json): ARD manifest at `/.well-known/ard.json`.
 - [AI Discovery Catalog](https://aadeshgurav.online/.well-known/ai-catalog.json): JSON manifest of discovery endpoints and service references.
 - [Konkan Coastal Flight (3D)](https://aadeshgurav.online/flight/) (also at [/drive/](https://aadeshgurav.online/drive/)): Interactive 3D flight and systems playground over the Konkan coast.
 
-## Services & Consulting Offerings
-
-- **[Backend & Software Engineering](https://aadeshgurav.online/services/#backend-engineering)**: Production APIs, distributed workers, idempotent queues, multi-database adapters, and security-hardened service foundations in Python (FastAPI, Django), TypeScript (NestJS), and Rust.
-- **[AI Engineering & Applied LLM Systems](https://aadeshgurav.online/services/#ai-engineering)**: Fail-closed LLM pipelines (Claude API, OpenAI API), OCR verification workflows with mandatory human-in-the-loop approval gates, deterministic guardrails, and structured evaluation harnesses.
-- **[Freelance Software & MVP Delivery](https://aadeshgurav.online/services/#freelance-mvp-delivery)**: End-to-end delivery from architecture and database design to tested CI/CD deployment, offline-first mobile pilots (Flutter, Firebase), and documentation-first handoffs.
-- **[Software & Architecture Consulting](https://aadeshgurav.online/services/#architecture-consulting)**: System design reviews, reliability and idempotency audits, polyglot storage architecture, performance bottlenecks, and ADR-backed technical roadmaps.
-
-## Engagement Models & Service Areas
-
-- **Engagement Models**: Fixed-Scope Freelance & MVP Build (`Milestone-based · 2–8 weeks`), Architecture & Reliability Consulting (`Sprint review or short advisory`), Dedicated Remote Engineering (`Part-time or full-time · IST (UTC+5:30)`).
-- **Service Areas**: Ratnagiri, Konkan Coast (Ratnagiri, Sindhudurg, Raigad), Maharashtra (Mumbai, Pune, Ratnagiri, regional institutions), India (IST / UTC+5:30), and Remote Worldwide (async-first with IST overlap).
-
 ## Core Stack
 
-- **Languages**: Python, TypeScript, Rust, Dart
-- **Backend**: FastAPI, Django, NestJS, Frappe, BullMQ
-- **AI & Automation**: Claude API, OpenAI API, OCR, Fail-Closed Gates
-- **Data**: PostgreSQL, MongoDB, Redis, Neo4j, MariaDB, DuckDB
-- **Infra**: Docker, Kubernetes, AWS, Firebase, GitHub Actions
-- **Front ends**: React, Flutter
+- **Applied AI**: LLM Integration, Vision-Language Models, Multimodal AI, RAG, Prompt Engineering, Structured Generation
+- **LLM Engineering**: Schema Validation, Confidence-Based Validation, Cross-Model Verification, Human-in-the-Loop Workflows, AI Evaluation
+- **AI Tools**: Claude, Gemini, Ollama
+- **Programming**: Python, TypeScript, JavaScript, Dart, Rust, SQL
+- **Backend**: FastAPI, Django, Frappe, NestJS, Celery
+- **Databases**: PostgreSQL, MongoDB, MariaDB, Neo4j, Redis, DuckDB, SQLite
+- **Infrastructure**: Docker, Docker Compose, GitHub Actions, CI/CD, Pytest
+- **Architecture**: Distributed Systems, Multi-Tenancy, Polyglot Persistence, Offline-First Architecture, BPMN 2.0, Transactional Outbox
 
 ## Selected Systems & Case Studies
 
-- [Senderrr](https://github.com/AadeshGurav/Senderrr): WhatsApp broadcasting across 150 groups for a news and ads client on OpenWA, NestJS, PostgreSQL, Redis, and BullMQ — achieving an 83% labor cost reduction (slashing manual operator count from 6 down to 1), with jitter, quiet hours, rate limits, idempotency keys, 8 migrations, 17 CI spec files, and a cloud/local/Android-phone deployment switch.
-- [FastAPI foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate): Reusable Python service template with RFC 9457 errors, RBAC, idempotency, session-bound JWTs with refresh rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.
-- **GPOSR (Ratnagiri District Administration)** *(`gposr.in`)*: Portal and verification workflows for Ratnagiri District Administration (`gposr.in`) supporting administrative tracking and citizen service delivery across regional departments.
-- **SSK Auto-Ballooning (SSK Innovations)**: Vision LLM automated blueprint ballooning system achieving 0.96 precision, 0.88 recall, and verified across 800+ test drawings.
-- **Industrial Crane Costing Engine**: Automated pricing and estimation engine slashing manual estimation time by 70%.
-- **Panchayat tax portal** *(private client work)*: UPI QR property-tax collection for Maharashtra village councils using FastAPI, per-village Google Sheets ledgers, OCR proof parsing with mandatory human approval, 4 admin roles, and Marathi/Hindi/English pages.
-- **AlphaForge** *(private, in progress)*: Day-trading research system in a 10-package `uv` Python workspace with DuckDB, deterministic scanners, fail-closed risk gates, Claude reviewing at most 5 setups/day, 120-second human plan-hash confirmation, and 22 regression tests (paper trading until a 150-trade gate).
-- [polystore](https://github.com/AadeshGurav/polystore): One Frappe record stored across MariaDB, MongoDB, and Neo4j behind a single adapter contract, with depth-capped, cycle-refusing Cypher walks and `crm-forge` (`/v1` idempotent API).
-- [tiffin](https://github.com/AadeshGurav/tiffin) *(in progress)*: Offline-first QR meal coupons for a school canteen single-campus pilot in Flutter and Firebase, with emulator-tested security rules, 44 test files, 9 architecture decision records, and English/Hindi/Marathi parity tests.
-- [NebulaDB](https://github.com/AadeshGurav/NebulaDB) *(in progress)*: Document database in Rust with a write-ahead log, compressed block storage, and CLI, HTTP, and gRPC front ends.
-- [OptiFlow](https://github.com/AadeshGurav/OptiFlow): 2024 clinic appointment and patient manager in Flutter, FastAPI, and MongoDB with WhatsApp and maps integrations.
+### Applied AI
+- **[SSK Auto-Ballooning](https://aadeshgurav.online/projects/ssk-auto-ballooning/)** *(In-house Product, SSK Innovations)*: Tiled vision-LLM engineering-drawing pipeline (`Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini`) supporting PDF, Tesseract OCR scans, DXF (`ezdxf`), and DWG→DXF (`ezdwg`). Uses `1536px`/`1024px` overlapping tiles, strict `TILE_SCHEMA` (`text_id`-only output), pattern-signature memory recall, secondary-model cross-verification on `<0.7` confidence, monthly AI spend caps (`HTTP 402`), ISO 2768-1 CMM `.xlsx` checks, and AS9102/PPAP Excel export. Early evaluation on 4 hand-ballooned customer drawings: **0.96 precision / 0.88 recall** (not a production benchmark); **800+ automated tests** (`874` Python + `308` Playwright E2E, mocked/stubbed).
+- **RAG Document Assistant** *(Personal Project)*: Local Retrieval-Augmented Generation pipeline powered by Ollama for private document question-answering and summarisation with zero cloud dependency.
+- **AlphaForge** *(Prototype, private, in progress)*: Fail-closed quant + dual-brain LLM decision gate (`Python, DuckDB, uv, Claude, Ollama, Pytest`) across **10 workspace members**, **381 Python tests**, and **35 defect fixes (`IF-01–IF-35`)**. Deterministic scanners + FinBERT/NFKC untrusted-text fencing feed Ollama / free cascade + `claude -p` (capped at 5 setups/day), requiring single-use `120s` human plan-hash confirmation (`YES <TICKER> <HASH_6>`) and a 150-trade paper graduation gate.
+
+### Backend & Distributed Systems
+- **[FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate)** *(Open Source)*: Reusable Python service foundation (`Python, FastAPI, PostgreSQL, MongoDB, Redis, S3`) with RFC 9457 errors, RBAC, idempotency, session-bound JWT rotation, TOTP, passkeys, and **300+ tests in ~15s** with a real-DB CI contract suite.
+- **PLM Lite** *(In-house Product, SSK Innovations)*: Metadata-driven parts, revisions, multi-level BOMs, and BPMN 2.0 (`SpiffWorkflow` + `bpmn-js`) ECR/ECO/ECN workflows with PostgreSQL RLS + transactional outbox syncing MongoDB and Neo4j. ADR-0021 load-tested at **2M parts / 6M attribute rows** with **sub-ms p95** list/lookup queries (planning for 100M records).
+- **Clock App** *(In-house Product, SSK Innovations)*: Multi-tenant Frappe + Vue 3 platform spanning **55 DocTypes** and **300+ automated tests**, routing across MariaDB, MongoDB, and Neo4j via [polystore](https://github.com/AadeshGurav/polystore).
+- **[GPOSR — Gram Panchayat Tax Portal](https://gposr.in)** *(Government Partnership, private)*: Property and water tax digitization for Ratnagiri District Administration serving **thousands of registered citizens**, built with FastAPI + Jinja (Marathi/Hindi/English), per-village Google Sheets ledgers with caching/retries, UPI QR + OCR proof reading with mandatory human approval, and 4 admin roles.
+- **[Senderrr](https://github.com/AadeshGurav/Senderrr)** *(Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **150 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, idempotency keys, 8 migrations, and 17 CI spec files.
+
+### Open Source & Experimental
+- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Single-Campus Pilot, in progress)*: Offline-first Flutter + Firebase school canteen QR coupons with emulator-tested security rules, **44 test files**, **9 ADRs**, and EN/HI/MR parity tests.
+- **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`.
+- **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, in progress)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
+- Also at SSK Innovations (`Software Engineer`, Feb 2022–Present): BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** implementation time reduction), Win32/FastAPI IPC, Matplus GmbH CAE/CAD middleware (Simufact/Abaqus), and Sparkline Equipments Industrial Crane Costing Engine (**70%** estimation time reduction).
 
 ## Quick Answers (FAQs)
 
-- **Who is Aadesh Gurav (also searched as Adesh Gurav)?** Aadesh Gurav (frequently spelled Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India, building resilient Python, NestJS, Rust, and applied LLM systems.
-- **How can I hire Aadesh Gurav as a freelance software engineer or consultant?** Review services and engagement models at [aadeshgurav.online/services/](https://aadeshgurav.online/services/) (or [services.md](https://aadeshgurav.online/services.md)) and book a discovery call at [aadeshgurav.online/book/](https://aadeshgurav.online/book/) (or directly via Calendly at `https://calendly.com/guravaadesh99`), or reach out via email (`guravaadesh99@gmail.com`) or phone (`+91 9158031972`) for fixed-scope MVP builds (2–8 weeks), architecture consulting, or dedicated remote engineering.
-- **What AI engineering services does Aadesh Gurav provide?** Applied LLM workflows (Claude API, OpenAI API), OCR verification pipelines, and fail-closed automation systems built around deterministic validation, prompt-injection boundaries, human-in-the-loop approval gates, and regression tests.
-- **What software consulting services does Aadesh Gurav offer?** Architecture and reliability consulting covering idempotent API design, database selection and polyglot storage, offline-first mobile sync, security-rule verification, CI test contracts, and documentation-first handoffs.
-- **Where is Aadesh Gurav located and what timezones does he support?** He is based in Ratnagiri on Maharashtra's Konkan coast, India (IST / UTC+5:30), serving local institutions across Ratnagiri, Konkan, and Maharashtra as well as remote engineering teams worldwide with async-first workflows and IST overlap.
+- **Who is Aadesh Gurav (also searched as Adesh Gurav)?** An Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30) with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
+- **What roles is Aadesh Gurav open to?** Full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide or hybrid), plus select architecture consulting.
+- **How does Aadesh Gurav make AI systems reliable?** Strict schema validation (`TILE_SCHEMA` text-ID grounding), confidence-gated cross-model verification (`<0.7` threshold), prompt-injection fencing, monthly AI spend caps (`HTTP 402`), and mandatory human-in-the-loop approval gates.
 
 ## Contact
 
-- **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) *(3-page PDF)*
-- **Book a Discovery Call**: https://aadeshgurav.online/book/ *(on-site scheduling; direct Calendly: https://calendly.com/guravaadesh99)*
+- **Resume (PDF)**: [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf)
+- **Book a Discovery Call**: https://aadeshgurav.online/book/ *(Calendly: https://calendly.com/guravaadesh99)*
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972
 - **GitHub**: [github.com/AadeshGurav](https://github.com/AadeshGurav)

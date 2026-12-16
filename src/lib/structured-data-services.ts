@@ -94,12 +94,12 @@ export function buildProfessionalServiceNode(
     professionalService: {
       "@type": "ProfessionalService",
       "@id": `${baseUrl}#service`,
-      name: `${profile.name} — Software Engineering, AI & Consulting`,
+      name: `${profile.name} — Applied AI, Python Backend & Consulting`,
       alternateName: alternateNames.map(
-        (alias) => `${alias} — Software & AI Engineering`,
+        (alias) => `${alias} — Applied AI & Python Backend Engineering`,
       ),
       description:
-        "Software engineering, applied AI and LLM systems, freelance MVP delivery, and technical architecture consulting by Aadesh Gurav (Adesh Gurav) from Ratnagiri, Maharashtra, India and remotely worldwide.",
+        "Applied AI engineering, multimodal LLM pipelines, RAG workflows, Python/distributed backend engineering, and architecture consulting by Aadesh Gurav (Adesh Gurav) from Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30).",
       url: servicesPageUrl,
       image: `${baseUrl}og-image.png`,
       founder: { "@id": personId },
@@ -115,7 +115,7 @@ export function buildProfessionalServiceNode(
       contactPoint: [
         {
           "@type": "ContactPoint",
-          contactType: "project and consulting inquiries",
+          contactType: "hiring and consulting inquiries",
           url: `${baseUrl}#contact`,
           availableLanguage: ["English", "Hindi", "Marathi"],
           areaServed: ["IN", "Worldwide"],
@@ -138,7 +138,7 @@ export function buildProfessionalServiceNode(
       hasOfferCatalog: {
         "@type": "OfferCatalog",
         "@id": `${baseUrl}#service-catalog`,
-        name: "Software Engineering, AI Systems & Consulting Services",
+        name: "Applied AI, Python Backend & Architecture Consulting Services",
         itemListElement: offers,
       },
     },
