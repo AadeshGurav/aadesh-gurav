@@ -1,10 +1,17 @@
 ---
+import CalendlyDialog from "@/components/CalendlyDialog.astro";
+
 interface Props {
   brandName: string;
   currentPath?: string;
+  calendlyUrl?: string;
 }
 
-const { brandName, currentPath = Astro.url.pathname } = Astro.props;
+const {
+  brandName,
+  currentPath = Astro.url.pathname,
+  calendlyUrl = "https://calendly.com/guravaadesh99",
+} = Astro.props;
 const normalizedPath = currentPath.endsWith("/") ? currentPath : `${currentPath}/`;
 const isHome = normalizedPath === "/";
 const isServices = normalizedPath === "/services/";
@@ -18,8 +25,19 @@ const year = new Date().getFullYear();
       Services &amp; Consulting
     </a>
     <span aria-hidden="true">·</span>
+    <a
+      class="text-link"
+      href={calendlyUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      data-calendly-trigger
+    >
+      Book a call
+    </a>
+    <span aria-hidden="true">·</span>
     <a class="text-link" href="/resume.pdf">Resume (PDF)</a>
     <span aria-hidden="true">·</span>
     <span>Built with Astro and three.js on the Konkan coast. © {year}</span>
   </p>
 </footer>
+<CalendlyDialog calendlyUrl={calendlyUrl} />

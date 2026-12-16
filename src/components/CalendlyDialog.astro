@@ -1,0 +1,77 @@
+---
+interface Props {
+  calendlyUrl?: string;
+}
+
+const { calendlyUrl = "https://calendly.com/guravaadesh99" } = Astro.props;
+const embedSrc = `${calendlyUrl}${calendlyUrl.includes("?") ? "&" : "?"}hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742`;
+const dialogClosedBy = { closedby: "any" } as Record<string, string>;
+---
+
+<dialog
+  id="calendly-dialog"
+  class="calendly-dialog"
+  {...dialogClosedBy}
+  aria-labelledby="calendly-dialog-title"
+  data-calendly-dialog
+  data-calendly-state="idle"
+>
+  <div class="calendly-dialog__head">
+    <div class="calendly-dialog__meta">
+      <p class="calendly-dialog__eyebrow">Schedule · IST (UTC+5:30)</p>
+      <h1 id="calendly-dialog-title">Book a call</h1>
+    </div>
+    <div class="calendly-dialog__controls">
+      <a
+        class="text-link calendly-dialog__external"
+        href={calendlyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Open in new tab
+      </a>
+      <form method="dialog">
+        <button
+          type="submit"
+          class="calendly-dialog__close"
+          aria-label="Close scheduler"
+          autofocus
+        >
+          <svg
+            width="20"
+            height="20"
+            viewBox="0 0 20 20"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="1.75"
+            stroke-linecap="round"
+            aria-hidden="true"
+          >
+            <path d="M5 5l10 10M15 5L5 15" />
+          </svg>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <div class="calendly-dialog__body">
+    <div class="calendly-dialog__loader" role="status" aria-live="polite">
+      <span class="calendly-dialog__spinner" aria-hidden="true"></span>
+      <p class="calendly-dialog__status">Loading scheduler…</p>
+      <a
+        class="text-link calendly-dialog__fallback"
+        href={calendlyUrl}
+        target="_blank"
+        rel="noopener noreferrer"
+      >
+        Taking a moment? Open Calendly in a new tab
+      </a>
+    </div>
+    <iframe
+      class="calendly-dialog__frame"
+      title="Schedule a call with Aadesh Gurav on Calendly"
+      data-calendly-src={embedSrc}
+      data-calendly-frame
+    ></iframe>
+  </div>
+</dialog>
