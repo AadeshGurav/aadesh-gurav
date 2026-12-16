@@ -42,11 +42,11 @@ const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
 export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette, initialReducedMotion: boolean): Stage {
   let reducedMotion = initialReducedMotion;
-  const getDpr = () => Math.min(window.devicePixelRatio || 1, 2);
   const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
+  const frameGuard = createWebGLFrameGuard(renderer.getContext());
+  const getDpr = () => (frameGuard.isStaticOnly() ? 1 : Math.min(window.devicePixelRatio || 1, 2));
   renderer.setPixelRatio(getDpr());
   renderer.setClearColor(0x000000, 0);
-  const frameGuard = createWebGLFrameGuard(renderer.getContext());
   let frameRaf = 0;
 
   const scene = new Scene();
@@ -170,7 +170,8 @@ export function createStage(canvas: HTMLCanvasElement, labelLayer: HTMLElement, 
     uniforms.uScale.value = Math.min(1, Math.max(0.6, w / 720));
     camera.updateProjectionMatrix();
     camera.position.z = fitDistance(view.z);
-    renderOnce();
+    const renderMs = frameGuard.measure(renderOnce);
+    if (frameGuard.recordFrame(renderMs)) renderer.setAnimationLoop(null);
   }
 
   function frame(now: number): void {
