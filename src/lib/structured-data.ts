@@ -26,15 +26,17 @@ const ARCHITECTURE_TOPICS = [
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
 const LAST_MODIFIED = "2026-12-16";
 
+export type StructuredDataPage = "home" | "services" | "book";
+
 export interface StructuredDataOptions {
-  page?: "home" | "services";
+  page?: StructuredDataPage;
   canonicalUrl?: string;
   title?: string;
   description?: string;
 }
 
 /**
- * schema.org graph for the portfolio and services pages, generated from
+ * schema.org graph for the portfolio, services, and booking pages, generated from
  * src/content so JSON-LD stays aligned with visible content. Raw email is
  * deliberately omitted: structured data is scraped wholesale.
  */
@@ -42,20 +44,24 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const { profile, contact, skills, projects, serviceFaqs } = content;
   const page = options.page ?? "home";
   const baseUrl = normalizeBaseUrl(siteUrl);
-  const defaultCanonical =
-    page === "services" ? resolveSiteHref(baseUrl, "/services/") : baseUrl;
-  const canonicalUrl = options.canonicalUrl ?? defaultCanonical;
+  const defaultCanonicalByPage: Record<StructuredDataPage, string> = {
+    home: baseUrl,
+    services: resolveSiteHref(baseUrl, "/services/"),
+    book: resolveSiteHref(baseUrl, "/book/"),
+  };
+  const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
 
   const personId = `${baseUrl}#person`;
   const websiteId = `${baseUrl}#website`;
   const serviceId = `${baseUrl}#service`;
   const [firstName, ...rest] = profile.name.split(" ");
   const summary = options.description ?? profile.heroSummary ?? profile.tagline;
-  const pageTitle =
-    options.title ??
-    (page === "services"
-      ? `${profile.name} — Software Engineering, AI & Consulting Services`
-      : `${profile.name} — ${profile.role}`);
+  const defaultTitleByPage: Record<StructuredDataPage, string> = {
+    home: `${profile.name} — ${profile.role}`,
+    services: `${profile.name} — Software Engineering, AI & Consulting Services`,
+    book: `${profile.name} — Book a Discovery Call`,
+  };
+  const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
   const skillItems = skills.flatMap((group) => group.items);
   const knowsAbout = Array.from(new Set([...skillItems, ...ARCHITECTURE_TOPICS]));
@@ -135,13 +141,12 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const pageNode =
-    page === "services"
+    page === "book"
       ? {
-          "@type": "WebPage",
+          "@type": "ContactPage",
           "@id": `${canonicalUrl}#webpage`,
           url: canonicalUrl,
           name: pageTitle,
-          alternateName: "Adesh Gurav — Services & Consulting",
           description: summary,
           dateModified: LAST_MODIFIED,
           isPartOf: { "@id": websiteId },
@@ -149,33 +154,47 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
           author: { "@id": personId },
           mainEntity: { "@id": serviceId },
         }
-      : {
-          "@type": "ProfilePage",
-          "@id": `${baseUrl}#profilepage`,
-          url: canonicalUrl,
-          name: pageTitle,
-          alternateName: "Adesh Gurav — Software Engineer, AI Engineer & Consultant",
-          description: summary,
-          dateModified: LAST_MODIFIED,
-          isPartOf: { "@id": websiteId },
-          about: { "@id": personId },
-          author: { "@id": personId },
-          creator: { "@id": personId },
-          mainEntity: { "@id": personId },
-        };
+      : page === "services"
+        ? {
+            "@type": "WebPage",
+            "@id": `${canonicalUrl}#webpage`,
+            url: canonicalUrl,
+            name: pageTitle,
+            alternateName: "Adesh Gurav — Services & Consulting",
+            description: summary,
+            dateModified: LAST_MODIFIED,
+            isPartOf: { "@id": websiteId },
+            about: { "@id": personId },
+            author: { "@id": personId },
+            mainEntity: { "@id": serviceId },
+          }
+        : {
+            "@type": "ProfilePage",
+            "@id": `${baseUrl}#profilepage`,
+            url: canonicalUrl,
+            name: pageTitle,
+            alternateName: "Adesh Gurav — Software Engineer, AI Engineer & Consultant",
+            description: summary,
+            dateModified: LAST_MODIFIED,
+            isPartOf: { "@id": websiteId },
+            about: { "@id": personId },
+            author: { "@id": personId },
+            creator: { "@id": personId },
+            mainEntity: { "@id": personId },
+          };
 
   const breadcrumbItems =
-    page === "services"
-      ? [
+    page === "home"
+      ? [{ "@type": "ListItem", position: 1, name: "Home", item: baseUrl }]
+      : [
           { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
           {
             "@type": "ListItem",
             position: 2,
-            name: "Services & Consulting",
+            name: page === "book" ? "Book a call" : "Services & Consulting",
             item: canonicalUrl,
           },
-        ]
-      : [{ "@type": "ListItem", position: 1, name: "Home", item: baseUrl }];
+        ];
 
   const breadcrumbList = {
     "@type": "BreadcrumbList",
@@ -222,9 +241,11 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const graph =
-    page === "services"
-      ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]
-      : [person, professionalService, website, pageNode, breadcrumbList, projectList, faqPage];
+    page === "book"
+      ? [person, professionalService, website, pageNode, breadcrumbList]
+      : page === "services"
+        ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]
+        : [person, professionalService, website, pageNode, breadcrumbList, projectList, faqPage];
 
   return {
     "@context": "https://schema.org",

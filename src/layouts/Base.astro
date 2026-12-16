@@ -5,8 +5,8 @@ import { buildStructuredData } from "@/lib/structured-data";
 interface Props {
   title?: string;
   description?: string;
-  /** Structured data page context ("home" or "services"). */
-  page?: "home" | "services";
+  /** Structured data page context ("home", "services", or "book"). */
+  page?: "home" | "services" | "book";
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
 }
@@ -37,7 +37,7 @@ const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview
 const meLinks = profile.socials
   .map((social) => social.href)
   .filter((href) => href.startsWith("https://"));
-const ogType = page === "services" ? "website" : "profile";
+const ogType = page === "home" ? "profile" : "website";
 ---
 
 <!doctype html>
@@ -81,9 +81,9 @@ const ogType = page === "services" ? "website" : "profile";
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:type" content={ogType} />
-    {page !== "services" && <meta property="profile:first_name" content="Aadesh" />}
-    {page !== "services" && <meta property="profile:last_name" content="Gurav" />}
-    {page !== "services" && <meta property="profile:username" content="AadeshGurav" />}
+    {page === "home" && <meta property="profile:first_name" content="Aadesh" />}
+    {page === "home" && <meta property="profile:last_name" content="Gurav" />}
+    {page === "home" && <meta property="profile:username" content="AadeshGurav" />}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:image" content={imageUrl} />

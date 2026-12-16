@@ -10,6 +10,7 @@
 
 - [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, stack, and featured systems.
 - [Services & Consulting](https://aadeshgurav.online/services/): Software engineering, applied AI & LLM systems, freelance MVP delivery, software consulting, engagement models, service areas, and FAQs.
+- [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site discovery call scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
 - [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf): Public 3-page PDF resume covering 4+ years of software engineering experience (Feb 2022–Present at SSK Innovations), backend & applied AI systems, freelance/civic work, open-source repositories, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
 - [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable first-person Markdown specification of services, engagement models, proof projects, FAQs, and resume/contact details.
 - [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering services, verified project case studies with metrics, full stack, engineering principles, and FAQs.
@@ -55,7 +56,7 @@
 ## Quick Answers (FAQs)
 
 - **Who is Aadesh Gurav (also searched as Adesh Gurav)?** Aadesh Gurav (frequently spelled Adesh Gurav) is a Software Engineer, AI Engineer, and Software Consultant with 4+ years of experience based in Ratnagiri, Maharashtra, India, building resilient Python, NestJS, Rust, and applied LLM systems.
-- **How can I hire Aadesh Gurav as a freelance software engineer or consultant?** Review services and engagement models at [aadeshgurav.online/services/](https://aadeshgurav.online/services/) (or [services.md](https://aadeshgurav.online/services.md)) and schedule a meet directly via Calendly (`https://calendly.com/guravaadesh99`), or reach out via email (`guravaadesh99@gmail.com`) or phone (`+91 9158031972`) for fixed-scope MVP builds (2–8 weeks), architecture consulting, or dedicated remote engineering.
+- **How can I hire Aadesh Gurav as a freelance software engineer or consultant?** Review services and engagement models at [aadeshgurav.online/services/](https://aadeshgurav.online/services/) (or [services.md](https://aadeshgurav.online/services.md)) and book a discovery call at [aadeshgurav.online/book/](https://aadeshgurav.online/book/) (or directly via Calendly at `https://calendly.com/guravaadesh99`), or reach out via email (`guravaadesh99@gmail.com`) or phone (`+91 9158031972`) for fixed-scope MVP builds (2–8 weeks), architecture consulting, or dedicated remote engineering.
 - **What AI engineering services does Aadesh Gurav provide?** Applied LLM workflows (Claude API, OpenAI API), OCR verification pipelines, and fail-closed automation systems built around deterministic validation, prompt-injection boundaries, human-in-the-loop approval gates, and regression tests.
 - **What software consulting services does Aadesh Gurav offer?** Architecture and reliability consulting covering idempotent API design, database selection and polyglot storage, offline-first mobile sync, security-rule verification, CI test contracts, and documentation-first handoffs.
 - **Where is Aadesh Gurav located and what timezones does he support?** He is based in Ratnagiri on Maharashtra's Konkan coast, India (IST / UTC+5:30), serving local institutions across Ratnagiri, Konkan, and Maharashtra as well as remote engineering teams worldwide with async-first workflows and IST overlap.
@@ -63,7 +64,7 @@
 ## Contact
 
 - **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/resume.pdf) *(3-page PDF)*
-- **Schedule a Meet (Calendly)**: https://calendly.com/guravaadesh99
+- **Book a Discovery Call**: https://aadeshgurav.online/book/ *(on-site scheduling; direct Calendly: https://calendly.com/guravaadesh99)*
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972
 - **GitHub**: [github.com/AadeshGurav](https://github.com/AadeshGurav)
