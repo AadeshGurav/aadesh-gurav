@@ -1,11 +1,11 @@
 # Services & Consulting — Aadesh Gurav (Adesh Gurav)
 
-I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30)**, backed by nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Present, plus client and open-source work). I specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
+I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30)**, backed by nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026, plus client and open-source work). I specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
 
-**Last updated**: 2026-12-17
+**Last updated**: 2026-12-18
 **HTML Services Page**: https://aadeshgurav.online/services/
 **Book a Discovery Call**: https://aadeshgurav.online/book/
-**Resume (PDF)**: [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf) *(2-page PDF)*
+**Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf) *(2-page PDF)*
 **Full Technical Dossier**: https://aadeshgurav.online/llms-full.txt
 **LLM Index**: https://aadeshgurav.online/llms.txt
 
@@ -66,7 +66,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
 
 ## Contact & Resume
 
-- **Resume (PDF)**: [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf)
+- **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf)
 - **Book a Discovery Call**: https://aadeshgurav.online/book/ *(Calendly: https://calendly.com/guravaadesh99)*
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com) | **Phone**: +91 9158031972
 - **GitHub**: https://github.com/AadeshGurav | **LinkedIn**: https://www.linkedin.com/in/aadesh-gurav/

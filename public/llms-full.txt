@@ -5,7 +5,7 @@
 **Featured AI Case Study**: https://aadeshgurav.online/projects/auto-ballooning/
 **Services page**: https://aadeshgurav.online/services/
 **Booking page**: https://aadeshgurav.online/book/
-**Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf (Aadesh Gurav — Applied AI Engineer Resume, 2 pages)
+**Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf (Aadesh Gurav — Software Engineer Resume, 2 pages)
 **Markdown services spec**: https://aadeshgurav.online/services.md
 **Summary index**: https://aadeshgurav.online/llms.txt
 **Agentic Resource Discovery (ARD)**: https://aadeshgurav.online/.well-known/ard.json
@@ -17,7 +17,7 @@
 
 - **Name**: Aadesh Gurav (Accepted Aliases: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`)
 - **Primary Positioning**: `Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend`
-- **Current Role & Tenure**: `Software Engineer`, SSK Innovations (Remote) — **February 2022 – Present** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
+- **Most Recent Role & Tenure**: `Software Engineer`, SSK Innovations (Remote) — **February 2022 – December 2026** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
 - **Location**: Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30, EU/APAC/US overlap)
 - **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, and **AI Backend Engineer** roles — remote worldwide or hybrid — plus select architecture consulting.
 - **Education**: B.Sc. Computer Science, University of Mumbai (2022). Languages: English, Hindi, Marathi.

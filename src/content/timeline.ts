@@ -19,10 +19,10 @@ export const timeline: TimelineEntry[] = [
   },
   {
     id: "ssk-foundations",
-    period: "2022–2024",
+    period: "2022–2026",
     title: "SSK Innovations — Workflow engines & industrial backends",
     summary:
-      "Joined SSK Innovations (Software Engineer, Remote, Feb 2022 – Present), shipping enterprise workflow automation, CAE/CAD middleware, and costing engines, alongside client work like OptiFlow.",
+      "Software Engineer at SSK Innovations (remote, Feb 2022 – Dec 2026), shipping enterprise workflow automation, CAE/CAD middleware, and costing engines, alongside client work like OptiFlow.",
     highlights: [
       "BPMN 2.0 workflow engine (SpiffWorkflow): cut workflow implementation time by 60% with deterministic execution and Win32/FastAPI IPC.",
       "Matplus GmbH CAE/CAD middleware: integrated Simufact and Abaqus simulation workflows into enterprise backends.",

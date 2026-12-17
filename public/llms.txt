@@ -12,7 +12,7 @@
 - [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
 - [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
 - [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
-- [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page ATS-verified PDF resume covering Applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Present), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
+- [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page PDF resume covering Python backend, workflow automation, and applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
 - [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable specification of Applied AI & backend services, engagement models, proof systems, and FAQs.
 - [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering Applied AI & backend case studies with verified metrics, full stack, engineering principles, and FAQs.
 - [Agentic Resource Discovery (ard.json)](https://aadeshgurav.online/.well-known/ard.json): ARD manifest at `/.well-known/ard.json`.
@@ -50,7 +50,7 @@
 - **[FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate)** *(Open Source)*: Reusable Python service foundation (`Python, FastAPI, PostgreSQL, MongoDB, Redis, S3`) with RFC 9457 errors, RBAC, idempotency, session-bound JWT rotation, TOTP, passkeys, and **300+ tests in ~15s** with a real-DB CI contract suite.
 - **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`.
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, in progress)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
-- Also at SSK Innovations (`Software Engineer`, Feb 2022–Present): BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** implementation time reduction), Win32/FastAPI IPC, Matplus GmbH CAE/CAD middleware (Simufact/Abaqus), and Sparkline Equipments Industrial Crane Costing Engine (**70%** estimation time reduction).
+- Also at SSK Innovations (`Software Engineer`, Feb 2022–Dec 2026): BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** implementation time reduction), Win32/FastAPI IPC, Matplus GmbH CAE/CAD middleware (Simufact/Abaqus), and Sparkline Equipments Industrial Crane Costing Engine (**70%** estimation time reduction).
 
 ## Quick Answers (FAQs)
 
@@ -60,7 +60,7 @@
 
 ## Contact
 
-- **Resume (PDF)**: [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf)
+- **Resume (PDF)**: [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf)
 - **Book a Discovery Call**: https://aadeshgurav.online/book/ *(Calendly: https://calendly.com/guravaadesh99)*
 - **Email**: [guravaadesh99@gmail.com](mailto:guravaadesh99@gmail.com)
 - **Phone**: +91 9158031972

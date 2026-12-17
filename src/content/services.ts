@@ -224,7 +224,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "identity-spelling",
     question: "Who is Aadesh Gurav (also searched as Adesh Gurav)?",
     answer:
-      "I'm Aadesh Gurav — also searched with one 'a' as Adesh Gurav — an Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30). I have nearly 5 years of software and backend engineering experience (Feb 2022–Present at SSK Innovations plus client and open-source work) and specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
+      "I'm Aadesh Gurav — also searched with one 'a' as Adesh Gurav — an Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30). I have nearly 5 years of software and backend engineering experience (Feb 2022–Dec 2026 at SSK Innovations plus client and open-source work) and specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
     scope: "all",
   },
   {
@@ -259,7 +259,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "engagement-process",
     question: "How can hiring teams or consulting clients get in touch?",
     answer:
-      "Schedule a call directly via Calendly (https://calendly.com/guravaadesh99) or https://aadeshgurav.online/book/, email guravaadesh99@gmail.com, or call +91 9158031972. You can also download my Applied AI Engineer resume at https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf.",
+      "Schedule a call directly via Calendly (https://calendly.com/guravaadesh99) or https://aadeshgurav.online/book/, email guravaadesh99@gmail.com, or call +91 9158031972. You can also download my resume at https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf.",
     scope: "all",
   },
 ];
