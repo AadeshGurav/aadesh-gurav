@@ -85,9 +85,15 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
     syncMuteButton();
   });
 
-  startBtn?.addEventListener("click", () => {
+  startBtn?.addEventListener("click", async () => {
     audio.unlockAndStart();
-    setActive(true);
+    const label = startBtn.textContent;
+    startBtn.textContent = "Loading flight…";
+    startBtn.disabled = true;
+    await loadWorld();
+    startBtn.disabled = false;
+    startBtn.textContent = world ? label : "3D flight is unavailable in this browser";
+    if (world) setActive(true);
   });
   exitBtn?.addEventListener("click", () => setActive(false));
   resetFlightBtn?.addEventListener("click", () => world?.resetAircraft());
@@ -130,7 +136,6 @@ export function initCoastalDrive(rootEl: HTMLElement): () => void {
   const viewObserver = new IntersectionObserver(
     ([entry]) => {
       visible = Boolean(entry?.isIntersecting);
-      if (visible && !world) void loadWorld();
       syncState();
     },
     { rootMargin: "200px" },

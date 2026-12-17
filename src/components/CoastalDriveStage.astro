@@ -15,6 +15,9 @@ const { isFullscreen } = Astro.props;
   data-drive-active={isFullscreen ? "true" : "false"}
 >
   <div class="drive-stage">
+    {!isFullscreen && (
+      <img class="drive-poster" src="/flight-poster.webp" width="1120" height="546" alt="" loading="lazy" decoding="async" />
+    )}
     <canvas
       class="drive-canvas"
       data-drive-canvas

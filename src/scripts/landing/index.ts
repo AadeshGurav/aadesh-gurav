@@ -141,13 +141,17 @@ function mountSculptureTarget(root: ParentNode, target: MountTarget): void {
     }
   };
 
-  const rafId = requestAnimationFrame(() => {
-    if (tornDown || !canvas.isConnected) return;
-    cancelDeferred = scheduleIdle(() => {
-      void mountSculpture();
-    });
-  });
-  cancelDeferred = () => cancelAnimationFrame(rafId);
+  // The hero is near at load; the About sculpture waits, so first paint pays for one WebGL scene.
+  const nearObserver = new IntersectionObserver(
+    ([entry]) => {
+      if (!entry?.isIntersecting) return;
+      nearObserver.disconnect();
+      cancelDeferred = scheduleIdle(() => void mountSculpture());
+    },
+    { rootMargin: "600px" },
+  );
+  nearObserver.observe(visual ?? canvas);
+  cancelDeferred = () => nearObserver.disconnect();
 }
 
 /** Finds hero and about sculpture canvases within `root` and mounts their Liquid-Glass scenes. */
