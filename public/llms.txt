@@ -9,7 +9,7 @@
 ## Primary Pages & Machine-Readable Discovery
 
 - [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, Applied AI & backend stack, and featured systems.
-- [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/ssk-auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
+- [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
 - [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
 - [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
 - [Aadesh Gurav — Applied AI Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page ATS-verified PDF resume covering Applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Present), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
@@ -17,7 +17,7 @@
 - [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering Applied AI & backend case studies with verified metrics, full stack, engineering principles, and FAQs.
 - [Agentic Resource Discovery (ard.json)](https://aadeshgurav.online/.well-known/ard.json): ARD manifest at `/.well-known/ard.json`.
 - [AI Discovery Catalog](https://aadeshgurav.online/.well-known/ai-catalog.json): JSON manifest of discovery endpoints and service references.
-- [Konkan Coastal Flight (3D)](https://aadeshgurav.online/flight/) (also at [/drive/](https://aadeshgurav.online/drive/)): Interactive 3D flight and systems playground over the Konkan coast.
+- [Konkan Coastal Flight (3D)](https://aadeshgurav.online/flight/): Interactive 3D flight and systems playground over the Konkan coast.
 
 ## Core Stack
 
@@ -33,7 +33,7 @@
 ## Selected Systems & Case Studies
 
 ### Applied AI
-- **[Auto-Ballooning](https://aadeshgurav.online/projects/ssk-auto-ballooning/)** *(In-house Product, SSK Innovations)*: Tiled vision-LLM engineering-drawing pipeline (`Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini`) supporting PDF, Tesseract OCR scans, DXF (`ezdxf`), and DWG→DXF (`ezdwg`). Uses `1536px`/`1024px` overlapping tiles, strict `TILE_SCHEMA` (`text_id`-only output), pattern-signature memory recall, secondary-model cross-verification on `<0.7` confidence, monthly AI spend caps (`HTTP 402`), ISO 2768-1 CMM `.xlsx` checks, and AS9102/PPAP Excel export. Early evaluation on 4 hand-ballooned customer drawings: **0.96 precision / 0.88 recall** (not a production benchmark); **800+ automated tests** (`874` Python + `308` Playwright E2E, mocked/stubbed).
+- **[Auto-Ballooning](https://aadeshgurav.online/projects/auto-ballooning/)** *(In-house Product, SSK Innovations)*: Tiled vision-LLM engineering-drawing pipeline (`Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini`) supporting PDF, Tesseract OCR scans, DXF (`ezdxf`), and DWG→DXF (`ezdwg`). Uses `1536px`/`1024px` overlapping tiles, strict `TILE_SCHEMA` (`text_id`-only output), pattern-signature memory recall, secondary-model cross-verification on `<0.7` confidence, monthly AI spend caps (`HTTP 402`), ISO 2768-1 CMM `.xlsx` checks, and AS9102/PPAP Excel export. Early evaluation on 4 hand-ballooned customer drawings: **0.96 precision / 0.88 recall** (not a production benchmark); **800+ automated tests** (`874` Python + `308` Playwright E2E, mocked/stubbed).
 - **RAG Document Assistant** *(Personal Project)*: Local Retrieval-Augmented Generation pipeline powered by Ollama for private document question-answering and summarisation with zero cloud dependency.
 - **AlphaForge** *(Prototype, private, in progress)*: Fail-closed quant + dual-brain LLM decision gate (`Python, DuckDB, uv, Claude, Ollama, Pytest`) across **10 workspace members**, **381 Python tests**, and **35 defect fixes (`IF-01–IF-35`)**. Deterministic scanners + FinBERT/NFKC untrusted-text fencing feed Ollama / free cascade + `claude -p` (capped at 5 setups/day), requiring single-use `120s` human plan-hash confirmation (`YES <TICKER> <HASH_6>`) and a 150-trade paper graduation gate.
 

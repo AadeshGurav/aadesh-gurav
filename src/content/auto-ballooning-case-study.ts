@@ -12,7 +12,7 @@ export interface CaseStudySection {
   bullets?: string[];
 }
 
-export const sskMetrics: CaseStudyMetric[] = [
+export const caseMetrics: CaseStudyMetric[] = [
   {
     value: "0.96 Precision · 0.88 Recall",
     label: "0.92 F1 (Early Evaluation)",
@@ -33,7 +33,7 @@ export const sskMetrics: CaseStudyMetric[] = [
   },
 ];
 
-export const sskSections: CaseStudySection[] = [
+export const caseSections: CaseStudySection[] = [
   {
     id: "problem",
     eyebrow: "01 · Problem & Failure Modes",

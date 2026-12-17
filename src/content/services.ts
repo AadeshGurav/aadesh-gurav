@@ -28,7 +28,7 @@ export const services: ServiceOffering[] = [
       "DuckDB",
       "Pytest",
     ],
-    proofProjectIds: ["ssk-auto-ballooning", "rag-document-assistant", "alphaforge"],
+    proofProjectIds: ["auto-ballooning", "rag-document-assistant", "alphaforge"],
     idealFor:
       "Teams shipping LLM, vision, or RAG workflows into real operations that need verified accuracy, spend controls, and zero unguarded model actions.",
     url: "/services/#ai-engineering",
@@ -86,7 +86,7 @@ export const services: ServiceOffering[] = [
       "Docker",
       "GitHub Actions",
     ],
-    proofProjectIds: ["ssk-auto-ballooning", "plm-lite", "fast-api-boilerplate", "polystore"],
+    proofProjectIds: ["auto-ballooning", "plm-lite", "fast-api-boilerplate", "polystore"],
     idealFor:
       "Engineering teams modernizing brittle backends, scaling polyglot data stores, or hardening unguarded LLM and OCR integrations.",
     url: "/services/#architecture-consulting",

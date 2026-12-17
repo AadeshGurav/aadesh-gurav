@@ -61,7 +61,7 @@ export const timeline: TimelineEntry[] = [
     ],
     tags: ["Claude", "Gemini", "Ollama", "Python", "FastAPI", "Celery", "PostgreSQL", "DuckDB", "Neo4j"],
     projectIds: [
-      "ssk-auto-ballooning",
+      "auto-ballooning",
       "rag-document-assistant",
       "alphaforge",
       "plm-lite",

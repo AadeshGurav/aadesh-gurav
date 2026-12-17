@@ -2,7 +2,7 @@
 
 **Last updated**: 2026-12-17
 **Canonical portfolio**: https://aadeshgurav.online/
-**Featured AI Case Study**: https://aadeshgurav.online/projects/ssk-auto-ballooning/
+**Featured AI Case Study**: https://aadeshgurav.online/projects/auto-ballooning/
 **Services page**: https://aadeshgurav.online/services/
 **Booking page**: https://aadeshgurav.online/book/
 **Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf (Aadesh Gurav — Applied AI Engineer Resume, 2 pages)
@@ -40,7 +40,7 @@
 ## 3. Verified Project Case Studies & Exact Metrics
 
 ### 3.1 Auto-Ballooning *(Applied AI — In-house Product, SSK Innovations)*
-- **Case Study URL**: https://aadeshgurav.online/projects/ssk-auto-ballooning/ *(private repository)*
+- **Case Study URL**: https://aadeshgurav.online/projects/auto-ballooning/ *(private repository)*
 - **Stack**: Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini
 - **Problem & Architecture**: Multimodal engineering-drawing inspection pipeline for manufacturing QA:
   - Multi-format ingestion across PDF, raster scans (Tesseract OCR), DXF (`ezdxf`), and DWG→DXF (`ezdwg`).

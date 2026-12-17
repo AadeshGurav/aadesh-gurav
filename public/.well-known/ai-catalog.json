@@ -65,8 +65,8 @@
       "id": "auto-ballooning-case-study",
       "title": "Auto-Ballooning Case Study",
       "description": "Technical case study on tiled Claude/Gemini vision-LLM engineering-drawing inspection, TILE_SCHEMA grounding, cross-model verification, spend controls (HTTP 402), and human review.",
-      "path": "/projects/ssk-auto-ballooning/",
-      "url": "https://aadeshgurav.online/projects/ssk-auto-ballooning/",
+      "path": "/projects/auto-ballooning/",
+      "url": "https://aadeshgurav.online/projects/auto-ballooning/",
       "mediaType": "text/html",
       "rel": "related"
     },
@@ -112,15 +112,6 @@
       "description": "Interactive 3D coastal flight experience showcasing project islands.",
       "path": "/flight/",
       "url": "https://aadeshgurav.online/flight/",
-      "mediaType": "text/html",
-      "rel": "related"
-    },
-    {
-      "id": "drive-playground",
-      "title": "Konkan Coastal Systems Track — Interactive 3D Experience",
-      "description": "Alternate route to the interactive 3D coastal systems showcase.",
-      "path": "/drive/",
-      "url": "https://aadeshgurav.online/drive/",
       "mediaType": "text/html",
       "rel": "related"
     }

@@ -31,7 +31,7 @@ const ARCHITECTURE_TOPICS = [
 ];
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
-const LAST_MODIFIED = "2026-12-17";
+const LAST_MODIFIED = "2026-12-18";
 
 export type StructuredDataPage = "home" | "services" | "book" | "case-study";
 
@@ -55,7 +55,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: baseUrl,
     services: resolveSiteHref(baseUrl, "/services/"),
     book: resolveSiteHref(baseUrl, "/book/"),
-    "case-study": resolveSiteHref(baseUrl, "/projects/ssk-auto-ballooning/"),
+    "case-study": resolveSiteHref(baseUrl, "/projects/auto-ballooning/"),
   };
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
 

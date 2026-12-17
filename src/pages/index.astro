@@ -20,7 +20,7 @@ const { profile, projects, skills, contact, timeline } = content;
 
 /** Each project's diagram on the stage, and the sentence that says what it shows. */
 const stageFor: Record<string, { formation: string; caption: string }> = {
-  "ssk-auto-ballooning": {
+  "auto-ballooning": {
     formation: "autoballooning",
     caption: "Auto-Ballooning, drawn: CAD sheet into 1536px overlapping tiles, dual Claude/Gemini check, human approval, and CMM inspection output.",
   },
@@ -61,7 +61,7 @@ const stageFor: Record<string, { formation: string; caption: string }> = {
     caption: "polystore, drawn: one record as a row, a document and graph edges, joined at one adapter.",
   },
 };
-const opening = stageFor["ssk-auto-ballooning"];
+const opening = stageFor["auto-ballooning"];
 
 const projectsByTech = new Map<string, ProjectTarget[]>();
 for (const project of projects) {

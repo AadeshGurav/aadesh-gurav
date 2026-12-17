@@ -7,7 +7,7 @@ import type { Project } from "./types";
  */
 export const projects: Project[] = [
   {
-    id: "ssk-auto-ballooning",
+    id: "auto-ballooning",
     name: "Auto-Ballooning",
     category: "applied-ai",
     deploymentLabel: "In-house Product",
@@ -31,7 +31,7 @@ export const projects: Project[] = [
     ],
     repoUrl: "",
     private: true,
-    caseStudyUrl: "/projects/ssk-auto-ballooning/",
+    caseStudyUrl: "/projects/auto-ballooning/",
     show: true,
     order: 1,
     media: { kind: "gradient", value: "185", alt: "Auto-Ballooning preview" },

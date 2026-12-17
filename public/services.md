@@ -23,7 +23,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
   - Local Ollama RAG workflows and OCR receipt/document parsing paired with mandatory human sign-off before state changes.
   - Evaluation harnesses and regression suites backed by mocked/stubbed E2E coverage and fail-closed decision gates.
 - **Proof Systems**:
-  - [Auto-Ballooning](https://aadeshgurav.online/projects/ssk-auto-ballooning/) *(In-house Product)* — Tiled Claude/Gemini vision-LLM drawing inspection, `0.96` precision / `0.88` recall (early evaluation on 4 hand-ballooned customer drawings), `800+` mocked/stubbed tests (`874` Python + `308` Playwright E2E).
+  - [Auto-Ballooning](https://aadeshgurav.online/projects/auto-ballooning/) *(In-house Product)* — Tiled Claude/Gemini vision-LLM drawing inspection, `0.96` precision / `0.88` recall (early evaluation on 4 hand-ballooned customer drawings), `800+` mocked/stubbed tests (`874` Python + `308` Playwright E2E).
   - **RAG Document Assistant** *(Personal Project)* — Local Ollama retrieval-augmented Q&A and summarisation with zero cloud dependency.
   - **AlphaForge** *(Prototype, private)* — 10-member `uv` workspace with DuckDB, FinBERT/NFKC untrusted-text fencing, Ollama + Claude council (5 setups/day), `120s` human plan-hash confirmation, `381` Python tests, and `35` defect fixes (`IF-01–IF-35`).
 
@@ -45,7 +45,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
 ### 3. AI Reliability & Architecture Consulting
 - **URL**: https://aadeshgurav.online/services/#architecture-consulting
 - **Summary**: I run focused design reviews, AI guardrail and fail-closed audits, polyglot data modeling, and CI test foundations backed by Architecture Decision Records (ADRs).
-- **Proof Systems**: [Auto-Ballooning](https://aadeshgurav.online/projects/ssk-auto-ballooning/), PLM Lite, [FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate), [polystore](https://github.com/AadeshGurav/polystore).
+- **Proof Systems**: [Auto-Ballooning](https://aadeshgurav.online/projects/auto-ballooning/), PLM Lite, [FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate), [polystore](https://github.com/AadeshGurav/polystore).
 
 ### 4. End-to-End Product & Field MVP Delivery
 - **URL**: https://aadeshgurav.online/services/#freelance-mvp-delivery
