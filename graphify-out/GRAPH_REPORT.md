@@ -1,7 +1,7 @@
 # Graph Report - elkhorn  (2026-12-18)
 
 ## Corpus Check
-- 137 files · ~73,590 words
+- 137 files · ~73,586 words
 - Verdict: corpus is large enough that graph structure adds value.
 - Unclassified: 13 file(s) not represented in the graph (top: (none) 5, .woff2 3, .xml 2)
 
@@ -11,7 +11,7 @@
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `48a1e93f`
+- Built from commit: `3bd6e003`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
@@ -92,12 +92,12 @@
   public/og-image.png → public/llms.txt
 - `robots.txt disallows /admin` --rationale_for--> `Admin content editor at /admin`  [INFERRED]
   public/robots.txt → README.md
-- `onMessage()` --calls--> `isCalendlyScheduledEvent()`  [EXTRACTED]
-  src/scripts/calendly/dialog.ts → src/scripts/calendly/embed.ts
-- `initCoastalDrive()` --calls--> `createFlightAudio()`  [EXTRACTED]
-  src/scripts/drive/index.ts → src/scripts/drive/audio.ts
 - `LandingSculpture` --references--> `AxisDragHandle`  [EXTRACTED]
   src/scripts/landing/hero-scene.ts → src/scripts/landing/axis-drag.ts
+- `ControlsOptions` --references--> `DriveWorld`  [EXTRACTED]
+  src/scripts/drive/controls.ts → src/scripts/drive/world.ts
+- `ToastAction` --calls--> `cn()`  [EXTRACTED]
+  src/components/ui/toast.tsx → src/lib/utils.ts
 
 ## Import Cycles
 - None detected.
@@ -312,7 +312,7 @@ Nodes (9): CATEGORIES, groupedProjects, Props, StageConfig, splitLead(), initMob
 _Questions this graph is uniquely positioned to answer:_
 
 - **Why does `three` connect `palette.ts` to `scene.ts`, `terrain.ts`, `aircraft-mesh.ts`, `Dev tooling and linting`, `package.json`, `Admin gate and crawler policy`, `three`, `jolt-sim.ts`, `recast-patrol.ts`, `hero-scene.ts`, `vfx.ts`, `sky-rings.ts`?**
-  _High betweenness centrality (0.328) - this node is a cross-community bridge._
+  _High betweenness centrality (0.336) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `createDriveWorld()` (e.g. with `sampleTerrainHeight()` and `frame()`) actually correct?**
   _`createDriveWorld()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `astro/tsconfigs/base`, `humans.txt team and stack credits`, `AlphaForge trading research (private)` to the rest of the system?**
@@ -320,7 +320,7 @@ _Questions this graph is uniquely positioned to answer:_
 - **Should `Admin editor UI` be split into smaller, more focused modules?**
   _Cohesion score 0.07341772151898734 - nodes in this community are weakly interconnected._
 - **Why does `react` connect `Admin editor UI` to `package.json`, `Admin gate and crawler policy`?**
-  _High betweenness centrality (0.080) - this node is a cross-community bridge._
+  _High betweenness centrality (0.089) - this node is a cross-community bridge._
 - **Are the 2 inferred relationships involving `createStage()` (e.g. with `resize()` and `wake()`) actually correct?**
   _`createStage()` has 2 INFERRED edges - model-reasoned connections that need verification._
 - **Should `axis-drag.ts` be split into smaller, more focused modules?**

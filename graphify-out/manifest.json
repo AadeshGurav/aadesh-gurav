@@ -120,9 +120,9 @@
     "semantic_hash": "1163cc1dc31975defc86347c778ec11a"
   },
   "src/content/profile.ts": {
-    "mtime": 1797538118.6184177,
-    "seen": 1797538521.560912,
-    "ast_hash": "4906f8f7785ea28e0d04d5e3856fabe9",
+    "mtime": 1797539504.6319895,
+    "seen": 1797539528.731601,
+    "ast_hash": "5571cc9313f12f9fd004a6331c167670",
     "semantic_hash": ""
   },
   "src/content/projects.ts": {
@@ -174,9 +174,9 @@
     "semantic_hash": "b64fbc543c0247dabee49f1a9ea2a5f6"
   },
   "src/pages/index.astro": {
-    "mtime": 1797538388.6433604,
-    "seen": 1797538521.5609221,
-    "ast_hash": "680596cb5ada7394bbf48cd3b80074a7",
+    "mtime": 1797539504.6329634,
+    "seen": 1797539528.731612,
+    "ast_hash": "982807e761ab23ffff9fb305e162b4a0",
     "semantic_hash": ""
   },
   "tailwind.config.ts": {
@@ -198,9 +198,9 @@
     "semantic_hash": "52e37bed8c264331d1c4f2cae40b7c36"
   },
   "public/llms.txt": {
-    "mtime": 1797538084.8969162,
-    "seen": 1797538521.560972,
-    "ast_hash": "d52e8980498c0a914329b13497077c78",
+    "mtime": 1797539504.6326354,
+    "seen": 1797539528.731665,
+    "ast_hash": "a540047c53708d359c513c242c3b1ff1",
     "semantic_hash": ""
   },
   "public/robots.txt": {
@@ -282,9 +282,9 @@
     "semantic_hash": ""
   },
   "src/content/timeline.ts": {
-    "mtime": 1797538063.647428,
-    "seen": 1797538521.5609138,
-    "ast_hash": "23d9faa2b5d4a3e72efd2a2662ab33ce",
+    "mtime": 1797539504.6318238,
+    "seen": 1797539528.7316039,
+    "ast_hash": "32c2bc798becb81605b1b5626e1aab92",
     "semantic_hash": ""
   },
   "src/lib/typography.ts": {
@@ -582,9 +582,9 @@
     "semantic_hash": "6853d7aa36b765be6f893d96d486254a"
   },
   "public/.well-known/ai-catalog.json": {
-    "mtime": 1797538084.8966787,
-    "seen": 1797538521.560894,
-    "ast_hash": "24ed3113aebaba175373d382b4f29de9",
+    "mtime": 1797539504.6327987,
+    "seen": 1797539528.7315829,
+    "ast_hash": "d8f420b5d2c9a1e59de08c480fc4ef6b",
     "semantic_hash": ""
   },
   "src/components/SiteFooter.astro": {
@@ -600,9 +600,9 @@
     "semantic_hash": ""
   },
   "src/content/services.ts": {
-    "mtime": 1797538063.6461484,
-    "seen": 1797538521.5609128,
-    "ast_hash": "c2cb54c121c555942bdab6eb0c9f15c1",
+    "mtime": 1797539504.632186,
+    "seen": 1797539528.731603,
+    "ast_hash": "c49cd84a11c49b1e006d8503eeb8445c",
     "semantic_hash": ""
   },
   "src/lib/structured-data-services.ts": {
@@ -612,9 +612,9 @@
     "semantic_hash": "a7b6b16c229f93888ce14ce4cae9d0aa"
   },
   "src/pages/services.astro": {
-    "mtime": 1797538063.6608524,
-    "seen": 1797538521.5609229,
-    "ast_hash": "c6cffac2cca52af3347d3e1cd6168f2f",
+    "mtime": 1797539504.6330428,
+    "seen": 1797539528.7316139,
+    "ast_hash": "a41fd94118668c38e82276679699c688",
     "semantic_hash": ""
   },
   "src/scripts/page-chrome.ts": {
@@ -624,15 +624,15 @@
     "semantic_hash": "a8fe8b38ea11497092ef21ed1d2cedf9"
   },
   "public/llms-full.txt": {
-    "mtime": 1797538063.6181824,
-    "seen": 1797538521.560972,
-    "ast_hash": "871bb38ad63c4afa79b6b951a3c91e02",
+    "mtime": 1797539504.6323817,
+    "seen": 1797539528.731665,
+    "ast_hash": "4a8520ee850516255c392dfdb8f992c7",
     "semantic_hash": ""
   },
   "public/services.md": {
-    "mtime": 1797538063.621933,
-    "seen": 1797538521.5609732,
-    "ast_hash": "2685506ade7aa78456fd3d4ed0656c67",
+    "mtime": 1797539504.632886,
+    "seen": 1797539528.7316658,
+    "ast_hash": "96c634edae54a9815fe2e947ce88e648",
     "semantic_hash": ""
   },
   "src/index.css": {
@@ -742,9 +742,9 @@
     "semantic_hash": "3b938dfe51d42a3d4f45305605b02437"
   },
   "public/resume.pdf": {
-    "mtime": 1797538084.835763,
-    "seen": 1797538521.5609741,
-    "ast_hash": "7b08e90497917a46ffc2aeefb577fefd",
+    "mtime": 1797539504.5753284,
+    "seen": 1797539528.731668,
+    "ast_hash": "e57885b08bd039daf48946c77a668e38",
     "semantic_hash": ""
   },
   "src/components/CalendlyDialog.astro": {
@@ -889,15 +889,15 @@
     "semantic_hash": ""
   },
   "docs/resume/Aadesh_Gurav_AI_Engineer_v2.html": {
-    "mtime": 1797538063.896187,
-    "seen": 1797538521.56097,
-    "ast_hash": "1973e6486228d34a2030367c929ffd00",
+    "mtime": 1797539504.6335847,
+    "seen": 1797539528.731663,
+    "ast_hash": "9490401a5e36f8b82150f7b0f0417cac",
     "semantic_hash": ""
   },
   "public/Aadesh_Gurav_AI_Engineer_v2.pdf": {
-    "mtime": 1797538084.3233087,
-    "seen": 1797538521.5609741,
-    "ast_hash": "7b08e90497917a46ffc2aeefb577fefd",
+    "mtime": 1797539504.5728552,
+    "seen": 1797539528.731667,
+    "ast_hash": "e57885b08bd039daf48946c77a668e38",
     "semantic_hash": ""
   },
   "public/favicon-16x16.png": {
@@ -943,9 +943,9 @@
     "semantic_hash": ""
   },
   "src/pages/projects/auto-ballooning.astro": {
-    "mtime": 1797538063.6597342,
-    "seen": 1797538521.5609229,
-    "ast_hash": "2dd2973cd40096e3bb463cc68f506787",
+    "mtime": 1797539504.6331112,
+    "seen": 1797539528.731613,
+    "ast_hash": "312f383691e3d1f1b8dd196396236f52",
     "semantic_hash": ""
   },
   "public/flight-poster.webp": {
