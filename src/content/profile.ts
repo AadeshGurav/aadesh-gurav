@@ -5,17 +5,16 @@ export const profile: Profile = {
   nameAliases: ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"],
   alternateNote:
     "If you searched for Adesh Gurav with one 'a', you are in the right place — I'm Aadesh Gurav, an Applied AI Engineer and Python backend engineer based in Ratnagiri / Mumbai.",
-  role: "Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend",
+  role: "Applied AI Engineer",
   location: "Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30)",
-  positioningLine:
-    "Applied AI Engineer · LLM Engineering · Multimodal AI · Python Backend",
+  positioningLine: "Open to full-time roles, remote worldwide or hybrid.",
   availabilityNote:
     "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.",
   tagline:
     "Applied AI Engineer with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
   heroHeadline: "I engineer AI systems that work in the real world.",
   heroSummary:
-    "Applied AI Engineer specialising in LLM workflows, multimodal AI, and intelligent automation. Backed by nearly five years of Python, backend engineering, and distributed systems experience.",
+    "Applied AI Engineer building LLM, multimodal, and RAG workflows on nearly five years of Python and distributed backend experience.",
   bio: [
     "I'm Aadesh, an Applied AI Engineer from Ratnagiri, on India's Konkan coast. I build the practical AI pipelines and backend infrastructure nobody sees and everybody depends on.",
     "My favourite problems don't come from textbooks. They come from an engineering drawing that needs vision-LLM inspection without silently hallucinating a tolerance, a school canteen still running on a paper register, or a client who needs one message delivered to 150 WhatsApp groups without WhatsApp noticing. I once had to intercept WhatsApp's own link-preview request at the Chrome DevTools level just to make a thumbnail show up. I enjoyed it more than I should admit.",

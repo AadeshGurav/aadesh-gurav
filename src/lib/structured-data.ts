@@ -14,6 +14,8 @@ const ARCHITECTURE_TOPICS = [
   "RAG",
   "Prompt Engineering",
   "Structured Generation",
+  "LLM Integration",
+  "Schema Validation",
   "Confidence-Based Validation",
   "Cross-Model Verification",
   "Human-in-the-Loop Workflows",
@@ -48,7 +50,7 @@ export interface StructuredDataOptions {
  * deliberately omitted: structured data is scraped wholesale.
  */
 export function buildStructuredData(siteUrl: string, options: StructuredDataOptions = {}) {
-  const { profile, contact, skills, projects, serviceFaqs } = content;
+  const { profile, skills, projects, serviceFaqs } = content;
   const page = options.page ?? "home";
   const baseUrl = normalizeBaseUrl(siteUrl);
   const defaultCanonicalByPage: Record<StructuredDataPage, string> = {
@@ -113,10 +115,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       address,
     },
     knowsAbout,
-    sameAs: [
-      ...profile.socials.map((social) => social.href),
-      ...(contact.calendlyUrl ? [contact.calendlyUrl] : []),
-    ],
+    sameAs: profile.socials.map((social) => social.href),
     subjectOf: {
       "@type": "DigitalDocument",
       name: "Aadesh Gurav — Applied AI Engineer Resume (PDF)",

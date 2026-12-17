@@ -12,9 +12,8 @@ interface Props {
 }
 
 const { profile } = content;
-const defaultTitle = `${profile.name} — Software Engineer, AI Engineer & Software Consultant`;
-const defaultDescription =
-  "Aadesh Gurav (Adesh Gurav) — Software Engineer, AI Engineer & Consultant in Ratnagiri, India. FastAPI, NestJS, Rust & applied LLM systems.";
+const defaultTitle = `${profile.name} | ${profile.role}`;
+const defaultDescription = profile.heroSummary ?? profile.tagline;
 
 const {
   title = defaultTitle,
@@ -31,12 +30,26 @@ const normalizedPath =
     : `${rawPath}/`;
 const canonicalUrl = new URL(normalizedPath, siteUrl).href;
 const imageUrl = new URL("og-image.png", siteUrl).href;
-const imageAlt =
-  "Aadesh Gurav (Adesh Gurav), software engineer, AI engineer, and consultant from Ratnagiri, India: portfolio preview card";
+const imageAlt = `${profile.name}, ${profile.role}: ${profile.heroHeadline ?? profile.tagline}`;
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 const meLinks = profile.socials
   .map((social) => social.href)
   .filter((href) => href.startsWith("https://"));
+/** Fetches a page's HTML when a visitor hovers its link, so internal navigation feels instant. */
+const speculationRules = JSON.stringify({
+  prefetch: [
+    {
+      where: {
+        and: [
+          { href_matches: "/*" },
+          { not: { href_matches: "/*.*" } },
+          { not: { href_matches: "/admin*" } },
+        ],
+      },
+      eagerness: "moderate",
+    },
+  ],
+});
 const ogType = page === "home" ? "profile" : "website";
 ---
 
@@ -47,10 +60,6 @@ const ogType = page === "home" ? "profile" : "website";
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>{title}</title>
     <meta name="description" content={description} />
-    <meta
-      name="keywords"
-      content="Aadesh Gurav, Adesh Gurav, software engineer, freelance software engineer, AI engineer, applied LLM systems, software consultant, architecture consulting, Python, FastAPI, Django, NestJS, Rust, Flutter, Ratnagiri, Konkan, Maharashtra, India, remote software engineer"
-    />
     <meta name="author" content={`${profile.name} (Adesh Gurav)`} />
     <meta name="robots" content={robots} />
     {!noindex && <link rel="canonical" href={canonicalUrl} />}
@@ -114,6 +123,7 @@ const ogType = page === "home" ? "profile" : "website";
         )}
       />
     )}
+    {!noindex && <script is:inline type="speculationrules" set:html={speculationRules} />}
     <slot name="head" />
   </head>
   <body>
