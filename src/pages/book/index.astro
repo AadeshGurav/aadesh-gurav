@@ -13,13 +13,12 @@ import "@/styles/site.css";
 const { profile, contact } = content;
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Scheduling a 30-minute call")}`;
-const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
 const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? CALENDLY_DEFAULT_URL;
 const embedSrc = buildCalendlyThemedUrl(calendlyUrl);
 
 const pageTitle = "Book a call | Aadesh Gurav";
 const pageDescription =
-  "Schedule a 30-minute software engineering, applied AI, or architecture consulting call with Aadesh Gurav (IST UTC+5:30).";
+  "Book a 30-minute call with Aadesh Gurav, Applied AI Engineer, about a full-time role, an AI or Python backend project, or an architecture review.";
 ---
 
 <Base title={pageTitle} description={pageDescription} page="book">
@@ -37,87 +36,34 @@ const pageDescription =
   <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/book/" />
 
   <main id="main" class="container book-page">
-    <nav class="book-crumb" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li aria-current="page">Book a call</li>
-      </ol>
-    </nav>
-
-    <div class="book-header">
-      <p class="book-copy__eyebrow">30-minute intro · IST (UTC+5:30)</p>
-      <h1 id="book-title">Schedule a meeting</h1>
-      <p class="book-copy__lede" data-reveal style="--i: 0">
-        Pick a 30-minute slot to discuss a freelance MVP build, backend or applied-LLM
-        architecture review, or a remote engineering role.
-      </p>
-    </div>
-
     <div class="book-layout">
-      <aside class="book-copy" aria-label="Meeting details and direct contact">
-        <div class="book-section">
-          <h2 class="book-section__title">What we&apos;ll cover</h2>
-          <ul class="book-topics" data-reveal style="--i: 1">
-            <li>Scope, architecture constraints, and failure modes for Python, NestJS, or Rust systems.</li>
-            <li>Applied LLM/OCR pipelines, human-in-the-loop verification, and latency or cost tradeoffs.</li>
-            <li>Availability, milestones, and delivery timelines before writing code.</li>
-          </ul>
-        </div>
-
-        <dl class="book-meta" data-reveal style="--i: 2">
+      <div class="book-copy">
+        <h1 id="book-title">Book a call</h1>
+        <p class="book-copy__lede">
+          Hiring for a role, or want a second opinion on an AI or backend system? Pick a time that suits you.
+        </p>
+        <dl class="book-facts">
           <div>
-            <dt>Availability</dt>
-            <dd>
-              Monday – Saturday on IST (UTC+5:30), overlapping Europe, Middle East, APAC, and US mornings.
-            </dd>
+            <dt>Length</dt>
+            <dd>30 minutes on Google Meet</dd>
           </div>
           <div>
-            <dt>Direct contact</dt>
-            <dd class="book-direct">
-              <a class="text-link" href={mailto}>{contact.email}</a>
-              {phoneHref && contact.phone && (
-                <a class="text-link num" href={phoneHref}>{contact.phone}</a>
-              )}
-            </dd>
+            <dt>Times</dt>
+            <dd>Open slots show in your time zone</dd>
+          </div>
+          <div>
+            <dt>Prefer email?</dt>
+            <dd><a class="text-link" href={mailto}>{contact.email}</a></dd>
           </div>
         </dl>
-
-        <div class="book-fallbacks" data-reveal style="--i: 3">
-          <a
-            class="btn btn--quiet btn--small"
-            href={calendlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open Calendly in a new tab
-          </a>
-          <div class="book-fallbacks__links">
-            <a class="text-link" href="/services/">Services</a>
-            <span aria-hidden="true">·</span>
-            <a class="text-link" href="/Aadesh_Gurav_AI_Engineer_v2.pdf">Résumé (PDF)</a>
-          </div>
-        </div>
-      </aside>
+      </div>
 
       <section
         class="book-embed"
-        aria-labelledby="book-embed-title"
+        aria-label="Choose a time"
         data-calendly-inline
         data-calendly-state="idle"
       >
-        <div class="book-embed__head">
-          <span id="book-embed-title" class="book-embed__title">
-            Calendly · 30 min · Google Meet
-          </span>
-          <a
-            class="text-link"
-            href={calendlyUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open in new tab
-          </a>
-        </div>
         <div class="book-embed__body">
           <div class="book-embed__loader" role="status" aria-live="polite">
             <span class="book-embed__spinner" aria-hidden="true"></span>
@@ -142,6 +88,11 @@ const pageDescription =
           ></iframe>
         </div>
       </section>
+
+      <p class="book-fallback">
+        Calendar not loading?{" "}
+        <a class="text-link" href={calendlyUrl} target="_blank" rel="noopener noreferrer">Open it on Calendly</a>
+      </p>
     </div>
   </main>
 

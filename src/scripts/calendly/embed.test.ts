@@ -12,11 +12,11 @@ import {
 test("buildCalendlyThemedUrl appends theme query params cleanly", () => {
   assert.equal(
     buildCalendlyThemedUrl("https://calendly.com/guravaadesh99"),
-    "https://calendly.com/guravaadesh99?hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742",
+    "https://calendly.com/guravaadesh99?hide_event_type_details=1&hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742",
   );
   assert.equal(
     buildCalendlyThemedUrl("https://calendly.com/guravaadesh99/30min?month=2026-12"),
-    "https://calendly.com/guravaadesh99/30min?month=2026-12&hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742",
+    "https://calendly.com/guravaadesh99/30min?month=2026-12&hide_event_type_details=1&hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742",
   );
 });
 

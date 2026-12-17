@@ -3,13 +3,13 @@
  * and inline widget initializer for `/book/`.
  */
 
-export const CALENDLY_DEFAULT_URL = "https://calendly.com/guravaadesh99";
+export const CALENDLY_DEFAULT_URL = "https://calendly.com/guravaadesh99/30min";
 export const CALENDLY_CONFIRMED_PATH = "/book/confirmed/";
 export const CALENDLY_FRAME_TITLE = "Schedule a call with Aadesh Gurav on Calendly";
 
 const DEFAULT_EMBED_DOMAIN = "aadeshgurav.online";
 const CALENDLY_THEME_PARAMS =
-  "hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742";
+  "hide_event_type_details=1&hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742";
 
 /** Appends portfolio dark-theme parameters to a Calendly scheduling URL. */
 export function buildCalendlyThemedUrl(calendlyUrl = CALENDLY_DEFAULT_URL): string {
