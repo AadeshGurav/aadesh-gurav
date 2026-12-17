@@ -11,8 +11,3 @@ export function splitLead(text: string): [string, string] {
   const at = text.indexOf(". ");
   return at === -1 ? [text, ""] : [text.slice(0, at + 1), text.slice(at + 2)];
 }
-
-/** Normalizes a label into a safe HTML id slug. */
-export function slugOf(value: string): string {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-}

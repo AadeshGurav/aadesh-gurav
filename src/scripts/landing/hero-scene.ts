@@ -34,6 +34,8 @@ export interface LandingSculpture {
 export type SculptureVariant = "hero" | "about";
 export interface LandingSculptureOptions { variant?: SculptureVariant; }
 const HERO_BASE_ROTATION: readonly [number, number, number] = [0.28, -0.36, 0.08];
+const HERO_CAMERA_Z = 5;
+const ABOUT_CAMERA_Z = 4.6;
 const STATIC_TIME = 1.15;
 const RING_SPEEDS = [0.045, -0.032, 0.022] as const;
 
@@ -229,7 +231,7 @@ export async function createLandingSculpture(
     uPixelRatio.value = renderer.getPixelRatio();
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    camera.position.z = 6.2 * Math.max(1, 1.02 / camera.aspect);
+    camera.position.z = (isAbout ? ABOUT_CAMERA_Z : HERO_CAMERA_Z) * Math.max(1, 1.02 / camera.aspect);
     camera.updateProjectionMatrix();
     const renderMs = frameGuard.measure(renderOnce);
     if (frameGuard.recordFrame(renderMs)) renderer.setAnimationLoop(null);

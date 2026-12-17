@@ -145,11 +145,11 @@ export function aiSystemLabels(id: "autoballooning" | "rag"): PartLabel[] {
   switch (id) {
     case "autoballooning":
       return [
-        { at: [-1.65, 0.72, 0], text: "CAD / engineering drawing" },
-        { at: [-0.82, -0.82, 0], text: "1536px overlapping tile grid" },
-        { at: [0.08, 0.84, 0], text: "Claude <-> Gemini check (<0.7)" },
-        { at: [0.92, -0.52, 0], text: "Mandatory human approval" },
-        { at: [1.58, 0.72, 0], text: "Inspection & CMM output" },
+        { at: [-1.65, 0.72, 0], text: "Engineering drawing" },
+        { at: [-0.82, -0.82, 0], text: "1536px tile grid" },
+        { at: [0.08, 0.84, 0], text: "Cross-model check" },
+        { at: [0.92, -0.5, 0], text: "Human approval" },
+        { at: [1.58, -0.85, 0], text: "CMM output" },
       ];
     case "rag":
       return [

@@ -5,13 +5,13 @@
 import type { ManifoldOptions, RingSpec } from "./hero-math.ts";
 
 export const ABOUT_MANIFOLD_OPTIONS: ManifoldOptions = {
-  p: 3,
+  p: 2,
   q: 5,
-  majorRadius: 0.68,
-  minorRadius: 0.27,
-  tubeWidth: 0.165,
-  tubeThickness: 0.105,
-  uSegments: 192,
+  majorRadius: 0.82,
+  minorRadius: 0.34,
+  tubeWidth: 0.15,
+  tubeThickness: 0.1,
+  uSegments: 240,
   vSegments: 32,
   twistCycles: 3,
   fluteDepth: 0.16,
@@ -25,4 +25,4 @@ export const ABOUT_RING_SPECS: readonly RingSpec[] = [
 
 export const ABOUT_MOTE_COUNT = 96;
 export const ABOUT_MOTE_SEED = 2019;
-export const ABOUT_BASE_ROTATION: readonly [number, number, number] = [-0.22, 0.42, -0.1];
+export const ABOUT_BASE_ROTATION: readonly [number, number, number] = [1.05, 0.3, -0.12];

@@ -135,7 +135,7 @@ function initFocusGroupFallbacks(): void {
   });
 }
 
-/** Filters #work by stack tag and jumps from #skills links/popovers. */
+/** Filters #work by stack tag, from the filter bar, project tags, or #skills links. */
 function initWorkFilterAndStackLinks(
   allCards: HTMLElement[], stageProjects: HTMLElement[], workGroups: HTMLElement[],
   getActive: () => FormationId, activate: (chapter: HTMLElement) => void,
@@ -180,48 +180,14 @@ function initWorkFilterAndStackLinks(
     }),
   );
 
-  const hasPopover = "popover" in HTMLElement.prototype, popovers = Array.from(document.querySelectorAll<HTMLElement>(".stack__popover"));
-  const closePopovers = (except?: HTMLElement) => popovers.forEach((pop) => {
-    if (pop === except) return;
-    if (hasPopover && pop.matches(":popover-open")) pop.hidePopover(); else if (!hasPopover) pop.removeAttribute("data-popover-open");
-    document.querySelector<HTMLButtonElement>(`[popovertarget="${pop.id}"]`)?.setAttribute("aria-expanded", "false");
-  });
-  popovers.forEach((pop) => {
-    const trigger = document.querySelector<HTMLButtonElement>(`[popovertarget="${pop.id}"]`);
-    if (hasPopover) pop.addEventListener("toggle", (e) => trigger?.setAttribute("aria-expanded", String((e as ToggleEvent).newState === "open")));
-    else if (trigger) trigger.addEventListener("click", (e) => {
-      e.stopPropagation();
-      const open = !pop.hasAttribute("data-popover-open");
-      closePopovers(open ? pop : undefined); pop.toggleAttribute("data-popover-open", open); trigger.setAttribute("aria-expanded", String(open));
-      if (!open) return;
-      const r = trigger.getBoundingClientRect();
-      pop.style.top = `${Math.min(r.bottom + 6, window.innerHeight - 160)}px`;
-      pop.style.left = `${Math.max(12, Math.min(r.left, window.innerWidth - 320))}px`;
-    });
-  });
-  if (!hasPopover) {
-    document.addEventListener("click", (e) => !(e.target instanceof Element && e.target.closest(".stack__popover")) && closePopovers());
-    document.addEventListener("keydown", (e) => e.key === "Escape" && closePopovers());
-  }
-  document.querySelectorAll<HTMLAnchorElement>("[data-jump-project]").forEach((link) =>
+  document.querySelectorAll<HTMLAnchorElement>("[data-filter-and-jump]").forEach((link) =>
     link.addEventListener("click", (e) => {
-      const id = link.dataset.jumpProject ?? "", target = document.getElementById(id);
-      if (!target) return;
-      e.preventDefault(); closePopovers(); ensureLoaded();
-      if (target.hidden) setFilter(null);
-      if (target.dataset.formation) activate(target);
-      scrollToTarget(target);
-    }),
-  );
-  document.querySelectorAll<HTMLButtonElement>("[data-filter-and-jump]").forEach((b) =>
-    b.addEventListener("click", () => {
-      closePopovers();
+      const first = applyFilter(link.dataset.filterAndJump ?? null);
+      if (!first) return;
+      e.preventDefault();
       ensureLoaded();
-      const first = setFilter(b.dataset.filterAndJump ?? null);
-      if (first) {
-        if (first.dataset.formation) activate(first);
-        scrollToTarget(first);
-      }
+      if (first.dataset.formation) activate(first);
+      scrollToTarget(first);
     }),
   );
 }

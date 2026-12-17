@@ -28,24 +28,21 @@ const contactHref = isHome || isServices ? "#contact" : "/#contact";
   <nav class="masthead__nav" aria-label="Primary">
     <ul>
       <li><a href={`${sectionPrefix}#work`}>Work</a></li>
-      <li><a href={`${sectionPrefix}#practice`}>How I build</a></li>
       <li><a href={`${sectionPrefix}#skills`}>Stack</a></li>
-      <li><a href={`${sectionPrefix}#drive`}>Fly</a></li>
       <li><a href={`${sectionPrefix}#about`}>About</a></li>
       <li>
         <a href="/services/" aria-current={isServices ? "page" : undefined}>
           Services
         </a>
       </li>
+      <li><a href={contactHref}>Contact</a></li>
     </ul>
   </nav>
   <p class="masthead__end">
-    <a class="text-link" href="/book/" aria-current={isBook ? "page" : undefined}>
-      Book
-    </a>
     <a class="text-link" href="/Aadesh_Gurav_AI_Engineer_v2.pdf">Résumé</a>
-    {linkedinHref && <a class="text-link" href={linkedinHref}>LinkedIn</a>}
-    <a class="text-link" href={contactHref}>Contact</a>
+    <a class="btn btn--quiet btn--small" href="/book/" aria-current={isBook ? "page" : undefined}>
+      Book a call
+    </a>
   </p>
   <button
     type="button"

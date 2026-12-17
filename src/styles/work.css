@@ -101,7 +101,6 @@
 
 .project--flagship {
   padding-inline: var(--space-md);
-  border-inline-start: 2px solid var(--color-accent);
   background: var(--color-surface-wash);
 }
 
@@ -124,12 +123,7 @@
 @media (prefers-reduced-motion: no-preference) {
   .project { transition: opacity var(--dur-short) var(--ease-out); }
   .project::before { transition: transform var(--dur-long) var(--ease-out); }
-  .project__title {
-    transition:
-      color var(--dur-short) var(--ease-out),
-      transform var(--dur-short) var(--ease-out);
-  }
-  .project:is(:hover, :focus-within, [data-active-project="true"]) .project__title { transform: translateX(6px); }
+  .project__title { transition: color var(--dur-short) var(--ease-out); }
 }
 
 @media (hover: hover) {

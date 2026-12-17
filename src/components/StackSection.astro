@@ -1,110 +1,39 @@
 ---
 import type { SkillGroup } from "@/content";
-import { slugOf } from "@/lib/typography";
-
-interface ProjectTarget {
-  id: string;
-  name: string;
-}
 
 interface Props {
   skills: SkillGroup[];
-  projectsByTech: Map<string, ProjectTarget[]>;
+  /** Technologies that appear in at least one project, so the Work filter has something to show. */
+  usedTechs: Set<string>;
 }
 
-const { skills, projectsByTech } = Astro.props;
+const { skills, usedTechs } = Astro.props;
 ---
 
 <section class="container stack" id="skills" aria-labelledby="skills-title">
   <div class="stack__intro" data-pull>
-    <p class="stack__eyebrow">Technical stack</p>
     <h2 id="skills-title">Applied AI built on Python and distributed systems</h2>
-    <p>
-      Multimodal LLM workflows, schema-grounded validation, and resilient FastAPI, NestJS, and polyglot data backends.
-    </p>
+    <p data-js-only>Pick an underlined tool to see the projects that use it.</p>
   </div>
 
-  <div class="stack__grid">
-    {skills.map((group, index) => (
-      <section
-        class="stack__group"
-        aria-labelledby={`stack-cat-${slugOf(group.category)}`}
-        data-pull
-        style={index > 0 ? `--pull-i: ${index % 4}` : undefined}
-      >
-        <div class="stack__group-head">
-          <h3 class="stack__cat" id={`stack-cat-${slugOf(group.category)}`}>{group.category}</h3>
-          <span class="stack__cat-count num" aria-label={`${group.items.length} skills`}>
-            {String(group.items.length).padStart(2, "0")}
-          </span>
-        </div>
-
-        <ul class="stack__tokens" role="list">
-          {group.items.map((item) => {
-            const targets = projectsByTech.get(item) ?? [];
-            if (targets.length === 0) {
-              return (
-                <li>
-                  <span class="stack__chip stack__chip--static">{item}</span>
-                </li>
-              );
-            }
-            if (targets.length === 1) {
-              return (
-                <li>
-                  <a class="stack__chip stack__chip--link" href={`#${targets[0].id}`} data-jump-project={targets[0].id}>
-                    <span>{item}</span>
-                    <span class="stack__chip-arrow" aria-hidden="true">↗</span>
-                  </a>
-                </li>
-              );
-            }
-            const popId = `stack-pop-${slugOf(item)}`;
-            return (
+  <dl class="stack__list" data-pull>
+    {skills.map((group) => (
+      <div class="stack__row">
+        <dt>{group.category}</dt>
+        <dd>
+          <ul class="stack__items" role="list">
+            {group.items.map((item) => (
               <li>
-                <button
-                  type="button"
-                  class="stack__chip stack__chip--multi"
-                  popovertarget={popId}
-                  aria-expanded="false"
-                  aria-controls={popId}
-                >
-                  <span>{item}</span>
-                  <span class="stack__chip-count num" aria-hidden="true">{targets.length}</span>
-                </button>
+                {usedTechs.has(item) ? (
+                  <a href="#work" data-filter-and-jump={item}>{item}</a>
+                ) : (
+                  item
+                )}
               </li>
-            );
-          })}
-        </ul>
-
-        {group.items.map((item) => {
-          const targets = projectsByTech.get(item) ?? [];
-          if (targets.length < 2) return null;
-          const popId = `stack-pop-${slugOf(item)}`;
-          return (
-            <div id={popId} popover="auto" class="stack__popover">
-              <p class="stack__pop-title">Systems using {item}</p>
-              <ul class="stack__pop-list" role="list">
-                {targets.map((target) => (
-                  <li>
-                    <a class="stack__pop-link" href={`#${target.id}`} data-jump-project={target.id}>
-                      {target.name}
-                    </a>
-                  </li>
-                ))}
-              </ul>
-              <button
-                type="button"
-                class="btn btn--quiet btn--small stack__pop-filter"
-                data-filter-and-jump={item}
-                data-js-only
-              >
-                Filter Work by {item}
-              </button>
-            </div>
-          );
-        })}
-      </section>
+            ))}
+          </ul>
+        </dd>
+      </div>
     ))}
-  </div>
+  </dl>
 </section>
