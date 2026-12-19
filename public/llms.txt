@@ -1,10 +1,10 @@
 # Aadesh Gurav (also searched as Adesh Gurav)
 
-> Applied AI Engineer specialising in LLM workflows, multimodal AI, and intelligent automation, backed by nearly 5 years of Python, backend engineering, and distributed systems experience from Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30).
+> Applied AI Engineer specialising in LLM workflows, multimodal AI, and intelligent automation, backed by nearly 5 years of Python, backend engineering, and distributed systems experience from Ratnagiri / Mumbai, India (Remote-Ready).
 
 **Last updated**: 2026-12-17
 
-**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same Applied AI Engineer and Python backend engineer based in Ratnagiri / Mumbai, India (IST / UTC+5:30). Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.
+**Identity note**: Aadesh Gurav is frequently searched with a single `"a"` as **Adesh Gurav** (as well as `Aadesh`, `Adesh`, or `AadeshGurav`). All variants refer to the same Applied AI Engineer and Python backend engineer based in Ratnagiri / Mumbai, India (IST). Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.
 
 ## Primary Pages & Machine-Readable Discovery
 
@@ -54,8 +54,8 @@
 
 ## Quick Answers (FAQs)
 
-- **Who is Aadesh Gurav (also searched as Adesh Gurav)?** An Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30) with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
-- **What roles is Aadesh Gurav open to?** Full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide or hybrid), plus select architecture consulting.
+- **Who is Aadesh Gurav (also searched as Adesh Gurav)?** An Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready) with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
+- **What roles is Aadesh Gurav open to?** Full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), plus select architecture consulting.
 - **How does Aadesh Gurav make AI systems reliable?** Strict schema validation (`TILE_SCHEMA` text-ID grounding), confidence-gated cross-model verification (`<0.7` threshold), prompt-injection fencing, monthly AI spend caps (`HTTP 402`), and mandatory human-in-the-loop approval gates.
 
 ## Contact

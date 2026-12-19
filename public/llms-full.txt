@@ -18,8 +18,8 @@
 - **Name**: Aadesh Gurav (Accepted Aliases: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`)
 - **Primary Positioning**: `Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend`
 - **Most Recent Role & Tenure**: `Software Engineer`, SSK Innovations (Remote) — **February 2022 – December 2026** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
-- **Location**: Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30, EU/APAC/US overlap)
-- **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, and **AI Backend Engineer** roles — remote worldwide or hybrid — plus select architecture consulting.
+- **Location**: Ratnagiri / Mumbai, India (Remote-Ready)
+- **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, and **AI Backend Engineer** roles — remote worldwide, hybrid, or on-site — plus select architecture consulting.
 - **Education**: B.Sc. Computer Science, University of Mumbai (2022). Languages: English, Hindi, Marathi.
 
 ---
@@ -109,7 +109,7 @@
 ## 4. Services, Engagement Models & Engineering Principles
 
 - **Services**: Applied AI & LLM Engineering (`/services/#ai-engineering`), Python Backend & Distributed Systems (`/services/#backend-engineering`), AI Reliability & Architecture Consulting (`/services/#architecture-consulting`), End-to-End Product & Field MVP Delivery (`/services/#freelance-mvp-delivery`).
-- **Engagement Models**: Full-Time & Embedded Applied AI / Backend Roles (remote worldwide or hybrid, UTC+5:30 with EU/US overlap); AI Guardrails & Architecture Consulting; Fixed-Scope Product & Automation Build (2–8 weeks).
+- **Engagement Models**: Full-Time & Embedded Applied AI / Backend Roles (remote worldwide, hybrid, or on-site); AI Guardrails & Architecture Consulting; Fixed-Scope Product & Automation Build (2–8 weeks).
 - **Engineering Principles**: Assume duplicates and partial failures (idempotency keys, fail-closed gates, transactional outbox); human sign-off and confidence/spend bounds on AI workflows; ADR-first documentation; real-dependency testing.
 
 ---

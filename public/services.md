@@ -1,6 +1,6 @@
 # Services & Consulting — Aadesh Gurav (Adesh Gurav)
 
-I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30)**, backed by nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026, plus client and open-source work). I specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
+I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Ratnagiri / Mumbai, India (Remote-Ready)**, backed by nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026, plus client and open-source work). I specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
 
 **Last updated**: 2026-12-18
 **HTML Services Page**: https://aadeshgurav.online/services/
@@ -58,7 +58,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
 
 | Engagement Model | Cadence | Summary | Best For |
 |---|---|---|---|
-| **Full-Time & Embedded Applied AI / Backend Roles** | Full-time remote or hybrid · UTC+5:30 (EU/US overlap) | Applied AI Engineer, AI Engineer, LLM Engineer, or AI Backend Engineer owning multimodal pipelines, RAG/evals, and resilient Python backends. | Teams seeking Applied AI execution backed by nearly 5 years of Python backend engineering. |
+| **Full-Time & Embedded Applied AI / Backend Roles** | Full-time remote, hybrid, or on-site | Applied AI Engineer, AI Engineer, LLM Engineer, or AI Backend Engineer owning multimodal pipelines, RAG/evals, and resilient Python backends. | Teams seeking Applied AI execution backed by nearly 5 years of Python backend engineering. |
 | **AI Guardrails & Architecture Consulting** | Sprint review or short advisory | Focused design reviews, fail-closed AI gate designs, idempotency audits, and CI contract-test setups. | Teams eliminating duplicate-send bugs, polyglot drift, or unguarded LLM/OCR calls. |
 | **Fixed-Scope Product & Automation Build** | Milestone-based · 2–8 weeks | End-to-end delivery of a scoped AI workflow, automation pipeline, or internal tool with tests and runbooks. | Shipping reliable workflows without juggling multiple vendors. |
 

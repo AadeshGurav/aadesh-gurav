@@ -99,7 +99,7 @@ export function buildProfessionalServiceNode(
         (alias) => `${alias} — Applied AI & Python Backend Engineering`,
       ),
       description:
-        "Applied AI engineering, multimodal LLM pipelines, RAG workflows, Python/distributed backend engineering, and architecture consulting by Aadesh Gurav (Adesh Gurav) from Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30).",
+        "Applied AI engineering, multimodal LLM pipelines, RAG workflows, Python/distributed backend engineering, and architecture consulting by Aadesh Gurav (Adesh Gurav) from Ratnagiri / Mumbai, India (Remote-Ready).",
       url: servicesPageUrl,
       image: `${baseUrl}og-image.png`,
       founder: { "@id": personId },

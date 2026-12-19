@@ -6,10 +6,10 @@ export const profile: Profile = {
   alternateNote:
     "If you searched for Adesh Gurav with one 'a', you are in the right place — I'm Aadesh Gurav, an Applied AI Engineer and Python backend engineer based in Ratnagiri / Mumbai.",
   role: "Applied AI Engineer",
-  location: "Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30)",
-  positioningLine: "Open to full-time roles, remote worldwide or hybrid.",
+  location: "Ratnagiri / Mumbai, India (Remote-Ready)",
+  positioningLine: "Open to full-time roles, remote worldwide, hybrid, or on-site.",
   availabilityNote:
-    "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.",
+    "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
   tagline:
     "Applied AI Engineer with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
   heroHeadline: "I engineer AI systems that work in the real world.",
@@ -21,7 +21,7 @@ export const profile: Profile = {
     "I've been making Android phones do things they weren't designed for since 2019, when I was writing Termux tutorials. Today one of those phones is being lined up to host a client's production gateway. The instinct stayed; the stakes got bigger.",
     "I work mostly in Python (FastAPI, Django, Celery) and TypeScript (NestJS), pairing applied AI engineering — schema-constrained multimodal extraction, confidence-gated cross-model verification, human-in-the-loop approval gates, and monthly spend controls — with the unglamorous backend fundamentals: idempotency, timezone-correct timestamps, and READMEs written for the person debugging at 11 PM without me. I care deeply about holistic, poetic code that reads like prose, and I over-deliver on test suites, user docs, dev docs, and ADRs as insurance against my own future amnesia. If a system can charge someone twice, send a message twice, or trust an unverified model output alone, I assume it will, and I design against that from the start.",
     "I've spent nearly 5 years in software and backend engineering building for SSK Innovations, district government teams, and clients with real operational constraints — and applying that backend discipline to production LLM and multimodal workflows. Off the keyboard you'll find me riding a Royal Enfield along the coast, arguing about F1 pit strategy, or, since getting married, at the vegetable market inspecting tomatoes with the same seriousness I give a production incident.",
-    "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid — as well as select architecture consulting. A genuinely interesting problem will always get a reply. And I'm always open to a good conversation about science, astrology, God, cars, bikes, politics, or life in general. Fair warning: those rarely end on time.",
+    "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site — as well as select architecture consulting. A genuinely interesting problem will always get a reply. And I'm always open to a good conversation about science, astrology, God, cars, bikes, politics, or life in general. Fair warning: those rarely end on time.",
   ],
   socials: [
     { label: "GitHub", href: "https://github.com/AadeshGurav", icon: "github" },

@@ -124,7 +124,7 @@ export const engagementModels: EngagementModel[] = [
   {
     id: "contract-engineering",
     title: "Full-Time & Embedded Applied AI / Backend Roles",
-    cadence: "Full-time remote or hybrid · UTC+5:30 (EU/US overlap)",
+    cadence: "Full-time remote, hybrid, or on-site",
     summary:
       "I join your team as an Applied AI Engineer, AI Engineer, LLM Engineer, or AI Backend Engineer — owning multimodal pipelines, RAG/evaluation harnesses, and resilient Python backend services.",
     bestFor:
@@ -182,7 +182,7 @@ export const serviceAreas: ServiceArea[] = [
     region: "Maharashtra",
     country: "IN",
     description:
-      "Available for hybrid or in-person collaboration with AI and engineering teams across Mumbai on IST (UTC+5:30).",
+      "Available for hybrid or on-site collaboration with AI and engineering teams across Mumbai on IST.",
   },
   {
     id: "konkan",
@@ -208,14 +208,14 @@ export const serviceAreas: ServiceArea[] = [
     type: "Country",
     country: "IN",
     description:
-      "Delivering Applied AI engineering, Python backends, and technical consulting across India on IST (UTC+5:30).",
+      "Delivering Applied AI engineering, Python backends, and technical consulting across India on IST.",
   },
   {
     id: "remote-worldwide",
     name: "Remote Worldwide",
     type: "Global",
     description:
-      "Working remotely worldwide (async-first with EU/US/APAC overlap from UTC+5:30) for full-time Applied AI / AI Backend roles and select consulting.",
+      "Working remotely worldwide (async-first) for full-time Applied AI / AI Backend roles and select consulting.",
   },
 ];
 
@@ -224,14 +224,14 @@ export const serviceFaqs: FaqEntry[] = [
     id: "identity-spelling",
     question: "Who is Aadesh Gurav (also searched as Adesh Gurav)?",
     answer:
-      "I'm Aadesh Gurav — also searched with one 'a' as Adesh Gurav — an Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready, UTC+5:30). I have nearly 5 years of software and backend engineering experience (Feb 2022–Dec 2026 at SSK Innovations plus client and open-source work) and specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
+      "I'm Aadesh Gurav — also searched with one 'a' as Adesh Gurav — an Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready). I have nearly 5 years of software and backend engineering experience (Feb 2022–Dec 2026 at SSK Innovations plus client and open-source work) and specialize in multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
     scope: "all",
   },
   {
     id: "services-offered",
     question: "What Applied AI and backend engineering roles or services are you open to?",
     answer:
-      "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide or hybrid), as well as select architecture consulting and fixed-scope builds across multimodal LLM systems (Claude, Gemini, Ollama), RAG, Python/FastAPI/Celery backends, and distributed data architectures.",
+      "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), as well as select architecture consulting and fixed-scope builds across multimodal LLM systems (Claude, Gemini, Ollama), RAG, Python/FastAPI/Celery backends, and distributed data architectures.",
     scope: "all",
   },
   {
@@ -245,7 +245,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "location-and-remote",
     question: "Where are you based and what timezones or work arrangements do you support?",
     answer:
-      "I'm based in Ratnagiri / Mumbai, India (IST / UTC+5:30) and remote-ready worldwide with direct EU, APAC, and US overlap. I'm open to full-time remote roles globally, hybrid collaboration in Mumbai/Maharashtra, and select freelance or consulting engagements.",
+      "I'm based in Ratnagiri / Mumbai, India (IST) and remote-ready worldwide. I'm open to full-time remote roles globally, hybrid or on-site roles in Mumbai/Maharashtra, and select freelance or consulting engagements.",
     scope: "all",
   },
   {

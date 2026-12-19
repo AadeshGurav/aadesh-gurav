@@ -138,7 +138,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       name: "Applied AI Engineer, AI Engineer, LLM Engineer & AI Backend Engineer Roles",
       description:
         profile.availabilityNote ??
-        "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide or hybrid.",
+        "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
     },
   };
 
