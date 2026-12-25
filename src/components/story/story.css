@@ -1,0 +1,521 @@
+/*
+  The story page: white drawing paper, ink, and one red leader line (the person's pen).
+  The line is plain boxes, so it is complete with no JS, no scroll timelines and reduced motion.
+  Where scroll timelines exist, each run draws down to the "pen line" at 76% of the viewport.
+*/
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(0.993 0.002 240);
+  --color-ink: oklch(0.22 0.025 240);
+  --color-muted: oklch(0.48 0.022 235);
+  --color-accent: oklch(0.56 0.17 38);
+}
+
+:root:has(#story-dark:checked) {
+  color-scheme: dark;
+  --color-paper: oklch(0.17 0.018 228);
+  --color-ink: oklch(0.95 0.006 220);
+  --color-muted: oklch(0.74 0.018 225);
+  --color-accent: oklch(0.72 0.14 42);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-body);
+  font-size: 1.125rem;
+  line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); }
+
+h1, h2, p { margin: 0; }
+
+h1, h2 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.028em;
+  font-synthesis: none;
+  text-wrap: balance;
+}
+
+strong { display: block; font-weight: 600; }
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+/* ---------- chrome: a skip link and one switch ---------- */
+
+.skip,
+.theme {
+  position: absolute;
+  z-index: 2;
+  top: 16px;
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  font-size: 0.9375rem;
+}
+
+.skip { position: fixed; left: var(--gutter); translate: 0 -200%; color: var(--color-ink); }
+.skip:focus-visible { translate: 0; }
+
+.theme-input {
+  position: absolute;
+  top: 16px;
+  right: var(--gutter);
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+}
+
+.theme { right: calc(var(--gutter) - 14px); gap: 9px; cursor: pointer; user-select: none; }
+
+.theme::before {
+  content: "";
+  width: 12px;
+  height: 12px;
+  border: 1.5px solid currentColor;
+  border-radius: 50%;
+}
+
+.theme-input:checked + .theme::before { background: currentColor; }
+
+.theme:hover { color: var(--color-accent); }
+
+:focus-visible,
+.theme-input:focus-visible + .theme {
+  outline: 2px solid var(--color-accent);
+  outline-offset: 2px;
+}
+
+/* ---------- the page ---------- */
+
+:root {
+  --gutter: clamp(20px, 5vw, 72px);
+  --stroke: 1.5px;
+  --turn: 20px;
+  --spine: 50%;
+}
+
+.story {
+  width: min(100% - 2 * var(--gutter), 1296px);
+  margin-inline: auto;
+}
+
+/* ---------- the line and its parts ---------- */
+
+.drop {
+  position: absolute;
+  left: calc(var(--spine) - var(--stroke) / 2);
+  width: var(--stroke);
+}
+
+.drop__ink,
+.shoulder {
+  position: absolute;
+  background: var(--color-accent);
+}
+
+.drop__ink { inset: 0; }
+.shoulder { left: 0; right: 0; bottom: 0; height: var(--stroke); }
+
+.dot,
+.drop__pen {
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+.dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  bottom: calc(var(--stroke) / 2 - 4.5px);
+}
+
+/* The pen sticks to the pen line while its run is being drawn. Hidden unless the line is animating. */
+.drop__pen {
+  position: sticky;
+  top: calc(76dvh - 7px);
+  z-index: 1;
+  display: block;
+  width: 14px;
+  height: 14px;
+  margin-left: calc(var(--stroke) / 2 - 7px);
+  outline: var(--stroke) solid var(--color-accent);
+  outline-offset: 4px;
+  opacity: 0;
+}
+
+/* ---------- scene 1 ---------- */
+
+.hero {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  padding-top: clamp(112px, 22svh, 240px);
+}
+
+h1 {
+  font-size: clamp(3.1rem, 7vw, 6rem);
+  line-height: 1.02;
+}
+
+h1 span { display: block; text-wrap: balance; }
+
+.sig {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  padding-top: clamp(48px, 8svh, 88px);
+}
+
+.sig__name {
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.2;
+}
+
+.sig__role {
+  position: absolute;
+  top: 14px;
+  left: 0;
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+/* The rail is the signature rule; the line turns off it and drops to the next scene. */
+.rail {
+  position: relative;
+  flex: 1;
+  min-height: 160px;
+  margin-top: 8px;
+}
+
+.rail__rule {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--spine) - var(--turn));
+  height: var(--stroke);
+  background: var(--color-accent);
+}
+
+.rail__turn {
+  position: absolute;
+  top: calc(var(--stroke) / 2);
+  left: calc(var(--spine) - var(--turn));
+  width: var(--turn);
+  height: var(--turn);
+  overflow: visible;
+  stroke: var(--color-accent);
+  stroke-width: var(--stroke);
+  stroke-linecap: round;
+}
+
+.rail__drop { top: var(--turn); bottom: 0; }
+
+/* Invites the first scroll. Shown only while the pen is live (see motion). */
+.hero__cue {
+  display: none;
+  position: absolute;
+  top: calc(76dvh - 0.75em);
+  left: calc(var(--spine) + 24px);
+  color: var(--color-muted);
+  font-size: 1rem;
+}
+
+/* ---------- scene 2 ---------- */
+
+.job__open {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-content: center;
+  align-items: baseline;
+  min-height: 74svh;
+}
+
+.job__run { top: 0; bottom: 0; }
+
+.year {
+  position: relative;
+  justify-self: end;
+  width: min(100%, 360px);
+  padding-bottom: 10px;
+  font-family: var(--font-display);
+  font-size: clamp(2.25rem, 3.4vw, 3rem);
+  line-height: 1;
+  font-variant-numeric: lining-nums tabular-nums;
+}
+
+.year .dot { right: -4.5px; }
+
+h2 {
+  padding-left: clamp(32px, 5vw, 72px);
+  font-size: clamp(2.75rem, 5.6vw, 5rem);
+  line-height: 1.04;
+}
+
+.job__phone {
+  --phone: clamp(240px, 22vw, 290px);
+  --air: clamp(96px, 16svh, 180px);
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr var(--phone) 1fr;
+  grid-template-areas: "first phone next";
+  padding-block: var(--air);
+}
+
+.job__in { top: 0; height: var(--air); }
+.job__out { bottom: 0; height: var(--air); }
+.job__past { display: none; }
+
+.phone {
+  grid-area: phone;
+  position: relative;
+  display: grid;
+  place-content: center;
+  aspect-ratio: 9 / 18.5;
+  padding: 20px;
+  text-align: center;
+}
+
+.phone__frame {
+  position: absolute;
+  inset: 0;
+  border: var(--stroke) solid var(--color-ink);
+  border-radius: 44px;
+}
+
+/* earpiece and home bar */
+.phone__frame::before,
+.phone__frame::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  translate: -50% 0;
+  height: var(--stroke);
+  background: var(--color-ink);
+}
+
+.phone__frame::before { top: 18px; width: 56px; }
+.phone__frame::after { bottom: 14px; width: 96px; }
+
+.phone__slot {
+  color: var(--color-muted);
+  font-size: 1rem;
+  text-wrap: balance;
+}
+
+.phone__slot strong { color: var(--color-ink); }
+
+.phone__lead { display: none; }
+
+.call {
+  position: relative;
+  z-index: 1;
+  align-self: start;
+  padding-bottom: 14px;
+  text-wrap: balance;
+}
+
+.call strong { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.3; }
+
+/* Each leader runs from its note into the phone and ends in a dot on the part. */
+.call--first {
+  grid-area: first;
+  justify-self: end;
+  width: max-content;
+  min-width: 340px;
+  margin: calc(var(--phone) * 0.46) -44px 0 0;
+  padding-right: 120px;
+}
+
+.call--next {
+  grid-area: next;
+  justify-self: start;
+  width: max-content;
+  min-width: 340px;
+  margin: calc(var(--phone) * 1.3) 0 0 -44px;
+  padding-left: 110px;
+}
+
+.call--first .dot { right: -4.5px; }
+.call--next .dot { left: -4.5px; }
+
+.call__status { display: block; color: var(--color-muted); }
+
+.job__next {
+  position: relative;
+  min-height: 92svh;
+}
+
+.job__tail { top: 0; height: 46svh; }
+
+/* Not drawn yet: the line carries on, dashed, to whatever scene comes next. */
+.job__unwritten {
+  position: absolute;
+  top: 46svh;
+  bottom: 0;
+  left: calc(var(--spine) - var(--stroke) / 2);
+  width: var(--stroke);
+  background: repeating-linear-gradient(var(--color-accent) 0 10px, transparent 10px 20px);
+}
+
+.next {
+  position: absolute;
+  bottom: calc(100% - 46svh - var(--stroke) / 2);
+  left: var(--spine);
+  padding: 0 0 14px clamp(32px, 5vw, 72px);
+  font-family: var(--font-display);
+  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
+  line-height: 1.2;
+  text-wrap: balance;
+}
+
+.next .dot { left: -4.5px; }
+
+/* ---------- narrow screens: the line moves to the right edge, everything reads from the left ---------- */
+
+@media (max-width: 899px) {
+  :root { --spine: calc(100% - 8px); --turn: 16px; }
+
+  .hero { padding-top: clamp(104px, 17svh, 168px); }
+  h1 { font-size: clamp(2.25rem, 11.4vw, 4.5rem); }
+  .hero__cue { left: auto; right: calc(100% - var(--spine) + 24px); }
+  h1 span + span { margin-top: 0.2em; }
+
+  .job__open {
+    grid-template-columns: 1fr;
+    row-gap: 40px;
+    min-height: 64svh;
+  }
+
+  .year { justify-self: start; width: var(--spine); }
+
+  h2 { padding: 0 40px 0 0; }
+
+  .job__phone {
+    --phone: min(232px, 64vw);
+    --air: 48px;
+    grid-template-columns: 1fr;
+    grid-template-areas: "phone" "first" "next";
+    row-gap: 72px;
+  }
+
+  .job__in,
+  .job__out { display: none; }
+  .job__past { display: block; top: 0; bottom: 0; }
+
+  .phone { width: var(--phone); }
+
+  /* one leader from the line into the phone */
+  .phone__lead {
+    display: block;
+    position: absolute;
+    top: 27%;
+    left: calc(100% - 36px);
+    width: calc(100vw - 2 * var(--gutter) - 8px - var(--phone) + 36px);
+    height: var(--stroke);
+  }
+
+  .dot--tip { left: -4.5px; }
+  .dot--root { right: -4.5px; }
+
+  .call--first,
+  .call--next {
+    justify-self: start;
+    width: var(--spine);
+    min-width: 0;
+    margin: 0;
+    padding-inline: 0 32px;
+  }
+
+  .call--first .dot,
+  .call--next .dot { left: auto; right: -4.5px; }
+
+  .next {
+    left: 0;
+    width: var(--spine);
+    padding: 0 32px 14px 0;
+  }
+
+  .next .dot { left: auto; right: -4.5px; }
+}
+
+/* Short screens (a phone on its side): the signature has to stay above the pen line. */
+@media (max-height: 560px) {
+  .hero { padding-top: 56px; }
+  h1 { font-size: clamp(2rem, 11svh, 3rem); }
+  h1 span + span { margin-top: 0; }
+  .sig { padding-top: 20px; }
+  .sig__name { font-size: 1.5rem; }
+}
+
+/* ---------- motion ---------- */
+
+@keyframes draw-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
+@keyframes draw-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
+@keyframes draw-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
+@keyframes draw-turn { from { clip-path: inset(-4px -4px 100% -4px); } to { clip-path: inset(-4px); } }
+/* Wider than the run so the pen is never clipped. */
+@keyframes unroll { from { clip-path: inset(0 -16px 100% -16px); } to { clip-path: inset(0 -16px -16px -16px); } }
+@keyframes appear { from { opacity: 0; } }
+@keyframes pen-down { from, to { opacity: 1; } }
+@keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
+
+@media (prefers-reduced-motion: no-preference) {
+  /* On load the pen signs: rule, turn, drop. Then it waits for the reader. */
+  .rail__rule { animation: draw-right 900ms var(--ease-in-out) 350ms both; }
+  .rail__turn { animation: draw-turn 120ms linear 1250ms both; }
+
+  @supports (animation-timeline: view()) {
+    .tl { view-timeline: --pen block; view-timeline-inset: 76% 24%; }
+
+    /* animation-timeline gets its own, stronger selector: a minifier without browser targets folds
+       it into the `animation` shorthand, which browsers reject. */
+    .draw { animation: draw-down 1ms linear both; }
+    .draw--left { animation-name: draw-left; }
+    .draw--right { animation-name: draw-right; }
+    .tl .draw { animation-timeline: --pen; }
+
+    .drop__pen { animation: pen-down 1ms linear; }
+    .tl > .drop__pen { animation-timeline: --pen; }
+
+    .rail__drop { animation: unroll 500ms var(--ease-out) 1370ms both; }
+    .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2100ms both; }
+
+    /* On narrow screens every note sits left of the line, so its shoulder draws outward too. */
+    @media (max-width: 899px) {
+      .call .draw--right,
+      .next .draw--right { animation-name: draw-left; }
+    }
+
+    .rail__drop > .drop__pen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: 50%;
+      outline: var(--stroke) solid transparent;
+      animation: nudge 1.6s var(--ease-out) 2s 3;
+    }
+  }
+}

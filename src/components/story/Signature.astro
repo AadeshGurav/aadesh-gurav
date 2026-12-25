@@ -1,0 +1,26 @@
+---
+/** Scene 1: the claim, signed. The leader line starts under the name and runs off the page. */
+import Drop from "./Drop.astro";
+import { content } from "@/content";
+
+const { profile } = content;
+---
+
+<section class="hero">
+  <h1>
+    <span>Robots do the boring part.</span>
+    <span>You keep the pen.</span>
+  </h1>
+
+  <div class="sig">
+    <p class="sig__name">{profile.name}</p>
+    <div class="rail">
+      <span class="rail__rule" aria-hidden="true"></span>
+      <svg class="rail__turn" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="100%"></line></svg>
+      <Drop class="rail__drop" />
+      <p class="sig__role">{profile.role}</p>
+    </div>
+  </div>
+
+  <p class="hero__cue" aria-hidden="true">Your turn.</p>
+</section>
