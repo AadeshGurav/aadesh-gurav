@@ -1,6 +1,7 @@
 ---
 /** Scene 1: the claim, signed. The leader line starts under the name and runs off the page. */
 import Drop from "./Drop.astro";
+import Whip from "./Whip.astro";
 import { content } from "@/content";
 
 const { profile } = content;
@@ -8,12 +9,12 @@ const { profile } = content;
 
 <section class="hero">
   <h1>
-    <span>Robots do the boring part.</span>
-    <span>You keep the pen.</span>
+    <span class="robot"><Whip text="Robots do the boring part." /></span>
+    <span class="human"><span class="human__ink">You keep the pen.</span></span>
   </h1>
 
   <div class="sig">
-    <p class="sig__name">{profile.name}</p>
+    <p class="sig__name"><span class="human__ink">{profile.name}</span></p>
     <div class="rail">
       <span class="rail__rule" aria-hidden="true"></span>
       <svg class="rail__turn" aria-hidden="true"><line x1="0" y1="0" x2="100%" y2="100%"></line></svg>
@@ -22,5 +23,5 @@ const { profile } = content;
     </div>
   </div>
 
-  <p class="hero__cue" aria-hidden="true">Your turn.</p>
+  <p class="hero__cue" aria-hidden="true">Your turn. It won't draw itself.</p>
 </section>

@@ -1,0 +1,75 @@
+---
+/**
+ * Motion blur. CSS can only blur in every direction at once, so the smears are SVG filters that blur
+ * along one axis. The keyframes in story.css step through x4 to x1 as a thing slows down.
+ * `scroll-blur` is live: the script below sets it from how fast the reader is scrolling.
+ */
+const smears = [60, 28, 11, 4];
+---
+
+<svg class="sr" aria-hidden="true">
+  {smears.map((size, i) => (
+    <>
+      <filter id={`x${4 - i}`} x="-2" y="-0.1" width="5" height="1.2" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation={`${size} 0`} />
+      </filter>
+      <filter id={`y${4 - i}`} x="-0.1" y="-0.5" width="1.2" height="2" color-interpolation-filters="sRGB">
+        <feGaussianBlur stdDeviation={`0 ${size / 2}`} />
+      </filter>
+    </>
+  ))}
+  <filter id="scroll-blur" x="0" y="-0.2" width="1" height="1.4" color-interpolation-filters="sRGB">
+    <feGaussianBlur stdDeviation="0 0" />
+  </filter>
+</svg>
+
+<script>
+  const root = document.documentElement;
+
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+    // Things marked data-cue play once, when they are first seen. The opening gets to finish first.
+    const cues = new IntersectionObserver(
+      (entries) => {
+        for (const { isIntersecting, target } of entries) {
+          if (!isIntersecting) continue;
+          target.classList.add("seen");
+          cues.unobserve(target);
+        }
+      },
+      { threshold: 0.2 },
+    );
+    const watch = () => document.querySelectorAll("[data-cue]").forEach((el) => cues.observe(el));
+    const opening = setTimeout(watch, scrollY > 0 ? 0 : 2300);
+
+    // Scroll speed has no CSS or observer equivalent. The listener only wakes a loop that stops with the page.
+    const blur = document.querySelector("#scroll-blur feGaussianBlur")!;
+    const pens = document.querySelectorAll<HTMLElement>(".drop__pen");
+    let y = scrollY;
+    let time = 0;
+    let speed = 0; // px per ms, eased
+    const tick = (now: number) => {
+      const elapsed = Math.min(now - time, 50) || 16;
+      speed += ((scrollY - y) / elapsed - speed) * 0.3;
+      y = scrollY;
+      time = now;
+      // Reading speed stays sharp. Only a real flick smears.
+      const smear = Math.min(Math.max(Math.abs(speed) - 1.4, 0) * 2.4, 12);
+      root.classList.toggle("whoosh", smear > 0.4);
+      blur.setAttribute("stdDeviation", `0 ${smear.toFixed(1)}`);
+      for (const pen of pens) pen.style.setProperty("--tail", Math.max(-1, Math.min(speed / 3, 1)).toFixed(3));
+      if (Math.abs(speed) > 0.01) requestAnimationFrame(tick);
+      else time = 0;
+    };
+    addEventListener(
+      "scroll",
+      () => {
+        if (time) return;
+        clearTimeout(opening);
+        watch();
+        time = performance.now();
+        requestAnimationFrame(tick);
+      },
+      { passive: true },
+    );
+  }
+</script>
