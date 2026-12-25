@@ -3,6 +3,7 @@ import Base from "@/layouts/Base.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import { content } from "@/content";
+import { caseStudyAt } from "@/content/pages";
 import type { CaseStudyMetric, CaseStudySection } from "@/content/auto-ballooning-case-study";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/site.css";
@@ -12,10 +13,6 @@ interface Props {
   title: string;
   description: string;
   path: string;
-  /** Short name for the breadcrumb. */
-  name: string;
-  /** ISO date. */
-  published: string;
   eyebrow: string;
   heading: string;
   meta: string[];
@@ -25,21 +22,22 @@ interface Props {
   links: { label: string; href: string }[];
 }
 
-const { title, description, path, name, published, eyebrow, heading, meta, lede, metrics, sections, links } =
+const { title, description, path, eyebrow, heading, meta, lede, metrics, sections, links } =
   Astro.props;
 const { profile, contact } = content;
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
 const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
+const { name, published } = caseStudyAt(path)!;
 const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
-  timeZone: "UTC",
+  timeZone: "Asia/Kolkata",
 });
 ---
 
-<Base {title} {description} page="case-study" article={{ name, published }}>
+<Base {title} {description} page="case-study">
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
     <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -57,7 +55,7 @@ const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
     <nav class="case-crumb" aria-label="Breadcrumb">
       <ol>
         <li><a href="/">Home</a></li>
-        <li><a href="/#work">AI Engineering Work</a></li>
+        <li><a href="/projects/">Case studies</a></li>
         <li aria-current="page">{name}</li>
       </ol>
     </nav>

@@ -1,4 +1,5 @@
 import { content } from "@/content";
+import { caseStudies, caseStudyAt, modifiedAt } from "@/content/pages";
 import {
   buildFaqEntities,
   buildProfessionalServiceNode,
@@ -30,10 +31,13 @@ const ARCHITECTURE_TOPICS = [
   "OCR Document Pipelines",
   "Fail-Closed Systems",
   "API Design",
+  "React",
+  "Flutter",
+  "Workflow Automation",
+  "Forward Deployed Engineering",
 ];
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
-const LAST_MODIFIED = "2026-12-25";
 
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Mumbai" };
 /** Public résumé facts the pages don't show. Keep in step with the résumé PDF and llms-full.txt. */
@@ -71,15 +75,20 @@ const BACKGROUND = {
   ],
 };
 
-export type StructuredDataPage = "home" | "services" | "book" | "case-study";
+export type StructuredDataPage = "home" | "services" | "book" | "case-studies" | "case-study" | "flight";
+
+const CRUMB: Partial<Record<StructuredDataPage, string>> = {
+  book: "Book a call",
+  services: "Services & Consulting",
+  "case-studies": "Case studies",
+  flight: "Konkan Coastal Flight",
+};
 
 export interface StructuredDataOptions {
   page?: StructuredDataPage;
   canonicalUrl?: string;
   title?: string;
   description?: string;
-  /** Breadcrumb name and first publish date of a "case-study" page. */
-  article?: { name: string; published: string };
 }
 
 /**
@@ -95,9 +104,14 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: baseUrl,
     services: resolveSiteHref(baseUrl, "/services/"),
     book: resolveSiteHref(baseUrl, "/book/"),
+    "case-studies": resolveSiteHref(baseUrl, "/projects/"),
     "case-study": resolveSiteHref(baseUrl, "/projects/auto-ballooning/"),
+    flight: resolveSiteHref(baseUrl, "/flight/"),
   };
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
+  const path = new URL(canonicalUrl).pathname;
+  const study = caseStudyAt(path);
+  const dateModified = modifiedAt(path);
 
   const personId = `${baseUrl}#person`;
   const websiteId = `${baseUrl}#website`;
@@ -108,7 +122,9 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     home: `${profile.name} — ${profile.role}`,
     services: `${profile.name} — Applied AI, Python Backend & Consulting Services`,
     book: `${profile.name} — Book a Discovery Call`,
-    "case-study": "Auto-Ballooning Case Study | Aadesh Gurav",
+    "case-studies": `Case Studies | ${profile.name}`,
+    "case-study": study?.title ?? profile.name,
+    flight: `Konkan Coastal Flight | ${profile.name}`,
   };
   const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
@@ -201,7 +217,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
           url: canonicalUrl,
           name: pageTitle,
           description: summary,
-          dateModified: LAST_MODIFIED,
+          dateModified,
           isPartOf: { "@id": websiteId },
           about: { "@id": personId },
           author: { "@id": personId },
@@ -212,15 +228,41 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             "@type": "TechArticle",
             "@id": `${canonicalUrl}#article`,
             url: canonicalUrl,
-            headline: pageTitle,
+            headline: study?.title ?? pageTitle,
             name: pageTitle,
             description: summary,
             image: resolveSiteHref(baseUrl, "/og-image.png"),
-            datePublished: options.article?.published ?? "2026-12-17",
-            dateModified: LAST_MODIFIED,
+            datePublished: study?.published,
+            dateModified,
+            inLanguage: "en",
             isPartOf: { "@id": websiteId },
-            about: { "@id": personId },
+            mainEntityOfPage: canonicalUrl,
+            author: { "@type": "Person", "@id": personId, name: profile.name, url: baseUrl },
+            publisher: { "@id": personId },
+          }
+        : page === "case-studies" || page === "flight"
+        ? {
+            "@type": page === "flight" ? "WebPage" : "CollectionPage",
+            "@id": `${canonicalUrl}#webpage`,
+            url: canonicalUrl,
+            name: pageTitle,
+            description: summary,
+            dateModified,
+            isPartOf: { "@id": websiteId },
             author: { "@id": personId },
+            ...(page === "case-studies"
+              ? {
+                  mainEntity: {
+                    "@type": "ItemList",
+                    itemListElement: caseStudies.map((item, index) => ({
+                      "@type": "ListItem",
+                      position: index + 1,
+                      name: item.title,
+                      url: resolveSiteHref(baseUrl, item.path),
+                    })),
+                  },
+                }
+              : {}),
           }
         : page === "services"
         ? {
@@ -230,7 +272,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             name: pageTitle,
             alternateName: "Adesh Gurav — Applied AI & Backend Services",
             description: summary,
-            dateModified: LAST_MODIFIED,
+            dateModified,
             isPartOf: { "@id": websiteId },
             about: { "@id": personId },
             author: { "@id": personId },
@@ -243,7 +285,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             name: pageTitle,
             alternateName: "Adesh Gurav — Applied AI Engineer & Python Backend Engineer",
             description: summary,
-            dateModified: LAST_MODIFIED,
+            dateModified,
             isPartOf: { "@id": websiteId },
             about: { "@id": personId },
             author: { "@id": personId },
@@ -257,15 +299,15 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       : page === "case-study"
         ? [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-            { "@type": "ListItem", position: 2, name: "AI Engineering Work", item: `${baseUrl}#work` },
-            { "@type": "ListItem", position: 3, name: options.article?.name ?? "Auto-Ballooning", item: canonicalUrl },
+            { "@type": "ListItem", position: 2, name: "Case studies", item: `${baseUrl}projects/` },
+            { "@type": "ListItem", position: 3, name: study?.name ?? pageTitle, item: canonicalUrl },
           ]
         : [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
             {
               "@type": "ListItem",
               position: 2,
-              name: page === "book" ? "Book a call" : "Services & Consulting",
+              name: CRUMB[page] ?? pageTitle,
               item: canonicalUrl,
             },
           ];
@@ -316,7 +358,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const graph =
-    page === "book" || page === "case-study"
+    page !== "home" && page !== "services"
       ? [person, professionalService, website, pageNode, breadcrumbList]
       : page === "services"
         ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]

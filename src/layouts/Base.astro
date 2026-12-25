@@ -1,14 +1,13 @@
 ---
 import { content } from "@/content";
-import { buildStructuredData } from "@/lib/structured-data";
+import { caseStudyAt } from "@/content/pages";
+import { buildStructuredData, type StructuredDataPage } from "@/lib/structured-data";
 
 interface Props {
   title?: string;
   description?: string;
-  /** Structured data page context ("home", "services", "book", or "case-study"). */
-  page?: "home" | "services" | "book" | "case-study";
-  /** Breadcrumb name and first publish date of a "case-study" page. */
-  article?: { name: string; published: string };
+  /** Which JSON-LD and Open Graph type the page gets. */
+  page?: StructuredDataPage;
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
 }
@@ -21,7 +20,6 @@ const {
   title = defaultTitle,
   description = defaultDescription,
   page = "home",
-  article,
   noindex = false,
 } = Astro.props;
 
@@ -33,7 +31,7 @@ const normalizedPath =
     : `${rawPath}/`;
 const canonicalUrl = new URL(normalizedPath, siteUrl).href;
 const imageUrl = new URL("og-image.png", siteUrl).href;
-const imageAlt = `${profile.name}, ${profile.role}: ${profile.heroHeadline ?? profile.tagline}`;
+const imageAlt = `Portrait of ${profile.name}, ${profile.role}, open to remote, hybrid, or on-site roles`;
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 const meLinks = profile.socials
   .map((social) => social.href)
@@ -53,7 +51,8 @@ const speculationRules = JSON.stringify({
     },
   ],
 });
-const ogType = page === "home" ? "profile" : "website";
+const study = caseStudyAt(normalizedPath);
+const ogType = page === "home" ? "profile" : study ? "article" : "website";
 ---
 
 <!doctype html>
@@ -96,6 +95,9 @@ const ogType = page === "home" ? "profile" : "website";
     {page === "home" && <meta property="profile:first_name" content="Aadesh" />}
     {page === "home" && <meta property="profile:last_name" content="Gurav" />}
     {page === "home" && <meta property="profile:username" content="AadeshGurav" />}
+    {study && <meta property="article:published_time" content={study.published} />}
+    {study && <meta property="article:modified_time" content={study.modified} />}
+    {study && <meta property="article:author" content={siteUrl} />}
     <meta property="og:url" content={canonicalUrl} />
     <meta property="og:locale" content="en_IN" />
     <meta property="og:image" content={imageUrl} />
@@ -122,7 +124,7 @@ const ogType = page === "home" ? "profile" : "website";
       <script
         type="application/ld+json"
         set:html={JSON.stringify(
-          buildStructuredData(siteUrl, { page, canonicalUrl, title, description, article }),
+          buildStructuredData(siteUrl, { page, canonicalUrl, title, description }),
         )}
       />
     )}

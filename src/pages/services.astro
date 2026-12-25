@@ -10,6 +10,7 @@ import {
   serviceFaqs,
   services,
 } from "@/content";
+import { caseStudies } from "@/content/pages";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/site.css";
 import "@/styles/services.css";
@@ -20,11 +21,8 @@ const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const projectById = new Map(allProjects.map((project) => [project.id, project]));
 
-/** Articles linked here only: `caseStudyUrl` in projects.ts would also put them on the home page. */
-const articleByProject: Record<string, string> = {
-  senderrr: "/projects/whatsapp-broadcast-automation/",
-  polystore: "/projects/frappe-mongodb-neo4j/",
-};
+/** Not `caseStudyUrl` in projects.ts: that would also put the links on the home page. */
+const caseStudyByProject = new Map(caseStudies.map((study) => [study.projectId, study.path]));
 
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Services & consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
@@ -86,7 +84,7 @@ const pageDescription =
         >
           Book a call
         </a>
-        <a class="btn btn--quiet" href="/projects/auto-ballooning/">Auto-Ballooning case study</a>
+        <a class="btn btn--quiet" href="/projects/">Case studies</a>
         <a class="text-link" href={resumeUrl}>Résumé (PDF)</a>
         <a class="text-link" href={resumeUrl} download="Aadesh_Gurav_Resume.pdf">Download Résumé</a>
         <a class="text-link" href="/#work">View my work</a>
@@ -125,7 +123,7 @@ const pageDescription =
                 <div class="service-pillar__proof">
                   <span class="service-pillar__proof-label">What I&apos;ve shipped:</span>
                   {proofProjects.map((project) => {
-                    const caseStudy = project.caseStudyUrl ?? articleByProject[project.id];
+                    const caseStudy = project.caseStudyUrl ?? caseStudyByProject.get(project.id);
                     const href =
                       caseStudy ??
                       (!project.private && project.repoUrl

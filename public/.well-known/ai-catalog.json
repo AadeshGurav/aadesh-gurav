@@ -66,6 +66,15 @@
       "rel": "alternate"
     },
     {
+      "id": "case-studies",
+      "title": "Case Studies",
+      "description": "Index of every case study and technical guide by Aadesh Gurav, newest first.",
+      "path": "/projects/",
+      "url": "https://aadeshgurav.online/projects/",
+      "mediaType": "text/html",
+      "rel": "collection"
+    },
+    {
       "id": "auto-ballooning-case-study",
       "title": "Auto-Ballooning Case Study",
       "description": "Technical case study on tiled Claude/Gemini vision-LLM engineering-drawing inspection, TILE_SCHEMA grounding, cross-model verification, spend controls (HTTP 402), and human review.",

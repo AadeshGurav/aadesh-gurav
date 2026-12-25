@@ -9,8 +9,11 @@ export function resolveSiteHref(baseUrl: string, pathOrHash: string): string {
   return new URL(pathOrHash.replace(/^\//, ""), baseUrl).href;
 }
 
+const COUNTRY_NAMES: Record<string, string> = { IN: "India" };
+
 export function buildAreaServedNodes(areas: ServiceArea[]) {
-  return areas.map((area) => {
+  return areas.map((entry) => {
+    const area = { ...entry, country: entry.country && (COUNTRY_NAMES[entry.country] ?? entry.country) };
     if (area.type === "City") {
       return {
         "@type": "City",
@@ -148,7 +151,7 @@ export function buildProfessionalServiceNode(
 
 export function buildFaqEntities(
   faqs: FaqEntry[],
-  page: "home" | "services" | "book" | "case-study",
+  page: string,
 ) {
   return faqs
     .filter((entry) => !entry.scope || entry.scope === "all" || entry.scope === page)

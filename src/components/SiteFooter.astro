@@ -40,7 +40,10 @@ const year = new Date().getFullYear();
       Book a call
     </a>
     <span aria-hidden="true">·</span>
-    <a class="text-link" href="/projects/auto-ballooning/">AI Case Study</a>
+    {/* The home page keeps its original link. */}
+    {isHome
+      ? <a class="text-link" href="/projects/auto-ballooning/">AI Case Study</a>
+      : <a class="text-link" href="/projects/" aria-current={normalizedPath === "/projects/" ? "page" : undefined}>Case studies</a>}
     <span aria-hidden="true">·</span>
     <a class="text-link" href="/Aadesh_Gurav_AI_Engineer_v2.pdf">Résumé (PDF)</a>
     <span aria-hidden="true">·</span>

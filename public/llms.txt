@@ -13,6 +13,7 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 ## Primary Pages & Machine-Readable Discovery
 
 - [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, Applied AI & backend stack, and featured systems.
+- [Case Studies](https://aadeshgurav.online/projects/): Every case study and technical guide, newest first.
 - [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
 - [WhatsApp Broadcast Automation Case Study](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/): How Senderrr posts a client's news to 150 WhatsApp groups with paced sends, a fix for duplicate messages, and one operator instead of six.
 - [How to Connect Frappe to MongoDB and Neo4j](https://aadeshgurav.online/projects/frappe-mongodb-neo4j/): Guide to routing Frappe DocTypes to MongoDB and Neo4j without forking the framework, with failure handling and known traps.
