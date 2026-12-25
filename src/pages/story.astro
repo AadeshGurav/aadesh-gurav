@@ -23,6 +23,7 @@ import "@/components/story/story.css";
   <label class="theme" for="story-dark">Lights off</label>
   <script is:inline>
     {
+      document.documentElement.classList.add("js");
       const dark = document.getElementById("story-dark");
       try {
         dark.checked = localStorage.getItem("story-theme") === "dark";

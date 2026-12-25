@@ -39,7 +39,7 @@ const smears = [60, 28, 11, 4];
       { threshold: 0.2 },
     );
     const watch = () => document.querySelectorAll("[data-cue]").forEach((el) => cues.observe(el));
-    const opening = setTimeout(watch, scrollY > 0 ? 0 : 2300);
+    const opening = setTimeout(watch, scrollY > 0 ? 0 : 2500);
 
     // Scroll speed has no CSS or observer equivalent. The listener only wakes a loop that stops with the page.
     const blur = document.querySelector("#scroll-blur feGaussianBlur")!;

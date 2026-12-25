@@ -27,6 +27,9 @@
 
 *, *::before, *::after { box-sizing: border-box; }
 
+/* On both, or a phone zooms the page out to fit whatever is still flying in. */
+html { overflow-x: clip; }
+
 body {
   margin: 0;
   background: var(--color-paper);
@@ -36,6 +39,7 @@ body {
   line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: clip;
+  transition: background-color 400ms var(--ease-out), color 400ms var(--ease-out);
 }
 
 ::selection { background: color-mix(in oklab, var(--color-accent) 24%, transparent); }
@@ -167,6 +171,39 @@ strong { display: block; font-weight: 600; }
   opacity: 0;
 }
 
+/* The faster the page moves, the longer the tail. --tail runs from -1 to 1, set in Motion.astro. */
+.drop__pen::before {
+  content: "";
+  position: absolute;
+  bottom: 50%;
+  left: 1px;
+  width: 12px;
+  height: 180px;
+  background: linear-gradient(transparent, var(--color-accent));
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+  scale: 1 var(--tail, 0);
+  transform-origin: 50% 100%;
+}
+
+/* ---------- moving type ---------- */
+
+.whip { display: inline-block; }
+
+.human,
+.human__ink { position: relative; width: fit-content; }
+.human__ink { display: inline-block; }
+
+/* The year's last two digits, on a strip that comes to rest at 19. */
+.roll {
+  display: inline-block;
+  height: 1em;
+  overflow: clip;
+  vertical-align: top;
+}
+
+.roll__strip { display: block; translate: 0 -87.5%; }
+.roll__strip span { display: block; height: 1em; }
+
 /* ---------- scene 1 ---------- */
 
 /* Ends at the pen line, so scene 2 is already on the first screen. */
@@ -184,7 +221,7 @@ h1 {
   line-height: 1.02;
 }
 
-h1 span { display: block; text-wrap: balance; }
+h1 > span { display: block; text-wrap: balance; }
 
 .sig {
   display: flex;
@@ -464,7 +501,7 @@ h2 {
   .hero { min-height: 66vh; min-height: 66svh; padding-top: clamp(88px, 12svh, 128px); }
   h1 { font-size: clamp(2.25rem, 12.2vw, 4.5rem); }
   .hero__cue { top: auto; bottom: 12px; left: auto; right: calc(100% - var(--spine) + 24px); }
-  h1 span + span { margin-top: 0.2em; }
+  h1 > span + span { margin-top: 0.2em; }
 
   .job__scene {
     --phone: min(304px, 100% - 40px, 62svh);
@@ -518,7 +555,7 @@ h2 {
 @media (max-height: 560px) {
   .hero { padding-top: 56px; }
   h1 { font-size: clamp(2rem, 11svh, 3rem); }
-  h1 span + span { margin-top: 0; }
+  h1 > span + span { margin-top: 0; }
   .sig { padding-top: 20px; }
   .sig__name { font-size: 1.5rem; }
 }
@@ -528,19 +565,86 @@ h2 {
 @keyframes draw-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
 @keyframes draw-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes draw-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
-@keyframes draw-turn { from { clip-path: inset(-4px -4px 100% -4px); } to { clip-path: inset(-4px); } }
+@keyframes draw-turn { from { clip-path: inset(-4px -4px calc(100% + 4px) -4px); } to { clip-path: inset(-4px); } }
 /* Wider than the run so the pen is never clipped. */
 @keyframes unroll { from { clip-path: inset(0 -16px 100% -16px); } to { clip-path: inset(0 -16px -16px -16px); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes pen-down { from, to { opacity: 1; } }
 @keyframes type { from { --p: 0.02; } to { --p: 1; } }
 @keyframes blink { 50% { opacity: 0; } }
+/* A machine arrives: flat out, leaning back, then a hard stop with a little recoil. */
+@keyframes whip {
+  from { translate: var(--from, -80vw) 0; transform: skewX(calc(var(--lean, 1) * 14deg)); animation-timing-function: cubic-bezier(0.3, 0.5, 0.45, 1); }
+  58% { translate: 0; transform: skewX(calc(var(--lean, 1) * -5deg)); animation-timing-function: ease-in-out; }
+  78% { transform: skewX(calc(var(--lean, 1) * 2deg)); }
+  to { translate: 0; transform: none; }
+}
+@keyframes smear-x {
+  0%, 16% { filter: url(#x4); }
+  17%, 30% { filter: url(#x3); }
+  31%, 43% { filter: url(#x2); }
+  44%, 53% { filter: url(#x1); }
+  54%, 100% { filter: none; }
+}
+/* A person writes: starts, thinks for a moment, finishes. */
+@keyframes write {
+  from { clip-path: inset(-0.2em 100% -0.3em -0.1em); }
+  40% { clip-path: inset(-0.2em 56% -0.3em -0.1em); }
+  52% { clip-path: inset(-0.2em 54% -0.3em -0.1em); }
+  to { clip-path: inset(-0.2em -0.1em -0.3em -0.1em); }
+}
+@keyframes nib {
+  from { opacity: 1; translate: 0; }
+  40% { translate: 44%; }
+  52% { translate: 46%; }
+  99% { opacity: 1; }
+  to { opacity: 0; translate: 100%; }
+}
+@keyframes rewind { from { translate: 0; } to { translate: 0 -87.5%; } }
+@keyframes smear-y {
+  0%, 14% { filter: none; }
+  15%, 26% { filter: url(#y1); }
+  27%, 36% { filter: url(#y2); }
+  37%, 66% { filter: url(#y3); }
+  67%, 76% { filter: url(#y2); }
+  77%, 88% { filter: url(#y1); }
+  89%, 100% { filter: none; }
+}
+/* The phone hangs off the end of the line and swings to a stop. */
+@keyframes swing { 0% { rotate: 13deg; } 45% { rotate: -7deg; } 72% { rotate: 3.5deg; } 88% { rotate: -1.2deg; } 100% { rotate: 0deg; } }
+@keyframes buzz { 0%, 100% { translate: 0; filter: url(#x1); } 25% { translate: 4px; } 75% { translate: -4px; } }
 @keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* On load the pen signs: rule, turn, drop. Then it waits for the reader. */
-  .rail__rule { animation: draw-right 900ms var(--ease-in-out) 350ms both; }
-  .rail__turn { animation: draw-turn 120ms linear 1250ms both; }
+  /* On load: the machine sets its line, the person writes theirs, signs, and the pen drops. */
+  .whip { animation: whip 700ms calc(var(--i) * 75ms + var(--wait, 0ms)) both, smear-x 700ms calc(var(--i) * 75ms + var(--wait, 0ms)) both; }
+  .robot { --wait: 100ms; }
+  .human__ink { animation: write 800ms var(--ease-in-out) 750ms both; }
+  .human::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle 7px at 7px 80%, var(--color-accent) 94%, transparent);
+    opacity: 0;
+    animation: nib 800ms var(--ease-in-out) 750ms;
+  }
+  .sig__name .human__ink { animation-duration: 420ms; animation-delay: 1450ms; }
+  .sig__role { animation: appear 400ms var(--ease-out) 1900ms both; }
+  .rail__rule { animation: draw-right 450ms var(--ease-in-out) 1800ms both; }
+  .rail__turn { animation: draw-turn 80ms linear 2250ms both; }
+
+  /* Cued type waits at its first frame until the script says it has been seen. */
+  [data-cue] .whip { animation: none; }
+  .call { --from: 60vw; --lean: -1; }
+  .js [data-cue] .whip { animation: whip 700ms calc(var(--i) * 75ms) both paused, smear-x 700ms calc(var(--i) * 75ms) both paused; }
+  .js .roll__strip { animation: rewind 1200ms var(--ease-in-out) both paused, smear-y 1200ms both paused; }
+  .js .seen .whip,
+  .js .seen .roll__strip { animation-play-state: running; }
+
+  /* First shift clocks in and the phone buzzes. */
+  .job__scene:has(.call--first.seen) .job__phone { animation: buzz 80ms linear 350ms 5; }
+
+  .whoosh :is(h1, h2, .year, .call, .next, .phone) { filter: url(#scroll-blur); }
 
   @supports (animation-timeline: view()) {
     .tl { view-timeline: --pen block; view-timeline-inset: 76% 24%; }
@@ -555,11 +659,13 @@ h2 {
     .drop__pen { animation: pen-down 1ms linear; }
     .tl > .drop__pen { animation-timeline: --pen; }
 
-    .rail__drop { animation: unroll 500ms var(--ease-out) 1370ms both; }
-    .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2100ms both; }
+    .rail__drop { animation: unroll 400ms var(--ease-out) 2330ms both; }
+    .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2700ms both; }
 
     /* The reader types the script: one step per line, done by the time the phone is in view. */
-    .phone { view-timeline: --term block; }
+    .job__phone { view-timeline: --term block; }
+    .phone { transform-origin: 50% 0; animation: swing 1ms linear both; animation-range: entry 0% entry 100%; }
+    .job__phone .phone { animation-timeline: --term; }
     .term .term__log { animation: type 1ms steps(52) both; animation-range: entry 20% contain 60%; }
     .phone .term__log { animation-timeline: --term; }
     .term__cursor { animation: blink 1s steps(1) 4; }
@@ -576,7 +682,7 @@ h2 {
       inset: 0;
       border-radius: 50%;
       outline: var(--stroke) solid transparent;
-      animation: nudge 1.6s var(--ease-out) 2s 3;
+      animation: nudge 1.6s var(--ease-out) 2.8s 3;
     }
   }
 }
