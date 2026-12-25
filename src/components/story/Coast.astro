@@ -38,8 +38,8 @@ import Whip from "./Whip.astro";
     to { transform: none; filter: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) img { animation: bank 1300ms var(--ease-out) both paused; }
-    :global(.js) .seen img { animation-play-state: running; }
+    :global(.cue) img { animation: bank 1300ms var(--ease-out) both paused; }
+    :global(.cue.seen) img { animation-play-state: running; }
     @media (hover: hover) and (pointer: fine) {
       .coast__link .pill { transition: translate 300ms var(--ease-out); }
       .coast__link:hover .pill { translate: 14px -8px; }

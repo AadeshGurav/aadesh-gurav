@@ -32,7 +32,12 @@ const smears = [60, 28, 11, 4];
   const root = document.documentElement;
 
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
-    // Things marked data-cue play once, when they are first seen. The opening gets to finish first.
+    // Things marked data-cue play once, when the reader scrolls to them. Nothing already on screen at load
+    // moves, except the year: it rewinds with the first scroll.
+    const waiting = [...document.querySelectorAll("[data-cue]")].filter(
+      (el) => el.classList.contains("year") || el.getBoundingClientRect().top > innerHeight,
+    );
+    for (const el of waiting) el.classList.add("cue");
     const cues = new IntersectionObserver(
       (entries) => {
         for (const { isIntersecting, target } of entries) {
@@ -43,8 +48,7 @@ const smears = [60, 28, 11, 4];
       },
       { threshold: 0.2 },
     );
-    const watch = () => document.querySelectorAll("[data-cue]").forEach((el) => cues.observe(el));
-    const opening = setTimeout(watch, scrollY > 0 ? 0 : 2500);
+    addEventListener("scroll", () => waiting.forEach((el) => cues.observe(el)), { once: true, passive: true });
 
     // Scroll speed has no CSS or observer equivalent. The listener only wakes a loop that stops with the page.
     const blur = document.querySelector("#scroll-blur feGaussianBlur")!;
@@ -69,8 +73,6 @@ const smears = [60, 28, 11, 4];
       "scroll",
       () => {
         if (time) return;
-        clearTimeout(opening);
-        watch();
         time = performance.now();
         requestAnimationFrame(tick);
       },

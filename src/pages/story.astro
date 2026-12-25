@@ -23,9 +23,11 @@ import "@/components/story/story.css";
 
   <a class="skip" href="#y2019">Skip to 2019</a>
 
-  <!-- The switch works with CSS alone (:has). The script only remembers the choice. -->
-  <input class="theme-input" type="checkbox" role="switch" id="story-dark" autocomplete="off" />
-  <label class="theme" for="story-dark">Lights off</label>
+  <header>
+    <!-- The switch works with CSS alone (:has). The script only remembers the choice. -->
+    <input class="theme-input" type="checkbox" role="switch" id="story-dark" autocomplete="off" />
+    <label class="theme" for="story-dark">Lights off</label>
+  </header>
   <script is:inline>
     {
       document.documentElement.classList.add("js");

@@ -377,7 +377,7 @@ h2 {
 .source a {
   display: block;
   width: fit-content;
-  padding-block: 8px;
+  padding-block: 9px;
   color: var(--color-ink);
   text-decoration-color: var(--color-accent);
   text-decoration-thickness: var(--stroke);
@@ -622,30 +622,27 @@ h2 {
 @keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
 
 @media (prefers-reduced-motion: no-preference) {
-  /* On load: the machine sets its line, the person writes theirs, signs, and the pen drops. */
-  .whip { animation: whip 700ms calc(var(--i) * 75ms + var(--wait, 0ms)) both, smear-x 700ms calc(var(--i) * 75ms + var(--wait, 0ms)) both; }
-  .robot { --wait: 100ms; }
-  .human__ink { animation: write 800ms var(--ease-in-out) 750ms both; }
+  /* On load the machine's line is already done. The person writes theirs, signs, and the pen drops. */
+  .human__ink { animation: write 800ms var(--ease-in-out) 250ms both; }
   .human::after {
     content: "";
     position: absolute;
     inset: 0;
     background: radial-gradient(circle 7px at 7px 80%, var(--color-accent) 94%, transparent);
     opacity: 0;
-    animation: nib 800ms var(--ease-in-out) 750ms;
+    animation: nib 800ms var(--ease-in-out) 250ms;
   }
-  .sig__name .human__ink { animation-duration: 420ms; animation-delay: 1450ms; }
-  .sig__role { animation: appear 400ms var(--ease-out) 1900ms both; }
-  .rail__rule { animation: draw-right 450ms var(--ease-in-out) 1800ms both; }
-  .rail__turn { animation: draw-turn 80ms linear 2250ms both; }
+  .sig__name .human__ink { animation-duration: 420ms; animation-delay: 950ms; }
+  .sig__role { animation: appear 400ms var(--ease-out) 1400ms both; }
+  .rail__rule { animation: draw-right 450ms var(--ease-in-out) 1300ms both; }
+  .rail__turn { animation: draw-turn 80ms linear 1750ms both; }
 
-  /* Cued type waits at its first frame until the script says it has been seen. */
-  [data-cue] .whip { animation: none; }
+  /* The script puts .cue on things below the fold. They wait at their first frame until .seen. */
   .call { --from: 60vw; --lean: -1; }
-  .js [data-cue] .whip { animation: whip 700ms calc(var(--i) * 75ms) both paused, smear-x 700ms calc(var(--i) * 75ms) both paused; }
-  .js .roll__strip { animation: rewind 1200ms var(--ease-in-out) both paused, smear-y 1200ms both paused; }
-  .js .seen .whip,
-  .js .seen .roll__strip { animation-play-state: running; }
+  .cue .whip { animation: whip 700ms calc(var(--i) * 75ms) both paused, smear-x 700ms calc(var(--i) * 75ms) both paused; }
+  .cue .roll__strip { animation: rewind 1200ms var(--ease-in-out) both paused, smear-y 1200ms both paused; }
+  .cue.seen .whip,
+  .cue.seen .roll__strip { animation-play-state: running; }
 
   /* First shift clocks in and the phone buzzes. */
   .job__scene:has(.call--first.seen) .job__phone { animation: buzz 80ms linear 350ms 5; }
@@ -665,8 +662,8 @@ h2 {
     .drop__pen { animation: pen-down 1ms linear; }
     .tl > .drop__pen { animation-timeline: --pen; }
 
-    .rail__drop { animation: unroll 400ms var(--ease-out) 2330ms both; }
-    .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2700ms both; }
+    .rail__drop { animation: unroll 400ms var(--ease-out) 1830ms both; }
+    .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2200ms both; }
 
     /* The reader types the script: one step per line, done by the time the phone is in view. */
     .job__phone { view-timeline: --term block; }
@@ -688,7 +685,7 @@ h2 {
       inset: 0;
       border-radius: 50%;
       outline: var(--stroke) solid transparent;
-      animation: nudge 1.6s var(--ease-out) 2.8s 3;
+      animation: nudge 1.6s var(--ease-out) 2.3s 3;
     }
   }
 }
