@@ -34,7 +34,8 @@ export const GET: APIRoute = ({ site }) => {
         endDate: EDUCATION.endDate,
       },
     ],
-    certificates: CERTIFICATES.map(({ name, date }) => ({ name, date, issuer: CERTIFICATE_ISSUER })),
+    // The schema's `date` wants a day, which is not on record, so the month goes in `issued`.
+    certificates: CERTIFICATES.map(({ name, date }) => ({ name, issuer: CERTIFICATE_ISSUER, issued: date })),
     skills: skills.map((group) => ({ name: group.category, keywords: group.items })),
     languages: LANGUAGES_SPOKEN.map(({ language }) => ({ language })),
     projects: projects
