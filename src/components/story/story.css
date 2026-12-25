@@ -405,6 +405,7 @@ h2 {
 .term__log {
   --p: 1;
   translate: 0 min(0px, calc(100cqh - var(--p) * 100%));
+  translate: 0 round(down, min(0px, calc(100cqh - var(--p) * 100%)), 1lh); /* whole lines only, never half a letter */
   clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0);
 }
 
