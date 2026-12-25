@@ -139,6 +139,22 @@ export default function ProjectsEditor({ initialProjects }: { initialProjects: P
                 />
               </div>
               <div className="sm:col-span-2">
+                <Label htmlFor={`summary-${project.id}`}>One-line summary (shown in the Work list)</Label>
+                <Input
+                  id={`summary-${project.id}`}
+                  value={project.summary ?? ""}
+                  onChange={(e) => update(project.id, { summary: e.target.value || undefined })}
+                />
+              </div>
+              <div className="sm:col-span-2">
+                <Label htmlFor={`highlight-${project.id}`}>One result, with its caveat (optional)</Label>
+                <Input
+                  id={`highlight-${project.id}`}
+                  value={project.highlight ?? ""}
+                  onChange={(e) => update(project.id, { highlight: e.target.value || undefined })}
+                />
+              </div>
+              <div className="sm:col-span-2">
                 <Label htmlFor={`desc-${project.id}`}>Description</Label>
                 <Textarea
                   id={`desc-${project.id}`}

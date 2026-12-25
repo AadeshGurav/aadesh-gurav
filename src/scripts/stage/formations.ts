@@ -1,60 +1,26 @@
-/**
- * Point formations for the work stage. Each one draws a project's real
- * system as a cloud of POINTS points, so the scene can morph between them.
- *
- * Every formation returns three parallel arrays:
- *   position  x,y,z per point
- *   order     0..1 per point: the sequence the system works in (a scan, a
- *             send, a write). The shader runs its activity wave along it.
- *   role      0 = structure, 1 = a unit of work, 2 = the core (the phone,
- *             the data service, the human approval)
- *
- * Pure functions with a seeded random, so every build draws the same picture.
- */
+/** Every drawing on the work stage, by project id. What a drawing is made of is in formations/primitives.ts. */
+import { alphaForge, autoBallooning, ragAssistant } from "./formations/ai-systems.ts";
+import { clockApp, plmLite } from "./formations/backend.ts";
+import { gposr, senderrr, tiffin } from "./formations/client-work.ts";
+import { fastapi, nebuladb, polystore } from "./formations/open-source.ts";
+import { Builder, type Drawing, type Formation } from "./formations/primitives.ts";
 
-import { aiSystemLabels, autoballooning, rag } from "./formations/ai-systems.ts";
-import { clockapp, distributedSystemLabels, plmlite } from "./formations/distributed-systems.ts";
-import {
-  alphaforge, existingLabels, fastapi, groupCentres, panchayat, polystore, senderrr, tiffin,
-} from "./formations/existing.ts";
-import { GROUPS, POINTS, fibonacciSphere, type Formation, type PartLabel } from "./formations/primitives.ts";
-
-export { GROUPS, POINTS, fibonacciSphere, groupCentres, type Formation, type PartLabel };
-
-export type FormationId =
-  | "autoballooning"
-  | "rag"
-  | "alphaforge"
-  | "fastapi"
-  | "plmlite"
-  | "clockapp"
-  | "panchayat"
-  | "senderrr"
-  | "tiffin"
-  | "polystore";
-
-const builders: Record<FormationId, () => Formation> = {
-  autoballooning,
-  rag,
-  alphaforge,
-  fastapi,
-  plmlite,
-  clockapp,
-  panchayat,
+export const drawings: Record<string, Drawing> = {
+  "auto-ballooning": autoBallooning,
+  "rag-document-assistant": ragAssistant,
+  alphaforge: alphaForge,
+  "plm-lite": plmLite,
+  "clock-app": clockApp,
+  "panchayat-tax": gposr,
   senderrr,
   tiffin,
+  "fast-api-boilerplate": fastapi,
   polystore,
+  nebuladb,
 };
 
-/** Names for the parts of each drawing, pinned to where they sit, so the stage can label itself. */
-export function partLabels(id: FormationId): PartLabel[] {
-  if (id === "autoballooning" || id === "rag") return aiSystemLabels(id);
-  if (id === "plmlite" || id === "clockapp") return distributedSystemLabels(id);
-  return existingLabels(id);
-}
-
-export const FORMATION_IDS = Object.keys(builders) as FormationId[];
-
-export function buildFormation(id: FormationId): Formation {
-  return builders[id]();
+export function buildFormation(id: string): Formation {
+  const b = new Builder(7);
+  drawings[id].draw(b);
+  return b.build();
 }

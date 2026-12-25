@@ -15,7 +15,6 @@
 
 .skip:focus-visible { transform: none; }
 html:not(.js) [data-js-only] { display: none; }
-html:not(.js) .stack-chip { pointer-events: none; padding-inline: 0; border-color: transparent; text-decoration-color: transparent; }
 
 /* ── Ambient radial pointer spotlight ──────────────────── */
 

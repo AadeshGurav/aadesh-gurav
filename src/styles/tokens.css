@@ -48,7 +48,6 @@
   --z-base: 1;
   --z-raised: 10;
   --z-dropdown: 100;
-  --z-sticky: 200;
   --z-sticky-nav: 300;
   --z-modal: 400;
   --z-toast: 500;
@@ -80,9 +79,7 @@
   --glass-border-active: oklch(0.7 0.15 42 / 0.44);
   --glass-specular: oklch(0.98 0.01 85 / 0.2);
   --glass-specular-strong: oklch(0.98 0.01 85 / 0.32);
-  --glass-shadow: 0 12px 28px -10px oklch(0.06 0.015 225 / 0.58);
   --glass-shadow-lg: 0 18px 34px -12px oklch(0.05 0.015 225 / 0.68);
-  --glass-blur: blur(20px) saturate(1.5);
   --glass-blur-soft: blur(14px) saturate(1.35);
   --glass-blur-deep: blur(24px) saturate(1.6);
   --color-accent-tint: oklch(0.7 0.15 42 / 0.14);

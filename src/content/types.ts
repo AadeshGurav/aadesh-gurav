@@ -55,6 +55,10 @@ export interface Project {
   name: string;
   category?: ProjectCategory;
   deploymentLabel?: string;
+  /** One plain sentence for the Work list: what it does, for someone who has never heard of it. */
+  summary?: string;
+  /** One result worth stating in the open, with its caveat. */
+  highlight?: string;
   description: string;
   longDescription?: string;
   stack: string[];
@@ -64,10 +68,9 @@ export interface Project {
   private?: boolean;
   liveUrl?: string;
   caseStudyUrl?: string;
-  highlight?: string;
   show: boolean;
   order: number;
-  /** Undefined/"live" = shipped. "wip" renders a WIP chip on the card. */
+  /** Undefined/"live" = shipped. "wip" adds "in progress" to the project's label. */
   status?: "wip" | "live";
   media?: ProjectMedia;
 }

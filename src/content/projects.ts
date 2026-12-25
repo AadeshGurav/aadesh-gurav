@@ -11,10 +11,12 @@ export const projects: Project[] = [
     name: "Auto-Ballooning",
     category: "applied-ai",
     deploymentLabel: "In-house Product",
+    summary: "Reads an engineering drawing and numbers the dimensions a quality inspector has to check.",
+    highlight: "An early test on 4 customer drawings, 187 balloons in all: it found 88% of them, and 96% of the ones it placed were right.",
     description:
-      "Multimodal engineering-drawing inspection pipeline that parses PDFs, scans, DXF, and DWG files into tiled vision-LLM prompts, enforces strict schema-only text references, and routes low-confidence items through cross-model verification and mandatory human review.",
+      "Takes a PDF, a scan, a DXF or a DWG and returns the drawing ballooned, with its inspection sheet. A vision LLM reads the drawing tile by tile, a second model checks the doubtful readings, and a person approves the result.",
     longDescription:
-      "Built at SSK Innovations with Python, FastAPI, Celery, PostgreSQL, Redis, and MinIO. Multi-format ingestion handles PDF, raster scans via Tesseract OCR, DXF via ezdxf, and DWG-to-DXF via ezdwg. Overlapping 1536px/1024px tiles use a strict TILE_SCHEMA with text_id-only outputs so coordinates stay anchored to verified extraction, paired with pattern-signature memory recall, secondary Gemini/Claude cross-verification below 0.7 confidence, deterministic sanity checks, mandatory human approval and audit trails, and monthly AI spend caps (HTTP 402 gate). Also supports DXF dimension cross-checks, revision comparisons, CMM .xlsx imports with ISO 2768-1 OK / Not OK verdicts, and AS9102 / PPAP / customer Excel exports. Early evaluation on 4 hand-ballooned customer drawings measured 0.96 precision / 0.88 recall (not a production benchmark), alongside 800+ automated tests (874 Python + 308 Playwright E2E with mocked/stubbed gateways and APIs).",
+      "Built at SSK Innovations. Scans go through Tesseract OCR, DXF files through ezdxf, and a DWG is converted to DXF first. Tiles overlap, and the model may only point at text that was already extracted, by its id, so every coordinate stays tied to a real reading. Readings below 0.7 confidence go to the second model, Gemini or Claude. Fixed rules check the results, patterns from earlier corrections are recalled, and every approval leaves an audit trail. A monthly spend cap stops AI calls with an HTTP 402. It also compares revisions, cross-checks DXF dimensions, imports CMM results with an OK or Not OK verdict to ISO 2768-1, and exports AS9102, PPAP and customer Excel sheets.",
     stack: [
       "Python",
       "FastAPI",
@@ -26,8 +28,8 @@ export const projects: Project[] = [
       "Gemini",
     ],
     metrics: [
-      "0.96 precision / 0.88 recall (early evaluation)",
-      "800+ automated tests (mocked/stubbed)",
+      "0.96 precision, 0.88 recall (early evaluation)",
+      "874 Python and 308 Playwright tests, with gateways and APIs mocked",
     ],
     repoUrl: "",
     private: true,
@@ -41,10 +43,9 @@ export const projects: Project[] = [
     name: "RAG Document Assistant",
     category: "applied-ai",
     deploymentLabel: "Personal Project",
+    summary: "Answers questions about private documents, offline on a local model.",
     description:
-      "Local Retrieval-Augmented Generation pipeline powered by Ollama for private document question-answering and summarisation with zero cloud dependency.",
-    longDescription:
-      "Local Ollama-based document Q&A and summarisation workflow designed to keep document ingestion, retrieval, and answer generation completely offline without external LLM API calls.",
+      "A Retrieval-Augmented Generation (RAG) pipeline that never leaves the machine. It finds the passages that match a question and gives them to a model in Ollama, which answers or writes a summary. No document, question or answer goes to an outside LLM API.",
     stack: ["Python", "Ollama", "RAG", "LLM Integration"],
     repoUrl: "",
     private: true,
@@ -57,15 +58,16 @@ export const projects: Project[] = [
     name: "AlphaForge",
     category: "applied-ai",
     deploymentLabel: "Prototype",
+    summary: "Paper-trading research where a person approves every plan.",
     description:
-      "AI-assisted day-trading research and fail-closed risk-gating system where deterministic quant scanners evaluate setups, a constrained dual-brain LLM council critiques them, and a human confirms every plan hash.",
+      "Scanners with fixed rules search market and news data for day-trading setups, two LLMs critique them, and I confirm every plan by hand. If a quota runs out or a check fails, nothing is traded.",
     longDescription:
-      "A 10-member uv Python workspace enforcing no look-ahead and UTC-everywhere invariants. Deterministic quant scanners, a DuckDB market/news store, OSINT shock scoring, and local FinBERT/NFKC untrusted-text fencing feed a constrained dual-brain review council (local Ollama / free cascade plus claude -p capped at 5 setups/day, fail-closed on quota). A fail-closed risk gate requires single-use 120s human plan-hash confirmation (YES <TICKER> <HASH_6>), remaining strictly on paper trading until clearing a 150-trade statistical graduation gate. Backed by 381 Python tests and 35 resolved defect fixes (IF-01–IF-35).",
+      "Market and news data sits in DuckDB. One reviewer runs locally in Ollama, and the other is Claude, capped at five setups a day. News is scored for shocks, and outside text is fenced off before any model reads it. To confirm a plan I type its ticker and a code that works once and expires after 120 seconds. It stays on paper trading until 150 trades clear a statistical gate. The code forbids look-ahead, and every time is kept in UTC.",
     stack: ["Python", "DuckDB", "uv", "Claude", "Ollama", "Pytest"],
     metrics: [
-      "10 workspace members",
+      "10 packages in one uv workspace",
       "381 Python tests",
-      "35 defect fixes (IF-01–IF-35)",
+      "35 logged defects fixed",
     ],
     repoUrl: "",
     private: true,
@@ -79,12 +81,16 @@ export const projects: Project[] = [
     name: "FastAPI Foundation",
     category: "open-source-experimental",
     deploymentLabel: "Open Source",
+    summary: "A FastAPI starting point with login, limits and storage already tested.",
     description:
       "The backend I start every service from, built once and tested hard. Every request passes a middleware stack: body limit, CSRF, timeout, rate limit, idempotency, RBAC, and errors as RFC 9457 problem details. Sessions are bound JWTs with refresh rotation and theft detection, plus TOTP and passkeys.",
     longDescription:
-      "Storage sits behind interfaces, so MongoDB or PostgreSQL, Redis or memory, local disk or S3 swap by configuration. Background jobs live in the database with retries and a dead-letter view, so there is no broker to run. More than 300 tests run in about 15 seconds, and a real-DB contract suite proves identical behaviour on MongoDB, PostgreSQL, and Redis in CI.",
+      "Storage sits behind interfaces, so MongoDB or PostgreSQL, Redis or memory, local disk or S3 swap by configuration. Background jobs live in the database with retries and a dead-letter view, so there is no broker to run.",
     stack: ["Python", "FastAPI", "PostgreSQL", "MongoDB", "Redis", "S3"],
-    metrics: ["300+ tests in ~15s", "Real-DB CI contract suite"],
+    metrics: [
+      "300+ tests in about 15 seconds",
+      "One contract suite passes on real MongoDB, PostgreSQL and Redis in CI",
+    ],
     repoUrl: "https://github.com/AadeshGurav/Fast-API-Boiler-Plate",
     show: true,
     order: 9,
@@ -95,10 +101,11 @@ export const projects: Project[] = [
     name: "PLM Lite",
     category: "backend-distributed",
     deploymentLabel: "In-house Product",
+    summary: "Parts, revisions and change approvals, load-tested at 2 million parts.",
     description:
-      "Metadata-driven Product Lifecycle Management backend handling parts, revisions, multi-level BOMs, and BPMN 2.0 change approvals across PostgreSQL, MongoDB, and Neo4j.",
+      "A metadata-driven Product Lifecycle Management (PLM) backend for parts, revisions, multi-level bills of materials and change approvals. Change requests, orders and notices run as BPMN 2.0 workflows.",
     longDescription:
-      "Built with Python, FastAPI, React, SpiffWorkflow, and bpmn-js for ECR/ECO/ECN approval flows. Uses PostgreSQL row-level security (RLS) alongside a transactional outbox syncing MongoDB search projections and Neo4j graph views. ADR-0021 load-test benchmarks verified 2M parts / 6M attribute rows with sub-ms p95 list and lookup queries while planning capacity toward 100M records.",
+      "PostgreSQL holds the records, and row-level security decides who sees which. A transactional outbox keeps MongoDB search and a Neo4j graph in step with it. Workflows run on SpiffWorkflow and are shown with bpmn-js. Capacity is planned toward 100 million records.",
     stack: [
       "Python",
       "FastAPI",
@@ -109,8 +116,8 @@ export const projects: Project[] = [
       "SpiffWorkflow",
     ],
     metrics: [
-      "2M parts / 6M attribute rows (load-tested)",
-      "Sub-ms p95 list & lookup queries",
+      "Load-tested at 2 million parts and 6 million attribute rows",
+      "List and lookup queries under a millisecond at p95",
     ],
     repoUrl: "",
     private: true,
@@ -123,10 +130,11 @@ export const projects: Project[] = [
     name: "Clock App",
     category: "backend-distributed",
     deploymentLabel: "In-house Product",
+    summary: "Runs operations for many tenants, in step across three databases.",
     description:
-      "Multi-tenant enterprise operations platform built on Frappe and Vue 3 across 55 DocTypes, routing records simultaneously across MariaDB, MongoDB, and Neo4j.",
+      "A multi-tenant operations platform on Frappe and Vue 3. Rows live in MariaDB, flexible documents in MongoDB and links in Neo4j.",
     longDescription:
-      "Backed by 300+ automated tests and powered by the open-source polystore adapter (github.com/AadeshGurav/polystore) so relational rows in MariaDB, flexible documents in MongoDB, and graph edges in Neo4j stay synchronized behind a single contract.",
+      "My open-source adapter, polystore, keeps the three databases in step behind one contract.",
     stack: ["Python", "Frappe", "Vue 3", "MariaDB", "MongoDB", "Neo4j"],
     metrics: ["55 DocTypes", "300+ automated tests"],
     repoUrl: "",
@@ -139,14 +147,15 @@ export const projects: Project[] = [
     id: "panchayat-tax",
     name: "GPOSR — Gram Panchayat Tax Portal",
     category: "freelance",
-    deploymentLabel: "Freelance · Government Partnership",
+    deploymentLabel: "Freelance · Government",
+    summary: "Villagers pay property and water tax by UPI, and a person approves it.",
     description:
-      "Property and water tax digitization platform for Ratnagiri District Administration serving thousands of registered citizens with UPI QR payments, OCR receipt reading, and mandatory human approval.",
+      "Property and water tax collection for villages in Ratnagiri District. Citizens pay with a UPI QR code and upload a screenshot, OCR reads it, and nothing is marked paid until a person approves.",
     longDescription:
-      "FastAPI with Jinja pages localized in Marathi, Hindi, and English. Each village maintains its ledger in its own Google Sheet wrapped by the backend with caching, retries, and a heartbeat. Citizens upload UPI payment screenshots; OCR reads the proof and a human reviewer must approve before anything is marked paid. Four admin roles (super, village, taluka, district), PBKDF2 passwords, signed sessions, rate limits, and a council registry adding villages without redeployment.",
+      "Each village keeps its ledger in its own Google Sheet, which the backend caches, retries and watches with a heartbeat. The pages are in Marathi, Hindi and English. Admins work at four levels: super, village, taluka and district. A new village joins without a redeploy. Passwords use PBKDF2, sessions are signed and requests are rate limited.",
     stack: ["Python", "FastAPI", "Google Sheets API", "OCR", "Docker"],
     metrics: [
-      "Ratnagiri District Administration",
+      "Government partnership with the Ratnagiri District Administration",
       "Thousands of registered citizens",
     ],
     repoUrl: "",
@@ -160,10 +169,11 @@ export const projects: Project[] = [
     name: "Senderrr",
     category: "freelance",
     deploymentLabel: "Freelance · Client Deployment",
+    summary: "WhatsApp broadcasts to 150 groups, by one person instead of six.",
     description:
-      "WhatsApp broadcasting for a client publishing news and ads to 150 groups, cutting manual operators from 6 to 1 (83% labor reduction) with zero account suspensions.",
+      "Publishes a client's news and ads to WhatsApp groups. A scraper feeds a scheduler, and a dispatcher paces every send with jitter, quiet hours and rate limits. Idempotency keys make sure a retry never sends twice.",
     longDescription:
-      "NestJS and TypeScript on the open-source OpenWA engine, with TypeORM entities for tasks, attempts and worker sessions, eight migrations, and BullMQ queues with a guarded Bull Board. A scraper feeds a scheduler, and a dispatcher paces every send with jitter, quiet hours, rate limiting, and idempotency keys so retries never send twice. 17 spec files run in CI, with one deployment switch supporting cloud, local, or a single Android phone.",
+      "NestJS and TypeScript on the open-source OpenWA engine, with BullMQ queues behind a guarded Bull Board. Every task, attempt and worker session is stored in PostgreSQL. One switch moves it between the cloud, a local machine and a single Android phone. 17 spec files run in CI.",
     stack: [
       "NestJS",
       "TypeScript",
@@ -174,8 +184,7 @@ export const projects: Project[] = [
       "React",
     ],
     metrics: [
-      "150 WhatsApp groups",
-      "6 → 1 operators (83% labor reduction)",
+      "6 operators down to 1, an 83% cut in manual work",
       "Zero account suspensions",
     ],
     repoUrl: "https://github.com/AadeshGurav/Senderrr",
@@ -188,12 +197,12 @@ export const projects: Project[] = [
     name: "tiffin",
     category: "freelance",
     deploymentLabel: "Freelance · Single-Campus Pilot",
+    summary: "Canteen meal coupons that phones scan offline and sync later.",
     description:
       "Meal coupons for a school canteen that still ran on a paper register, built for a single-campus pilot. Each phone scans QR coupons offline and syncs to Firestore when the network returns. Security rules, not app code, decide what an admin, a counter or a scanner may do, and the rules have their own emulator tests.",
     longDescription:
       "Flutter with Firebase, 44 test files, and nine architecture decision records that keep the alternatives I rejected. A parity test fails the build if any English, Hindi or Marathi string is missing.",
     stack: ["Flutter", "Dart", "Firebase", "Firestore"],
-    metrics: ["44 test files", "9 ADRs", "EN/HI/MR parity test"],
     repoUrl: "https://github.com/AadeshGurav/tiffin",
     show: true,
     order: 8,
@@ -205,6 +214,7 @@ export const projects: Project[] = [
     name: "polystore",
     category: "open-source-experimental",
     deploymentLabel: "Open Source",
+    summary: "Splits a Frappe record across the three databases that suit it.",
     description:
       "One Frappe record stored three ways: the row in MariaDB, its flexible fields as a MongoDB document, and its links as Neo4j edges, all behind one adapter contract. Routing is configuration, every Cypher query lives in one module, and graph walks are depth-capped and refuse cycles by naming the path.",
     longDescription:
@@ -220,8 +230,9 @@ export const projects: Project[] = [
     name: "NebulaDB",
     category: "open-source-experimental",
     deploymentLabel: "Experimental",
+    summary: "Learning what happens under a database by writing one.",
     description:
-      "A document database in Rust, started to learn what happens under the databases I use every day: a write-ahead log, block storage with compression, and CLI, HTTP and gRPC front ends.",
+      "A document database in Rust, with a write-ahead log, compressed block storage, and CLI, HTTP and gRPC front ends.",
     stack: ["Rust"],
     repoUrl: "https://github.com/AadeshGurav/NebulaDB",
     show: true,

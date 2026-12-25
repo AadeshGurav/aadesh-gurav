@@ -1,278 +1,256 @@
 /**
- * The work stage: interactive 3-axis rotatable WebGL point cloud that morphs between
- * each project's system diagram as the user scrolls or hovers project cards.
- *
- * Positions are mixed on the CPU (3,200 points) and uploaded only while a morph
- * runs; rotation supports X, Y, Z axis dragging with position locked at (0, 0, 0).
+ * The work stage: one drawing of light for each project, standing over dark water.
+ * Points are mixed on the CPU and uploaded only while one drawing turns into the next.
  */
 import {
-  BufferAttribute, BufferGeometry, DynamicDrawUsage, Group,
+  AdditiveBlending, BufferAttribute, BufferGeometry, DynamicDrawUsage, Group,
   PerspectiveCamera, Points, Scene, ShaderMaterial, WebGLRenderer,
 } from "three";
-import { attachAxisDragControls, lockOriginPosition, type AxisDragHandle } from "../landing/axis-drag";
+import { attachAxisDragControls, lockOriginPosition } from "../landing/axis-drag";
 import { createWebGLFrameGuard } from "../landing/webgl-guard";
-import { POINTS, buildFormation, type FormationId } from "./formations";
-import { createLabelOverlay } from "./labels";
-import { discFragment, pointVertex } from "./shaders";
+import { createBalloons } from "./balloons";
+import { buildFormation, drawings } from "./formations";
+import { FLOOR, POINTS, standAt, type Formation } from "./formations/primitives";
+import { pointFragment, pointVertex } from "./shaders";
 
 export type RGB = [number, number, number];
-
-export interface StagePalette { paper: RGB; muted: RGB; ink: RGB; accent: RGB; error?: RGB; }
+export interface StagePalette { muted: RGB; ink: RGB; accent: RGB; }
 
 export interface Stage {
-  axis: AxisDragHandle;
-  show(id: FormationId): void;
+  show(id: string): void;
+  /** Points at one numbered part of the drawing; -1 lets go. */
+  point(part: number): void;
   setAmbient(on: boolean): void;
   setReducedMotion(reduced: boolean): void;
-  dispose(): void;
 }
 
-const VIEWS: Record<FormationId, { tilt: number; z: number }> = {
-  autoballooning: { tilt: 0.22, z: 5.2 }, rag: { tilt: 0.24, z: 5.1 },
-  alphaforge: { tilt: 0.3, z: 5.0 }, fastapi: { tilt: 0.22, z: 5.2 },
-  plmlite: { tilt: 0.34, z: 5.2 }, clockapp: { tilt: 0.24, z: 5.2 },
-  panchayat: { tilt: 0.45, z: 5.0 }, senderrr: { tilt: 0.28, z: 5.3 },
-  tiffin: { tilt: 0.32, z: 5.0 }, polystore: { tilt: 0.4, z: 5.0 },
-};
-
 const MORPH_MS = 1500;
-const MAX_PARALLAX = 0.08;
+/** Seconds the light takes to run through a drawing, start to end. */
+const SWEEP_S = 7;
+const SWEEP_START = -0.12;
+const MAX_PARALLAX = 0.1;
+const SWAY = 0.15;
+/** Pixels kept clear at each edge, so balloons have room. */
+const margin = (size: number) => Math.min(46, size * 0.07);
 
 const easeInOut = (t: number) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
-
-/** A fixed per-point random in 0..1, so each point starts its trip at its own moment. */
+const toward = (now: number, goal: number, dt: number, rate: number) => now + (goal - now) * (1 - Math.exp(-dt * rate));
+/** A fixed per-point random in 0..1, so neighbours do not travel in step. */
 const hash = (i: number) => (((i * 2654435761) >>> 0) % 1000) / 1000;
 
 export function createStage(
-  canvas: HTMLCanvasElement, labelLayer: HTMLElement, palette: StagePalette,
-  initialReducedMotion: boolean, initialFormation?: FormationId,
+  canvas: HTMLCanvasElement, layer: HTMLElement, palette: StagePalette,
+  startReduced: boolean, startId: string, onPart: (part: number) => void,
 ): Stage {
-  const requested = (initialFormation ?? canvas.closest<HTMLElement>("[data-stage]")?.dataset.active) as FormationId | undefined;
-  const startId: FormationId = requested && requested in VIEWS ? requested : "autoballooning";
-  let reducedMotion = initialReducedMotion;
-  const renderer = new WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: "low-power" });
-  const frameGuard = createWebGLFrameGuard(renderer.getContext());
-  const getDpr = () => (frameGuard.isStaticOnly() ? 1 : Math.min(window.devicePixelRatio || 1, 2));
-  renderer.setPixelRatio(getDpr());
+  const renderer = new WebGLRenderer({ canvas, alpha: true, powerPreference: "low-power" });
   renderer.setClearColor(0x000000, 0);
-  let frameRaf = 0;
-
-  const scene = new Scene();
+  const guard = createWebGLFrameGuard(renderer.getContext());
   const camera = new PerspectiveCamera(35, 1, 0.1, 50);
+  const scene = new Scene();
   const world = new Group();
   scene.add(world);
 
-  // Each formation is built the first time it is shown, then kept: about 3,200 × 5 floats each.
-  const formations = new Map<FormationId, ReturnType<typeof buildFormation>>();
-  const formationOf = (id: FormationId) => {
-    if (!formations.has(id)) formations.set(id, buildFormation(id));
-    return formations.get(id)!;
+  const built = new Map<string, Formation>();
+  const formationOf = (id: string): Formation => {
+    if (!built.has(id)) built.set(id, buildFormation(id));
+    return built.get(id)!;
   };
 
-  const start = formationOf(startId);
-  const current = Float32Array.from(start.position);
-  const from = Float32Array.from(start.position);
-  const roleNow = Float32Array.from(start.role);
-  const roleFrom = Float32Array.from(start.role);
+  // Everything starts as faint dust lying on the water; the first drawing rises out of it.
+  const first = formationOf(startId);
+  const position = Float32Array.from(first.position, (v, i) => (i % 3 === 1 ? FLOOR + hash(i) * 0.05 : v * 1.25));
+  const role = new Float32Array(POINTS);
+  const tone = new Float32Array(POINTS).fill(0.1);
+  const order = Float32Array.from(first.order);
+  const from = { position: position.slice(), role: role.slice(), tone: tone.slice() };
 
   const geometry = new BufferGeometry();
-  const positionAttr = new BufferAttribute(current, 3).setUsage(DynamicDrawUsage);
-  const roleAttr = new BufferAttribute(roleNow, 1).setUsage(DynamicDrawUsage);
-  const orderAttr = new BufferAttribute(Float32Array.from(start.order), 1);
-  geometry.setAttribute("position", positionAttr);
-  geometry.setAttribute("aRole", roleAttr);
-  geometry.setAttribute("aOrder", orderAttr);
+  const attribute = (name: string, array: Float32Array, size: number) => {
+    const attr = new BufferAttribute(array, size).setUsage(DynamicDrawUsage);
+    geometry.setAttribute(name, attr);
+    return attr;
+  };
+  const moving = [attribute("position", position, 3), attribute("aRole", role, 1), attribute("aTone", tone, 1)];
+  const orderAttr = attribute("aOrder", order, 1);
 
   const uniforms = {
-    uPixelRatio: { value: renderer.getPixelRatio() }, uScale: { value: 1 }, uTime: { value: 0 },
-    uWave: { value: reducedMotion ? 0 : 1 }, uLens: { value: 0 }, uAspect: { value: 1 },
-    uPointer: { value: [0, 0] as [number, number] },
-    uPaper: { value: palette.paper }, uMuted: { value: palette.muted },
-    uInk: { value: palette.ink }, uAccent: { value: palette.accent },
+    uPixelRatio: { value: 1 }, uScale: { value: 1 }, uAspect: { value: 1 }, uFocus: { value: 5 },
+    uTime: { value: 0 }, uSweep: { value: SWEEP_START }, uFloor: { value: FLOOR },
+    uPointer: { value: [0, 0] as [number, number] }, uLens: { value: 0 },
+    uMuted: { value: palette.muted }, uInk: { value: palette.ink }, uAccent: { value: palette.accent },
   };
-  const material = new ShaderMaterial({
-    uniforms, vertexShader: pointVertex, fragmentShader: discFragment,
-    transparent: true, depthWrite: false,
-  });
-  world.add(new Points(geometry, material));
+  for (const uMirror of [0, 1]) {
+    const cloud = new Points(geometry, new ShaderMaterial({
+      uniforms: { ...uniforms, uMirror: { value: uMirror } }, vertexShader: pointVertex, fragmentShader: pointFragment,
+      transparent: true, depthTest: false, depthWrite: false, blending: AdditiveBlending,
+    }));
+    cloud.frustumCulled = false;
+    world.add(cloud);
+  }
 
   const state = {
-    target: startId as FormationId, morphStart: -1, ambient: false, ambientYaw: 0,
-    last: performance.now(), lensTarget: 0,
-    parallaxX: 0, parallaxY: 0, parallaxTargetX: 0, parallaxTargetY: 0,
+    id: startId, morphStart: performance.now(), last: performance.now(), clock: 0, ambient: false, reduced: startReduced,
+    lens: 0, parallax: [0, 0], parallaxGoal: [0, 0], pointed: -1, hovered: -1, part: -1,
   };
-  const view = { ...VIEWS[startId] };
-  world.rotation.x = view.tilt;
+  let ready = false;
+  const view = { ...drawings[startId].view, x: 0, y: 0, z: 6 };
+  let goal = { ...view };
+  const balloons = createBalloons(layer);
+  balloons.set(drawings[startId].parts);
 
-  function fitDistance(z: number): number {
-    // Narrow stages pull the camera back so the widest formation still fits.
-    return z * Math.max(1, 1.15 / camera.aspect);
+  /** Finds the spot the drawing fills the stage from, at both ends of its sway. */
+  function aim(): void {
+    const { tilt, yaw } = drawings[state.id].view;
+    const [w, h] = [canvas.clientWidth, canvas.clientHeight];
+    const tan = Math.tan((camera.fov * Math.PI) / 360);
+    const [x, y, z] = standAt(formationOf(state.id), tilt, [yaw - SWAY, yaw + SWAY], tan * camera.aspect * (1 - (2 * margin(w)) / w), tan * (1 - (2 * margin(h)) / h));
+    goal = { tilt, yaw, x, y, z };
+    // Points scale with the drawing, so strokes stay strokes on a small stage.
+    uniforms.uScale.value = Math.min(1.4, Math.max(0.55, h / (2 * z * tan) / 230));
   }
+  const still = () => state.reduced || guard.isStaticOnly();
 
+  /** Moves every point along its way. The new drawing appears in the order its system works. */
   function stepMorph(now: number): boolean {
     if (state.morphStart < 0) return false;
-    const target = formationOf(state.target);
-    const elapsed = reducedMotion || frameGuard.isStaticOnly() ? MORPH_MS * 2 : now - state.morphStart;
-    let moving = false;
+    const target = formationOf(state.id);
+    const progress = still() ? 1 : Math.min(1, (now - state.morphStart) / MORPH_MS);
     for (let i = 0; i < POINTS; i++) {
-      const delay = hash(i) * 0.4;
-      const t = Math.min(1, Math.max(0, (elapsed / MORPH_MS - delay) / 0.6));
-      if (t < 1) moving = true;
-      const e = easeInOut(t);
-      const lift = Math.sin(Math.PI * e) * (hash(i + 7919) - 0.5) * 0.7;
+      const e = easeInOut(Math.min(1, Math.max(0, (progress - target.order[i] * 0.4 - hash(i) * 0.15) / 0.45)));
+      const drift = Math.sin(Math.PI * e) * (hash(i + 7919) - 0.5);
       for (let k = 0; k < 3; k++) {
         const j = i * 3 + k;
-        current[j] = from[j] + (target.position[j] - from[j]) * e + (k === 1 ? lift : lift * 0.4);
+        position[j] = from.position[j] + (target.position[j] - from.position[j]) * e + drift * (k === 1 ? 0.6 : 0.3);
       }
-      roleNow[i] = roleFrom[i] + (target.role[i] - roleFrom[i]) * e;
+      role[i] = from.role[i] + (target.role[i] - from.role[i]) * e;
+      tone[i] = (from.tone[i] + (target.tone[i] - from.tone[i]) * e) * (1 - 0.55 * Math.sin(Math.PI * e));
     }
-    positionAttr.needsUpdate = true;
-    roleAttr.needsUpdate = true;
-    if (!moving) state.morphStart = -1;
-    return moving;
+    moving.forEach((attr) => (attr.needsUpdate = true));
+    if (progress === 1) state.morphStart = -1;
+    return progress < 1;
   }
 
-  // Part labels: HTML over the canvas, pinned to their 3D anchors and redrawn as the system turns.
-  const labels = createLabelOverlay(labelLayer);
-  labels.set(startId);
+  /** The part being talked about: the one pointed at, else the one under the pointer, else where the light is. */
+  function currentPart(): number {
+    if (state.pointed >= 0) return state.pointed;
+    if (state.hovered >= 0) return state.hovered;
+    const { parts } = drawings[state.id];
+    for (let n = parts.length - 1; n >= 0; n--) {
+      const behind = uniforms.uSweep.value - parts[n].order;
+      if (behind >= 0 && behind < 0.16) return n;
+    }
+    return -1;
+  }
 
-  function renderOnce(): void {
+  function render(): void {
     renderer.render(scene, camera);
-    labels.place(state.morphStart < 0, canvas, world, camera);
+    const part = currentPart();
+    balloons.place(canvas, world, camera, part);
+    if (part !== state.part) onPart((state.part = part));
   }
 
   function resize(): void {
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
-    renderer.setPixelRatio(getDpr());
-    uniforms.uPixelRatio.value = renderer.getPixelRatio();
+    const ratio = guard.isStaticOnly() ? 1 : Math.min(window.devicePixelRatio || 1, 2);
+    renderer.setPixelRatio(ratio);
     renderer.setSize(w, h, false);
     camera.aspect = w / h;
-    uniforms.uAspect.value = w / h;
-    // Small stages draw smaller points, so dense clusters stay points instead of blots.
-    uniforms.uScale.value = Math.min(1, Math.max(0.6, w / 720));
     camera.updateProjectionMatrix();
-    camera.position.z = fitDistance(view.z);
-    const renderMs = frameGuard.measure(renderOnce);
-    if (frameGuard.recordFrame(renderMs)) renderer.setAnimationLoop(null);
+    uniforms.uPixelRatio.value = ratio;
+    uniforms.uAspect.value = w / h;
+    aim();
+    wake();
   }
 
   function frame(now: number): void {
-    const staticOnly = frameGuard.isStaticOnly();
-    const instant = reducedMotion || staticOnly;
     const dt = Math.min(0.05, (now - state.last) / 1000);
     state.last = now;
     const morphing = stepMorph(now);
+    const jump = still() ? 1000 : 1;
+    for (const k of ["tilt", "yaw", "x", "y", "z"] as const) view[k] = toward(view[k], goal[k], dt * jump, 3);
+    state.parallax = state.parallax.map((v, k) => toward(v, state.parallaxGoal[k], dt * jump, 6));
 
-    const goal = VIEWS[state.target];
-    const ease = instant ? 1 : 1 - Math.exp(-dt * 3);
-    view.tilt += (goal.tilt - view.tilt) * ease;
-    view.z += (goal.z - view.z) * ease;
-
-    const parallaxEase = instant ? 1 : 1 - Math.exp(-dt * 6);
-    state.parallaxX += (state.parallaxTargetX - state.parallaxX) * parallaxEase;
-    state.parallaxY += (state.parallaxTargetY - state.parallaxY) * parallaxEase;
-
-    if (state.ambient && !instant && !axis.isDragging()) {
-      uniforms.uTime.value += dt;
-      state.ambientYaw += dt * 0.07;
+    if (state.ambient && !still()) {
+      state.clock += dt;
+      uniforms.uTime.value = state.clock;
+      uniforms.uSweep.value += dt / SWEEP_S;
+      if (uniforms.uSweep.value > 1.35) uniforms.uSweep.value = SWEEP_START;
     }
-
-    const dragActive = axis.step(dt);
+    const dragging = axis.step(dt);
     const [dx, dy, dz] = axis.getRotation();
-    world.rotation.x = view.tilt + state.parallaxX + dx;
-    world.rotation.y = state.ambientYaw + state.parallaxY + dy;
-    world.rotation.z = dz;
+    // A slow sway, never a spin: a drawing is only worth reading from the front.
+    world.rotation.set(view.tilt + Math.sin(state.clock * 0.27) * 0.035 + state.parallax[0] + dx, view.yaw + Math.sin(state.clock * 0.36) * SWAY + state.parallax[1] + dy, dz);
     lockOriginPosition(world);
-    camera.position.z = fitDistance(view.z);
+    camera.position.set(view.x, view.y, view.z);
+    uniforms.uFocus.value = view.z;
 
-    const lensEase = instant ? 1 : 1 - Math.exp(-dt * 8);
-    uniforms.uLens.value += (state.lensTarget - uniforms.uLens.value) * lensEase;
+    const lensGoal = state.pointed >= 0 || state.hovered >= 0 ? 1 : 0;
+    uniforms.uLens.value = toward(uniforms.uLens.value, lensGoal, dt * jump, 8);
+    if (state.pointed >= 0) uniforms.uPointer.value = balloons.where(state.pointed);
 
-    const renderMs = frameGuard.measure(renderOnce);
-    if (frameGuard.recordFrame(renderMs)) { renderer.setAnimationLoop(null); return; }
-
-    const settling =
-      Math.abs(goal.z - view.z) > 0.002 || Math.abs(goal.tilt - view.tilt) > 0.001 ||
-      Math.abs(state.lensTarget - uniforms.uLens.value) > 0.01 ||
-      Math.abs(state.parallaxTargetX - state.parallaxX) > 0.001 || Math.abs(state.parallaxTargetY - state.parallaxY) > 0.001;
-    if (!state.ambient && !morphing && !settling && !dragActive) renderer.setAnimationLoop(null);
-  }
-
-  function requestFrame(): void {
-    if (frameRaf) return;
-    frameRaf = requestAnimationFrame(() => { frameRaf = 0; state.last = performance.now(); frame(state.last); });
+    const settling = Math.abs(uniforms.uLens.value - lensGoal) > 0.01 || Math.abs(view.z - goal.z) + Math.abs(view.yaw - goal.yaw) > 0.002
+      || state.parallax.some((v, k) => Math.abs(v - state.parallaxGoal[k]) > 0.001);
+    const tooSlow = guard.recordFrame(guard.measure(render));
+    if (tooSlow || (!state.ambient && !morphing && !settling && !dragging)) renderer.setAnimationLoop(null);
   }
 
   function wake(): void {
-    if (frameGuard.isStaticOnly()) { requestFrame(); return; }
-    state.last = performance.now();
+    if (!ready) return;
+    state.last = performance.now() - 16;
     renderer.setAnimationLoop(frame);
   }
 
-  const clearHover = () => { state.lensTarget = 0; state.parallaxTargetX = 0; state.parallaxTargetY = 0; };
   const axis = attachAxisDragControls(canvas, world, {
-    reducedMotion,
-    onDragStart: () => { clearHover(); wake(); },
-    onChange: wake,
+    reducedMotion: startReduced,
+    onDragStart: () => { state.hovered = -1; state.parallaxGoal = [0, 0]; wake(); },
+    onChange: () => wake(),
   });
-
-  const onMove = (e: PointerEvent) => {
-    if (e.pointerType === "touch" || axis.isDragging() || frameGuard.isStaticOnly()) return;
-    const rect = canvas.getBoundingClientRect();
-    if (!rect.width || !rect.height) return;
-    const nx = Math.max(-1, Math.min(1, ((e.clientX - rect.left) / rect.width) * 2 - 1));
-    const ny = Math.max(-1, Math.min(1, -((e.clientY - rect.top) / rect.height) * 2 + 1));
+  // A finger turns the drawing sideways; up and down still scrolls the page.
+  canvas.style.touchAction = "pan-y";
+  canvas.addEventListener("pointermove", (e) => {
+    if (e.pointerType === "touch" || axis.isDragging()) return;
+    const box = canvas.getBoundingClientRect();
+    const [x, y] = [e.clientX - box.left, e.clientY - box.top];
+    const [nx, ny] = [(x / box.width) * 2 - 1, 1 - (y / box.height) * 2];
+    state.hovered = balloons.nearest(x, y);
     uniforms.uPointer.value = [nx, ny];
-    state.lensTarget = 1;
-    if (!reducedMotion) { state.parallaxTargetX = -ny * MAX_PARALLAX; state.parallaxTargetY = nx * MAX_PARALLAX; }
+    if (!state.reduced) state.parallaxGoal = [-ny * MAX_PARALLAX, nx * MAX_PARALLAX];
     wake();
-  };
-  const onLeave = () => { clearHover(); if (!frameGuard.isStaticOnly()) wake(); };
-  canvas.addEventListener("pointermove", onMove);
-  canvas.addEventListener("pointerleave", onLeave);
-
-  const resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
+  });
+  canvas.addEventListener("pointerleave", () => { state.hovered = -1; state.parallaxGoal = [0, 0]; wake(); });
   canvas.addEventListener("webglcontextrestored", resize);
 
-  resize();
+  // Shaders compile before the first timed frame, or that one slow frame would read as a slow device.
+  new ResizeObserver(resize).observe(canvas);
+  void renderer.compileAsync(scene, camera).then(() => {
+    ready = true;
+    state.morphStart = performance.now();
+    resize();
+    render();
+  });
 
   return {
-    axis,
     show(id) {
-      if (id === state.target || !(id in VIEWS)) return;
-      from.set(current);
-      roleFrom.set(roleNow);
-      orderAttr.copyArray(formationOf(id).order);
+      if (id === state.id) return;
+      from.position.set(position);
+      from.role.set(role);
+      from.tone.set(tone);
+      order.set(formationOf(id).order);
       orderAttr.needsUpdate = true;
-      state.target = id;
-      state.morphStart = performance.now();
-      labels.set(id);
+      Object.assign(state, { id, morphStart: performance.now(), pointed: -1, hovered: -1 });
+      uniforms.uSweep.value = SWEEP_START;
+      balloons.set(drawings[id].parts);
+      aim();
       wake();
     },
-    setAmbient(on) {
-      state.ambient = on;
-      if (on && !frameGuard.isStaticOnly()) wake();
-    },
-    setReducedMotion(nextReduced) {
-      reducedMotion = nextReduced;
-      uniforms.uWave.value = nextReduced ? 0 : 1;
-      axis.setReducedMotion(nextReduced);
+    point(part) { state.pointed = part; wake(); },
+    setAmbient(on) { state.ambient = on; if (on) wake(); },
+    setReducedMotion(reduced) {
+      state.reduced = reduced;
+      uniforms.uSweep.value = SWEEP_START;
+      axis.setReducedMotion(reduced);
       wake();
-    },
-    dispose() {
-      if (frameRaf) cancelAnimationFrame(frameRaf);
-      renderer.setAnimationLoop(null);
-      axis.dispose();
-      resizeObserver.disconnect();
-      canvas.removeEventListener("pointermove", onMove);
-      canvas.removeEventListener("pointerleave", onLeave);
-      canvas.removeEventListener("webglcontextrestored", resize);
-      labels.clear();
-      geometry.dispose();
-      material.dispose();
-      renderer.dispose();
     },
   };
 }

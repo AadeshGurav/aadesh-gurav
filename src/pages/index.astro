@@ -13,59 +13,7 @@ import "@/styles/site.css";
 
 const { profile, projects, skills, contact, timeline } = content;
 
-/** Each project's diagram on the stage, and the sentence that says what it shows. */
-const stageFor: Record<string, { formation: string; caption: string }> = {
-  "auto-ballooning": {
-    formation: "autoballooning",
-    caption: "Auto-Ballooning, drawn: CAD sheet into 1536px overlapping tiles, dual Claude/Gemini check, human approval, and CMM inspection output.",
-  },
-  "rag-document-assistant": {
-    formation: "rag",
-    caption: "RAG Document Assistant, drawn: local document chunks retrieved into an air-gapped Ollama LLM for offline Q&A.",
-  },
-  alphaforge: {
-    formation: "alphaforge",
-    caption: "AlphaForge, drawn: wide market data narrowing through deterministic scanners and LLM council gates to one human yes.",
-  },
-  "fast-api-boilerplate": {
-    formation: "fastapi",
-    caption: "FastAPI Foundation, drawn: requests through the middleware rings, one data service, three swappable stores.",
-  },
-  "plm-lite": {
-    formation: "plmlite",
-    caption: "PLM Lite, drawn: BPMN 2.0 approvals through a transactional outbox into PostgreSQL, MongoDB, and Neo4j.",
-  },
-  "clock-app": {
-    formation: "clockapp",
-    caption: "Clock App, drawn: 5-tier workspace hierarchy and 55 DocTypes synced across MariaDB, MongoDB, and Neo4j.",
-  },
-  "panchayat-tax": {
-    formation: "panchayat",
-    caption: "GPOSR tax portal, drawn: a ledger per village around one human approval.",
-  },
-  senderrr: {
-    formation: "senderrr",
-    caption: "Senderrr, drawn: one sender and 150 WhatsApp groups. Each group gets each message once.",
-  },
-  tiffin: {
-    formation: "tiffin",
-    caption: "tiffin, drawn: canteen phones scanning offline, syncing to one rules-checked store.",
-  },
-  polystore: {
-    formation: "polystore",
-    caption: "polystore, drawn: one record as a row, a document and graph edges, joined at one adapter.",
-  },
-};
-const opening = stageFor["auto-ballooning"];
-
 const usedTechs = new Set(projects.flatMap((project) => project.stack));
-
-const primaryTechOrder = [
-  "Python", "FastAPI", "Claude", "Gemini", "Ollama", "Celery",
-  "TypeScript", "NestJS", "PostgreSQL", "MongoDB", "Redis", "DuckDB", "Neo4j", "Docker", "Flutter",
-];
-const filterTechs = primaryTechOrder.filter((tech) => projects.some((p) => p.stack.includes(tech)));
-const focusgroupToolbar = { focusgroup: "toolbar wrap" } as Record<string, string>;
 
 const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
@@ -113,13 +61,7 @@ const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
       </div>
     </section>
 
-    <WorkSection
-      projects={projects}
-      filterTechs={filterTechs}
-      stageFor={stageFor}
-      opening={opening}
-      focusgroupToolbar={focusgroupToolbar}
-    />
+    <WorkSection projects={projects} />
 
     <PracticeSection />
 

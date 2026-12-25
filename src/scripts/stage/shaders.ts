@@ -1,47 +1,64 @@
-/** GLSL shaders for the work stage point cloud. */
+/** GLSL for the work stage: points of light over dark water. */
 
 export const pointVertex = /* glsl */ `
-  attribute float aRole;
-  attribute float aOrder;
-  uniform float uPixelRatio, uScale, uTime, uWave, uLens, uAspect;
+  attribute float aRole, aOrder, aTone;
+  uniform float uPixelRatio, uScale, uTime, uSweep, uFocus, uMirror, uFloor, uLens, uAspect;
   uniform vec2 uPointer;
-  uniform vec3 uPaper, uMuted, uInk, uAccent;
+  uniform vec3 uMuted, uInk, uAccent;
   varying vec3 vColor;
+  varying float vAlpha, vSoft;
 
   void main() {
-    vec4 mv = modelViewMatrix * vec4(position, 1.0);
+    vec3 p = position;
+    // Below the waterline the same points are drawn again, upside down and stirred.
+    float sunk = 0.0;
+    if (uMirror > 0.5) {
+      sunk = max(0.0, p.y - uFloor);
+      p.y = uFloor - sunk;
+      p.x += sin(p.y * 21.0 + uTime * 1.1 + p.z * 5.0) * 0.022 * (0.4 + sunk);
+    }
+    vec4 mv = modelViewMatrix * vec4(p, 1.0);
     gl_Position = projectionMatrix * mv;
 
     float unit = clamp(aRole, 0.0, 1.0);
     float core = clamp(aRole - 1.0, 0.0, 1.0);
-    vec3 c = mix(uMuted, uInk, unit);
-    c = mix(c, uAccent, core);
 
-    // The activity wave: work moving through the system in its real order.
-    float wave = uWave * smoothstep(0.055, 0.0, abs(fract(uTime * 0.08) - aOrder)) * unit * (1.0 - core);
-    c = mix(c, uAccent, wave);
+    // Work passes through: a bright front with a tail, in the order the system really runs.
+    float behind = uSweep - aOrder;
+    float pulse = behind < 0.0 ? smoothstep(-0.018, 0.0, behind) : exp(-behind * 15.0);
+    pulse *= 0.3 + 0.7 * max(unit, core);
 
-    // Depth: farther points sink toward the paper, so the cloud reads as a solid.
-    float depth = smoothstep(3.6, 6.8, -mv.z);
-    vColor = mix(c, uPaper, depth * 0.32);
+    vec3 c = mix(mix(uMuted, uInk, unit), uAccent, core);
+    c = mix(c, mix(uAccent, uInk, 0.35), pulse * 0.85);
+    vColor = c;
 
-    // The lens: the part of the system under the pointer comes forward, so you can read it closely.
+    // The part under the pointer brightens.
     vec2 toPointer = (gl_Position.xy / gl_Position.w - uPointer) * vec2(uAspect, 1.0);
-    float lens = uLens * smoothstep(0.34, 0.0, length(toPointer));
-    vColor = mix(vColor, mix(uInk, uAccent, max(unit, core)), lens * 0.85);
+    float lens = uLens * smoothstep(0.42, 0.0, length(toPointer));
 
-    float size = (2.75 + 0.75 * unit + 1.0 * core + 2.0 * wave) * uScale * (1.0 + lens * 0.9);
-    gl_PointSize = min(size * uPixelRatio * (5.0 / -mv.z), 16.0 * uPixelRatio);
+    // Focus: what sits away from the focal plane spreads out and thins.
+    float blur = min(1.0, abs(-mv.z - uFocus) * 0.42);
+    blur *= blur;
+    float glow = pulse * 0.9 + core * 0.12;
+    float size = (1.75 + 0.45 * unit + 0.5 * core) * uScale;
+    float spread = 1.0 + blur * 2.6 + glow * 2.4;
+    vSoft = clamp(blur * 1.2 + glow, 0.0, 1.0);
+    vAlpha = aTone * (0.76 + 0.12 * unit + 0.12 * core) * (1.0 + pulse * 1.3 + lens * 0.8) / (1.0 + blur * 5.0);
+    if (uMirror > 0.5) vAlpha *= 0.42 * exp(-sunk * 1.9);
+    gl_PointSize = min(size * spread * uPixelRatio * (uFocus / -mv.z), 26.0 * uPixelRatio);
   }
 `;
 
-export const discFragment = /* glsl */ `
+export const pointFragment = /* glsl */ `
   varying vec3 vColor;
+  varying float vAlpha, vSoft;
 
   void main() {
-    float d = length(gl_PointCoord - 0.5);
-    float a = 1.0 - smoothstep(0.36, 0.5, d);
-    if (a < 0.01) discard;
-    gl_FragColor = vec4(vColor, a);
+    float d = length(gl_PointCoord - 0.5) * 2.0;
+    if (d > 1.0) discard;
+    // In focus a point is a crisp bead; lit or out of focus it is a bead inside its own glow.
+    float bead = 1.0 - smoothstep(0.62, 1.0, d);
+    float halo = exp(-d * d * 26.0) + 0.16 * exp(-d * d * 4.5) * (1.0 - d);
+    gl_FragColor = vec4(vColor, min(1.0, vAlpha * mix(bead, halo, vSoft)));
   }
 `;

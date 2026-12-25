@@ -1,201 +1,120 @@
 ---
 import type { Project, ProjectCategory } from "@/content";
-import { curlQuotes, splitLead } from "@/lib/typography";
-
-interface StageConfig {
-  formation: string;
-  caption: string;
-}
+import { curlQuotes } from "@/lib/typography";
+import { drawings } from "@/scripts/stage/formations";
 
 interface Props {
   projects: Project[];
-  filterTechs: string[];
-  stageFor: Record<string, StageConfig>;
-  opening: StageConfig;
-  focusgroupToolbar: Record<string, string>;
 }
 
-const CATEGORIES: { id: ProjectCategory; title: string; subtitle: string }[] = [
-  {
-    id: "applied-ai",
-    title: "Applied AI & Intelligent Automation",
-    subtitle:
-      "Multimodal vision-LLM pipelines, schema-grounded extraction, local RAG, and fail-closed decision gates.",
-  },
-  {
-    id: "backend-distributed",
-    title: "Backend Systems & Distributed Architecture",
-    subtitle:
-      "Resilient Python and TypeScript platforms engineered around idempotency, multi-tenancy, and transactional outbox sync.",
-  },
-  {
-    id: "freelance",
-    title: "Freelance & Client Systems",
-    subtitle:
-      "End-to-end civic portals, paced automation dispatchers, and offline-first field pilots built for clients.",
-  },
-  {
-    id: "open-source-experimental",
-    title: "Open Source & Experimental Engineering",
-    subtitle:
-      "Reusable service foundations, polyglot storage adapters, and database internals from scratch.",
-  },
+const GROUPS: [ProjectCategory, string][] = [
+  ["applied-ai", "Applied AI"],
+  ["backend-distributed", "Backend systems"],
+  ["freelance", "Client work"],
+  ["open-source-experimental", "Open source and experiments"],
 ];
 
-function liveHost(url: string): string {
-  try {
-    return new URL(url).hostname.replace(/^www\./, "");
-  } catch {
-    return url;
-  }
+const { projects } = Astro.props;
+const groups = GROUPS.map(([id, title]) => ({ id, title, items: projects.filter((p) => p.category === id) }))
+  .filter(({ items }) => items.length > 0);
+const listed = groups.flatMap(({ items }) => items);
+const lead = listed[0];
+
+/** "Freelance · Client Deployment" already sits under "Client work", so only its last part shows. */
+function kind({ deploymentLabel = "", status }: Project): string {
+  const label = deploymentLabel.split(" · ").at(-1)!;
+  return label.charAt(0) + label.slice(1).toLowerCase() + (status === "wip" ? ", in progress" : "");
 }
 
-const { projects, filterTechs, stageFor, opening, focusgroupToolbar } = Astro.props;
-const groupedProjects = CATEGORIES.map((category) => ({
-  ...category,
-  items: projects.filter((project) => project.category === category.id),
-})).filter((group) => group.items.length > 0);
-const stageProjectsCount = projects.filter((project) => Boolean(stageFor[project.id])).length;
+const sentences = (text: string) => curlQuotes(text).split(/(?<=\.)\s+(?=[A-Z])/);
 ---
 
-<div class="container system" id="work">
-  <section class="work" aria-labelledby="work-title">
-    <h2 id="work-title" data-pull>Applied AI systems &amp; production infrastructure</h2>
-    <div class="work__controls" data-js-only data-pull style="--pull-i: 1">
-      <div
-        class="work__filter"
-        role="toolbar"
-        {...focusgroupToolbar}
-        aria-label="Filter projects by technology"
-        data-filter-bar
-      >
-        <button type="button" class="filter-btn" data-filter-all aria-pressed="true">All</button>
-        {filterTechs.map((tech) => (
-          <button type="button" class="filter-btn" data-stack-filter={tech} aria-pressed="false">{tech}</button>
+<section class="container system" id="work" aria-labelledby="work-title">
+  <h2 id="work-title" data-pull>Applied AI systems &amp; production infrastructure</h2>
+
+  {lead && (
+    <figure class="stage" data-stage data-js-only>
+      <div class="stage__view">
+        <canvas data-stage-canvas aria-hidden="true"></canvas>
+        <div class="stage__balloons" data-stage-balloons aria-hidden="true"></div>
+      </div>
+      <div class="stage__switch" role="group" aria-label="Choose a drawing">
+        <button type="button" data-stage-step="-1" aria-label="Previous project">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3 5 8l5 5" /></svg>
+        </button>
+        <p>
+          <span class="stage__name" data-stage-name>{lead.name}</span>
+          <span class="stage__count num" data-stage-count>1 of {listed.length}</span>
+        </p>
+        <button type="button" data-stage-step="1" aria-label="Next project">
+          <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="m6 3 5 5-5 5" /></svg>
+        </button>
+      </div>
+      <figcaption class="stage__legends">
+        {listed.map((project) => (
+          <ol
+            class:list={["legend", { "is-on": project === lead }]}
+            role="list"
+            data-legend={project.id}
+            aria-label={`${project.name}, step by step`}
+          >
+            {drawings[project.id].parts.map(({ text }) => <li>{curlQuotes(text)}</li>)}
+          </ol>
         ))}
-      </div>
-      <div class="work__filter-meta">
-        <p class="work__filter-status" role="status" data-filter-status>Showing all {projects.length} systems</p>
-        <button type="button" class="text-link work__filter-clear" data-filter-clear hidden>Show all</button>
-      </div>
+      </figcaption>
+    </figure>
+  )}
+
+  <div class="work">
+    <div class="work__filter" data-js-only>
+      <p role="status" data-filter-status></p>
+      <button type="button" data-filter-clear hidden>Show every project</button>
     </div>
 
-    <div class="work__groups">
-      {groupedProjects.map((group) => (
-        <section class="work__group" data-work-group={group.id} aria-labelledby={`work-group-${group.id}`}>
-          <header class="work__group-head" data-pull>
-            <h3 class="work__group-title" id={`work-group-${group.id}`}>{group.title}</h3>
-            <p class="work__group-sub">{group.subtitle}</p>
-          </header>
-          <div class="work__list">
-            {group.items.map((project, index) => {
-              const stage = stageFor[project.id];
-              const [lead, rest] = splitLead(curlQuotes(project.description));
-              const pullDelay = index < 3 ? index : index % 2;
-              const isFlagship = project.id === "auto-ballooning";
-              return (
-                <article
-                  class={isFlagship ? "project project--flagship" : "project"}
-                  id={project.id}
-                  data-pull
-                  style={pullDelay > 0 ? `--pull-i: ${pullDelay}` : undefined}
-                  data-formation={stage?.formation}
-                  data-caption={stage?.caption}
-                  data-stack={project.stack.join("|")}
-                  data-match="true"
-                  data-active-project={isFlagship ? "true" : "false"}
-                >
-                  <div class="project__head">
-                    <h4 class="project__title">{project.name}</h4>
-                    {(project.deploymentLabel || project.status === "wip") && (
-                      <div class="project__meta">
-                        {project.deploymentLabel && (
-                          <span class="project__deployment">{project.deploymentLabel}</span>
-                        )}
-                        {project.status === "wip" && <span class="project__status">In progress</span>}
-                      </div>
-                    )}
-                  </div>
-                  <p class="project__line">{lead}</p>
-                  {rest && <p class="project__body">{rest}</p>}
-                  {project.metrics && project.metrics.length > 0 && (
-                    <ul class="project__metrics" role="list" aria-label={`${project.name} verified metrics`}>
-                      {project.metrics.map((metric) => (
-                        <li class="num">{curlQuotes(metric)}</li>
-                      ))}
-                    </ul>
+    {groups.map(({ id, title, items }) => (
+      <section class="work__group" data-work-group aria-labelledby={`work-${id}`} data-pull>
+        <h3 id={`work-${id}`}>{title}</h3>
+        {items.map((project) => (
+          <article
+            class:list={["project", { "project--lead is-active": project === lead }]}
+            id={project.id}
+            data-stack={project.stack.join("|")}
+          >
+            <h4>{project.name}</h4>
+            <p class="project__kind">{kind(project)}</p>
+            <details>
+              <summary>
+                {curlQuotes(project.summary ?? project.description)}&nbsp;<svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true"><path d="m2 4 4 4 4-4" /></svg>
+              </summary>
+              <div class="project__more">
+                <p>{curlQuotes(project.description)}</p>
+                {project.longDescription && (
+                  <ul>{sentences(project.longDescription).map((sentence) => <li>{sentence}</li>)}</ul>
+                )}
+                <dl>
+                  {project.metrics && (
+                    <div><dt>Facts</dt>{project.metrics.map((metric) => <dd class="num">{curlQuotes(metric)}</dd>)}</div>
                   )}
-                  <ul class="project__stack" role="list" aria-label={`${project.name} stack`}>
-                    {project.stack.map((item) => (
-                      <li>
-                        <button type="button" class="stack-chip" data-stack-filter={item} aria-pressed="false">
-                          {item}
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                  <div class="project__reveal">
-                    {project.caseStudyUrl && (
-                      <a class="text-link project__case-study" href={project.caseStudyUrl}>
-                        Read full engineering case study →
-                      </a>
-                    )}
-                    {project.longDescription && (
-                      <details>
-                        <summary>How it works</summary>
-                        <p>{curlQuotes(project.longDescription)}</p>
-                      </details>
-                    )}
-                    <div class="project__links">
-                      {project.liveUrl && (
-                        <a
-                          class="text-link project__repo"
-                          href={project.liveUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                        >
-                          Live portal ({liveHost(project.liveUrl)})
-                        </a>
-                      )}
-                      {project.private ? (
-                        <p class="project__private">Private repository. Ask me for a walkthrough.</p>
-                      ) : (
-                        <a class="text-link project__repo" href={project.repoUrl}>
-                          {project.name} on GitHub
-                        </a>
-                      )}
-                    </div>
+                  <div><dt>Stack</dt><dd>{project.stack.join(", ")}</dd></div>
+                  {project.liveUrl && (
+                    <div><dt>Live</dt><dd><a href={project.liveUrl}>{new URL(project.liveUrl).hostname}</a></dd></div>
+                  )}
+                  <div>
+                    <dt>Code</dt>
+                    <dd>
+                      {project.private
+                        ? "Private. Ask me for a walkthrough."
+                        : <a href={project.repoUrl}>{project.name} on GitHub</a>}
+                    </dd>
                   </div>
-                </article>
-              );
-            })}
-          </div>
-        </section>
-      ))}
-    </div>
-  </section>
-
-  <figure class="stage" data-stage data-active={opening.formation} aria-label="Diagrams of the systems on this page">
-    <canvas class="stage__canvas" data-stage-canvas aria-hidden="true"></canvas>
-    <div class="stage__labels" data-stage-labels aria-hidden="true"></div>
-    <div class="stage__switcher" data-stage-switcher data-js-only role="group" aria-label="Switch system diagram">
-      <button type="button" class="stage__switch-btn" data-stage-prev aria-label="Previous system formation">
-        <span aria-hidden="true">←</span>
-      </button>
-      <p class="stage__switch-meta">
-        <span class="stage__switch-name" data-stage-name>{projects[0]?.name ?? "Auto-Ballooning"}</span>
-        <span class="stage__switch-count num" data-stage-count>1 / {stageProjectsCount}</span>
-      </p>
-      <button type="button" class="stage__switch-btn" data-stage-next aria-label="Next system formation">
-        <span aria-hidden="true">→</span>
-      </button>
-    </div>
-    <figcaption class="stage__caption" data-stage-caption>{opening.caption}</figcaption>
-  </figure>
-</div>
-
-<script>
-  import { initMobileStageSwitcher } from "@/scripts/stage/mobile-switcher";
-
-  initMobileStageSwitcher();
-</script>
+                </dl>
+              </div>
+            </details>
+            {project.highlight && <p class="project__highlight">{curlQuotes(project.highlight)}</p>}
+            {project.caseStudyUrl && <a class="project__case" href={project.caseStudyUrl}>Read the case study</a>}
+          </article>
+        ))}
+      </section>
+    ))}
+  </div>
+</section>

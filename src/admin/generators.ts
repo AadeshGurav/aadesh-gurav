@@ -16,6 +16,7 @@ export function generateProjectsFile(projects: Project[]): string {
       ];
       if (p.category) lines.push(`    category: "${esc(p.category)}",`);
       if (p.deploymentLabel) lines.push(`    deploymentLabel: "${esc(p.deploymentLabel)}",`);
+      if (p.summary) lines.push(`    summary: "${esc(p.summary)}",`);
       lines.push(`    description: "${esc(p.description)}",`);
       if (p.longDescription) lines.push(`    longDescription: "${esc(p.longDescription)}",`);
       lines.push(`    stack: [${p.stack.map((t) => `"${esc(t)}"`).join(", ")}],`);
