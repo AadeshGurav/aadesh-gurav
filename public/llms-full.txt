@@ -93,14 +93,14 @@
   - Per-village Google Sheets ledgers wrapped with caching, retries, and heartbeat; UPI QR + OCR payment screenshot parsing with **mandatory human approval** (nothing marked paid on OCR alone).
 
 ### 3.8 Senderrr *(Freelance — Client Deployment)*
-- **Repository**: https://github.com/AadeshGurav/Senderrr
+- **Case Study URL**: https://aadeshgurav.online/projects/whatsapp-broadcast-automation/ *(private repository)*
 - **Case Study URL**: https://aadeshgurav.online/projects/whatsapp-broadcast-automation/
 - **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
-- **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **150 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions**, a database claim on every task to stop duplicate sends, jitter, quiet hours, 8 migrations, **17 CI spec files**, and cloud/local/Android-phone deployment switch.
+- **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **150 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions**, a database claim on every task to stop duplicate sends, jitter, quiet hours, 8 migrations, **15 spec files**, and cloud/local/Android-phone deployment switch.
 
 ### 3.9 Open Source, Experimental & Earlier Shipped Systems
 - **SSK Innovations Core Backends (2022–2024)**: BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** workflow implementation time reduction) with Win32/FastAPI IPC; Matplus GmbH CAE/CAD middleware (Simufact/Abaqus); Sparkline Equipments Industrial Crane Costing Engine (**70%** manual estimation time reduction).
-- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance — Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **44 test files**, **9 ADRs**, EN/HI/MR parity test.
+- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance — Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **49 test files**, **9 ADRs**, EN/HI/MR parity test.
 - **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`. Guide: https://aadeshgurav.online/projects/frappe-mongodb-neo4j/
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, WIP)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
 - **[OptiFlow](https://github.com/AadeshGurav/OptiFlow)** *(2024)*: Flutter + FastAPI + MongoDB clinic appointment manager with WhatsApp and maps.

@@ -231,7 +231,7 @@ export const serviceFaqs: FaqEntry[] = [
     id: "services-offered",
     question: "What Applied AI and backend engineering roles or services are you open to?",
     answer:
-      "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), as well as select architecture consulting and fixed-scope builds across multimodal LLM systems (Claude, Gemini, Ollama), RAG, Python/FastAPI/Celery backends, and distributed data architectures.",
+      "I'm open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, Forward Deployed Engineer (FDE), Software Engineer (SDE), and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), as well as select architecture consulting and fixed-scope builds across multimodal LLM systems (Claude, Gemini, Ollama), RAG, Python/FastAPI/Celery backends, and distributed data architectures.",
     scope: "all",
   },
   {
@@ -245,14 +245,14 @@ export const serviceFaqs: FaqEntry[] = [
     id: "location-and-remote",
     question: "Where are you based and what timezones or work arrangements do you support?",
     answer:
-      "I'm based in Ratnagiri / Mumbai, India (IST) and remote-ready worldwide. I'm open to full-time remote roles globally, hybrid or on-site roles in Mumbai/Maharashtra, and select freelance or consulting engagements.",
+      "I'm based in Ratnagiri / Mumbai, India (IST) and remote-ready worldwide. I'm open to full-time roles, remote worldwide, hybrid, or on-site, and select freelance or consulting engagements.",
     scope: "all",
   },
   {
     id: "shipped-systems",
     question: "What Applied AI and backend systems have you built?",
     answer:
-      "Key systems include Auto-Ballooning (Claude/Gemini vision-LLM drawing inspection, 0.96 precision / 0.88 recall early evaluation, 800+ mocked/stubbed tests), RAG Document Assistant (local Ollama offline Q&A/summarisation), AlphaForge (fail-closed quant + dual-brain LLM gate, 381 Python tests), FastAPI Foundation (300+ tests in ~15s), PLM Lite (2M parts / 6M attribute rows load-tested, sub-ms p95), Clock App (55 DocTypes, 300+ tests, polystore), GPOSR (Ratnagiri District Administration tax portal), Senderrr (150 WhatsApp groups, 6→1 operators), and tiffin (44 test files, 9 ADRs).",
+      "Key systems include Auto-Ballooning (Claude/Gemini vision-LLM drawing inspection, 0.96 precision / 0.88 recall early evaluation, 800+ mocked/stubbed tests), RAG Document Assistant (local Ollama offline Q&A/summarisation), AlphaForge (fail-closed quant + dual-brain LLM gate, 381 Python tests), FastAPI Foundation (300+ tests in ~15s), PLM Lite (2M parts / 6M attribute rows load-tested, sub-ms p95), Clock App (55 DocTypes, 300+ tests, polystore), GPOSR (Ratnagiri District Administration tax portal), Senderrr (150 WhatsApp groups, 6→1 operators), tiffin (offline-first canteen coupons in Flutter and Firebase), and polystore (MongoDB and Neo4j for Frappe). At SSK Innovations I also built a BPMN 2.0 workflow engine that cut workflow implementation time by 60%, and a crane costing engine that cut manual estimation time by 70%.",
     scope: "all",
   },
   {

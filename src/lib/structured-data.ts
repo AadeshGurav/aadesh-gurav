@@ -31,8 +31,6 @@ const ARCHITECTURE_TOPICS = [
   "OCR Document Pipelines",
   "Fail-Closed Systems",
   "API Design",
-  "React",
-  "Flutter",
   "Workflow Automation",
   "Forward Deployed Engineering",
 ];
@@ -40,6 +38,32 @@ const ARCHITECTURE_TOPICS = [
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
 
 const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Mumbai" };
+/** Tags in a project's `stack` that are languages. Everything else is a framework, store or technique. */
+const LANGUAGES = new Set(["Python", "TypeScript", "JavaScript", "Dart", "Rust", "SQL", "Shell"]);
+
+/** Work history as on LinkedIn and the résumé. No endDate means current. */
+const ROLES = [
+  {
+    roleName: "Freelance Software Engineer",
+    startDate: "2025-03",
+    description:
+      "Independent work for government and commercial clients: the GPOSR property and water tax portal for the Ratnagiri District Administration, WhatsApp broadcast automation for a news publisher, and a school canteen coupon app.",
+  },
+  {
+    roleName: "Open Source Maintainer & Systems Engineer",
+    startDate: "2023-01",
+    description:
+      "Maintains FastAPI Foundation, polystore (MongoDB and Neo4j for Frappe) and NebulaDB, an experimental document database in Rust.",
+  },
+  {
+    roleName: "Software Engineer, SSK Innovations",
+    startDate: "2022-02",
+    endDate: "2026-12",
+    description:
+      "Built Auto-Ballooning (vision-LLM inspection of engineering drawings), PLM Lite, Clock App, a BPMN 2.0 workflow engine that cut workflow implementation time by 60%, a crane costing engine for Sparkline Equipments that cut manual estimation time by 70%, and CAE/CAD middleware for Matplus GmbH in Germany.",
+  },
+];
+
 /** Public résumé facts the pages don't show. Keep in step with the résumé PDF and llms-full.txt. */
 const BACKGROUND = {
   knowsLanguage: ["en", "hi", "mr"],
@@ -59,6 +83,7 @@ const BACKGROUND = {
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "degree",
       name: "Bachelor of Science in Computer Science",
+      dateCreated: "2022",
       recognizedBy: UNIVERSITY,
     },
     ...[
@@ -111,6 +136,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
   const path = new URL(canonicalUrl).pathname;
   const study = caseStudyAt(path);
+  const studyProject = projects.find((project) => project.id === study?.projectId);
   const dateModified = modifiedAt(path);
 
   const personId = `${baseUrl}#person`;
@@ -129,7 +155,9 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const pageTitle = options.title ?? defaultTitleByPage[page];
   const alternateNames = profile.nameAliases ?? DEFAULT_ALTERNATE_NAMES;
   const skillItems = skills.flatMap((group) => group.items);
-  const knowsAbout = Array.from(new Set([...skillItems, ...ARCHITECTURE_TOPICS]));
+  const knowsAbout = Array.from(
+    new Set([...skillItems, ...projects.flatMap((project) => project.stack), ...ARCHITECTURE_TOPICS]),
+  );
   const resumeHref = resolveSiteHref(
     baseUrl,
     profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf",
@@ -178,16 +206,20 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       url: resumeHref,
       encodingFormat: "application/pdf",
     },
-    hasOccupation: {
-      "@type": "Occupation",
-      name: profile.role,
-      occupationalCategory: "Software Developers",
-      skills: skillItems.join(", "),
-      occupationLocation: {
-        "@type": "Country",
-        name: "India",
+    hasOccupation: [
+      {
+        "@type": "Occupation",
+        name: profile.role,
+        occupationalCategory: "15-1252.00 Software Developers",
+        skills: skillItems.join(", "),
+        occupationLocation: { "@type": "Country", name: "India" },
       },
-    },
+      ...ROLES.map((role) => ({
+        "@type": "Role",
+        ...role,
+        hasOccupation: { "@type": "Occupation", name: role.roleName.split(",")[0] },
+      })),
+    ],
     makesOffer: offerRefs,
     seeks: {
       "@type": "Demand",
@@ -239,6 +271,12 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             mainEntityOfPage: canonicalUrl,
             author: { "@type": "Person", "@id": personId, name: profile.name, url: baseUrl },
             publisher: { "@id": personId },
+            ...(studyProject
+              ? {
+                  about: { "@type": "CreativeWork", "@id": `${baseUrl}#${studyProject.id}`, name: studyProject.name },
+                  keywords: studyProject.stack.join(", "),
+                }
+              : {}),
           }
         : page === "case-studies" || page === "flight"
         ? {
@@ -323,29 +361,32 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     "@id": `${baseUrl}#projects`,
     name: "Selected AI & Backend Systems",
     numberOfItems: projects.length,
-    itemListElement: projects.map((project, index) => ({
-      "@type": "ListItem",
-      position: index + 1,
-      item: {
-        "@type": "SoftwareSourceCode",
-        name: project.name,
-        description: project.description,
-        programmingLanguage: project.stack,
-        url: project.caseStudyUrl
-          ? resolveSiteHref(baseUrl, project.caseStudyUrl)
-          : project.liveUrl ??
-            (!project.private && project.repoUrl
-              ? project.repoUrl
-              : `${baseUrl}#${project.id}`),
-        author: { "@id": personId },
-        creator: { "@id": personId },
-        ...(project.status === "wip" ? { creativeWorkStatus: "In progress" } : {}),
-        // Private repositories must not advertise a dead or unauthenticated repo link.
-        ...(!project.private && project.repoUrl
-          ? { codeRepository: project.repoUrl }
-          : {}),
-      },
-    })),
+    itemListElement: projects.map((project, index) => {
+      const article = caseStudies.find((item) => item.projectId === project.id);
+      const page = article?.path ?? project.caseStudyUrl;
+      const repo = project.private ? undefined : project.repoUrl || undefined;
+      const languages = project.stack.filter((tag) => LANGUAGES.has(tag));
+      return {
+        "@type": "ListItem",
+        position: index + 1,
+        item: {
+          // Source code only where there is source to read.
+          "@type": repo ? "SoftwareSourceCode" : "CreativeWork",
+          "@id": `${baseUrl}#${project.id}`,
+          name: project.name,
+          abstract: project.summary,
+          description: [
+            project.schemaDescription ?? project.description,
+            ...(project.metrics ?? []).map((metric) => `${metric}.`),
+          ].join(" "),
+          keywords: project.stack.join(", "),
+          url: page ? resolveSiteHref(baseUrl, page) : (project.liveUrl ?? repo ?? `${baseUrl}#${project.id}`),
+          author: { "@id": personId },
+          ...(project.status === "wip" ? { creativeWorkStatus: "In progress" } : {}),
+          ...(repo ? { codeRepository: repo, programmingLanguage: languages } : {}),
+        },
+      };
+    }),
   };
 
   const faqPage = {
@@ -362,7 +403,8 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       ? [person, professionalService, website, pageNode, breadcrumbList]
       : page === "services"
         ? [person, professionalService, website, pageNode, breadcrumbList, faqPage]
-        : [person, professionalService, website, pageNode, breadcrumbList, projectList, faqPage];
+        : // No FAQ here: Google only allows marking up text the page shows, and home has no FAQ.
+          [person, professionalService, website, pageNode, breadcrumbList, projectList];
 
   return {
     "@context": "https://schema.org",

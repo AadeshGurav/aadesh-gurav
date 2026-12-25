@@ -60,6 +60,8 @@ export interface Project {
   /** One result worth stating in the open, with its caveat. */
   highlight?: string;
   description: string;
+  /** Replaces `description` in JSON-LD only, where the page wording is not accurate enough for machines. */
+  schemaDescription?: string;
   longDescription?: string;
   stack: string[];
   metrics?: string[];

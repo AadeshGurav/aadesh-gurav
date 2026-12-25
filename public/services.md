@@ -40,7 +40,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
   - [FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate) — 300+ tests in ~15s, swappable PostgreSQL/MongoDB/Redis/S3 storage, RFC 9457 errors, passkeys.
   - **PLM Lite** *(In-house Product)* — 2M parts / 6M attribute rows load-tested (ADR-0021), sub-ms p95 queries, PostgreSQL RLS + transactional outbox + SpiffWorkflow BPMN 2.0.
   - **Clock App** *(In-house Product)* — 55 DocTypes, 300+ tests, Frappe + Vue 3 + `polystore` across MariaDB, MongoDB, and Neo4j.
-  - [Senderrr](https://github.com/AadeshGurav/Senderrr) — 150 WhatsApp groups, 6→1 operators (83% labor reduction), zero account suspensions, 17 CI spec files.
+  - [Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/) — 150 WhatsApp groups, 6→1 operators (83% labor reduction), zero account suspensions, 15 spec files.
 
 ### 3. AI Reliability & Architecture Consulting
 - **URL**: https://aadeshgurav.online/services/#architecture-consulting
@@ -50,7 +50,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
 ### 4. End-to-End Product & Field MVP Delivery
 - **URL**: https://aadeshgurav.online/services/#freelance-mvp-delivery
 - **Summary**: From problem discovery to tested production deployment, I deliver focused web, mobile, and automation products — including multilingual civic portals, offline-first Flutter pilots, and WhatsApp integrations.
-- **Proof Systems**: **GPOSR — Gram Panchayat Tax Portal** (Ratnagiri District Administration, thousands of registered citizens), [Senderrr](https://github.com/AadeshGurav/Senderrr), [tiffin](https://github.com/AadeshGurav/tiffin) (44 test files, 9 ADRs, EN/HI/MR parity), [OptiFlow](https://github.com/AadeshGurav/OptiFlow).
+- **Proof Systems**: **GPOSR — Gram Panchayat Tax Portal** (Ratnagiri District Administration, thousands of registered citizens), [Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/), [tiffin](https://github.com/AadeshGurav/tiffin) (49 test files, 9 ADRs, EN/HI/MR parity), [OptiFlow](https://github.com/AadeshGurav/OptiFlow).
 
 ---
 

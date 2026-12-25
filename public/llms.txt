@@ -50,8 +50,8 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 
 ### Freelance & Client Systems
 - **GPOSR — Gram Panchayat Tax Portal** *(Freelance · Government Partnership, private)*: Property and water tax digitization for Ratnagiri District Administration serving **thousands of registered citizens**, built with FastAPI + Jinja (Marathi/Hindi/English), per-village Google Sheets ledgers with caching/retries, UPI QR + OCR proof reading with mandatory human approval, and 4 admin roles.
-- **[Senderrr](https://github.com/AadeshGurav/Senderrr)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **150 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, a database claim on every task to stop duplicate sends, 8 migrations, and 17 CI spec files.
-- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance · Single-Campus Pilot, in progress)*: Offline-first Flutter + Firebase school canteen QR coupons with emulator-tested security rules, **44 test files**, **9 ADRs**, and EN/HI/MR parity tests.
+- **[Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **150 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, a database claim on every task to stop duplicate sends, 8 migrations, and 15 spec files.
+- **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance · Single-Campus Pilot, in progress)*: Offline-first Flutter + Firebase school canteen QR coupons with emulator-tested security rules, **49 test files**, **9 ADRs**, and EN/HI/MR parity tests.
 
 ### Open Source & Experimental
 - **[FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate)** *(Open Source)*: Reusable Python service foundation (`Python, FastAPI, PostgreSQL, MongoDB, Redis, S3`) with RFC 9457 errors, RBAC, idempotency, session-bound JWT rotation, TOTP, passkeys, and **300+ tests in ~15s** with a real-DB CI contract suite.
