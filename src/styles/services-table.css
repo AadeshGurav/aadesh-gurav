@@ -85,14 +85,22 @@
   font-weight: 600;
 }
 
-@container (width < 600px) {
+/* A container query cannot style its own container, so this is a media query.
+   Stacked cards scroll with the page, not inside a short box. */
+@media (width < 40rem) {
   .table-wrapper {
+    max-block-size: none;
+    overflow: visible;
     border: 0;
     border-radius: 0;
     background: transparent;
   }
+}
+
+@container (width < 600px) {
 
   .engagement-table,
+  .engagement-table caption,
   .engagement-table thead,
   .engagement-table tbody,
   .engagement-table tr,
