@@ -7,6 +7,8 @@ interface Props {
   description?: string;
   /** Structured data page context ("home", "services", "book", or "case-study"). */
   page?: "home" | "services" | "book" | "case-study";
+  /** Breadcrumb name and first publish date of a "case-study" page. */
+  article?: { name: string; published: string };
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
 }
@@ -19,6 +21,7 @@ const {
   title = defaultTitle,
   description = defaultDescription,
   page = "home",
+  article,
   noindex = false,
 } = Astro.props;
 
@@ -119,7 +122,7 @@ const ogType = page === "home" ? "profile" : "website";
       <script
         type="application/ld+json"
         set:html={JSON.stringify(
-          buildStructuredData(siteUrl, { page, canonicalUrl, title, description }),
+          buildStructuredData(siteUrl, { page, canonicalUrl, title, description, article }),
         )}
       />
     )}

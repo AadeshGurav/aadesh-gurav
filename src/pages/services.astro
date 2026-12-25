@@ -20,6 +20,12 @@ const github = profile.socials.find((s) => s.icon === "github");
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const projectById = new Map(allProjects.map((project) => [project.id, project]));
 
+/** Articles linked here only: `caseStudyUrl` in projects.ts would also put them on the home page. */
+const articleByProject: Record<string, string> = {
+  senderrr: "/projects/whatsapp-broadcast-automation/",
+  polystore: "/projects/frappe-mongodb-neo4j/",
+};
+
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Services & consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
 const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? "https://calendly.com/guravaadesh99";
@@ -119,14 +125,15 @@ const pageDescription =
                 <div class="service-pillar__proof">
                   <span class="service-pillar__proof-label">What I&apos;ve shipped:</span>
                   {proofProjects.map((project) => {
+                    const caseStudy = project.caseStudyUrl ?? articleByProject[project.id];
                     const href =
-                      project.caseStudyUrl ??
+                      caseStudy ??
                       (!project.private && project.repoUrl
                         ? project.repoUrl
                         : `/#${project.id}`);
                     return (
                       <a class="text-link" href={href}>
-                        {project.caseStudyUrl ? `${project.name} (Case Study)` : project.name}
+                        {caseStudy ? `${project.name} (Case Study)` : project.name}
                       </a>
                     );
                   })}

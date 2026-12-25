@@ -1,0 +1,27 @@
+---
+import ArticlePage from "@/components/ArticlePage.astro";
+import { polystoreMetrics, polystoreSections } from "@/content/polystore-article";
+---
+
+<ArticlePage
+  title="How to Connect Frappe to MongoDB and Neo4j | Aadesh Gurav"
+  description="A working way to use MongoDB and Neo4j with Frappe without forking it: route DocTypes in site_config.json, keep the row in MariaDB, and handle failed writes."
+  path="/projects/frappe-mongodb-neo4j/"
+  name="Frappe with MongoDB and Neo4j"
+  published="2026-12-26"
+  eyebrow="Guide · Open source"
+  heading="How to connect Frappe to MongoDB and Neo4j"
+  meta={["Frappe v15+", "Python, MariaDB, MongoDB, Neo4j"]}
+  lede="You can use MongoDB and Neo4j with Frappe without forking it. Keep the record's row in MariaDB, store its flexible fields in MongoDB through a virtual field, and keep relationships in Neo4j behind one Python module. polystore is a small open-source app that does this, and this guide explains how."
+  metrics={polystoreMetrics}
+  sections={polystoreSections}
+  links={[
+    { label: "polystore source code on GitHub", href: "https://github.com/AadeshGurav/polystore" },
+    {
+      label: "polystore developer guide, with every Frappe problem I hit",
+      href: "https://github.com/AadeshGurav/polystore/blob/main/docs/DEVELOPER_GUIDE.md",
+    },
+    { label: "Case study: WhatsApp broadcasts to 150 groups", href: "/projects/whatsapp-broadcast-automation/" },
+    { label: "Case study: AI auto-ballooning for engineering drawings", href: "/projects/auto-ballooning/" },
+  ]}
+/>

@@ -14,6 +14,8 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 
 - [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, Applied AI & backend stack, and featured systems.
 - [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
+- [WhatsApp Broadcast Automation Case Study](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/): How Senderrr posts a client's news to 150 WhatsApp groups with paced sends, a fix for duplicate messages, and one operator instead of six.
+- [How to Connect Frappe to MongoDB and Neo4j](https://aadeshgurav.online/projects/frappe-mongodb-neo4j/): Guide to routing Frappe DocTypes to MongoDB and Neo4j without forking the framework, with failure handling and known traps.
 - [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
 - [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
 - [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page PDF resume covering Python backend, workflow automation, and applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
@@ -47,7 +49,7 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 
 ### Freelance & Client Systems
 - **GPOSR — Gram Panchayat Tax Portal** *(Freelance · Government Partnership, private)*: Property and water tax digitization for Ratnagiri District Administration serving **thousands of registered citizens**, built with FastAPI + Jinja (Marathi/Hindi/English), per-village Google Sheets ledgers with caching/retries, UPI QR + OCR proof reading with mandatory human approval, and 4 admin roles.
-- **[Senderrr](https://github.com/AadeshGurav/Senderrr)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **150 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, idempotency keys, 8 migrations, and 17 CI spec files.
+- **[Senderrr](https://github.com/AadeshGurav/Senderrr)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **150 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, a database claim on every task to stop duplicate sends, 8 migrations, and 17 CI spec files.
 - **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance · Single-Campus Pilot, in progress)*: Offline-first Flutter + Firebase school canteen QR coupons with emulator-tested security rules, **44 test files**, **9 ADRs**, and EN/HI/MR parity tests.
 
 ### Open Source & Experimental

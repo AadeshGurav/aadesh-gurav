@@ -75,6 +75,24 @@
       "rel": "related"
     },
     {
+      "id": "whatsapp-broadcast-automation-case-study",
+      "title": "WhatsApp Broadcast Automation Case Study",
+      "description": "Client case study on paced WhatsApp broadcasts to 150 groups with NestJS and PostgreSQL, including the fix for duplicate sends and known gaps.",
+      "path": "/projects/whatsapp-broadcast-automation/",
+      "url": "https://aadeshgurav.online/projects/whatsapp-broadcast-automation/",
+      "mediaType": "text/html",
+      "rel": "related"
+    },
+    {
+      "id": "frappe-mongodb-neo4j-guide",
+      "title": "How to Connect Frappe to MongoDB and Neo4j",
+      "description": "Guide to routing Frappe DocTypes to MongoDB and Neo4j without forking the framework.",
+      "path": "/projects/frappe-mongodb-neo4j/",
+      "url": "https://aadeshgurav.online/projects/frappe-mongodb-neo4j/",
+      "mediaType": "text/html",
+      "rel": "related"
+    },
+    {
       "id": "services-page",
       "title": "Services & Consulting | Aadesh Gurav — Applied AI & Python Backend Engineer",
       "description": "HTML services and consulting page with JSON-LD ProfessionalService, Service, and FAQPage structured data.",

@@ -285,3 +285,34 @@
   align-items: center;
   min-block-size: 44px;
 }
+
+/* ── Articles: /projects/whatsapp-…, /projects/frappe-… ── */
+
+.case-hero h1.case-hero__long {
+  max-width: 24ch;
+}
+
+.case-code {
+  margin: var(--space-2xs) 0 0;
+  padding: var(--space-md);
+  overflow-x: auto;
+  background: var(--color-paper-2);
+  border: var(--rule-hair) solid var(--color-rule);
+  border-radius: var(--radius-card);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-size: var(--text-xs);
+  line-height: 1.6;
+  color: var(--color-ink);
+}
+
+.case-scope ul {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.case-scope li .text-link {
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 44px;
+}

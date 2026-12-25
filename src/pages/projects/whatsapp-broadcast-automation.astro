@@ -1,0 +1,23 @@
+---
+import ArticlePage from "@/components/ArticlePage.astro";
+import { senderrrMetrics, senderrrSections } from "@/content/senderrr-case-study";
+---
+
+<ArticlePage
+  title="WhatsApp Group Broadcast Automation Case Study | Aadesh Gurav"
+  description="How I automated news broadcasts to 150 WhatsApp groups with NestJS and PostgreSQL: paced sends, a fix for duplicate messages, and one operator instead of six."
+  path="/projects/whatsapp-broadcast-automation/"
+  name="WhatsApp Broadcast Automation"
+  published="2026-12-26"
+  eyebrow="Client case study · Workflow automation"
+  heading="Automating WhatsApp broadcasts to 150 groups"
+  meta={["Freelance client project", "NestJS, TypeScript, PostgreSQL, Puppeteer, React"]}
+  lede="Senderrr picks up each new article from a client's news site and posts it to 150 WhatsApp groups at a careful pace. One person now does what took six. This is how it works, the bug that sent messages twice, and what I would still change."
+  metrics={senderrrMetrics}
+  sections={senderrrSections}
+  links={[
+    { label: "Senderrr source code on GitHub", href: "https://github.com/AadeshGurav/Senderrr" },
+    { label: "Case study: AI auto-ballooning for engineering drawings", href: "/projects/auto-ballooning/" },
+    { label: "Guide: connect Frappe to MongoDB and Neo4j", href: "/projects/frappe-mongodb-neo4j/" },
+  ]}
+/>

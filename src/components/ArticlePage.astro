@@ -1,0 +1,128 @@
+---
+import Base from "@/layouts/Base.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { content } from "@/content";
+import type { CaseStudyMetric, CaseStudySection } from "@/content/auto-ballooning-case-study";
+import { curlQuotes } from "@/lib/typography";
+import "@/styles/site.css";
+import "@/styles/case-study.css";
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  /** Short name for the breadcrumb. */
+  name: string;
+  /** ISO date. */
+  published: string;
+  eyebrow: string;
+  heading: string;
+  meta: string[];
+  lede: string;
+  metrics: CaseStudyMetric[];
+  sections: CaseStudySection[];
+  links: { label: string; href: string }[];
+}
+
+const { title, description, path, name, published, eyebrow, heading, meta, lede, metrics, sections, links } =
+  Astro.props;
+const { profile, contact } = content;
+const linkedin = profile.socials.find((s) => s.icon === "linkedin");
+const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
+const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
+const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+  timeZone: "UTC",
+});
+---
+
+<Base {title} {description} page="case-study" article={{ name, published }}>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+    <meta name="theme-color" content="#0b1a22" />
+  </Fragment>
+
+  <a class="skip" href="#main">Skip to article</a>
+  <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
+
+  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath={path} />
+
+  <main id="main" class="container case-page">
+    <nav class="case-crumb" aria-label="Breadcrumb">
+      <ol>
+        <li><a href="/">Home</a></li>
+        <li><a href="/#work">AI Engineering Work</a></li>
+        <li aria-current="page">{name}</li>
+      </ol>
+    </nav>
+
+    <header class="case-hero">
+      <p class="case-hero__eyebrow">{eyebrow}</p>
+      <h1 class="case-hero__long">{curlQuotes(heading)}</h1>
+      <div class="case-hero__meta">
+        <span>By <a href="/" rel="author">{profile.name}</a></span>
+        <span><time datetime={published}>{publishedLabel}</time></span>
+        {meta.map((item) => <span>{item}</span>)}
+      </div>
+      <p class="case-hero__lede">{curlQuotes(lede)}</p>
+    </header>
+
+    <section class="case-metrics" aria-label="Key facts">
+      {metrics.map((metric) => (
+        <article class="case-metric">
+          <p class="case-metric__value num">{metric.value}</p>
+          <p class="case-metric__label">{metric.label}</p>
+          <p class="case-metric__caveat">{curlQuotes(metric.caveat)}</p>
+        </article>
+      ))}
+    </section>
+
+    <div class="case-sections">
+      {sections.map((section) => (
+        <section class="case-section" id={section.id} aria-labelledby={`sec-${section.id}`}>
+          <p class="case-section__eyebrow">{section.eyebrow}</p>
+          <h2 id={`sec-${section.id}`}>{curlQuotes(section.title)}</h2>
+          {section.paragraphs.map((paragraph) => <p>{curlQuotes(paragraph)}</p>)}
+          {section.bullets && <ul>{section.bullets.map((bullet) => <li>{curlQuotes(bullet)}</li>)}</ul>}
+          {section.code && (
+            <pre class="case-code" tabindex="0" role="region" aria-label={`Code: ${section.title}`}><code>{section.code}</code></pre>
+          )}
+        </section>
+      ))}
+    </div>
+
+    <aside class="case-scope" aria-labelledby="more-title">
+      <h2 id="more-title">Code and related pages</h2>
+      <ul>
+        {links.map(({ label, href }) => <li><a class="text-link" {href}>{label}</a></li>)}
+      </ul>
+    </aside>
+
+    <section class="case-cta" aria-labelledby="case-cta-title">
+      <h2 id="case-cta-title">Hiring for this kind of work?</h2>
+      <p>
+        I&apos;m open to Applied AI Engineer, Forward Deployed Engineer and Software Engineer roles, remote or on-site,
+        and to freelance projects.
+      </p>
+      <div class="case-cta__actions">
+        <a class="btn btn--primary" href="/book/" data-calendly-trigger>Book a discovery call</a>
+        <a class="btn btn--quiet" href={resumeUrl}>View résumé (PDF)</a>
+        <a class="text-link" href="/services/">See services</a>
+      </div>
+    </section>
+  </main>
+
+  <SiteFooter brandName={profile.name} currentPath={path} {calendlyUrl} />
+
+  <script>
+    import { initPageChrome } from "@/scripts/page-chrome";
+
+    initPageChrome();
+  </script>
+</Base>

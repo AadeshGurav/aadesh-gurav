@@ -10,6 +10,7 @@ export interface CaseStudySection {
   title: string;
   paragraphs: string[];
   bullets?: string[];
+  code?: string;
 }
 
 export const caseMetrics: CaseStudyMetric[] = [

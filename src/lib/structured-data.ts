@@ -78,6 +78,8 @@ export interface StructuredDataOptions {
   canonicalUrl?: string;
   title?: string;
   description?: string;
+  /** Breadcrumb name and first publish date of a "case-study" page. */
+  article?: { name: string; published: string };
 }
 
 /**
@@ -214,7 +216,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             name: pageTitle,
             description: summary,
             image: resolveSiteHref(baseUrl, "/og-image.png"),
-            datePublished: "2026-12-17",
+            datePublished: options.article?.published ?? "2026-12-17",
             dateModified: LAST_MODIFIED,
             isPartOf: { "@id": websiteId },
             about: { "@id": personId },
@@ -256,7 +258,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
         ? [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
             { "@type": "ListItem", position: 2, name: "AI Engineering Work", item: `${baseUrl}#work` },
-            { "@type": "ListItem", position: 3, name: "Auto-Ballooning", item: canonicalUrl },
+            { "@type": "ListItem", position: 3, name: options.article?.name ?? "Auto-Ballooning", item: canonicalUrl },
           ]
         : [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
