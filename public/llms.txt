@@ -33,9 +33,9 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 - Open Source Maintainer & Systems Engineer (Open source): January 2023 – present
 - Software Engineer (SSK Innovations): February 2022 – December 2026
 - Bachelor of Science in Computer Science: University of Mumbai (Gogate Jogalekar College, Ratnagiri), 2022
-- Python with Data Structures, Databases and Data Science (Kamal Classes): May 2021
-- MySQL 8.x with PL/SQL Database Programming (Kamal Classes): October 2021
-- Django 3.x Framework & Django REST API (Kamal Classes): March 2022
+- Python with Data Science (Kamal Classes): May 2021, certificate no. OLPYMY21213
+- MySQL 8.x with PL/SQL Database Programming (Kamal Classes): October 2021, certificate no. OLMSAUSE112
+- Django 3.x Framework & Django REST API (Kamal Classes): March 2022, certificate no. OLDJMA120
 - Languages: English, Hindi, Marathi
 - Places: Ratnagiri and Mumbai, Maharashtra, India
 

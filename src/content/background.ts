@@ -49,10 +49,11 @@ export const EDUCATION = {
 };
 
 export const CERTIFICATE_ISSUER = "Kamal Classes";
+/** Names and numbers as printed on the certificates. */
 export const CERTIFICATES = [
-  { name: "Python with Data Structures, Databases and Data Science", date: "2021-05" },
-  { name: "MySQL 8.x with PL/SQL Database Programming", date: "2021-10" },
-  { name: "Django 3.x Framework & Django REST API", date: "2022-03" },
+  { name: "Python with Data Science", date: "2021-05", number: "OLPYMY21213" },
+  { name: "MySQL 8.x with PL/SQL Database Programming", date: "2021-10", number: "OLMSAUSE112" },
+  { name: "Django 3.x Framework & Django REST API", date: "2022-03", number: "OLDJMA120" },
 ];
 
 export const LANGUAGES_SPOKEN = [

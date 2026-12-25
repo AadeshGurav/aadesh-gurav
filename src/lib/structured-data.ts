@@ -64,10 +64,11 @@ const BACKGROUND = {
       dateCreated: EDUCATION.endDate,
       recognizedBy: UNIVERSITY,
     },
-    ...CERTIFICATES.map(({ name, date }) => ({
+    ...CERTIFICATES.map(({ name, date, number }) => ({
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "certificate",
       name,
+      identifier: number,
       datePublished: date,
       recognizedBy: { "@type": "Organization", name: CERTIFICATE_ISSUER },
     })),

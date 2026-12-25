@@ -15,7 +15,7 @@ test("llms.txt and llms-full.txt carry the facts in src/content", () => {
   const facts = [
     ...ROLES.map((r) => `${r.position} (${r.employer}): ${month(r.startDate)} – ${r.endDate ? month(r.endDate) : "present"}`),
     `${EDUCATION.studyType} in ${EDUCATION.area}: ${EDUCATION.university} (${EDUCATION.college}), ${EDUCATION.endDate}`,
-    ...CERTIFICATES.map((c) => `${c.name} (${CERTIFICATE_ISSUER}): ${month(c.date)}`),
+    ...CERTIFICATES.map((c) => `${c.name} (${CERTIFICATE_ISSUER}): ${month(c.date)}, certificate no. ${c.number}`),
     `Languages: ${LANGUAGES_SPOKEN.map((l) => l.language).join(", ")}`,
     "Places: Ratnagiri and Mumbai",
     ...skills.flatMap((group) => group.items),
