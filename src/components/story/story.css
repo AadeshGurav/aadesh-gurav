@@ -399,7 +399,7 @@ h2 {
   :root { --spine: calc(100% - 8px); --turn: 16px; }
 
   .hero { padding-top: clamp(104px, 17svh, 168px); }
-  h1 { font-size: clamp(2.6rem, 11.4vw, 4.5rem); }
+  h1 { font-size: clamp(2.25rem, 11.4vw, 4.5rem); }
   .hero__cue { left: auto; right: calc(100% - var(--spine) + 24px); }
   h1 span + span { margin-top: 0.2em; }
 
@@ -461,6 +461,15 @@ h2 {
   .next .dot { left: auto; right: -4.5px; }
 }
 
+/* Short screens (a phone on its side): the signature has to stay above the pen line. */
+@media (max-height: 560px) {
+  .hero { padding-top: 56px; }
+  h1 { font-size: clamp(2rem, 11svh, 3rem); }
+  h1 span + span { margin-top: 0; }
+  .sig { padding-top: 20px; }
+  .sig__name { font-size: 1.5rem; }
+}
+
 /* ---------- motion ---------- */
 
 @keyframes draw-down { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0); } }
@@ -481,14 +490,11 @@ h2 {
   @supports (animation-timeline: view()) {
     .tl { view-timeline: --pen block; view-timeline-inset: 76% 24%; }
 
-    /* The timeline is set by a second, stronger selector: the minifier otherwise folds it into the
-       `animation` shorthand, which browsers reject. */
+    /* animation-timeline gets its own, stronger selector: a minifier without browser targets folds
+       it into the `animation` shorthand, which browsers reject. */
     .draw { animation: draw-down 1ms linear both; }
     .draw--left { animation-name: draw-left; }
-    .year .shoulder { animation-name: draw-left; }
-    .call--first .shoulder { animation-name: draw-right; }
-    .call--next .shoulder,
-    .next .shoulder { animation-name: draw-right; }
+    .draw--right { animation-name: draw-right; }
     .tl .draw { animation-timeline: --pen; }
 
     .drop__pen { animation: pen-down 1ms linear; }
@@ -497,10 +503,10 @@ h2 {
     .rail__drop { animation: unroll 500ms var(--ease-out) 1370ms both; }
     .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2100ms both; }
 
+    /* On narrow screens every note sits left of the line, so its shoulder draws outward too. */
     @media (max-width: 899px) {
-      .call--first .shoulder,
-      .call--next .shoulder,
-      .next .shoulder { animation-name: draw-left; }
+      .call .draw--right,
+      .next .draw--right { animation-name: draw-left; }
     }
 
     .rail__drop > .drop__pen::after {
