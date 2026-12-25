@@ -15,6 +15,10 @@ const linkedin = profile.socials.find((s) => s.icon === "linkedin");
   description="The requested page on Aadesh Gurav's software and AI engineering portfolio could not be found. Return to the home page."
   noindex
 >
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </Fragment>
+
   <a class="skip" href="#main">Skip to content</a>
   <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/404/" />
 
