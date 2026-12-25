@@ -1,37 +1,37 @@
-# Graph Report - elkhorn  (2026-12-18)
+# Graph Report - agent-a765946e8d6e08418  (2026-12-26)
 
 ## Corpus Check
-- 137 files · ~73,586 words
+- 152 files · ~87,027 words
 - Verdict: corpus is large enough that graph structure adds value.
-- Unclassified: 13 file(s) not represented in the graph (top: (none) 5, .woff2 3, .xml 2)
+- Unclassified: 10 file(s) not represented in the graph (top: (none) 3, .woff2 3, .mdc 1)
 
 ## Summary
-- 1078 nodes · 2370 edges · 59 communities (49 shown, 10 thin omitted)
-- Extraction: 97% EXTRACTED · 3% INFERRED · 0% AMBIGUOUS · INFERRED: 60 edges (avg confidence: 0.85)
+- 1200 nodes · 2558 edges · 69 communities (54 shown, 15 thin omitted)
+- Extraction: 99% EXTRACTED · 1% INFERRED · 0% AMBIGUOUS · INFERRED: 36 edges (avg confidence: 0.85)
 - Token cost: 0 input · 0 output
 
 ## Graph Freshness
-- Built from commit: `3bd6e003`
+- Built from commit: `47fb5e9d`
 - Run `git rev-parse HEAD` and compare to check if the graph is stale.
 - Run `graphify update .` after code changes (no API cost).
 
 ## Community Hubs (Navigation)
-- Admin editor UI
+- Admin.tsx
 - axis-drag.ts
-- scene.ts
-- Toast notification UI
-- Formations math and tests
-- terrain.ts
-- aircraft-mesh.ts
+- init
+- primitives.ts
+- content/index.ts
+- world.ts
+- vfx.ts
 - physics.ts
-- Dev tooling and linting
-- Astro layouts and pages
-- TypeScript configuration
-- Portfolio projects and profile
-- Admin gate and crawler policy
-- auto-ballooning.astro
+- scenery.ts
+- page-chrome.ts
+- buildSignalManifold
+- createLandingSculpture
+- dependencies
+- ArticlePage.astro
 - track.ts
-- Placeholder asset
+- devDependencies
 - jolt-sim.ts
 - components.json
 - services.astro
@@ -39,65 +39,75 @@
 - recast-patrol.ts
 - hero-scene.ts
 - pull-up.test.ts
-- vfx.ts
+- open-source.ts
 - audio.test.ts
 - stepFlight
 - landing/index.ts
 - createFlightAudio
 - Base.astro
-- book/index.astro
+- hero-math.ts
 - pages/index.astro
 - sky-rings.ts
 - initMobileNavDrawer
 - audio-voices.ts
-- palette.ts
+- client-work.ts
 - compilerOptions
 - audio-graph.ts
 - controls.ts
 - attachDriveControls
-- createWebGLFrameGuard
+- webgl-guard.ts
 - eslint.config.js
 - Aadesh Gurav (backend engineer)
 - package.json
 - What I build
-- three
-- createVolumetricVfx
-- MockAudioContext
+- camera-rig.ts
+- createStage
+- ai-systems.ts
 - FlightAudio
+- backend.ts
+- Builder
+- initCoastalDrive
 - astro
 - tailwindcss
 - scripts
 - Admin content editor at /admin
 - LandingSculpture
-- WorkSection.astro
+- DriveWorld
 - Apple touch icon AG monogram
+- postcss.config.js
 - Placeholder image
 - security.txt vulnerability contact
 - Static deployment on Render
+- ProjectVideo.astro
+- initCalendlyDialog
+- FlightAudioVoices
+- CameraRig
+- SiteHeader.astro
+- abortedHandle
 
 ## God Nodes (most connected - your core abstractions)
 1. `createDriveWorld()` - 29 edges
-2. `createLandingSculpture()` - 27 edges
+2. `createLandingSculpture()` - 28 edges
 3. `createAxisDragController()` - 23 edges
 4. `cn()` - 22 edges
-5. `createStage()` - 21 edges
+5. `createStage()` - 20 edges
 6. `createFlightAudio()` - 19 edges
 7. `three` - 19 edges
 8. `AxisDragController` - 17 edges
-9. `Builder` - 16 edges
-10. `addVec()` - 16 edges
+9. `toast()` - 15 edges
+10. `initMobileNavDrawer()` - 15 edges
 
 ## Surprising Connections (you probably didn't know these)
 - `Open Graph share card: exactly-once messaging hero, 4+ years` --references--> `Aadesh Gurav (backend engineer)`  [INFERRED]
   public/og-image.png → public/llms.txt
 - `robots.txt disallows /admin` --rationale_for--> `Admin content editor at /admin`  [INFERRED]
   public/robots.txt → README.md
-- `LandingSculpture` --references--> `AxisDragHandle`  [EXTRACTED]
-  src/scripts/landing/hero-scene.ts → src/scripts/landing/axis-drag.ts
 - `ControlsOptions` --references--> `DriveWorld`  [EXTRACTED]
   src/scripts/drive/controls.ts → src/scripts/drive/world.ts
-- `ToastAction` --calls--> `cn()`  [EXTRACTED]
-  src/components/ui/toast.tsx → src/lib/utils.ts
+- `onMessage()` --calls--> `isCalendlyScheduledEvent()`  [EXTRACTED]
+  src/scripts/calendly/dialog.ts → src/scripts/calendly/embed.ts
+- `sentences()` --calls--> `curlQuotes()`  [EXTRACTED]
+  src/components/WorkSection.astro → src/lib/typography.ts
 
 ## Import Cycles
 - None detected.
@@ -105,9 +115,9 @@
 ## Hyperedges (group relationships)
 - **Portfolio projects listed in llms.txt** — public_llms_senderrr, public_llms_fastapi_foundation, public_llms_panchayat_tax_portal, public_llms_alphaforge, public_llms_polystore, public_llms_tiffin, public_llms_nebuladb [EXTRACTED 1.00]
 
-## Communities (59 total, 10 thin omitted)
+## Communities (69 total, 15 thin omitted)
 
-### Community 0 - "Admin editor UI"
+### Community 0 - "Admin.tsx"
 Cohesion: 0.07
 Nodes (55): class-variance-authority, lucide-react, react, Admin(), ADMIN_PASSWORD, esc(), generateProfileFile(), generateProjectsFile() (+47 more)
 
@@ -115,153 +125,153 @@ Nodes (55): class-variance-authority, lucide-react, react, Admin(), ADMIN_PASSWO
 Cohesion: 0.06
 Nodes (33): attachAxisDragControls(), finishPointer(), onPointerDown(), onPointerMove(), reanchorSingle(), syncDataset(), twoFingerAngle(), AttachAxisDragOptions (+25 more)
 
-### Community 2 - "scene.ts"
+### Community 2 - "init"
+Cohesion: 0.14
+Nodes (15): init(), activate(), filter(), follow(), load(), openTarget(), q(), settle() (+7 more)
+
+### Community 3 - "primitives.ts"
+Cohesion: 0.13
+Nodes (12): clamp(), createBalloons(), GROUPS, drawings, FLOOR, Formation, Part, Plane (+4 more)
+
+### Community 4 - "content/index.ts"
 Cohesion: 0.06
-Nodes (36): AxisDragHandle, FormationId, init(), ensureLoaded(), load(), onReducedChange(), q(), syncAmbient() (+28 more)
+Nodes (52): Props, CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, Role, roleName(), ROLES (+44 more)
 
-### Community 3 - "Toast notification UI"
-Cohesion: 0.21
-Nodes (36): aiSystemLabels(), autoballooning(), rag(), builders, buildFormation(), clockapp(), distributedSystemLabels(), plmlite() (+28 more)
+### Community 5 - "world.ts"
+Cohesion: 0.06
+Nodes (65): meshoptimizer, three, DrivePalette, FALLBACK_DRIVE_PALETTE, readDrivePalette(), RGB, toLinear(), toThreeColors() (+57 more)
 
-### Community 4 - "Formations math and tests"
-Cohesion: 0.09
-Nodes (34): Props, contact, profile, projects, engagementModels, serviceAreas, serviceFaqs, services (+26 more)
-
-### Community 5 - "terrain.ts"
-Cohesion: 0.07
-Nodes (57): meshoptimizer@^1.3.0, meshoptimizer, FALLBACK_DRIVE_PALETTE, AircraftPbrMaps, buildDataTexture(), createAircraftPbrMaps(), createOceanNormalMap(), createTerrainPbrMaps() (+49 more)
-
-### Community 6 - "aircraft-mesh.ts"
-Cohesion: 0.17
-Nodes (8): AircraftPbrMaps, AircraftRig, buildExtrudedWing(), buildGearStrut(), buildTurbineRotor(), createAircraftRig(), FlightStepEvents, VolumetricVfxRig
+### Community 6 - "vfx.ts"
+Cohesion: 0.11
+Nodes (21): AircraftPbrMaps, AircraftRig, buildExtrudedWing(), buildGearStrut(), buildTurbineRotor(), createAircraftRig(), createRibbon(), createVolumetricVfx() (+13 more)
 
 ### Community 7 - "physics.ts"
+Cohesion: 0.12
+Nodes (25): BARREL_ROLL_DURATION, BOOST_MAX_SPEED, createInitialAircraft(), createInitialBuoys(), createInitialPatrolBoats(), createInitialRings(), createWorldState(), CRUISE_SPEED (+17 more)
+
+### Community 8 - "scenery.ts"
+Cohesion: 0.14
+Nodes (15): ThreeDriveColors, buildBioluminescentMotes(), buildCoastalScenery(), buildNightClouds(), CloudNode, SceneryRig, seededRand(), ARCHIPELAGO_MOTE_FRAG (+7 more)
+
+### Community 9 - "page-chrome.ts"
 Cohesion: 0.13
-Nodes (20): jolt-physics, BARREL_ROLL_DURATION, BOOST_MAX_SPEED, createInitialAircraft(), createInitialBuoys(), createInitialPatrolBoats(), createInitialRings(), createWorldState() (+12 more)
+Nodes (18): dialogClosedBy, embedSrc, Props, Props, year, linkedin, embedSrc, linkedin (+10 more)
 
-### Community 8 - "Dev tooling and linting"
-Cohesion: 0.17
-Nodes (14): ThreeDriveColors, buildBioluminescentMotes(), buildCoastalScenery(), buildNightClouds(), CloudNode, seededRand(), ARCHIPELAGO_MOTE_FRAG, ARCHIPELAGO_MOTE_VERT (+6 more)
-
-### Community 9 - "Astro layouts and pages"
-Cohesion: 0.15
-Nodes (13): initCalendlyDialog(), closeOpenNavDrawer(), loadFrameIfNeeded(), onDocumentClick(), onMessage(), openModal(), buildCalendlyEmbedUrl(), CALENDLY_CONFIRMED_PATH (+5 more)
-
-### Community 10 - "TypeScript configuration"
-Cohesion: 0.17
-Nodes (21): accumulateWeldedNormals(), add3(), buildBioluminescentMotes(), buildSignalManifold(), computeClosedFrames(), cross3(), DEFAULT_MANIFOLD_OPTIONS, DEFAULT_RING_SPECS (+13 more)
-
-### Community 11 - "Portfolio projects and profile"
-Cohesion: 0.11
-Nodes (17): computeParallaxTilt(), clampUnit(), createLandingSculpture(), abortedHandle(), animate(), applyPose(), applyRestingPose(), checkDisposed() (+9 more)
-
-### Community 12 - "Admin gate and crawler policy"
-Cohesion: 0.10
-Nodes (20): dependencies, class-variance-authority@^0.7.1, jolt-physics@^1.1.2, lucide-react@^0.462.0, @radix-ui/react-label@^2.1.0, @radix-ui/react-slot@^1.1.0, @radix-ui/react-switch@^1.1.0, @radix-ui/react-tabs@^1.1.0 (+12 more)
-
-### Community 13 - "auto-ballooning.astro"
+### Community 10 - "buildSignalManifold"
 Cohesion: 0.28
-Nodes (5): caseMetrics, caseSections, CaseStudyMetric, CaseStudySection, linkedin
+Nodes (11): accumulateWeldedNormals(), add3(), buildSignalManifold(), computeClosedFrames(), cross3(), dot3(), length3(), normalize3() (+3 more)
+
+### Community 11 - "createLandingSculpture"
+Cohesion: 0.15
+Nodes (15): clampUnit(), createLandingSculpture(), animate(), applyPose(), applyRestingPose(), checkDisposed(), dispose(), getDpr() (+7 more)
+
+### Community 12 - "dependencies"
+Cohesion: 0.10
+Nodes (20): dependencies, class-variance-authority@^0.7.1, clsx@^2.1.1, jolt-physics@^1.1.2, lucide-react@^0.462.0, meshoptimizer@^1.3.0, @radix-ui/react-switch@^1.1.0, @radix-ui/react-tabs@^1.1.0 (+12 more)
+
+### Community 13 - "ArticlePage.astro"
+Cohesion: 0.17
+Nodes (12): linkedin, Props, publishedLabel, caseMetrics, caseSections, CaseStudyMetric, CaseStudySection, polystoreMetrics (+4 more)
 
 ### Community 14 - "track.ts"
-Cohesion: 0.12
-Nodes (16): Props, RING_COOLDOWN, BALLOON_COORDS, BALLOON_TARGETS, BalloonTargetSeed, LandformKind, LandformSpec, LANDMARKS (+8 more)
+Cohesion: 0.13
+Nodes (13): Props, BALLOON_COORDS, BalloonTargetSeed, LandformKind, LandformSpec, PatrolRouteSeed, RING_SEEDS, SEA_SKIM_HEIGHT (+5 more)
 
-### Community 15 - "Placeholder asset"
+### Community 15 - "devDependencies"
 Cohesion: 0.11
 Nodes (19): devDependencies, @astrojs/check@^0.9.12, autoprefixer@^10.4.20, eslint@^9.9.0, postcss@^8.4.47, @types/node@^22.5.5, @types/react@^18.3.3, @types/react-dom@^18.3.0 (+11 more)
 
 ### Community 16 - "jolt-sim.ts"
-Cohesion: 0.19
-Nodes (8): JoltFlightEngine, SceneryRig, BUOY_RESPAWN_TIME, COMBO_WINDOW, SEA_SKIM_HEIGHT, FlightInput, TerrainSampler, WorldState
+Cohesion: 0.27
+Nodes (7): JoltFlightEngine, AircraftState, BuoyState, FlightInput, FlightStepEvents, TerrainSampler, WorldState
 
 ### Community 17 - "components.json"
 Cohesion: 0.12
 Nodes (16): aliases, components, hooks, lib, ui, utils, rsc, $schema (+8 more)
 
 ### Community 18 - "services.astro"
-Cohesion: 0.12
-Nodes (8): Props, Props, allProjects, github, linkedin, openNote, projectById, proofByEngagement
+Cohesion: 0.14
+Nodes (7): allProjects, caseStudyByProject, github, linkedin, openNote, projectById, proofByEngagement
 
 ### Community 19 - "audio.ts"
 Cohesion: 0.18
-Nodes (13): AudioCtxCtor, resolveAudioContextCtor(), ARP_PATTERN_INDICES, ARP_VELOCITIES, ArpStepEvent, BARS_PER_CHORD, clampNumber(), computeAerodynamicParams() (+5 more)
+Nodes (14): AudioCtxCtor, ARP_PATTERN_INDICES, ARP_VELOCITIES, ArpStepEvent, BARS_PER_CHORD, CHORD_PROGRESSION, clampNumber(), computeAerodynamicParams() (+6 more)
 
 ### Community 20 - "recast-patrol.ts"
-Cohesion: 0.14
-Nodes (11): buildSeaChannelMesh(), CoastalPatrolController, computeLoopPath(), createCoastalPatrolController(), QUERY_HALF_EXTENTS, sampleFallbackTerrainHeight(), stepPatrolBoatsFallback(), PATROL_ROUTES (+3 more)
+Cohesion: 0.13
+Nodes (12): buildSeaChannelMesh(), CoastalPatrolController, computeLoopPath(), createCoastalPatrolController(), QUERY_HALF_EXTENTS, sampleFallbackTerrainHeight(), stepPatrolBoatsFallback(), PATROL_ROUTES (+4 more)
 
 ### Community 21 - "hero-scene.ts"
-Cohesion: 0.16
-Nodes (17): ABOUT_BASE_ROTATION, ABOUT_MANIFOLD_OPTIONS, ABOUT_MOTE_COUNT, ABOUT_MOTE_SEED, ABOUT_RING_SPECS, buildTelemetryRings(), ManifoldOptions, RingSpec (+9 more)
+Cohesion: 0.26
+Nodes (10): ABOUT_BASE_ROTATION, HERO_BASE_ROTATION, LandingSculptureOptions, RING_SPEEDS, MANIFOLD_FRAG, MANIFOLD_VERT, MOTE_FRAG, MOTE_VERT (+2 more)
 
 ### Community 22 - "pull-up.test.ts"
 Cohesion: 0.18
 Nodes (9): initPullUpReveals(), cleanup(), reveal(), scheduleSweep(), sweep(), shouldRevealRect(), FakeEl, makeEl() (+1 more)
 
-### Community 23 - "vfx.ts"
-Cohesion: 0.33
-Nodes (9): RibbonBuffer, PARTICLE_FRAG, PARTICLE_VERT, PLUME_FRAG, PLUME_VERT, RIBBON_FRAG, RIBBON_VERT, SHOCK_FRAG (+1 more)
+### Community 23 - "open-source.ts"
+Cohesion: 0.09
+Nodes (22): alphaForge, autoBallooning, ragAssistant, gposr, senderrr, tiffin, BLOCK, CRYSTAL (+14 more)
 
 ### Community 25 - "stepFlight"
 Cohesion: 0.23
 Nodes (11): createJoltFlightEngine(), setAircraftRotation(), syncAircraftBody(), stepAircraftAerodynamics(), stepFlight(), stepMany(), applyWorldBounds(), clamp() (+3 more)
 
 ### Community 26 - "landing/index.ts"
-Cohesion: 0.16
+Cohesion: 0.18
 Nodes (15): LandingPalette, RGB, SculptureVariant, activeCleanups, FALLBACK_PALETTE, initLandingHero(), mountSculptureTarget(), cleanup() (+7 more)
 
 ### Community 27 - "createFlightAudio"
-Cohesion: 0.22
-Nodes (9): createFlightAudio(), runScheduler(), syncMasterGain(), unlockAndStart(), updateTelemetry(), getArpEventForStep(), getChordForStep(), isSubBassBeat() (+1 more)
+Cohesion: 0.24
+Nodes (9): createFlightAudio(), runScheduler(), syncMasterGain(), unlockAndStart(), updateTelemetry(), resolveAudioContextCtor(), getArpEventForStep(), getChordForStep() (+1 more)
 
 ### Community 28 - "Base.astro"
-Cohesion: 0.16
-Nodes (6): Props, content, meLinks, Props, speculationRules, linkedin
+Cohesion: 0.13
+Nodes (9): Props, content, meLinks, Props, speculationRules, study, StructuredDataPage, linkedin (+1 more)
 
-### Community 29 - "book/index.astro"
-Cohesion: 0.24
-Nodes (10): dialogClosedBy, embedSrc, Props, Props, year, embedSrc, linkedin, buildCalendlyThemedUrl() (+2 more)
+### Community 29 - "hero-math.ts"
+Cohesion: 0.15
+Nodes (18): ABOUT_MANIFOLD_OPTIONS, ABOUT_MOTE_COUNT, ABOUT_MOTE_SEED, ABOUT_RING_SPECS, buildBioluminescentMotes(), buildTelemetryRings(), computeParallaxTilt(), DEFAULT_MANIFOLD_OPTIONS (+10 more)
 
 ### Community 30 - "pages/index.astro"
-Cohesion: 0.13
-Nodes (13): Props, principles, curlQuotes(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen], filterTechs, focusgroupToolbar, github, heroSummary (+5 more)
+Cohesion: 0.11
+Nodes (14): Props, principles, GROUPS, listed, Props, sentences(), curlQuotes(), [bioIntro, bioProblems, bioPhones, bioCraft, bioYears, bioOpen] (+6 more)
 
 ### Community 31 - "sky-rings.ts"
-Cohesion: 0.20
-Nodes (8): buildSkyRingsAndStreaks(), RingVisual, seeded(), SkyRingsRig, AircraftState, BuoyState, SkyRingState, CoastalPropsRig
+Cohesion: 0.32
+Nodes (5): buildSkyRingsAndStreaks(), RingVisual, seeded(), SkyRingsRig, SkyRingState
 
 ### Community 32 - "initMobileNavDrawer"
 Cohesion: 0.20
 Nodes (8): initMobileNavDrawer(), closeDrawer(), onCloseClick(), onDrawerCancel(), onDrawerClick(), onOpenClick(), onSheetClick(), openDrawer()
 
 ### Community 33 - "audio-voices.ts"
-Cohesion: 0.26
-Nodes (9): getRingChimeFrequencies(), getStationChordFrequencies(), midiToHz(), STEP_DURATION_SEC, STEPS_PER_CHORD, AudioVoiceTargets, connectPanned(), createEchoSend() (+1 more)
+Cohesion: 0.32
+Nodes (7): getRingChimeFrequencies(), getStationChordFrequencies(), midiToHz(), AudioVoiceTargets, connectPanned(), createEchoSend(), createFlightAudioVoices()
 
-### Community 34 - "palette.ts"
-Cohesion: 0.22
-Nodes (9): three, DrivePalette, readDrivePalette(), RGB, toLinear(), toThreeColors(), DriveCallbacks, createTwilightEnvironment() (+1 more)
+### Community 34 - "client-work.ts"
+Cohesion: 0.13
+Nodes (17): coupon, hill(), home(), HOMES, ledger, palm(), phone(), receipt (+9 more)
 
 ### Community 35 - "compilerOptions"
 Cohesion: 0.17
 Nodes (11): astro/tsconfigs/base, compilerOptions, baseUrl, jsx, jsxImportSource, paths, skipLibCheck, strict (+3 more)
 
 ### Community 36 - "audio-graph.ts"
-Cohesion: 0.13
-Nodes (6): buildFlightAudioGraph(), createPinkNoiseBuffer(), FlightAudioGraph, AerodynamicAudioParams, ChordVoicing, FlightAudioVoices
+Cohesion: 0.20
+Nodes (5): buildFlightAudioGraph(), createPinkNoiseBuffer(), FlightAudioGraph, AerodynamicAudioParams, STEP_DURATION_SEC
 
 ### Community 37 - "controls.ts"
-Cohesion: 0.12
-Nodes (7): AxisMode, ControlsOptions, DriveControls, FLIGHT_KEY_CODES, isEditableTarget(), ZERO_INPUT, DriveWorld
+Cohesion: 0.16
+Nodes (8): AxisMode, clampAxis(), ControlsOptions, DriveControls, FLIGHT_KEY_CODES, isEditableTarget(), ZERO_INPUT, DriveSnapshot
 
 ### Community 38 - "attachDriveControls"
-Cohesion: 0.15
-Nodes (18): attachDriveControls(), bindHoldButton(), up(), emitInput(), onBlur(), onCanvasPointerEnd(), onStickEnd(), pairAngle() (+10 more)
+Cohesion: 0.27
+Nodes (9): attachDriveControls(), bindHoldButton(), up(), emitInput(), onBlur(), onCanvasPointerEnd(), onStickEnd(), pairAngle() (+1 more)
 
-### Community 39 - "createWebGLFrameGuard"
-Cohesion: 0.18
-Nodes (5): createWebGLFrameGuard(), isSoftwareWebGL(), SchedulerWithYield, WebGLFrameGuard, yieldToMain()
+### Community 39 - "webgl-guard.ts"
+Cohesion: 0.14
+Nodes (7): createWebGLFrameGuard(), gpuFinished(), isSoftwareWebGL(), SchedulerWithYield, [UNSIGNALED, SIGNALED], WebGLFrameGuard, yieldToMain()
 
 ### Community 40 - "eslint.config.js"
 Cohesion: 0.18
@@ -272,20 +282,36 @@ Cohesion: 0.18
 Nodes (10): humans.txt team and stack credits, Aadesh Gurav (backend engineer), AlphaForge trading research (private), FastAPI foundation template, NebulaDB Rust database, Panchayat tax portal (private), polystore multi-database record, Senderrr WhatsApp broadcasting (+2 more)
 
 ### Community 42 - "package.json"
-Cohesion: 0.18
-Nodes (10): clsx@^2.1.1, @recast-navigation/three@^0.44.0, tailwind-merge@^2.5.2, name, private, type, version, clsx (+2 more)
+Cohesion: 0.15
+Nodes (12): @radix-ui/react-label@^2.1.0, @radix-ui/react-slot@^1.1.0, @recast-navigation/three@^0.44.0, tailwind-merge@^2.5.2, name, private, type, version (+4 more)
 
 ### Community 43 - "What I build"
 Cohesion: 0.22
 Nodes (8): 1. Applied AI & LLM Engineering, 2. Python Backend & Distributed Systems, 3. AI Reliability & Architecture Consulting, 4. End-to-End Product & Field MVP Delivery, Contact & Resume, Engagement Models & Availability, Services & Consulting — Aadesh Gurav (Adesh Gurav), What I build
 
-### Community 44 - "three"
-Cohesion: 0.16
-Nodes (6): AxisAngles, CameraRig, clamp(), createCameraRig(), DEFAULT_DRAG, wrapRadians()
+### Community 44 - "camera-rig.ts"
+Cohesion: 0.25
+Nodes (5): AxisAngles, clamp(), createCameraRig(), DEFAULT_DRAG, wrapRadians()
 
-### Community 45 - "createVolumetricVfx"
-Cohesion: 0.48
-Nodes (5): createRibbon(), createVolumetricVfx(), emitBurst(), spawnParticle(), updateRibbon()
+### Community 45 - "createStage"
+Cohesion: 0.20
+Nodes (14): standAt(), createStage(), aim(), currentPart(), formationOf(), frame(), render(), resize() (+6 more)
+
+### Community 46 - "ai-systems.ts"
+Cohesion: 0.14
+Nodes (13): balloon(), deck, DIMENSIONS, GATES, LAYERS, report, ring(), screen (+5 more)
+
+### Community 48 - "backend.ts"
+Cohesion: 0.15
+Nodes (14): page(), clockApp, face(), gear(), GROUPS_X, on(), PARTS, plmLite (+6 more)
+
+### Community 49 - "Builder"
+Cohesion: 0.24
+Nodes (6): disc(), buildFormation(), qr(), Builder, lit(), seeded()
+
+### Community 50 - "initCoastalDrive"
+Cohesion: 0.38
+Nodes (8): initCoastalDrive(), applySnapshot(), isFlightRunning(), loadWorld(), onVisibility(), pushAudioTelemetry(), setActive(), syncState()
 
 ### Community 51 - "astro"
 Cohesion: 0.40
@@ -299,29 +325,33 @@ Nodes (4): tailwindcss-animate@^1.0.7, tailwindcss@^3.4.11, tailwindcss, tailwin
 Cohesion: 0.40
 Nodes (5): scripts, build, dev, lint, preview
 
-### Community 56 - "WorkSection.astro"
-Cohesion: 0.19
-Nodes (9): CATEGORIES, groupedProjects, Props, StageConfig, splitLead(), initMobileStageSwitcher(), getVisibleProjects(), stepFormation() (+1 more)
+### Community 62 - "ProjectVideo.astro"
+Cohesion: 0.28
+Nodes (5): Props, DemoVideo, Testimonial, testimonials, videos
+
+### Community 64 - "initCalendlyDialog"
+Cohesion: 0.43
+Nodes (6): initCalendlyDialog(), closeOpenNavDrawer(), loadFrameIfNeeded(), onDocumentClick(), onMessage(), openModal()
 
 ## Knowledge Gaps
 - **15 isolated node(s):** `astro/tsconfigs/base`, `humans.txt team and stack credits`, `AlphaForge trading research (private)`, `FastAPI foundation template`, `NebulaDB Rust database` (+10 more)
-  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 344 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
-- **10 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
+  These have ≤1 connection - possible missing edges or undocumented components. (Counts symbols only; 409 node(s) total have ≤1 connection when file, concept and rationale nodes are included.)
+- **15 thin communities (<3 nodes) omitted from report** — run `graphify query` to explore isolated nodes.
 
 ## Suggested Questions
 _Questions this graph is uniquely positioned to answer:_
 
-- **Why does `three` connect `palette.ts` to `scene.ts`, `terrain.ts`, `aircraft-mesh.ts`, `Dev tooling and linting`, `package.json`, `Admin gate and crawler policy`, `three`, `jolt-sim.ts`, `recast-patrol.ts`, `hero-scene.ts`, `vfx.ts`, `sky-rings.ts`?**
-  _High betweenness centrality (0.336) - this node is a cross-community bridge._
+- **Why does `three` connect `world.ts` to `primitives.ts`, `vfx.ts`, `scenery.ts`, `package.json`, `dependencies`, `camera-rig.ts`, `jolt-sim.ts`, `recast-patrol.ts`, `hero-scene.ts`, `sky-rings.ts`?**
+  _High betweenness centrality (0.277) - this node is a cross-community bridge._
 - **Are the 3 inferred relationships involving `createDriveWorld()` (e.g. with `sampleTerrainHeight()` and `frame()`) actually correct?**
   _`createDriveWorld()` has 3 INFERRED edges - model-reasoned connections that need verification._
 - **What connects `astro/tsconfigs/base`, `humans.txt team and stack credits`, `AlphaForge trading research (private)` to the rest of the system?**
   _15 weakly-connected nodes found - possible documentation gaps or missing edges._
-- **Should `Admin editor UI` be split into smaller, more focused modules?**
+- **Should `Admin.tsx` be split into smaller, more focused modules?**
   _Cohesion score 0.07341772151898734 - nodes in this community are weakly interconnected._
-- **Why does `react` connect `Admin editor UI` to `package.json`, `Admin gate and crawler policy`?**
-  _High betweenness centrality (0.089) - this node is a cross-community bridge._
-- **Are the 2 inferred relationships involving `createStage()` (e.g. with `resize()` and `wake()`) actually correct?**
-  _`createStage()` has 2 INFERRED edges - model-reasoned connections that need verification._
+- **Why does `react` connect `Admin.tsx` to `package.json`, `dependencies`?**
+  _High betweenness centrality (0.050) - this node is a cross-community bridge._
 - **Should `axis-drag.ts` be split into smaller, more focused modules?**
   _Cohesion score 0.0636523266022827 - nodes in this community are weakly interconnected._
+- **Why does `createLandingSculpture()` connect `createLandingSculpture` to `axis-drag.ts`, `abortedHandle`, `webgl-guard.ts`, `buildSignalManifold`, `hero-scene.ts`, `hero-math.ts`?**
+  _High betweenness centrality (0.037) - this node is a cross-community bridge._
