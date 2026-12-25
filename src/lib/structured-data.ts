@@ -57,10 +57,15 @@ const BACKGROUND = {
       name: "Bachelor of Science in Computer Science",
       recognizedBy: UNIVERSITY,
     },
-    ...["Python Programming with Data Science", "Django Framework", "PL/SQL"].map((name) => ({
+    ...[
+      ["Python with Data Structures, Databases and Data Science", "2021-05"],
+      ["MySQL 8.x with PL/SQL Database Programming", "2021-10"],
+      ["Django 3.x Framework & Django REST API", "2022-03"],
+    ].map(([name, datePublished]) => ({
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "certificate",
       name,
+      datePublished,
       recognizedBy: { "@type": "Organization", name: "Kamal Classes" },
     })),
   ],

@@ -22,7 +22,7 @@
 - **Freelance**: Independent consulting for government and commercial clients, **March 2025 – present**
 - **Location**: Ratnagiri / Mumbai, India (Remote-Ready)
 - **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, and **AI Backend Engineer** roles — remote worldwide, hybrid, or on-site — plus select architecture consulting.
-- **Education**: B.Sc. Computer Science, University of Mumbai (Gogate Jogalekar College, Ratnagiri, 2022). Certifications (Kamal Classes): Python Programming with Data Science, Django Framework, PL/SQL. Languages: English, Hindi, Marathi.
+- **Education**: B.Sc. Computer Science, University of Mumbai (Gogate Jogalekar College, Ratnagiri, 2022). Certifications (Kamal Classes): Python with Data Structures, Databases and Data Science (May 2021), MySQL 8.x with PL/SQL Database Programming (October 2021), Django 3.x Framework & Django REST API (March 2022). Languages: English, Hindi, Marathi.
 
 ---
 
