@@ -86,7 +86,7 @@
     {
       "id": "whatsapp-broadcast-automation-case-study",
       "title": "WhatsApp Broadcast Automation Case Study",
-      "description": "Client case study on paced WhatsApp broadcasts to 150 groups with NestJS and PostgreSQL, including the fix for duplicate sends and known gaps.",
+      "description": "Client case study on paced WhatsApp broadcasts to 175–200 groups with NestJS and PostgreSQL, including the fix for duplicate sends and known gaps.",
       "path": "/projects/whatsapp-broadcast-automation/",
       "url": "https://aadeshgurav.online/projects/whatsapp-broadcast-automation/",
       "mediaType": "text/html",

@@ -25,7 +25,7 @@ export const caseStudies: CaseStudy[] = [
   {
     path: "/projects/whatsapp-broadcast-automation/",
     name: "WhatsApp Broadcast Automation",
-    title: "Automating WhatsApp broadcasts to 150 groups",
+    title: "Automating WhatsApp broadcasts to 175–200 groups",
     kind: "Client project",
     summary:
       "A news publisher needed six people to post every article by hand. Senderrr does it at a careful pace, and this page covers the bug that sent messages twice.",

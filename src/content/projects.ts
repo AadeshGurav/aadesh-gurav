@@ -169,11 +169,11 @@ export const projects: Project[] = [
     name: "Senderrr",
     category: "freelance",
     deploymentLabel: "Freelance · Client Deployment",
-    summary: "WhatsApp broadcasts to 150 groups, by one person instead of six.",
+    summary: "WhatsApp broadcasts to 175–200 groups, by one person instead of six.",
     description:
       "Publishes a client's news and ads to WhatsApp groups. A scraper feeds a scheduler, and a dispatcher paces every send with jitter, quiet hours and rate limits. Idempotency keys make sure a retry never sends twice.",
     schemaDescription:
-      "Publishes a client's news and ads to 150 WhatsApp groups. A scraper feeds a scheduler, and a dispatcher paces every send with jitter, quiet hours and rate limits. Each task is claimed in PostgreSQL before it is sent, so two workers never send the same one. Built on the open-source OpenWA gateway.",
+      "Publishes a client's news and ads to 175–200 WhatsApp groups. A scraper feeds a scheduler, and a dispatcher paces every send with jitter, quiet hours and rate limits. Each task is claimed in PostgreSQL before it is sent, so two workers never send the same one. Built on the open-source OpenWA gateway.",
     longDescription:
       "NestJS and TypeScript on the open-source OpenWA engine, with BullMQ queues behind a guarded Bull Board. Every task, attempt and worker session is stored in PostgreSQL. One switch moves it between the cloud, a local machine and a single Android phone. 17 spec files run in CI.",
     stack: [

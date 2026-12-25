@@ -40,7 +40,7 @@ I'm **Aadesh Gurav (Adesh Gurav)** — an **Applied AI Engineer** based in **Rat
   - [FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate) — 300+ tests in ~15s, swappable PostgreSQL/MongoDB/Redis/S3 storage, RFC 9457 errors, passkeys.
   - **PLM Lite** *(In-house Product)* — 2M parts / 6M attribute rows load-tested (ADR-0021), sub-ms p95 queries, PostgreSQL RLS + transactional outbox + SpiffWorkflow BPMN 2.0.
   - **Clock App** *(In-house Product)* — 55 DocTypes, 300+ tests, Frappe + Vue 3 + `polystore` across MariaDB, MongoDB, and Neo4j.
-  - [Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/) — 150 WhatsApp groups, 6→1 operators (83% labor reduction), zero account suspensions, 15 spec files.
+  - [Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/) — 175–200 WhatsApp groups, 6→1 operators (83% labor reduction), zero account suspensions, 17 spec files.
 
 ### 3. AI Reliability & Architecture Consulting
 - **URL**: https://aadeshgurav.online/services/#architecture-consulting

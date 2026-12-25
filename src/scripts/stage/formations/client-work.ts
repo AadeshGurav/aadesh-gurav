@@ -105,9 +105,9 @@ export const gposr: Drawing = {
   },
 };
 
-/* ── Senderrr: one phone at the focus of a dish, 150 chat bubbles on it ── */
+/* ── Senderrr: one phone at the focus of a dish, 175 chat bubbles on it ── */
 
-export const GROUPS = 150;
+export const GROUPS = 175;
 const GOLDEN = Math.PI * (3 - Math.sqrt(5));
 
 /** Where a group's bubble hangs: a sunflower head, dished toward you. The send ripples outward. */
@@ -123,7 +123,7 @@ export const senderrr: Drawing = {
   parts: [
     { at: sender(-0.29, 0.5), text: "One sender, run by one person", order: 0 },
     { at: sender(0.12, -0.16), text: "Every send is paced and has its own key", order: 0.04 },
-    { at: group(118).at, text: "150 WhatsApp groups, each messaged once", order: 0.8 },
+    { at: group(118).at, text: "175–200 WhatsApp groups, each messaged once", order: 0.8 },
   ],
   draw(b) {
     phone(b, sender, 0.62, 1.2, { role: 2, from: 0 });

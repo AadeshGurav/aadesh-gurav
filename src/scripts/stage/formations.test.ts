@@ -37,7 +37,7 @@ test("every drawing names two to five parts, in the order the light reaches them
   }
 });
 
-test("senderrr draws all 150 groups, and the send reaches the last one", () => {
+test("senderrr draws all 175 groups, and the send reaches the last one", () => {
   const f = buildFormation("senderrr");
   const sends = new Set(Array.from(f.order).filter((_, i) => f.role[i] === 1));
   assert.equal(sends.size, GROUPS);

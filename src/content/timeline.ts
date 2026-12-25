@@ -40,7 +40,7 @@ export const timeline: TimelineEntry[] = [
       "Delivered resilient production systems across civic tax administration, high-volume WhatsApp dispatch, reusable FastAPI architecture, and Rust storage internals.",
     highlights: [
       "GPOSR (Gram Panchayat Tax Portal): Ratnagiri District Administration property and water tax platform serving thousands of registered citizens with per-village Google Sheets ledgers and OCR + human approval.",
-      "Senderrr: paced OpenWA and BullMQ WhatsApp dispatcher across 150 groups, cutting operators from 6 to 1 (83% labor reduction) with zero account suspensions.",
+      "Senderrr: paced OpenWA and BullMQ WhatsApp dispatcher across 175–200 groups, cutting operators from 6 to 1 (83% labor reduction) with zero account suspensions.",
       "FastAPI Foundation: RFC 9457 errors, RBAC, session-bound JWT rotation, TOTP, passkeys, swappable PostgreSQL/MongoDB/Redis/S3 storage, and 300+ tests in ~15s.",
       "NebulaDB: experimental Rust document database with write-ahead log (WAL), compressed block storage, and CLI/HTTP/gRPC front ends.",
     ],

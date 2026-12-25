@@ -7,7 +7,7 @@ export const senderrrMetrics: CaseStudyMetric[] = [
     caveat: "Six people used to post by hand. One now watches the dashboard, an 83% cut. Figure from the client deployment.",
   },
   {
-    value: "150 groups",
+    value: "175–200 groups",
     label: "Reached by each broadcast",
     caveat: "Each group is its own row in PostgreSQL, with its own status, attempts and error.",
   },
@@ -22,7 +22,7 @@ export const senderrrSections: CaseStudySection[] = [
   {
     id: "problem",
     eyebrow: "01 · The problem",
-    title: "Six people were copying the same post into 150 groups",
+    title: "Six people were copying the same post into 175–200 groups",
     paragraphs: [
       "The client publishes news and ads to WhatsApp groups. It was manual work, repeated for every post, and it kept six people busy.",
       "Sending quickly is the easy part. WhatsApp suspends accounts that behave like bots, so the design had to send slowly, keep a record of every message, and recover from failures without repeating itself.",
