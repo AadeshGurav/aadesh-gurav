@@ -20,11 +20,24 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 - [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
 - [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
 - [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page PDF resume covering Python backend, workflow automation, and applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
+- [JSON Resume](https://aadeshgurav.online/resume.json): Roles, education, certificates, skills, languages and projects in the jsonresume.org format.
 - [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable specification of Applied AI & backend services, engagement models, proof systems, and FAQs.
 - [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering Applied AI & backend case studies with verified metrics, full stack, engineering principles, and FAQs.
 - [Agentic Resource Discovery (ard.json)](https://aadeshgurav.online/.well-known/ard.json): ARD manifest at `/.well-known/ard.json`.
 - [AI Discovery Catalog](https://aadeshgurav.online/.well-known/ai-catalog.json): JSON manifest of discovery endpoints and service references.
 - [Konkan Coastal Flight (3D)](https://aadeshgurav.online/flight/): Interactive 3D flight and systems playground over the Konkan coast.
+
+## Career, Education & Certificates
+
+- Freelance Software Engineer (Independent): March 2025 – present
+- Open Source Maintainer & Systems Engineer (Open source): January 2023 – present
+- Software Engineer (SSK Innovations): February 2022 – December 2026
+- Bachelor of Science in Computer Science: University of Mumbai (Gogate Jogalekar College, Ratnagiri), 2022
+- Python with Data Structures, Databases and Data Science (Kamal Classes): May 2021
+- MySQL 8.x with PL/SQL Database Programming (Kamal Classes): October 2021
+- Django 3.x Framework & Django REST API (Kamal Classes): March 2022
+- Languages: English, Hindi, Marathi
+- Places: Ratnagiri and Mumbai, Maharashtra, India
 
 ## Core Stack
 
@@ -73,6 +86,7 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 - **Instagram**: [instagram.com/aadeshgurav99](https://www.instagram.com/aadeshgurav99/)
 - **LeetCode**: [leetcode.com/u/guravaadesh99](https://leetcode.com/u/guravaadesh99/)
 - **Himalayas**: [himalayas.app/@aadeshgurav](https://himalayas.app/@aadeshgurav)
+- **XING**: [xing.com/profile/Aadesh_Gurav](https://www.xing.com/profile/Aadesh_Gurav)
 - **Calendly**: [calendly.com/guravaadesh99](https://calendly.com/guravaadesh99)
 - **Book a Discovery Call**: https://aadeshgurav.online/book/
 - **Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf

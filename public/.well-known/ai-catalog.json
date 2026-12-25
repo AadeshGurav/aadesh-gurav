@@ -25,6 +25,7 @@
       "https://www.instagram.com/aadeshgurav99/",
       "https://leetcode.com/u/guravaadesh99/",
       "https://himalayas.app/@aadeshgurav",
+      "https://www.xing.com/profile/Aadesh_Gurav",
       "https://calendly.com/guravaadesh99"
     ]
   },
@@ -63,6 +64,15 @@
       "path": "/Aadesh_Gurav_AI_Engineer_v2.pdf",
       "url": "https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf",
       "mediaType": "application/pdf",
+      "rel": "alternate"
+    },
+    {
+      "id": "resume-json",
+      "title": "Aadesh Gurav — JSON Resume",
+      "description": "Roles, education, certificates, skills, languages and projects in the jsonresume.org format.",
+      "path": "/resume.json",
+      "url": "https://aadeshgurav.online/resume.json",
+      "mediaType": "application/json",
       "rel": "alternate"
     },
     {

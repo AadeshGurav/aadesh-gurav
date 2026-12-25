@@ -1,0 +1,40 @@
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES } from "./background.ts";
+import { profile } from "./profile.ts";
+import { projects } from "./projects.ts";
+import { skills } from "./skills.ts";
+
+const read = (file: string) => readFileSync(new URL(`../../public/${file}`, import.meta.url), "utf8");
+const month = (ym: string) =>
+  new Date(`${ym}-15`).toLocaleString("en-GB", { month: "long", year: "numeric", timeZone: "UTC" });
+
+test("llms.txt and llms-full.txt carry the facts in src/content", () => {
+  const facts = [
+    ...ROLES.map((r) => `${r.position} (${r.employer}): ${month(r.startDate)} – ${r.endDate ? month(r.endDate) : "present"}`),
+    `${EDUCATION.studyType} in ${EDUCATION.area}: ${EDUCATION.university} (${EDUCATION.college}), ${EDUCATION.endDate}`,
+    ...CERTIFICATES.map((c) => `${c.name} (${CERTIFICATE_ISSUER}): ${month(c.date)}`),
+    `Languages: ${LANGUAGES_SPOKEN.map((l) => l.language).join(", ")}`,
+    "Places: Ratnagiri and Mumbai",
+    ...skills.flatMap((group) => group.items),
+    ...projects.filter((p) => p.show).map((p) => p.name),
+    ...profile.socials.map((s) => s.href),
+  ];
+  for (const file of ["llms.txt", "llms-full.txt"]) {
+    const text = read(file);
+    assert.deepEqual(facts.filter((fact) => !text.includes(fact)), [], file);
+  }
+});
+
+test("the AI catalog lists every profile", () => {
+  const { sameAs } = JSON.parse(read(".well-known/ai-catalog.json")).publisher;
+  assert.deepEqual(sameAs, profile.socials.map((s) => s.href));
+});
+
+test("Senderrr's spec count is the same everywhere", () => {
+  const count = projects.find((p) => p.id === "senderrr")!.longDescription!.match(/(\d+) spec files/)![1];
+  for (const file of ["llms.txt", "llms-full.txt", "services.md"]) {
+    assert.match(read(file), new RegExp(`\\b${count} spec files`), file);
+  }
+});

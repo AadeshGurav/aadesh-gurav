@@ -1,4 +1,5 @@
 import { content } from "@/content";
+import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES, roleName } from "@/content/background";
 import { caseStudies, caseStudyAt, modifiedAt } from "@/content/pages";
 import {
   buildFaqEntities,
@@ -37,65 +38,38 @@ const ARCHITECTURE_TOPICS = [
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
 
-const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Mumbai" };
+const UNIVERSITY = { "@type": "CollegeOrUniversity", name: EDUCATION.university };
 /** Tags in a project's `stack` that are languages. Everything else is a framework, store or technique. */
 const LANGUAGES = new Set(["Python", "TypeScript", "JavaScript", "Dart", "Rust", "SQL", "Shell"]);
 
-/** Work history as on LinkedIn and the résumé. No endDate means current. */
-const ROLES = [
-  {
-    roleName: "Freelance Software Engineer",
-    startDate: "2025-03",
-    description:
-      "Independent work for government and commercial clients: the GPOSR property and water tax portal for the Ratnagiri District Administration, WhatsApp broadcast automation for a news publisher, and a school canteen coupon app.",
-  },
-  {
-    roleName: "Open Source Maintainer & Systems Engineer",
-    startDate: "2023-01",
-    description:
-      "Maintains FastAPI Foundation, polystore (MongoDB and Neo4j for Frappe) and NebulaDB, an experimental document database in Rust.",
-  },
-  {
-    roleName: "Software Engineer, SSK Innovations",
-    startDate: "2022-02",
-    endDate: "2026-12",
-    description:
-      "Built Auto-Ballooning (vision-LLM inspection of engineering drawings), PLM Lite, Clock App, a BPMN 2.0 workflow engine that cut workflow implementation time by 60%, a crane costing engine for Sparkline Equipments that cut manual estimation time by 70%, and CAE/CAD middleware for Matplus GmbH in Germany.",
-  },
-];
-
-/** Public résumé facts the pages don't show. Keep in step with the résumé PDF and llms-full.txt. */
+/** Public résumé facts the pages don't show, in schema.org shape. */
 const BACKGROUND = {
-  knowsLanguage: ["en", "hi", "mr"],
+  knowsLanguage: LANGUAGES_SPOKEN.map((language) => language.code),
   alumniOf: [
     UNIVERSITY,
-    { "@type": "CollegeOrUniversity", name: "Gogate Jogalekar College, Ratnagiri" },
-    {
+    { "@type": "CollegeOrUniversity", name: EDUCATION.college },
+    ...ROLES.filter((role) => role.endDate).map(({ employer, position, startDate, endDate }) => ({
       "@type": "OrganizationRole",
-      roleName: "Software Engineer",
-      startDate: "2022-02",
-      endDate: "2026-12",
-      alumniOf: { "@type": "Organization", name: "SSK Innovations" },
-    },
+      roleName: position,
+      startDate,
+      endDate,
+      alumniOf: { "@type": "Organization", name: employer },
+    })),
   ],
   hasCredential: [
     {
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "degree",
-      name: "Bachelor of Science in Computer Science",
-      dateCreated: "2022",
+      name: `${EDUCATION.studyType} in ${EDUCATION.area}`,
+      dateCreated: EDUCATION.endDate,
       recognizedBy: UNIVERSITY,
     },
-    ...[
-      ["Python with Data Structures, Databases and Data Science", "2021-05"],
-      ["MySQL 8.x with PL/SQL Database Programming", "2021-10"],
-      ["Django 3.x Framework & Django REST API", "2022-03"],
-    ].map(([name, datePublished]) => ({
+    ...CERTIFICATES.map(({ name, date }) => ({
       "@type": "EducationalOccupationalCredential",
       credentialCategory: "certificate",
       name,
-      datePublished,
-      recognizedBy: { "@type": "Organization", name: "Kamal Classes" },
+      datePublished: date,
+      recognizedBy: { "@type": "Organization", name: CERTIFICATE_ISSUER },
     })),
   ],
 };
@@ -216,8 +190,11 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       },
       ...ROLES.map((role) => ({
         "@type": "Role",
-        ...role,
-        hasOccupation: { "@type": "Occupation", name: role.roleName.split(",")[0] },
+        roleName: roleName(role),
+        startDate: role.startDate,
+        ...(role.endDate ? { endDate: role.endDate } : {}),
+        description: role.description,
+        hasOccupation: { "@type": "Occupation", name: role.position },
       })),
     ],
     makesOffer: offerRefs,

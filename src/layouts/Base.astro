@@ -86,6 +86,9 @@ const ogType = page === "home" ? "profile" : study ? "article" : "website";
         title="Agentic Resource Discovery"
       />
     )}
+    {!noindex && (
+      <link rel="alternate" type="application/json" href="/resume.json" title="JSON Resume" />
+    )}
     {!noindex && meLinks.map((href) => <link rel="me" href={href} />)}
 
     <meta property="og:site_name" content={profile.name} />

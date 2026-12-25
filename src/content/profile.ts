@@ -30,6 +30,7 @@ export const profile: Profile = {
     // No icon: machine-readable only (JSON-LD sameAs, rel="me"). Pages pick links by icon.
     { label: "LeetCode", href: "https://leetcode.com/u/guravaadesh99/" },
     { label: "Himalayas", href: "https://himalayas.app/@aadeshgurav" },
+    { label: "XING", href: "https://www.xing.com/profile/Aadesh_Gurav" },
     { label: "Calendly", href: "https://calendly.com/guravaadesh99" },
   ],
   email: "guravaadesh99@gmail.com",
