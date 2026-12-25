@@ -18,6 +18,6 @@ export default defineConfig({
     optimizeDeps: {
       exclude: ["jolt-physics", "@recast-navigation/core", "@recast-navigation/three"],
     },
-    build: { chunkSizeWarningLimit: 1200 },
+    build: { chunkSizeWarningLimit: 1200, cssTarget: ["chrome111", "edge111", "firefox114", "safari16.4", "ios16.4"] },
   },
 });
