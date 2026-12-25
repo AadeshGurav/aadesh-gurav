@@ -1,0 +1,82 @@
+---
+/**
+ * The phone, running the real setup script. Every string below is quoted from pkg.sh in
+ * github.com/AadeshGurav/Termux, in script order. Only the `$ bash pkg.sh` prompt is added.
+ * Without scroll timelines, JS or motion the log simply sits at its end.
+ */
+const banner = [
+  "----------------------------Created By Neuron---------------------------",
+  "----------------------------------For Fun-------------------------------",
+];
+
+// "FUN", written in NeUrOn.
+const art = `::////////////////////////////////////////////////////////////////////::
+:://  NeNeNeNeNeNeNeNeNe  UrUr       UrUr  OnOnOnOn            OnOn //::
+:://  NeNeNeNeNeneNeNeNe  UrUr       UrUr  OnOn OnOn           OnOn //::
+:://  NeNe                UrUr       UrUr  OnOn  OnOn          OnOn //::
+:://  Nene                UrUr       UrUr  OnOn   OnOn         OnOn //::
+:://  Nene                UrUr       UrUr  OnOn    OnOn        OnOn //::
+:://  NeneNeNeNe          UrUr       UrUr  OnOn     OnOn       OnOn //::
+:://  NeNeNeNeNe          UrUr       UrUr  OnOn      OnOn      OnOn //::
+:://  NeNe                UrUr       UrUr  OnOn       OnOn     OnOn //::
+:://  NeNe                UrUr       UrUr  OnOn        OnOn    OnOn //::
+:://  NeNe                UrUr       UrUr  OnOn         OnOn   OnOn //::
+:://  NeNe                 UrUr      UrUr  OnOn          OnOn  OnOn //::
+:://  NeNe                  UrUrU  rUrUr   OnOn           OnOn OnOn //::
+:://  NeNe                   UrUrUrUrUr    OnOn            OnOnOnOn //::
+::////////////////////////////////////////////////////////////////////::`;
+
+// [command, what the script echoes after it]
+const steps = [
+  ["pkg update -y", "pkg updated"],
+  ["pkg upgrade -y", "pkg upgraded"],
+  ["pkg install git -y", "Git Installed"],
+  ["pkg install fish -y", "Fish(Friendly Interactive Shell) Installed"],
+  ["pkg install wget -y", "wget Installed"],
+  ["pkg install curl -y", "curl Installed"],
+  ["pkg install ruby -y", "ruby Installed"],
+  ["pkg install perl -y", "perl Installed"],
+  ["pkg install python -y", "python, python3 Installed"],
+  ["pkg install python2 -y", "python2 Installed"],
+  ["pkg install nano -y", "nano Installed"],
+  ["pkg install w3m -y", "w3m installed"],
+  ["pkg install termux-api -y", "termux-api Installed"],
+  ["pkg install ccrypt -y", "ccrypt Installed"],
+  ["pkg install clang -y", "clang Installed"],
+  ["pkg install openssh -y", "openssh Installed"],
+  ["pkg install php -y", "php Installed"],
+  ["pip install --upgrade pip", "pip upgraded"],
+  ["pip2 install --upgrade pip", "pip2 upgraded"],
+  ["pip install colorama", "colorama installed"],
+  ["pip install beautifulsoup", "beautifulsoup installed"],
+  ["pip install wget==3.2", "wget 3.2 Installed"],
+  ["pip install bs4", "Beautiful Soup 4 Installed"],
+  ["pip install requests", "Requests Installed"],
+];
+---
+
+<figure class="phone">
+  <figcaption class="sr">
+    A phone running pkg.sh, my Termux setup script. Its banner reads Created By Neuron, For Fun. It installs git, python,
+    openssh, termux-api and other packages with pkg, then Python libraries with pip.
+  </figcaption>
+  <div class="term" aria-hidden="true">
+    <p class="term__bar">pkg.sh</p>
+    <pre class="term__art">{art}</pre>
+    {banner.map((line) => <p class="term__rule">{line}</p>)}
+    <div class="term__view">
+      <div class="term__log">
+        <p><b>$</b> bash pkg.sh</p>
+        {steps.map(([cmd, done]) => (
+          <>
+            <p><b>$</b> {cmd}</p>
+            <p class="term__done">{done}</p>
+          </>
+        ))}
+        <p><b>$</b> apt full-upgrade -y</p>
+        <p class="term__rule">-------------------------------Enjoy Termux-----------------------------</p>
+        <p><b>$</b> <span class="term__cursor"></span></p>
+      </div>
+    </div>
+  </div>
+</figure>

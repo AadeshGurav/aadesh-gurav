@@ -1,35 +1,27 @@
 ---
-/**
- * Scene 2, 2019: the phone's two shifts.
- * OWNER: the phone frame is an empty, labelled slot. Put a real photo of the phone inside `.phone`
- * (an <img> with real alt text) and delete `.phone__slot`.
- */
+/** Scene 2, 2019: the phone's two shifts. One screen: the claim, the phone at work, the notes. */
 import Drop from "./Drop.astro";
+import Phone from "./Phone.astro";
 ---
 
 <section class="job" aria-labelledby="job-title">
-  <div class="job__open" id="y2019">
-    <Drop class="job__run" />
-    <p class="year tl">
-      <time datetime="2019">2019</time>
-      <span class="shoulder draw draw--left" aria-hidden="true"></span>
-      <span class="dot draw" aria-hidden="true"></span>
-    </p>
-    <h2 id="job-title">I gave my phone a day job.</h2>
-  </div>
-
-  <div class="job__phone">
+  <div class="job__scene">
     <Drop class="job__in" />
     <Drop class="job__out" />
     <Drop class="job__past" />
 
-    <div class="phone tl">
-      <span class="phone__frame draw" aria-hidden="true"></span>
-      <p class="phone__slot">
-        <strong>Photo goes here</strong>
-        The actual phone, screen on.
+    <div class="job__head" id="y2019">
+      <p class="year tl">
+        <time datetime="2019">2019</time>
+        <span class="shoulder draw draw--left" aria-hidden="true"></span>
+        <span class="dot draw" aria-hidden="true"></span>
       </p>
-      <span class="phone__lead" aria-hidden="true">
+      <h2 id="job-title">I gave my phone a&nbsp;day&nbsp;job.</h2>
+    </div>
+
+    <div class="job__phone">
+      <Phone />
+      <span class="phone__lead tl" aria-hidden="true">
         <span class="shoulder draw draw--left"></span>
         <span class="dot dot--tip draw"></span>
         <span class="dot dot--root draw"></span>
@@ -49,6 +41,11 @@ import Drop from "./Drop.astro";
       <span class="call__status">Being lined up.</span>
       <span class="shoulder draw draw--right" aria-hidden="true"></span>
       <span class="dot draw" aria-hidden="true"></span>
+    </p>
+
+    <p class="source">
+      The script on that screen is real.
+      <a href="https://github.com/AadeshGurav/Termux" rel="noopener">AadeshGurav/Termux on GitHub</a>
     </p>
   </div>
 

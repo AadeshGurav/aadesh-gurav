@@ -10,6 +10,10 @@
   --color-ink: oklch(0.22 0.025 240);
   --color-muted: oklch(0.48 0.022 235);
   --color-accent: oklch(0.56 0.17 38);
+  --color-screen: oklch(0.21 0.022 235);
+  --color-screen-ink: oklch(0.94 0.008 220);
+  --color-screen-muted: oklch(0.73 0.02 225);
+  --color-screen-accent: oklch(0.76 0.13 45);
 }
 
 :root:has(#story-dark:checked) {
@@ -18,6 +22,7 @@
   --color-ink: oklch(0.95 0.006 220);
   --color-muted: oklch(0.74 0.018 225);
   --color-accent: oklch(0.72 0.14 42);
+  --color-screen: oklch(0.115 0.015 228);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -164,17 +169,18 @@ strong { display: block; font-weight: 600; }
 
 /* ---------- scene 1 ---------- */
 
+/* Ends at the pen line, so scene 2 is already on the first screen. */
 .hero {
   position: relative;
   display: flex;
   flex-direction: column;
-  min-height: 100vh;
-  min-height: 100svh;
-  padding-top: clamp(112px, 22svh, 240px);
+  min-height: calc(76vh + 14px);
+  min-height: calc(76svh + 14px);
+  padding-top: clamp(80px, 14svh, 136px);
 }
 
 h1 {
-  font-size: clamp(3.1rem, 7vw, 6rem);
+  font-size: clamp(3.1rem, min(8.2vw, 15svh), 7.4rem);
   line-height: 1.02;
 }
 
@@ -184,7 +190,7 @@ h1 span { display: block; text-wrap: balance; }
   display: flex;
   flex: 1;
   flex-direction: column;
-  padding-top: clamp(48px, 8svh, 88px);
+  padding-top: clamp(32px, 6svh, 64px);
 }
 
 .sig__name {
@@ -205,7 +211,7 @@ h1 span { display: block; text-wrap: balance; }
 .rail {
   position: relative;
   flex: 1;
-  min-height: 160px;
+  min-height: 96px;
   margin-top: 8px;
 }
 
@@ -244,21 +250,27 @@ h1 span { display: block; text-wrap: balance; }
 
 /* ---------- scene 2 ---------- */
 
-.job__open {
+.job__scene {
+  --phone: clamp(264px, min(25vw, 42svh), 360px);
+  --reach: clamp(28px, 4vw, 60px);
   position: relative;
   display: grid;
-  grid-template-columns: 1fr 1fr;
-  align-content: center;
-  align-items: baseline;
-  min-height: 74svh;
+  grid-template-columns: 1fr var(--phone) 1fr;
+  grid-template-rows: 1fr 1fr;
+  grid-template-areas: "head phone first" "source phone next";
+  column-gap: var(--reach);
+  padding-block: 24px;
 }
 
-.job__run { top: 0; bottom: 0; }
+.job__in { top: 0; height: 24px; }
+.job__out { bottom: 0; height: 24px; }
+.job__past { display: none; }
+
+.job__head { grid-area: head; }
 
 .year {
   position: relative;
-  justify-self: end;
-  width: min(100%, 360px);
+  margin-right: calc(-1 * var(--reach));
   padding-bottom: 10px;
   font-family: var(--font-display);
   font-size: clamp(2.25rem, 3.4vw, 3rem);
@@ -269,111 +281,161 @@ h1 span { display: block; text-wrap: balance; }
 .year .dot { right: -4.5px; }
 
 h2 {
-  padding-left: clamp(32px, 5vw, 72px);
-  font-size: clamp(2.75rem, 5.6vw, 5rem);
-  line-height: 1.04;
+  margin-top: 28px;
+  font-size: clamp(2.5rem, min(6vw, 11svh), 5.75rem);
+  line-height: 1.02;
 }
 
-.job__phone {
-  --phone: clamp(240px, 22vw, 290px);
-  --air: clamp(96px, 16svh, 180px);
-  position: relative;
-  display: grid;
-  grid-template-columns: 1fr var(--phone) 1fr;
-  grid-template-areas: "first phone next";
-  padding-block: var(--air);
-}
-
-.job__in { top: 0; height: var(--air); }
-.job__out { bottom: 0; height: var(--air); }
-.job__past { display: none; }
-
-.phone {
-  grid-area: phone;
-  position: relative;
-  display: grid;
-  place-content: center;
-  aspect-ratio: 9 / 18.5;
-  padding: 20px;
-  text-align: center;
-}
-
-.phone__frame {
-  position: absolute;
-  inset: 0;
-  border: var(--stroke) solid var(--color-ink);
-  border-radius: 44px;
-}
-
-/* earpiece and home bar */
-.phone__frame::before,
-.phone__frame::after {
-  content: "";
-  position: absolute;
-  left: 50%;
-  translate: -50% 0;
-  height: var(--stroke);
-  background: var(--color-ink);
-}
-
-.phone__frame::before { top: 18px; width: 56px; }
-.phone__frame::after { bottom: 14px; width: 96px; }
-
-.phone__slot {
-  color: var(--color-muted);
-  font-size: 1rem;
-  text-wrap: balance;
-}
-
-.phone__slot strong { color: var(--color-ink); }
-
-.phone__lead { display: none; }
-
+/* Each leader runs from its note to the phone and ends in a dot on its edge. */
 .call {
   position: relative;
   z-index: 1;
-  align-self: start;
-  padding-bottom: 14px;
+  padding-bottom: 16px;
+  font-size: 1.25rem;
   text-wrap: balance;
 }
 
-.call strong { font-family: var(--font-display); font-weight: 500; font-size: 1.75rem; line-height: 1.3; }
-
-/* Each leader runs from its note into the phone and ends in a dot on the part. */
-.call--first {
-  grid-area: first;
-  justify-self: end;
-  width: max-content;
-  min-width: 340px;
-  margin: calc(var(--phone) * 0.46) -44px 0 0;
-  padding-right: 120px;
+.call strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: clamp(2rem, 3.2vw, 2.75rem);
+  line-height: 1.25;
 }
 
-.call--next {
-  grid-area: next;
-  justify-self: start;
-  width: max-content;
-  min-width: 340px;
-  margin: calc(var(--phone) * 1.3) 0 0 -44px;
-  padding-left: 110px;
-}
+.call--first,
+.call--next { margin-left: calc(-1 * var(--reach)); padding-left: var(--reach); }
 
-.call--first .dot { right: -4.5px; }
+.call--first { grid-area: first; align-self: center; }
+.call--next { grid-area: next; align-self: center; }
+
+.call--first .dot,
 .call--next .dot { left: -4.5px; }
 
 .call__status { display: block; color: var(--color-muted); }
 
-.job__next {
-  position: relative;
-  min-height: 92svh;
+.source {
+  grid-area: source;
+  align-self: end;
+  max-width: 17em;
+  color: var(--color-muted);
+  font-size: 1.125rem;
 }
 
-.job__tail { top: 0; height: 46svh; }
+.source a {
+  display: block;
+  width: fit-content;
+  padding-block: 8px;
+  color: var(--color-ink);
+  text-decoration-color: var(--color-accent);
+  text-decoration-thickness: var(--stroke);
+  text-underline-offset: 5px;
+}
 
-/* Not drawn yet: the line carries on, dashed, to whatever scene comes next. */
+.source a:hover { color: var(--color-accent); }
+
+/* ---------- the phone ---------- */
+
+.job__phone { grid-area: phone; position: relative; min-height: calc(var(--phone) * 2); }
+
+.phone {
+  position: absolute;
+  inset: 0;
+  margin: 0;
+  padding: 9px;
+  border: var(--stroke) solid var(--color-ink);
+  border-radius: 44px;
+  background: var(--color-paper);
+}
+
+.term {
+  container-type: inline-size;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  overflow: hidden;
+  padding: 0 14px 18px;
+  border-radius: 34px;
+  background: var(--color-screen);
+  color: var(--color-screen-ink);
+  font-family: ui-monospace, "SFMono-Regular", Menlo, "Roboto Mono", monospace;
+  font-size: 0.75rem;
+  line-height: 1.75;
+  font-variant-ligatures: none;
+}
+
+.term p,
+.term pre { margin: 0; font-family: inherit; white-space: pre; }
+
+.term__bar {
+  padding-block: 14px 12px;
+  color: var(--color-screen-muted);
+  text-align: center;
+}
+
+/* 72 columns of the banner, fitted to the screen */
+.term__art {
+  margin-bottom: 8px !important;
+  color: var(--color-screen-accent);
+  font-size: 2.3cqi;
+  line-height: 1.2;
+  text-align: center;
+}
+
+/* Full 72-column lines from the script: the screen crops the dashes, evenly. */
+.term__rule {
+  display: flex;
+  flex-shrink: 0;
+  justify-content: center;
+  overflow: hidden;
+  color: var(--color-screen-muted);
+}
+
+.term__view {
+  font-size: min(1em, 4.6cqi); /* the longest command stays on one line on the smallest phone */
+  container-type: size;
+  flex: 1;
+  min-height: 0;
+  margin-top: 10px;
+  overflow: hidden;
+}
+
+/* --p is how much of the log has been typed; the log scrolls up once it outgrows the screen. */
+@property --p { syntax: "<number>"; inherits: false; initial-value: 1; }
+
+.term__log {
+  --p: 1;
+  translate: 0 min(0px, calc(100cqh - var(--p) * 100%));
+  clip-path: inset(0 0 calc((1 - var(--p)) * 100%) 0);
+}
+
+.term__log p:not(.term__rule) { white-space: pre-wrap; }
+.term b { color: var(--color-screen-accent); font-weight: 400; }
+.term__done { color: var(--color-screen-muted); }
+
+.term__cursor {
+  display: inline-block;
+  width: 0.6em;
+  height: 1.1em;
+  vertical-align: text-bottom;
+  background: var(--color-screen-ink);
+}
+
+.phone__lead { display: none; }
+
+/* ---------- the next scene, not drawn yet ---------- */
+
+.job__next {
+  position: relative;
+  min-height: 42vh;
+  min-height: 42svh;
+}
+
+.job__tail { top: 0; height: 15svh; }
+
+/* The line carries on, dashed, to whatever scene comes next. */
 .job__unwritten {
   position: absolute;
-  top: 46svh;
+  top: 15svh;
   bottom: 0;
   left: calc(var(--spine) - var(--stroke) / 2);
   width: var(--stroke);
@@ -382,12 +444,12 @@ h2 {
 
 .next {
   position: absolute;
-  bottom: calc(100% - 46svh - var(--stroke) / 2);
+  bottom: calc(100% - 15svh - var(--stroke) / 2);
   left: var(--spine);
   padding: 0 0 14px clamp(32px, 5vw, 72px);
   font-family: var(--font-display);
-  font-size: clamp(1.75rem, 2.8vw, 2.5rem);
-  line-height: 1.2;
+  font-size: clamp(2rem, 3.4vw, 3rem);
+  line-height: 1.15;
   text-wrap: balance;
 }
 
@@ -398,59 +460,49 @@ h2 {
 @media (max-width: 899px) {
   :root { --spine: calc(100% - 8px); --turn: 16px; }
 
-  .hero { padding-top: clamp(104px, 17svh, 168px); }
-  h1 { font-size: clamp(2.25rem, 11.4vw, 4.5rem); }
-  .hero__cue { left: auto; right: calc(100% - var(--spine) + 24px); }
+  .hero { min-height: 66vh; min-height: 66svh; padding-top: clamp(88px, 12svh, 128px); }
+  h1 { font-size: clamp(2.25rem, 12.2vw, 4.5rem); }
+  .hero__cue { top: auto; bottom: 12px; left: auto; right: calc(100% - var(--spine) + 24px); }
   h1 span + span { margin-top: 0.2em; }
 
-  .job__open {
+  .job__scene {
+    --phone: min(304px, 100% - 40px, 62svh);
     grid-template-columns: 1fr;
+    grid-template-rows: none;
+    grid-template-areas: "head" "phone" "first" "next" "source";
     row-gap: 40px;
-    min-height: 64svh;
-  }
-
-  .year { justify-self: start; width: var(--spine); }
-
-  h2 { padding: 0 40px 0 0; }
-
-  .job__phone {
-    --phone: min(232px, 64vw);
-    --air: 48px;
-    grid-template-columns: 1fr;
-    grid-template-areas: "phone" "first" "next";
-    row-gap: 72px;
+    padding-block: 32px 24px;
   }
 
   .job__in,
   .job__out { display: none; }
   .job__past { display: block; top: 0; bottom: 0; }
 
-  .phone { width: var(--phone); }
+  .year { width: var(--spine); margin: 0; }
+  h2 { margin-top: 20px; padding-right: 32px; }
+
+  .job__phone { width: var(--phone); min-height: 0; aspect-ratio: 9 / 17; }
 
   /* one leader from the line into the phone */
   .phone__lead {
     display: block;
     position: absolute;
-    top: 27%;
-    left: calc(100% - 36px);
-    width: calc(100vw - 2 * var(--gutter) - 8px - var(--phone) + 36px);
+    top: 18%;
+    left: 100%;
+    width: calc(100vw - 2 * var(--gutter) - 8px - 100%);
     height: var(--stroke);
   }
 
-  .dot--tip { left: -4.5px; }
-  .dot--root { right: -4.5px; }
+  .phone__lead .dot--tip { left: -4.5px; }
+  .phone__lead .dot--root { right: -4.5px; }
 
   .call--first,
-  .call--next {
-    justify-self: start;
-    width: var(--spine);
-    min-width: 0;
-    margin: 0;
-    padding-inline: 0 32px;
-  }
+  .call--next { width: var(--spine); margin: 0; padding-inline: 0 32px; }
 
   .call--first .dot,
   .call--next .dot { left: auto; right: -4.5px; }
+
+  .source { padding-right: 32px; }
 
   .next {
     left: 0;
@@ -480,6 +532,8 @@ h2 {
 @keyframes unroll { from { clip-path: inset(0 -16px 100% -16px); } to { clip-path: inset(0 -16px -16px -16px); } }
 @keyframes appear { from { opacity: 0; } }
 @keyframes pen-down { from, to { opacity: 1; } }
+@keyframes type { from { --p: 0.02; } to { --p: 1; } }
+@keyframes blink { 50% { opacity: 0; } }
 @keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -502,6 +556,12 @@ h2 {
 
     .rail__drop { animation: unroll 500ms var(--ease-out) 1370ms both; }
     .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2100ms both; }
+
+    /* The reader types the script: one step per line, done by the time the phone is in view. */
+    .phone { view-timeline: --term block; }
+    .term .term__log { animation: type 1ms steps(52) both; animation-range: entry 20% contain 60%; }
+    .phone .term__log { animation-timeline: --term; }
+    .term__cursor { animation: blink 1s steps(1) 4; }
 
     /* On narrow screens every note sits left of the line, so its shoulder draws outward too. */
     @media (max-width: 899px) {
