@@ -22,6 +22,17 @@ export async function yieldToMain(): Promise<void> {
   await new Promise<void>((resolve) => setTimeout(resolve, 0));
 }
 
+/** Resolves once the GPU has finished all work sent so far. The page keeps running while it waits. */
+export async function gpuFinished(gl: WebGL2RenderingContext): Promise<void> {
+  const fence = gl.fenceSync(gl.SYNC_GPU_COMMANDS_COMPLETE, 0);
+  gl.flush();
+  // A lost context reports null here, which ends the wait too.
+  while (fence && gl.getSyncParameter(fence, gl.SYNC_STATUS) === gl.UNSIGNALED) {
+    await new Promise((resolve) => setTimeout(resolve, 8));
+  }
+  gl.deleteSync(fence);
+}
+
 export interface WebGLFrameGuard {
   isStaticOnly(): boolean;
   measure(render: () => void): number;

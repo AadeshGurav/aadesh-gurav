@@ -19,7 +19,7 @@ import {
 import {
   MANIFOLD_FRAG, MANIFOLD_VERT, MOTE_FRAG, MOTE_VERT, RING_FRAG, RING_VERT,
 } from "./hero-shaders";
-import { createWebGLFrameGuard, yieldToMain } from "./webgl-guard";
+import { createWebGLFrameGuard, gpuFinished, yieldToMain } from "./webgl-guard";
 
 export type RGB = [number, number, number];
 export interface LandingPalette { paper: RGB; muted: RGB; ink: RGB; accent: RGB; }
@@ -252,10 +252,19 @@ export async function createLandingSculpture(
     listen(canvas, "webglcontextlost", (e) => { e.preventDefault(); contextLost = true; renderer.setAnimationLoop(null); }),
     listen(canvas, "webglcontextrestored", () => { contextLost = false; resize(); syncLoop(); }),
   ];
-  resizeObserver = new ResizeObserver(resize);
-  resizeObserver.observe(canvas);
+
+  // The first frame compiles and draws out of sight: the page would freeze until the GPU finished a visible one.
   applyRestingPose();
-  resize();
+  canvas.style.visibility = "hidden";
+  await renderer.compileAsync(scene, camera);
+  if (checkDisposed()) return abortedHandle();
+  await new Promise<void>((drawn) => {
+    resizeObserver = new ResizeObserver(() => { resize(); drawn(); });
+    resizeObserver.observe(canvas);
+  });
+  await gpuFinished(renderer.getContext() as WebGL2RenderingContext);
+  if (checkDisposed()) return abortedHandle();
+  canvas.style.visibility = "";
 
   return {
     axis: dragAxis,
