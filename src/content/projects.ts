@@ -204,7 +204,7 @@ export const projects: Project[] = [
     description:
       "Meal coupons for a school canteen that still ran on a paper register, built for a single-campus pilot. Each phone scans QR coupons offline and syncs to Firestore when the network returns. Security rules, not app code, decide what an admin, a counter or a scanner may do, and the rules have their own emulator tests.",
     longDescription:
-      "Flutter with Firebase, 44 test files, and nine architecture decision records that keep the alternatives I rejected. A parity test fails the build if any English, Hindi or Marathi string is missing.",
+      "Flutter with Firebase, 49 test files, and nine architecture decision records that keep the alternatives I rejected. A parity test fails the build if any English, Hindi or Marathi string is missing.",
     stack: ["Flutter", "Dart", "Firebase", "Firestore"],
     repoUrl: "https://github.com/AadeshGurav/tiffin",
     show: true,
