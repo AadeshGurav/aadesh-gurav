@@ -71,6 +71,7 @@ export function generateProfileFile(profile: Profile): string {
   const headlineLine = profile.heroHeadline ? `\n  heroHeadline: "${esc(profile.heroHeadline)}",` : "";
   const summaryLine = profile.heroSummary ? `\n  heroSummary: "${esc(profile.heroSummary)}",` : "";
   const phoneLine = profile.phone ? `\n  phone: "${esc(profile.phone)}",` : "";
+  const avatarLine = profile.avatarUrl ? `\n  avatarUrl: "${esc(profile.avatarUrl)}",` : "";
   const resumeLine = profile.resumeUrl ? `\n  resumeUrl: "${esc(profile.resumeUrl)}",` : "";
 
   return `import type { Profile } from "./types";
@@ -86,7 +87,7 @@ ${bioLines}
   socials: [
 ${socialLines}
   ],
-  email: "${esc(profile.email)}",${phoneLine}${resumeLine}
+  email: "${esc(profile.email)}",${phoneLine}${avatarLine}${resumeLine}
 };
 `;
 }

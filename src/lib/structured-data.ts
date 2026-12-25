@@ -33,7 +33,7 @@ const ARCHITECTURE_TOPICS = [
 ];
 
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
-const LAST_MODIFIED = "2026-12-18";
+const LAST_MODIFIED = "2026-12-25";
 
 export type StructuredDataPage = "home" | "services" | "book" | "case-study";
 
@@ -105,9 +105,10 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     jobTitle: profile.role,
     description: profile.heroSummary ?? profile.tagline,
     disambiguatingDescription:
-      "Aadesh Gurav (also searched as Adesh Gurav) is an Applied AI Engineer with nearly 5 years of software engineering experience shipping multimodal LLM pipelines (Claude, Gemini, Ollama), RAG workflows, and resilient Python (FastAPI, Django, Celery) and distributed backend systems from Ratnagiri / Mumbai, India.",
+      "Aadesh Gurav (also searched as Adesh Gurav) is an Applied AI Engineer with nearly 5 years of software engineering experience shipping multimodal LLM pipelines (Claude, Gemini, Ollama), RAG workflows, and resilient Python (FastAPI, Django, Celery) and distributed backend systems from Ratnagiri / Mumbai, India. Not the actor Adarsh Gourav.",
     url: baseUrl,
-    image: `${baseUrl}og-image.png`,
+    // A real photo or nothing: a graphic here lets search engines fill in a namesake's face.
+    ...(profile.avatarUrl ? { image: resolveSiteHref(baseUrl, profile.avatarUrl) } : {}),
     address,
     homeLocation: {
       "@type": "Place",

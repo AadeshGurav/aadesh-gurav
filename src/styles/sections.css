@@ -29,6 +29,10 @@ html:not(.js) .about__visual,
 [data-about-visual][data-about-state="static"],
 .about__visual:has([data-about-state="static"]) { display: none; }
 .about__text { display: grid; gap: var(--space-lg); min-inline-size: 0; }
+.about__portrait { display: flex; align-items: center; gap: var(--space-md); margin: 0; }
+.about__portrait img { inline-size: 8rem; aspect-ratio: 1; object-fit: cover; border-radius: var(--radius-card); }
+.about__portrait figcaption { display: grid; gap: var(--space-2xs); font-size: var(--text-sm); color: var(--color-muted); }
+.about__portrait strong { font-family: var(--font-display); font-size: var(--text-lg); font-weight: 500; line-height: 1.25; color: var(--color-ink); }
 .about__text > p { color: var(--color-ink-2); line-height: 1.65; max-width: 58ch; }
 .about details { max-width: 58ch; color: var(--color-ink-2); }
 .about summary { cursor: pointer; font-weight: 600; color: var(--color-ink); width: fit-content; min-block-size: 44px; display: inline-flex; align-items: center; text-decoration: underline; text-decoration-color: var(--color-rule); text-underline-offset: 0.2em; }

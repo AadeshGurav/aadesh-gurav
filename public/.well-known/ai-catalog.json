@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-17",
+  "updated": "2026-12-25",
   "site": "https://aadeshgurav.online/",
   "publisher": {
     "name": "Aadesh Gurav",
@@ -13,6 +13,7 @@
     "role": "Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend",
     "location": "Ratnagiri / Mumbai, India (Remote-Ready)",
     "timezone": "IST",
+    "image": "https://aadeshgurav.online/aadesh-gurav.jpg",
     "email": "guravaadesh99@gmail.com",
     "phone": "+91 9158031972",
     "bookingPage": "https://aadeshgurav.online/book/",

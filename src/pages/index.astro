@@ -133,6 +133,12 @@ const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
           <canvas class="about__canvas" data-about-canvas aria-hidden="true"></canvas>
         </div>
         <div class="about__text">
+          {profile.avatarUrl && (
+            <figure class="about__portrait">
+              <img src={profile.avatarUrl} alt={`Portrait of ${profile.name}`} width="400" height="400" loading="lazy" decoding="async" />
+              <figcaption><strong>{profile.name}</strong>{profile.role}</figcaption>
+            </figure>
+          )}
           <h2 id="about-title">Phones that run production</h2>
           <p>{bioPhones}</p>
           <p>{bioYears}</p>

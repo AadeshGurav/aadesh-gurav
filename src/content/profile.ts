@@ -30,5 +30,6 @@ export const profile: Profile = {
   ],
   email: "guravaadesh99@gmail.com",
   phone: "+91 9158031972",
+  avatarUrl: "/aadesh-gurav.jpg",
   resumeUrl: "/Aadesh_Gurav_AI_Engineer_v2.pdf",
 };
