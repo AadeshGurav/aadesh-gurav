@@ -1,8 +1,13 @@
 ---
-/* The story redesign, scenes 1 and 2. Unlisted on purpose: noindex, not in the sitemap, linked from nowhere. */
+/* The story redesign. Unlisted on purpose: noindex, not in the sitemap, linked from nowhere. */
 import Base from "@/layouts/Base.astro";
 import Signature from "@/components/story/Signature.astro";
 import DayJob from "@/components/story/DayJob.astro";
+import Drawing from "@/components/story/Drawing.astro";
+import Village from "@/components/story/Village.astro";
+import Newsroom from "@/components/story/Newsroom.astro";
+import Coast from "@/components/story/Coast.astro";
+import Ending from "@/components/story/Ending.astro";
 import Motion from "@/components/story/Motion.astro";
 import "@/styles/tokens.css";
 import "@/styles/fonts.css";
@@ -39,6 +44,11 @@ import "@/components/story/story.css";
   <main class="story">
     <Signature />
     <DayJob />
+    <Drawing />
+    <Village />
+    <Newsroom />
+    <Coast />
+    <Ending />
   </main>
   <Motion />
 </Base>

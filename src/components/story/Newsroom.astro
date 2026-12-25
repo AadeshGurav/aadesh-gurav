@@ -1,0 +1,75 @@
+---
+/** Scene 5: six people pasting become one. One dot is one WhatsApp group: 175 always, up to 200. */
+import Drop from "./Drop.astro";
+import Whip from "./Whip.astro";
+---
+
+<section class="news" aria-labelledby="news-title">
+  <Drop class="news__in" />
+  <h2 id="news-title" data-cue>
+    <Whip text="Six people’s copy-paste." />
+    <span><Whip text="One person’s job." /></span>
+  </h2>
+
+  <div class="news__desk" data-cue>
+    <p class="keys" aria-hidden="true">{[...Array(6).keys()].map((i) => <kbd style={`--i:${i}`}>Ctrl V</kbd>)}</p>
+    <div class="groups" role="img" aria-label="200 dots, one for each WhatsApp group. 175 are solid, 25 are hollow.">
+      {[...Array(200).keys()].map((i) => <i class:list={{ hollow: i >= 175 }} style={`--i:${i}`}></i>)}
+    </div>
+  </div>
+
+  <p class="news__note">
+    One dot, one WhatsApp group. Each post reaches 175 to 200 of them.
+    <a href="/projects/senderrr/">How one person does it</a>
+  </p>
+  <Drop class="news__out" />
+</section>
+
+<style>
+  .news { position: relative; padding-block: clamp(64px, 11svh, 110px) clamp(96px, 16svh, 160px); }
+  :global(.news__in) { top: 0; height: clamp(40px, 7svh, 72px); }
+  :global(.news__out) { bottom: 0; height: clamp(56px, 10svh, 100px); }
+  h2 { margin: 0; }
+  h2 > span { display: block; }
+
+  .keys { display: flex; flex-wrap: wrap; gap: 14px; padding-block: 32px; }
+  kbd { padding: 10px 16px; border: var(--stroke) solid var(--color-ink); border-bottom-width: 5px; border-radius: 12px; background: var(--color-paper); font: 600 1.125rem/1.2 var(--font-body); }
+  kbd:not(:last-child) { opacity: 0.28; }
+  kbd:last-child { border-color: var(--color-accent); color: var(--color-accent); }
+
+  .groups { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 20px); }
+  i { aspect-ratio: 1; max-width: 26px; width: 100%; border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-accent); }
+  .hollow { background: none; }
+
+  .news__note { max-width: 34em; padding-top: 32px; font-size: 1.25rem; }
+  a { display: block; width: fit-content; padding-block: 8px; color: var(--color-ink); text-decoration-color: var(--color-accent); text-underline-offset: 5px; }
+
+  @media (max-width: 899px) {
+    .news { padding-right: 40px; }
+    :global(.news__in), :global(.news__out) { left: calc(var(--spine) - var(--stroke) / 2); }
+    :global(.news__in) { bottom: 0; height: auto; }
+    :global(.news__out) { display: none; }
+    .groups { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
+    i { border-width: 1.5px; }
+    .keys { gap: 10px; }
+    kbd { padding: 8px 11px; font-size: 1rem; }
+  }
+
+  /* Five keys clock out, the sixth is pressed, and the post goes round. */
+  @keyframes clock-out {
+    from { opacity: 1; translate: 0; rotate: 0deg; }
+    30% { translate: 0 -18px; rotate: -4deg; filter: none; }
+    45%, 80% { filter: url(#y1); }
+    80% { opacity: 1; }
+    99% { opacity: 0; translate: 0 340px; rotate: 24deg; filter: url(#y2); }
+    100% { opacity: 0.28; translate: 0; rotate: 0deg; filter: none; }
+  }
+  @keyframes press { 40% { translate: 0 4px; border-bottom-width: 1.5px; } }
+  @keyframes arrive { from { opacity: 0.12; transform: translateX(-90px) scaleX(5); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) kbd:not(:last-child) { animation: clock-out 900ms cubic-bezier(0.5, 0, 0.75, 0) calc(400ms + var(--i) * 90ms) both paused; }
+    :global(.js) kbd:last-child { animation: press 240ms ease-out 1650ms paused; }
+    :global(.js) i { animation: arrive 420ms var(--ease-out) calc(1750ms + var(--i) * 6ms) both paused; }
+    :global(.js) .seen :is(kbd, i) { animation-play-state: running; }
+  }
+</style>

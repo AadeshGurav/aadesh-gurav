@@ -185,6 +185,22 @@ strong { display: block; font-weight: 600; }
   transform-origin: 50% 100%;
 }
 
+/* The page's one button. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 600 1.0625rem/1 var(--font-body);
+  cursor: pointer;
+}
+
+.pill:active { scale: 0.97; }
+
 /* ---------- moving type ---------- */
 
 .whip { display: inline-block; }
@@ -460,25 +476,15 @@ h2 {
 
 .phone__lead { display: none; }
 
-/* ---------- the next scene, not drawn yet ---------- */
+/* ---------- on to scene 3 ---------- */
 
 .job__next {
   position: relative;
-  min-height: 42vh;
-  min-height: 42svh;
+  height: 15vh;
+  height: 15svh;
 }
 
 .job__tail { top: 0; height: 15svh; }
-
-/* The line carries on, dashed, to whatever scene comes next. */
-.job__unwritten {
-  position: absolute;
-  top: 15svh;
-  bottom: 0;
-  left: calc(var(--spine) - var(--stroke) / 2);
-  width: var(--stroke);
-  background: repeating-linear-gradient(var(--color-accent) 0 10px, transparent 10px 20px);
-}
 
 .next {
   position: absolute;

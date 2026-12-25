@@ -18,6 +18,11 @@ const smears = [60, 28, 11, 4];
       </filter>
     </>
   ))}
+  {[[2, 38], [1, 12]].map(([step, size]) => (
+    <filter id={`w${step}`} x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation={`${size} 0`} edgeMode="duplicate" />
+    </filter>
+  ))}
   <filter id="scroll-blur" x="0" y="-0.2" width="1" height="1.4" color-interpolation-filters="sRGB">
     <feGaussianBlur stdDeviation="0 0" />
   </filter>
