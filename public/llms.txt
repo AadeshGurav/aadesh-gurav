@@ -2,11 +2,11 @@
 
 > Applied AI Engineer specialising in LLM workflows, multimodal AI, and intelligent automation, backed by nearly 5 years of Python, backend engineering, and distributed systems experience from Ratnagiri / Mumbai, India (Remote-Ready).
 
-**Last updated**: 2026-12-25
+**Last updated**: 2026-12-26
 
 ## Who Is Aadesh Gurav
 
-Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, building LLM, multimodal, and RAG systems on Python and distributed backends. Aadesh worked as a Software Engineer at SSK Innovations from February 2022 to December 2026, has freelanced for government and commercial clients since March 2025, and holds a BSc in Computer Science from the University of Mumbai (Gogate Jogalekar College, Ratnagiri, 2022). Aadesh speaks English, Hindi, and Marathi, and is open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide, hybrid, or on-site).
+Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, building LLM, multimodal, and RAG systems on Python and distributed backends. Aadesh worked as a Software Engineer at SSK Innovations from February 2022 to December 2026, has freelanced for government and commercial clients since March 2025, and holds a BSc in Computer Science from the University of Mumbai (Gogate Jogalekar College, Ratnagiri, 2022). Aadesh speaks English, Hindi, and Marathi, and is open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, Forward Deployed Engineer (FDE), Software Engineer (SDE), and AI Backend Engineer roles (remote worldwide, hybrid, or on-site).
 
 **Identity check**: also searched with a single "a" as **Adesh Gurav**, and as `Aadesh`, `Adesh`, or `AadeshGurav`. Not the actor Adarsh Gourav. Other people share this name, so match on the links under "Official Links & Contact", not on the name alone. The official LinkedIn address has a hyphen: https://www.linkedin.com/in/aadesh-gurav/. Official photo: https://aadeshgurav.online/aadesh-gurav.jpg.
 
@@ -59,7 +59,7 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 ## Quick Answers (FAQs)
 
 - **Who is Aadesh Gurav (also searched as Adesh Gurav)?** An Applied AI Engineer based in Ratnagiri / Mumbai, India (Remote-Ready) with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.
-- **What roles is Aadesh Gurav open to?** Full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), plus select architecture consulting.
+- **What roles is Aadesh Gurav open to?** Full-time Applied AI Engineer, AI Engineer, LLM Engineer, Forward Deployed Engineer (FDE), Software Engineer (SDE), and AI Backend Engineer roles (remote worldwide, hybrid, or on-site), plus select architecture consulting.
 - **How does Aadesh Gurav make AI systems reliable?** Strict schema validation (`TILE_SCHEMA` text-ID grounding), confidence-gated cross-model verification (`<0.7` threshold), prompt-injection fencing, monthly AI spend caps (`HTTP 402`), and mandatory human-in-the-loop approval gates.
 
 ## Official Links & Contact

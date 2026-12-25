@@ -173,10 +173,10 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     makesOffer: offerRefs,
     seeks: {
       "@type": "Demand",
-      name: "Applied AI Engineer, AI Engineer, LLM Engineer & AI Backend Engineer Roles",
+      name: "Applied AI, Forward Deployed & Software Engineer Roles",
       description:
         profile.availabilityNote ??
-        "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
+        "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, Forward Deployed Engineer (FDE), Software Engineer (SDE), and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
     },
   };
 
@@ -213,6 +213,8 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             headline: pageTitle,
             name: pageTitle,
             description: summary,
+            image: resolveSiteHref(baseUrl, "/og-image.png"),
+            datePublished: "2026-12-17",
             dateModified: LAST_MODIFIED,
             isPartOf: { "@id": websiteId },
             about: { "@id": personId },

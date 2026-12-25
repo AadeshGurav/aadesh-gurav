@@ -9,7 +9,7 @@ export const profile: Profile = {
   location: "Ratnagiri / Mumbai, India (Remote-Ready)",
   positioningLine: "Open to full-time roles, remote worldwide, hybrid, or on-site.",
   availabilityNote:
-    "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
+    "Open to full-time Applied AI Engineer, AI Engineer, LLM Engineer, Forward Deployed Engineer (FDE), Software Engineer (SDE), and AI Backend Engineer roles — remote worldwide, hybrid, or on-site.",
   tagline:
     "Applied AI Engineer with nearly 5 years of software engineering experience building multimodal LLM pipelines, RAG workflows, and resilient Python/distributed backend systems.",
   heroHeadline: "I engineer AI systems that work in the real world.",
