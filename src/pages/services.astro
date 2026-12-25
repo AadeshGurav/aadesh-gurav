@@ -2,6 +2,7 @@
 import Base from "@/layouts/Base.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import Testimonials from "@/components/Testimonials.astro";
 import {
   allProjects,
   content,
@@ -214,6 +215,8 @@ const pageDescription =
         ))}
       </div>
     </section>
+
+    <div class="container"><Testimonials /></div>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
       <div class="container contact__grid" data-pull>

@@ -3,6 +3,8 @@ import Base from "@/layouts/Base.astro";
 import AutoBallooningDiagram from "@/components/AutoBallooningDiagram.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import ProjectVideo from "@/components/ProjectVideo.astro";
+import Testimonials from "@/components/Testimonials.astro";
 import { content } from "@/content";
 import { caseMetrics, caseSections } from "@/content/auto-ballooning-case-study";
 import { curlQuotes } from "@/lib/typography";
@@ -72,6 +74,8 @@ const pageDescription =
       ))}
     </section>
 
+    <ProjectVideo projectId="auto-ballooning" name="Auto-Ballooning" />
+
     <AutoBallooningDiagram />
 
     <div class="case-sections">
@@ -108,6 +112,8 @@ const pageDescription =
         stubbed API routes).
       </p>
     </aside>
+
+    <Testimonials />
 
     <section class="case-cta" aria-labelledby="case-cta-title">
       <h2 id="case-cta-title">Want to walk through the architecture or hire an Applied AI Engineer?</h2>

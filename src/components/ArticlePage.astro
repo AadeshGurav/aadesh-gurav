@@ -2,6 +2,8 @@
 import Base from "@/layouts/Base.astro";
 import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
+import ProjectVideo from "@/components/ProjectVideo.astro";
+import Testimonials from "@/components/Testimonials.astro";
 import { content } from "@/content";
 import { caseStudyAt } from "@/content/pages";
 import type { CaseStudyMetric, CaseStudySection } from "@/content/auto-ballooning-case-study";
@@ -28,7 +30,7 @@ const { profile, contact } = content;
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
 const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
-const { name, published } = caseStudyAt(path)!;
+const { name, published, projectId } = caseStudyAt(path)!;
 const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
@@ -81,6 +83,8 @@ const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
       ))}
     </section>
 
+    <ProjectVideo {projectId} {name} />
+
     <div class="case-sections">
       {sections.map((section) => (
         <section class="case-section" id={section.id} aria-labelledby={`sec-${section.id}`}>
@@ -101,6 +105,8 @@ const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
         {links.map(({ label, href }) => <li><a class="text-link" {href}>{label}</a></li>)}
       </ul>
     </aside>
+
+    <Testimonials />
 
     <section class="case-cta" aria-labelledby="case-cta-title">
       <h2 id="case-cta-title">Hiring for this kind of work?</h2>
