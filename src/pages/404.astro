@@ -1,5 +1,13 @@
 ---
 import Base from "@/layouts/Base.astro";
+import SiteFooter from "@/components/SiteFooter.astro";
+import SiteHeader from "@/components/SiteHeader.astro";
+import { content } from "@/content";
+import "@/styles/site.css";
+import "@/styles/case-study.css";
+
+const { profile, contact } = content;
+const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 ---
 
 <Base
@@ -7,8 +15,25 @@ import Base from "@/layouts/Base.astro";
   description="The requested page on Aadesh Gurav's software and AI engineering portfolio could not be found. Return to the home page."
   noindex
 >
-  <main id="main">
-    <h1>Page not found</h1>
-    <p>That address does not lead anywhere. <a href="/">Back to the home page</a>.</p>
+  <Fragment slot="head">
+    <script is:inline>document.documentElement.classList.add("js");</script>
+  </Fragment>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/404/" />
+
+  <main id="main" class="container case-page">
+    <header class="case-hero">
+      <h1>Page not found</h1>
+      <p class="case-hero__lede">That address does not lead anywhere. <a href="/">Back to the home page</a>.</p>
+    </header>
   </main>
+
+  <SiteFooter brandName={profile.name} currentPath="/404/" calendlyUrl={contact.calendlyUrl} />
+
+  <script>
+    import { initPageChrome } from "@/scripts/page-chrome";
+
+    initPageChrome();
+  </script>
 </Base>
