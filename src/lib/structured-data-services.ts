@@ -106,7 +106,6 @@ export function buildProfessionalServiceNode(
       url: servicesPageUrl,
       image: `${baseUrl}og-image.png`,
       founder: { "@id": personId },
-      provider: { "@id": personId },
       address,
       geo: {
         "@type": "GeoCoordinates",
@@ -114,7 +113,6 @@ export function buildProfessionalServiceNode(
         longitude: 73.312,
       },
       areaServed,
-      serviceType: services.map((service) => service.title),
       contactPoint: [
         {
           "@type": "ContactPoint",
