@@ -30,8 +30,6 @@ const normalizedPath =
     ? rawPath
     : `${rawPath}/`;
 const canonicalUrl = new URL(normalizedPath, siteUrl).href;
-const imageUrl = new URL("og-image.png", siteUrl).href;
-const imageAlt = `Portrait of ${profile.name}, ${profile.role}, open to remote, hybrid, or on-site roles`;
 const robots = noindex ? "noindex, nofollow" : "index, follow, max-image-preview:large";
 const meLinks = profile.socials
   .map((social) => social.href)
@@ -52,6 +50,11 @@ const speculationRules = JSON.stringify({
   ],
 });
 const study = caseStudyAt(normalizedPath);
+// Case studies share their own card, drawn by docs/share-images.py.
+const imageUrl = new URL(study ? `og/${study.projectId}.png` : "og-image.png", siteUrl).href;
+const imageAlt = study
+  ? `${study.title}, by ${profile.name}`
+  : `Portrait of ${profile.name}, ${profile.role}, open to remote, hybrid, or on-site roles`;
 const ogType = page === "home" ? "profile" : study ? "article" : "website";
 ---
 

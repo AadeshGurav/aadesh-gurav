@@ -240,7 +240,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
             headline: study?.title ?? pageTitle,
             name: pageTitle,
             description: summary,
-            image: resolveSiteHref(baseUrl, "/og-image.png"),
+            image: resolveSiteHref(baseUrl, study ? `/og/${study.projectId}.png` : "/og-image.png"),
             datePublished: study?.published,
             dateModified,
             inLanguage: "en",
