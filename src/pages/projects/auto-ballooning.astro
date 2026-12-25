@@ -13,6 +13,9 @@ const { profile, contact } = content;
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
 const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
+/** Odd-numbered parts were written between backticks: show them as code. */
+const rich = (text: string) =>
+  text.split("`").map((part, i) => ({ code: i % 2 === 1, text: i % 2 === 1 ? part : curlQuotes(part) }));
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Auto-Ballooning & Applied AI Engineering Inquiry")}`;
 
 const pageTitle = "AI Auto-Ballooning for Engineering Drawings | Aadesh Gurav";
@@ -77,12 +80,12 @@ const pageDescription =
           <p class="case-section__eyebrow">{section.eyebrow}</p>
           <h2 id={`sec-${section.id}`}>{curlQuotes(section.title)}</h2>
           {section.paragraphs.map((paragraph) => (
-            <p>{curlQuotes(paragraph)}</p>
+            <p>{rich(paragraph).map((r) => (r.code ? <code>{r.text}</code> : r.text))}</p>
           ))}
           {section.bullets && (
             <ul>
               {section.bullets.map((bullet) => (
-                <li>{curlQuotes(bullet)}</li>
+                <li>{rich(bullet).map((r) => (r.code ? <code>{r.text}</code> : r.text))}</li>
               ))}
             </ul>
           )}
