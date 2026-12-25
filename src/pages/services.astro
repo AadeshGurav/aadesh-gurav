@@ -69,7 +69,7 @@ const pageDescription =
       </nav>
       <h1 id="services-title">Applied AI Engineer, Python Backend &amp; Architecture Consultant</h1>
       <p class="services-hero__definition" data-reveal style="--i: 0">
-        I&apos;m <strong>Aadesh Gurav</strong> (also searched as <strong>Adesh Gurav</strong>), an Applied AI Engineer
+        I&apos;m <strong>Aadesh Gurav</strong>, an Applied AI Engineer
         and Python backend engineer with nearly 5 years of experience based in{" "}
         <strong>Ratnagiri / Mumbai, India</strong>. I build schema-constrained LLM and multimodal pipelines (Claude,
         Gemini, Ollama), local RAG workflows, and resilient Python (FastAPI, Django, Celery) and TypeScript (NestJS)
@@ -204,7 +204,8 @@ const pageDescription =
         <p>Direct answers on how I work, build reliable AI, and take on projects.</p>
       </div>
       <div class="faq-list" data-pull>
-        {serviceFaqs.map((item) => (
+        {/* The spelling-variant entry stays in JSON-LD only. */}
+        {serviceFaqs.filter((item) => item.id !== "identity-spelling").map((item) => (
           <details class="faq-item" id={item.id}>
             <summary>{item.question}</summary>
             <div class="faq-item__body">
