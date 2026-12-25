@@ -22,16 +22,20 @@ interface Props {
   metrics: CaseStudyMetric[];
   sections: CaseStudySection[];
   links: { label: string; href: string }[];
+  /** Set for a generated project page: it has no publication date and is not an article. */
+  project?: { id: string; name: string };
 }
 
-const { title, description, path, eyebrow, heading, meta, lede, metrics, sections, links } =
+const { title, description, path, eyebrow, heading, meta, lede, metrics, sections, links, project } =
   Astro.props;
 const { profile, contact } = content;
 const linkedin = profile.socials.find((s) => s.icon === "linkedin");
 const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
 const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
-const { name, published, projectId } = caseStudyAt(path)!;
-const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
+const study = caseStudyAt(path);
+const { name, projectId } = project ? { name: project.name, projectId: project.id } : study!;
+const published = study?.published;
+const publishedLabel = published && new Date(published).toLocaleDateString("en-GB", {
   day: "numeric",
   month: "long",
   year: "numeric",
@@ -39,7 +43,7 @@ const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
 });
 ---
 
-<Base {title} {description} page="case-study">
+<Base {title} {description} page={project ? "project" : "case-study"}>
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
     <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
@@ -67,21 +71,23 @@ const publishedLabel = new Date(published).toLocaleDateString("en-GB", {
       <h1 class="case-hero__long">{curlQuotes(heading)}</h1>
       <div class="case-hero__meta">
         <span>By <a href="/" rel="author">{profile.name}</a></span>
-        <span><time datetime={published}>{publishedLabel}</time></span>
+        {published && <span><time datetime={published}>{publishedLabel}</time></span>}
         {meta.map((item) => <span>{item}</span>)}
       </div>
       <p class="case-hero__lede">{curlQuotes(lede)}</p>
     </header>
 
-    <section class="case-metrics" aria-label="Key facts">
-      {metrics.map((metric) => (
-        <article class="case-metric">
-          <p class="case-metric__value num">{metric.value}</p>
-          <p class="case-metric__label">{metric.label}</p>
-          <p class="case-metric__caveat">{curlQuotes(metric.caveat)}</p>
-        </article>
-      ))}
-    </section>
+    {metrics.length > 0 && (
+      <section class="case-metrics" aria-label="Key facts">
+        {metrics.map((metric) => (
+          <article class="case-metric">
+            <p class="case-metric__value num">{metric.value}</p>
+            <p class="case-metric__label">{metric.label}</p>
+            <p class="case-metric__caveat">{curlQuotes(metric.caveat)}</p>
+          </article>
+        ))}
+      </section>
+    )}
 
     <ProjectVideo {projectId} {name} />
 

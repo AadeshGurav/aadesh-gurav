@@ -1,3 +1,4 @@
+import { caseStudies } from "./pages";
 import { profile } from "./profile";
 import { skills } from "./skills";
 import { projects as rawProjects } from "./projects";
@@ -17,6 +18,14 @@ export const content: SiteContent = {
   serviceAreas,
   projects: rawProjects.filter((p) => p.show).sort((a, b) => a.order - b.order),
 };
+
+/**
+ * Shown projects that get a generated page at /projects/<id>/. A hand-written
+ * case study replaces it. Hidden entries have too little written for a page.
+ */
+export const projectPages = content.projects
+  .filter((project) => !caseStudies.some((study) => study.projectId === project.id))
+  .map((project) => ({ project, path: `/projects/${project.id}/` }));
 
 /** Unfiltered project list (including hidden ones), for the admin editor. */
 export const allProjects = rawProjects;

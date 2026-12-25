@@ -345,22 +345,22 @@
   color: var(--color-muted);
 }
 
-.case-list h2 {
+.case-list :is(h2, h3) {
   font-size: var(--text-2xl);
   line-height: 1.15;
 }
 
-.case-list h2 a {
+.case-list :is(h2, h3) a {
   color: inherit;
   text-decoration: none;
 }
 
-.case-list h2 a:hover {
+.case-list :is(h2, h3) a:hover {
   color: var(--color-accent);
 }
 
 /* The whole row opens the case study. */
-.case-list h2 a::after {
+.case-list :is(h2, h3) a::after {
   content: "";
   position: absolute;
   inset: 0;

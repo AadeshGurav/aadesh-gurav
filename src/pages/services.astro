@@ -7,6 +7,7 @@ import {
   allProjects,
   content,
   engagementModels,
+  projectPages,
   serviceAreas,
   serviceFaqs,
   services,
@@ -24,6 +25,7 @@ const projectById = new Map(allProjects.map((project) => [project.id, project]))
 
 /** Not `caseStudyUrl` in projects.ts: that would also put the links on the home page. */
 const caseStudyByProject = new Map(caseStudies.map((study) => [study.projectId, study.path]));
+const pageByProject = new Map(projectPages.map(({ project, path }) => [project.id, path]));
 
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Services & consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
@@ -126,6 +128,7 @@ const pageDescription =
                     const caseStudy = project.caseStudyUrl ?? caseStudyByProject.get(project.id);
                     const href =
                       caseStudy ??
+                      pageByProject.get(project.id) ??
                       (!project.private && project.repoUrl
                         ? project.repoUrl
                         : `/#${project.id}`);

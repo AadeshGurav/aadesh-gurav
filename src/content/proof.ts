@@ -13,7 +13,7 @@ export interface DemoVideo {
 }
 
 /**
- * Keyed by project id: "auto-ballooning", "senderrr" or "polystore".
+ * Keyed by project id from projects.ts, for example "senderrr" or "tiffin".
  * Example: senderrr: { url: "/videos/senderrr.mp4" },
  */
 export const videos: Record<string, DemoVideo> = {};

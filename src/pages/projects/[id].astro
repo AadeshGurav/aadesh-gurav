@@ -1,0 +1,43 @@
+---
+import ArticlePage from "@/components/ArticlePage.astro";
+import { projectPages } from "@/content";
+
+export function getStaticPaths() {
+  return projectPages.map(({ project, path }) => ({ params: { id: project.id }, props: { project, path } }));
+}
+
+const { project, path } = Astro.props;
+const wip = project.status === "wip" ? " · in progress" : "";
+const section = (id: string, title: string, paragraphs: string[], bullets?: string[]) => ({
+  id,
+  eyebrow: project.name,
+  title,
+  paragraphs,
+  bullets,
+});
+const sections = [
+  section("what", "What it does", [project.description]),
+  ...(project.longDescription ? [section("how", "How it is built", [project.longDescription])] : []),
+  ...(project.metrics ? [section("facts", "Key facts", [], project.metrics)] : []),
+  section("stack", "Stack", [], project.stack),
+];
+const repo = project.private ? "" : project.repoUrl;
+const links = [
+  ...(repo ? [{ label: `${project.name} source code on GitHub`, href: repo }] : []),
+  { label: "All case studies and projects", href: "/projects/" },
+];
+---
+
+<ArticlePage
+  title={`${project.name} | Aadesh Gurav`}
+  description={`${project.summary} A project by Aadesh Gurav.`}
+  {path}
+  eyebrow={`${project.deploymentLabel}${wip}`}
+  heading={project.name}
+  meta={repo ? [] : ["The code is private"]}
+  lede={project.summary!}
+  metrics={[]}
+  {sections}
+  {links}
+  {project}
+/>

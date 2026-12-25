@@ -1,4 +1,4 @@
-import { content } from "@/content";
+import { content, projectPages, type Project } from "@/content";
 import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES, roleName } from "@/content/background";
 import { caseStudies, caseStudyAt, modifiedAt } from "@/content/pages";
 import {
@@ -74,7 +74,7 @@ const BACKGROUND = {
   ],
 };
 
-export type StructuredDataPage = "home" | "services" | "book" | "case-studies" | "case-study" | "flight";
+export type StructuredDataPage = "home" | "services" | "book" | "case-studies" | "case-study" | "project" | "flight";
 
 const CRUMB: Partial<Record<StructuredDataPage, string>> = {
   book: "Book a call",
@@ -82,6 +82,31 @@ const CRUMB: Partial<Record<StructuredDataPage, string>> = {
   "case-studies": "Case studies",
   flight: "Konkan Coastal Flight",
 };
+
+/** One project as schema.org, shared by the home page list and the project pages. */
+function projectNode(baseUrl: string, project: Project) {
+  const article = caseStudies.find((item) => item.projectId === project.id);
+  const page =
+    article?.path ?? project.caseStudyUrl ?? projectPages.find((item) => item.project.id === project.id)?.path;
+  const repo = project.private ? undefined : project.repoUrl || undefined;
+  const languages = project.stack.filter((tag) => LANGUAGES.has(tag));
+  return {
+    // Source code only where there is source to read.
+    "@type": repo ? "SoftwareSourceCode" : "CreativeWork",
+    "@id": `${baseUrl}#${project.id}`,
+    name: project.name,
+    abstract: project.summary,
+    description: [
+      project.schemaDescription ?? project.description,
+      ...(project.metrics ?? []).map((metric) => `${metric}.`),
+    ].join(" "),
+    keywords: project.stack.join(", "),
+    url: page ? resolveSiteHref(baseUrl, page) : (project.liveUrl ?? repo ?? `${baseUrl}#${project.id}`),
+    author: { "@id": `${baseUrl}#person` },
+    ...(project.status === "wip" ? { creativeWorkStatus: "In progress" } : {}),
+    ...(repo ? { codeRepository: repo, programmingLanguage: languages } : {}),
+  };
+}
 
 export interface StructuredDataOptions {
   page?: StructuredDataPage;
@@ -105,6 +130,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     book: resolveSiteHref(baseUrl, "/book/"),
     "case-studies": resolveSiteHref(baseUrl, "/projects/"),
     "case-study": resolveSiteHref(baseUrl, "/projects/auto-ballooning/"),
+    project: resolveSiteHref(baseUrl, "/projects/"),
     flight: resolveSiteHref(baseUrl, "/flight/"),
   };
   const canonicalUrl = options.canonicalUrl ?? defaultCanonicalByPage[page];
@@ -112,6 +138,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const study = caseStudyAt(path);
   const studyProject = projects.find((project) => project.id === study?.projectId);
   const dateModified = modifiedAt(path);
+  const pageProject = projectPages.find((item) => item.path === path)?.project;
 
   const personId = `${baseUrl}#person`;
   const websiteId = `${baseUrl}#website`;
@@ -124,6 +151,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     book: `${profile.name} — Book a Discovery Call`,
     "case-studies": `Case Studies | ${profile.name}`,
     "case-study": study?.title ?? profile.name,
+    project: pageProject?.name ?? profile.name,
     flight: `Konkan Coastal Flight | ${profile.name}`,
   };
   const pageTitle = options.title ?? defaultTitleByPage[page];
@@ -219,7 +247,19 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   };
 
   const pageNode =
-    page === "book"
+    page === "project" && pageProject
+      ? {
+          "@type": "WebPage",
+          "@id": `${canonicalUrl}#webpage`,
+          url: canonicalUrl,
+          name: pageTitle,
+          description: summary,
+          dateModified,
+          isPartOf: { "@id": websiteId },
+          author: { "@id": personId },
+          mainEntity: projectNode(baseUrl, pageProject),
+        }
+      : page === "book"
       ? {
           "@type": "ContactPage",
           "@id": `${canonicalUrl}#webpage`,
@@ -311,11 +351,11 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
   const breadcrumbItems =
     page === "home"
       ? [{ "@type": "ListItem", position: 1, name: "Home", item: baseUrl }]
-      : page === "case-study"
+      : page === "case-study" || page === "project"
         ? [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
             { "@type": "ListItem", position: 2, name: "Case studies", item: `${baseUrl}projects/` },
-            { "@type": "ListItem", position: 3, name: study?.name ?? pageTitle, item: canonicalUrl },
+            { "@type": "ListItem", position: 3, name: study?.name ?? pageProject?.name ?? pageTitle, item: canonicalUrl },
           ]
         : [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
@@ -338,32 +378,11 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     "@id": `${baseUrl}#projects`,
     name: "Selected AI & Backend Systems",
     numberOfItems: projects.length,
-    itemListElement: projects.map((project, index) => {
-      const article = caseStudies.find((item) => item.projectId === project.id);
-      const page = article?.path ?? project.caseStudyUrl;
-      const repo = project.private ? undefined : project.repoUrl || undefined;
-      const languages = project.stack.filter((tag) => LANGUAGES.has(tag));
-      return {
-        "@type": "ListItem",
-        position: index + 1,
-        item: {
-          // Source code only where there is source to read.
-          "@type": repo ? "SoftwareSourceCode" : "CreativeWork",
-          "@id": `${baseUrl}#${project.id}`,
-          name: project.name,
-          abstract: project.summary,
-          description: [
-            project.schemaDescription ?? project.description,
-            ...(project.metrics ?? []).map((metric) => `${metric}.`),
-          ].join(" "),
-          keywords: project.stack.join(", "),
-          url: page ? resolveSiteHref(baseUrl, page) : (project.liveUrl ?? repo ?? `${baseUrl}#${project.id}`),
-          author: { "@id": personId },
-          ...(project.status === "wip" ? { creativeWorkStatus: "In progress" } : {}),
-          ...(repo ? { codeRepository: repo, programmingLanguage: languages } : {}),
-        },
-      };
-    }),
+    itemListElement: projects.map((project, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      item: projectNode(baseUrl, project),
+    })),
   };
 
   const faqPage = {

@@ -1,8 +1,9 @@
 import type { APIRoute } from "astro";
+import { projectPages } from "@/content";
 import { caseStudies, modifiedAt, pageModified } from "@/content/pages";
 
 export const GET: APIRoute = ({ site }) => {
-  const paths = [...Object.keys(pageModified), ...caseStudies.map((study) => study.path)];
+  const paths = [...Object.keys(pageModified), ...caseStudies.map((study) => study.path), ...projectPages.map((page) => page.path)];
   const urls = paths.map((path) => {
     const image =
       path === "/"
