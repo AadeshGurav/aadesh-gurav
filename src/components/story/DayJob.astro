@@ -1,0 +1,64 @@
+---
+/**
+ * Scene 2, 2019: the phone's two shifts.
+ * OWNER: the phone frame is an empty, labelled slot. Put a real photo of the phone inside `.phone`
+ * (an <img> with real alt text) and delete `.phone__slot`.
+ */
+import Drop from "./Drop.astro";
+---
+
+<section class="job" aria-labelledby="job-title">
+  <div class="job__open" id="y2019">
+    <Drop class="job__run" />
+    <p class="year tl">
+      <time datetime="2019">2019</time>
+      <span class="shoulder draw draw--left" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
+    <h2 id="job-title">I gave my phone a day job.</h2>
+  </div>
+
+  <div class="job__phone">
+    <Drop class="job__in" />
+    <Drop class="job__out" />
+    <Drop class="job__past" />
+
+    <div class="phone tl">
+      <span class="phone__frame draw" aria-hidden="true"></span>
+      <p class="phone__slot">
+        <strong>Photo goes here</strong>
+        The actual phone, screen on.
+      </p>
+      <span class="phone__lead" aria-hidden="true">
+        <span class="shoulder draw draw--left"></span>
+        <span class="dot dot--tip draw"></span>
+        <span class="dot dot--root draw"></span>
+      </span>
+    </div>
+
+    <p class="call call--first tl">
+      <strong>First shift.</strong>
+      Termux tutorials.
+      <span class="shoulder draw" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
+
+    <p class="call call--next tl">
+      <strong>Next shift.</strong>
+      A client's production gateway.
+      <span class="call__status">Being lined up.</span>
+      <span class="shoulder draw draw--left" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
+  </div>
+
+  <div class="job__next">
+    <Drop class="job__tail" />
+    <span class="job__unwritten" aria-hidden="true"></span>
+    <p class="next tl">
+      Next, the robot asks permission.
+      <span class="shoulder draw" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
+  </div>
+</section>

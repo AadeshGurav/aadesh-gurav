@@ -1,0 +1,41 @@
+---
+/* The story redesign, scenes 1 and 2. Unlisted on purpose: noindex, not in the sitemap, linked from nowhere. */
+import Base from "@/layouts/Base.astro";
+import Signature from "@/components/story/Signature.astro";
+import DayJob from "@/components/story/DayJob.astro";
+import "@/styles/tokens.css";
+import "@/styles/fonts.css";
+import "@/components/story/story.css";
+---
+
+<Base title="Aadesh Gurav, the story so far" description="A short story in one line." noindex>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+  </Fragment>
+
+  <a class="skip" href="#y2019">Skip to 2019</a>
+
+  <!-- The switch works with CSS alone (:has). The script only remembers the choice. -->
+  <input class="theme-input" type="checkbox" role="switch" id="story-dark" autocomplete="off" />
+  <label class="theme" for="story-dark">Dark<span class="sr"> mode</span></label>
+  <script is:inline>
+    {
+      const dark = document.getElementById("story-dark");
+      try {
+        dark.checked = localStorage.getItem("story-theme") === "dark";
+      } catch {}
+      dark.addEventListener("change", () => {
+        try {
+          localStorage.setItem("story-theme", dark.checked ? "dark" : "light");
+        } catch {}
+      });
+    }
+  </script>
+
+  <main class="story">
+    <Signature />
+    <DayJob />
+  </main>
+</Base>
