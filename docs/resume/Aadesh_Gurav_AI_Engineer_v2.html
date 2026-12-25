@@ -179,11 +179,8 @@
       margin-bottom: 0;
     }
 
-    /* Explicit Page Break */
-    .page-break {
-      page-break-before: always;
-      break-before: page;
-    }
+    .entry, .employer-header { break-inside: avoid; }
+    .section-title, .employer-header, .employer-clients { break-after: avoid; }
 
     /* Education */
     .edu-list {
@@ -214,191 +211,132 @@
 </head>
 <body>
   <main class="resume">
-    <!-- HEADER -->
     <header class="header">
       <h1>AADESH GURAV</h1>
-      <div class="role-title">APPLIED AI ENGINEER</div>
-      <div class="role-focus">LLM ENGINEERING | MULTIMODAL AI | PYTHON BACKEND</div>
+      <div class="role-title">APPLIED AI ENGINEER &nbsp;|&nbsp; FORWARD DEPLOYED ENGINEER</div>
+      <div class="role-focus">LLM APPLICATIONS | WORKFLOW AUTOMATION | PYTHON BACKEND</div>
       <div class="contact-line">
-        Ratnagiri / Mumbai, India &bull;
-        <a href="tel:+919158031972">+91 9158031972</a><br />
-        <a href="mailto:guravaadesh99@gmail.com">guravaadesh99@gmail.com</a> &bull;
-        <a href="https://aadeshgurav.online/">aadeshgurav.online</a> &bull;
-        <a href="https://www.linkedin.com/in/aadesh-gurav/">linkedin.com/in/aadesh-gurav</a> &bull;
-        <a href="https://github.com/AadeshGurav">github.com/AadeshGurav</a> &bull;
-        <a href="https://leetcode.com/u/guravaadesh99/">leetcode.com/u/guravaadesh99</a>
+        Ratnagiri / Mumbai, India &bull; <a href="tel:+919158031972">+91 9158031972</a> &bull; <a href="mailto:guravaadesh99@gmail.com">guravaadesh99@gmail.com</a> &bull; <a href="https://aadeshgurav.online/">aadeshgurav.online</a><br />
+        <a href="https://www.linkedin.com/in/aadesh-gurav/">linkedin.com/in/aadesh-gurav</a> &bull; <a href="https://github.com/AadeshGurav">github.com/AadeshGurav</a> &bull; <a href="https://leetcode.com/u/guravaadesh99/">leetcode.com/u/guravaadesh99</a>
       </div>
-      <div class="availability">
-        Available for full-time Applied AI, LLM Engineering, and AI Backend Engineer roles.
-      </div>
+      <div class="availability">Available immediately for full-time Applied AI, Forward Deployed and AI Backend Engineer roles.</div>
     </header>
 
-    <!-- PAGE 1 -->
     <section class="section">
       <h2 class="section-title">Professional Summary</h2>
-      <p class="summary-text">
-        Applied AI Engineer with nearly 5 years of software engineering experience building production-oriented AI applications using LLMs, vision-language models, and Retrieval-Augmented Generation. Experienced in architecting multimodal document-processing pipelines, strict-schema AI workflows, confidence-gated cross-model verification, and human-in-the-loop systems. Grounded in Python, FastAPI, Celery, distributed systems, and full-SDLC ownership.
-      </p>
+      <p class="summary-text">Applied AI Engineer with nearly 5 years of experience taking business problems from first client conversation to working software. Built a vision-LLM drawing inspection platform (0.96 precision, 0.88 recall in early evaluation), workflow automation that cut implementation time by 60%, and a costing engine that cut estimation time by 70%. Works directly with clients, from a German engineering firm to a district administration, and builds AI that checks its own output and keeps people in charge of important decisions.</p>
     </section>
-
     <section class="section">
       <h2 class="section-title">Technical Skills</h2>
       <ul class="skills-list">
-        <li><strong>Applied AI:</strong> LLM Integration, Vision-Language Models, Multimodal AI, RAG, Prompt Engineering, Structured Generation</li>
-        <li><strong>LLM Engineering:</strong> Schema Validation, Confidence-Based Validation, Cross-Model Verification, Human-in-the-Loop Workflows, AI Evaluation, AI Spend Controls</li>
+        <li><strong>Applied AI:</strong> LLM Integration, Vision-Language Models, RAG, Prompt Engineering, Structured Outputs, Document Understanding, OCR</li>
+        <li><strong>AI Reliability:</strong> Schema Validation, Confidence Gating, Cross-Model Verification, Human-in-the-Loop Review, AI Evaluation, Spend Controls</li>
         <li><strong>AI Tools:</strong> Claude, Gemini, Ollama</li>
-        <li><strong>Programming:</strong> Python, TypeScript, JavaScript, Dart, Rust, SQL</li>
-        <li><strong>Backend:</strong> FastAPI, Django, Frappe, NestJS, Celery, SpiffWorkflow (BPMN 2.0)</li>
-        <li><strong>Databases:</strong> PostgreSQL, MongoDB, MariaDB, Neo4j, Redis, DuckDB, SQLite, MinIO / S3</li>
-        <li><strong>Infrastructure:</strong> Docker, Docker Compose, GitHub Actions, CI/CD, Pytest, Playwright</li>
-        <li><strong>Architecture:</strong> Distributed Systems, Multi-Tenancy (RLS), Polyglot Persistence, Offline-First Architecture, BPMN 2.0, Transactional Outbox</li>
+        <li><strong>Languages:</strong> Python, TypeScript, JavaScript, SQL, Dart, Rust</li>
+        <li><strong>Backend:</strong> FastAPI, Django, Frappe, NestJS, Celery, BullMQ, REST APIs, SpiffWorkflow (BPMN 2.0)</li>
+        <li><strong>Frontend &amp; Mobile:</strong> React, Vue 3, BPMN.js, Flutter</li>
+        <li><strong>Data:</strong> PostgreSQL, MongoDB, MariaDB, Neo4j, Redis, SQLite, DuckDB, MinIO / S3</li>
+        <li><strong>Delivery:</strong> Docker, GitHub Actions, CI/CD, Pytest, Playwright, Requirements Gathering, System Design</li>
       </ul>
     </section>
-
     <section class="section">
-      <h2 class="section-title">Applied AI &amp; Work Experience</h2>
-      <div class="employer-header">
-        Software Engineer | SSK Innovations | February 2022 &ndash; December 2026
-      </div>
-      <div class="employer-clients">
-        Key clients: Matplus GmbH (Germany), Sparkline Equipments, In-house Products
-      </div>
-
+      <h2 class="section-title">Work Experience</h2>
+      <div class="employer-header">Software Engineer | SSK Innovations | February 2022 &ndash; December 2026</div>
+      <div class="employer-clients">Clients: Matplus GmbH (Germany), Sparkline Equipments, and in-house products</div>
       <article class="entry">
-        <div class="entry-header">
-          Auto-Ballooning &mdash; AI Engineering-Drawing Inspection Platform <span class="entry-meta">| 2026</span>
-        </div>
-        <div class="entry-stack">Stack: FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini</div>
+        <div class="entry-header">Auto-Ballooning &mdash; AI Engineering-Drawing Inspection Platform <span class="entry-meta">| 2026 | <a href="https://aadeshgurav.online/projects/auto-ballooning/">case study</a></span></div>
+        <div class="entry-stack">Stack: Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini</div>
         <ul class="bullets">
-          <li>Architected a multi-format engineering drawing ingestion pipeline (PDF, raster scans via OCR, DXF, DWG) into a Celery chord workflow with 300 DPI tiled vision-LLM extraction, strict JSON schema validation (text_id-only grounding), pattern-signature memory recall, and monthly AI spend caps (HTTP 402 gate).</li>
-          <li>Implemented confidence-gated secondary-model verification (Claude &harr; Gemini re-read on &lt;0.7 confidence), deterministic sanity checks, mandatory human-in-the-loop approval with audit trail, lesson mining, CMM .xlsx measurement import with ISO 2768-1 OK / Not OK verdicts, revision comparison, and AS9102 / PPAP / customer Excel template export.</li>
-          <li>Achieved <strong>0.96 precision / 0.88 recall</strong> in an early evaluation on a customer's hand-ballooned drawings (not a production benchmark), backed by <strong>800+ automated tests</strong> (874 Python tests with mocked LLM gateways and 308 Playwright E2E tests).</li>
+          <li>Built a pipeline that reads engineering drawings (PDF, scans, DXF, DWG) with tiled vision-LLM extraction and strict JSON schemas, then exports ballooned drawings and AS9102 / PPAP / customer Excel reports.</li>
+          <li>Added a second-model check (Claude and Gemini) on low-confidence readings, deterministic sanity checks, mandatory human approval, an audit trail and monthly AI spend caps.</li>
+          <li>Reached <strong>0.96 precision / 0.88 recall</strong> in an early evaluation on a customer&rsquo;s hand-ballooned drawings (not a production benchmark), backed by <strong>800+ automated tests</strong> including Playwright end-to-end runs.</li>
         </ul>
       </article>
-
       <article class="entry">
-        <div class="entry-header">
-          RAG Document Assistant <span class="entry-meta">| Personal Project</span>
-        </div>
-        <div class="entry-stack">Stack: Python, Ollama</div>
+        <div class="entry-header">Workflow Automation &amp; Engineering Data &mdash; Matplus GmbH, Germany <span class="entry-meta">| 2022 &ndash; 2026</span></div>
+        <div class="entry-stack">Stack: Python, FastAPI, Django, SpiffWorkflow (BPMN 2.0), BPMN.js, Win32 API</div>
         <ul class="bullets">
-          <li>Built a local Retrieval-Augmented Generation pipeline powered by Ollama for private document Q&amp;A and summarisation with zero cloud dependency.</li>
+          <li>Built a BPMN 2.0 workflow engine with reusable task handlers, cutting workflow implementation time by <strong>60%</strong>, plus a visual BPMN/DMN modeler with role-based access.</li>
+          <li>Connected Simufact and Abaqus simulation tools to web interfaces through FastAPI middleware, with pause and resume for long-running jobs.</li>
+          <li>Built uploaders for materials data that handle different industrial file formats and convert engineering units.</li>
         </ul>
       </article>
-
       <article class="entry">
-        <div class="entry-header">
-          SSK Workflow Automation &amp; Industrial Engineering (Matplus GmbH, Sparkline Equipments) <span class="entry-meta">| 2022 &ndash; 2026</span>
-        </div>
-        <div class="entry-stack">Stack: Python, FastAPI, SpiffWorkflow (BPMN 2.0), BPMN.js, PostgreSQL, LaTeX</div>
+        <div class="entry-header">Industrial Crane Costing Engine &mdash; Sparkline Equipments</div>
+        <div class="entry-stack">Stack: Python, LaTeX, Pytest, GitHub Actions</div>
         <ul class="bullets">
-          <li>Engineered a configurable BPMN 2.0 workflow engine (Python + SpiffWorkflow) delivering a <strong>60% reduction</strong> in workflow implementation time, paired with a custom BPMN.js RBAC modeler and Win32/FastAPI IPC desktop integration.</li>
-          <li>Built the Sparkline Industrial Crane Costing Engine, achieving a <strong>70% reduction</strong> in manual estimation time for &#8377;50L&ndash;&#8377;5Cr industrial assets with automated LaTeX technical specifications; developed Matplus GmbH (Germany) CAE/CAD FastAPI middleware integrating Simufact and Abaqus.</li>
+          <li>Automated quotations for cranes worth &#8377;50 lakh to &#8377;5 crore, cutting manual estimation time by <strong>70%</strong> and generating the technical documents from the same data.</li>
         </ul>
       </article>
-    </section>
-
-    <!-- PAGE 2 -->
-    <div class="page-break"></div>
-
-    <section class="section" style="margin-top: 0;">
-      <h2 class="section-title">Work Experience (Continued) &mdash; SSK Innovations Platforms</h2>
-
       <article class="entry">
-        <div class="entry-header">
-          PLM Lite &mdash; Configurable Product Lifecycle Management Platform <span class="entry-meta">| 2026</span>
-        </div>
+        <div class="entry-header">PLM Lite &mdash; Product Lifecycle Management Platform <span class="entry-meta">| 2026</span></div>
         <div class="entry-stack">Stack: FastAPI, React, PostgreSQL, MongoDB, Neo4j, SpiffWorkflow</div>
         <ul class="bullets">
-          <li>Architected metadata-driven parts, BOMs, and ECR/ECO/ECN BPMN 2.0 approval workflows with PostgreSQL Row-Level Security (RLS) and a transactional outbox syncing MongoDB and Neo4j.</li>
-          <li>Load-tested at <strong>2M parts and 6M attribute rows</strong> with <strong>sub-millisecond p95</strong> list and lookup queries (architected toward 100M-record scale).</li>
+          <li>Designed parts, BOM and engineering-change approvals that admins configure at runtime, with PostgreSQL Row-Level Security per tenant and a transactional outbox feeding MongoDB and Neo4j.</li>
+          <li>Load-tested <strong>2M parts and 6M attribute rows</strong> with <strong>sub-millisecond p95</strong> list and lookup queries.</li>
         </ul>
       </article>
-
       <article class="entry">
-        <div class="entry-header">
-          Clock App &mdash; Work Management &amp; Polystore Platform <span class="entry-meta">| 2026</span>
-        </div>
+        <div class="entry-header">Clock App &mdash; Work Management Platform <span class="entry-meta">| 2026</span></div>
         <div class="entry-stack">Stack: Frappe, Vue 3, MariaDB, MongoDB, Neo4j</div>
         <ul class="bullets">
-          <li>Built a ClickUp-style work management platform featuring 5 views over a unified query engine, sprints, server-enforced timers, timesheets, and calendar/IMAP/Jitsi integrations across <strong>55 DocTypes</strong> and <strong>300+ tests</strong>.</li>
-          <li>Powered by a custom <a href="https://github.com/AadeshGurav/polystore">polystore</a> adapter synchronizing MariaDB, MongoDB, and Neo4j with graceful degradation.</li>
+          <li>Built a ClickUp-style suite with five views over one query engine, sprints, server-enforced timers, timesheet approvals, and calendar, email and video-call integrations.</li>
         </ul>
       </article>
-
       <article class="entry">
-        <div class="entry-header">
-          SSK VMS &amp; Gas Weight Tracker <span class="entry-meta">| 2026</span>
-        </div>
-        <div class="entry-stack">Stack: NestJS, React, Flutter, SQLite, BLE, MQTT</div>
+        <div class="entry-header">Other products delivered</div>
         <ul class="bullets">
-          <li>Built an offline-first multi-location Visitor Management System (NestJS, React, Flutter kiosk and staff apps) with SQLite failover for continuous gate operations.</li>
-          <li>Developed an iOS-first BLE/MQTT IoT gas cylinder monitoring mobile application in Flutter + SQLite backed by <strong>80 automated tests</strong>.</li>
+          <li><strong>Visitor Management</strong> (NestJS, React, Flutter): multi-location system whose gate apps keep working offline through SQLite failover.</li>
+          <li><strong>Gas Weight Tracker</strong> (Flutter, SQLite, BLE, MQTT): iOS-first IoT app for monitoring gas cylinders, with 80 automated tests.</li>
+          <li><strong>OptiFlow</strong> (Flutter, FastAPI, MongoDB): patient, appointment and inventory management. <strong>Formify</strong> (FastAPI, Jinja2): web forms generated from JSON schemas.</li>
         </ul>
       </article>
     </section>
-
     <section class="section">
-      <h2 class="section-title">Selected Engineering &amp; Freelance Systems</h2>
-
+      <h2 class="section-title">Freelance Experience</h2>
+      <div class="employer-header">Freelance Software Engineer | Independent | March 2025 &ndash; Present</div>
+      <div class="employer-clients">Government and commercial clients; sole engineer from requirements to production</div>
       <article class="entry">
-        <div class="entry-header">
-          AlphaForge &mdash; AI-Assisted Trading Research &amp; Risk-Gating Platform <span class="entry-meta">| WIP</span>
-        </div>
-        <div class="entry-stack">Stack: Python, DuckDB, Claude, Ollama, Pytest</div>
+        <div class="entry-header">GPOSR &mdash; Property &amp; Water Tax Platform, Ratnagiri District Administration <span class="entry-meta">| Mar 2025 &ndash; Jun 2026</span></div>
+        <div class="entry-stack">Stack: Python, FastAPI, Google Sheets API, OCR, Docker</div>
         <ul class="bullets">
-          <li>Engineered a 10-member uv workspace combining deterministic quant scanners, OSINT shock scoring, local FinBERT/NFKC prompt-injection fencing, and dual-brain Ollama + claude -p review (&le;5 setups/day, fail-closed).</li>
-          <li>Enforced 120s human plan-hash confirmation, a 150-trade paper-trading gate, <strong>381 Python tests</strong>, and 35 resolved defect regression fixes.</li>
+          <li>Moved village property and water tax collection from paper to a web platform serving <strong>thousands of registered citizens</strong>, working directly with the district administration.</li>
+          <li>Built UPI QR payments, OCR reading of payment proofs with mandatory human approval, audit trails, four admin roles, and English, Hindi and Marathi interfaces.</li>
         </ul>
       </article>
-
       <article class="entry">
-        <div class="entry-header">
-          GPOSR &mdash; Gram Panchayat Tax Portal <span class="entry-meta">| 2025 &ndash; Present | Gov. Partnership, Ratnagiri District Admin</span>
-        </div>
-        <div class="entry-stack">Stack: FastAPI, Google Sheets, OCR, Docker</div>
+        <div class="entry-header">Senderrr &mdash; WhatsApp Broadcast Platform for News Agencies <span class="entry-meta">| 2026 | <a href="https://aadeshgurav.online/projects/whatsapp-broadcast-automation/">case study</a></span></div>
+        <div class="entry-stack">Stack: NestJS, TypeScript, PostgreSQL, BullMQ, Puppeteer, CDP</div>
         <ul class="bullets">
-          <li>Digitized multi-village property and water tax workflows serving <strong>thousands of registered citizens</strong> via UPI QR payments, per-village Google Sheets ledgers with caching/heartbeat, multilingual Jinja UI (EN/HI/MR), 4 admin roles, and OCR proof parsing with mandatory human approval.</li>
+          <li>Cut a six-person manual posting job to one operator (<strong>83% less labour</strong>) across <strong>150 groups</strong>, with scheduled campaigns, per-account rate limits, quiet hours and send tasks claimed in PostgreSQL before dispatch.</li>
+          <li>Traced WhatsApp Web&rsquo;s media-upload and link-preview flow through the Chrome DevTools Protocol to restore previews for Devanagari image URLs.</li>
         </ul>
       </article>
-
-      <article class="entry">
-        <div class="entry-header">
-          Senderrr &mdash; WhatsApp Broadcast Gateway <span class="entry-meta">| 2025 &ndash; Present</span>
-        </div>
-        <div class="entry-stack">Stack: NestJS, BullMQ, Puppeteer, CDP | <a href="https://github.com/AadeshGurav/Senderrr">github.com/AadeshGurav/Senderrr</a></div>
-        <ul class="bullets">
-          <li>Built automated multi-tenant broadcasting across <strong>150 groups</strong> with jitter, quiet hours, idempotency keys, and CDP link-preview interception; reduced manual operators from <strong>6 to 1 (83% labor cost reduction)</strong> with <strong>zero account suspensions</strong> (17 CI spec files).</li>
-        </ul>
-      </article>
-
       <article class="entry">
         <ul class="bullets">
-          <li><strong>Tiffin</strong> (Freelance Pilot | <a href="https://github.com/AadeshGurav/tiffin">github.com/AadeshGurav/tiffin</a> | Flutter, Firebase, Firestore): Offline-first QR school canteen coupon pilot with emulator-tested security rules, <strong>44 test files</strong>, 9 ADRs, and EN/HI/MR parity.</li>
+          <li><strong>Tiffin</strong> (2026 | <a href="https://github.com/AadeshGurav/tiffin">github.com/AadeshGurav/tiffin</a> | Flutter, Firebase, Firestore): offline-first QR meal coupons and billing for a school canteen, with emulator-tested security rules, <strong>260+ tests</strong>, and English, Hindi and Marathi.</li>
         </ul>
       </article>
     </section>
-
+    <section class="section">
+      <h2 class="section-title">AI Projects</h2>
+      <article class="entry">
+        <ul class="bullets">
+          <li><strong>AlphaForge</strong> (Python, DuckDB, Claude, Ollama; in progress): AI-assisted trading research with two-model review, prompt-injection filtering, human confirmation and a paper-trading gate before any live use; <strong>300+ tests</strong>.</li>
+          <li><strong>RAG Document Assistant</strong> (Python, Ollama): private document Q&amp;A and summarisation that runs fully on a local machine.</li>
+        </ul>
+      </article>
+    </section>
     <section class="section">
       <h2 class="section-title">Open Source</h2>
-
-      <article class="entry">
-        <div class="entry-header">
-          FastAPI Foundation <span class="entry-meta">| 2025 &ndash; Present</span>
-        </div>
-        <div class="entry-stack">Stack: Python, FastAPI, PostgreSQL, MongoDB, Redis, S3 | <a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate">github.com/AadeshGurav/Fast-API-Boiler-Plate</a></div>
-        <ul class="bullets">
-          <li>Engineered a production backend boilerplate (bound JWTs, refresh theft detection, passkeys, TOTP, RBAC, RFC 9457 errors, swappable PostgreSQL/MongoDB/Redis/S3) verified by <strong>300+ tests in ~15s</strong> and real-engine CI contract tests.</li>
-        </ul>
-      </article>
-
       <article class="entry">
         <ul class="bullets">
-          <li><strong>NebulaDB</strong> (<a href="https://github.com/AadeshGurav/NebulaDB">github.com/AadeshGurav/NebulaDB</a> | Rust): Experimental Rust document database with WAL, compressed blocks, B-tree index, and CLI/HTTP/gRPC front ends.</li>
+          <li><strong>FastAPI Foundation</strong> (<a href="https://github.com/AadeshGurav/Fast-API-Boiler-Plate">github.com/AadeshGurav/Fast-API-Boiler-Plate</a>): production backend base with session-bound JWTs, refresh-token theft detection, passkeys, TOTP, RBAC and swappable PostgreSQL, MongoDB, Redis and S3 adapters; <strong>300+ tests</strong> and real-engine contract tests in CI.</li>
+          <li><strong>polystore</strong> (<a href="https://github.com/AadeshGurav/polystore">github.com/AadeshGurav/polystore</a>): Python/Frappe adapter that keeps MariaDB, MongoDB and Neo4j in step behind one contract.</li>
+          <li><strong>NebulaDB</strong> (<a href="https://github.com/AadeshGurav/NebulaDB">github.com/AadeshGurav/NebulaDB</a>): experimental Rust document database with a write-ahead log, compressed blocks and a B-tree index.</li>
         </ul>
       </article>
     </section>
-
     <section class="section">
       <h2 class="section-title">Education &amp; Certifications</h2>
       <ul class="edu-list">
