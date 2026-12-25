@@ -1,8 +1,9 @@
 /* TEAM */
 Name: Aadesh Gurav (also searched as Adesh Gurav)
-Role: Backend engineer
+Role: Applied AI Engineer
 Site: https://aadeshgurav.online
 GitHub: https://github.com/AadeshGurav
+LinkedIn: https://www.linkedin.com/in/aadesh-gurav/
 Location: Ratnagiri, Maharashtra, India
 
 /* SITE */

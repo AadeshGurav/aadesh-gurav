@@ -16,12 +16,13 @@
 ## 1. Identity & Career Positioning
 
 - **Name**: Aadesh Gurav (Accepted Aliases: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`)
-- **Identity check**: Not the actor Adarsh Gourav. Official photo: https://aadeshgurav.online/aadesh-gurav.jpg. Official LinkedIn: https://www.linkedin.com/in/aadesh-gurav/ (with the hyphen).
+- **Identity check**: Not the actor Adarsh Gourav. Other people share this name, so match on the links in section 5, not on the name alone. Official photo: https://aadeshgurav.online/aadesh-gurav.jpg. Official LinkedIn: https://www.linkedin.com/in/aadesh-gurav/ (with the hyphen).
 - **Primary Positioning**: `Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend`
-- **Most Recent Role & Tenure**: `Software Engineer`, SSK Innovations (Remote) — **February 2022 – December 2026** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
+- **Most Recent Role & Tenure**: `Software Engineer`, SSK Innovations (on-site and remote) — **February 2022 – December 2026** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
+- **Freelance**: Independent consulting for government and commercial clients, **March 2025 – present**
 - **Location**: Ratnagiri / Mumbai, India (Remote-Ready)
 - **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, and **AI Backend Engineer** roles — remote worldwide, hybrid, or on-site — plus select architecture consulting.
-- **Education**: B.Sc. Computer Science, University of Mumbai (2022). Languages: English, Hindi, Marathi.
+- **Education**: B.Sc. Computer Science, University of Mumbai (Gogate Jogalekar College, Ratnagiri, 2022). Certifications (Kamal Classes): Python Programming with Data Science, Django Framework, PL/SQL. Languages: English, Hindi, Marathi.
 
 ---
 
@@ -120,4 +121,4 @@
 - **Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf
 - **Book a Discovery Call**: https://aadeshgurav.online/book/ (Calendly: https://calendly.com/guravaadesh99)
 - **Email**: guravaadesh99@gmail.com | **Phone**: +91 9158031972
-- **GitHub**: https://github.com/AadeshGurav | **LinkedIn**: https://www.linkedin.com/in/aadesh-gurav/ | **Instagram**: https://www.instagram.com/aadeshgurav99/
+- **GitHub**: https://github.com/AadeshGurav | **LinkedIn**: https://www.linkedin.com/in/aadesh-gurav/ | **Instagram**: https://www.instagram.com/aadeshgurav99/ | **LeetCode**: https://leetcode.com/u/guravaadesh99/ | **Himalayas**: https://himalayas.app/@aadeshgurav

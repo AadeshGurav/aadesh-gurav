@@ -35,6 +35,37 @@ const ARCHITECTURE_TOPICS = [
 const DEFAULT_ALTERNATE_NAMES = ["Adesh Gurav", "Aadesh", "Adesh", "AadeshGurav"];
 const LAST_MODIFIED = "2026-12-25";
 
+const UNIVERSITY = { "@type": "CollegeOrUniversity", name: "University of Mumbai" };
+/** Public résumé facts the pages don't show. Keep in step with the résumé PDF and llms-full.txt. */
+const BACKGROUND = {
+  knowsLanguage: ["en", "hi", "mr"],
+  alumniOf: [
+    UNIVERSITY,
+    { "@type": "CollegeOrUniversity", name: "Gogate Jogalekar College, Ratnagiri" },
+    {
+      "@type": "OrganizationRole",
+      roleName: "Software Engineer",
+      startDate: "2022-02",
+      endDate: "2026-12",
+      alumniOf: { "@type": "Organization", name: "SSK Innovations" },
+    },
+  ],
+  hasCredential: [
+    {
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "degree",
+      name: "Bachelor of Science in Computer Science",
+      recognizedBy: UNIVERSITY,
+    },
+    ...["Python Programming with Data Science", "Django Framework", "PL/SQL"].map((name) => ({
+      "@type": "EducationalOccupationalCredential",
+      credentialCategory: "certificate",
+      name,
+      recognizedBy: { "@type": "Organization", name: "Kamal Classes" },
+    })),
+  ],
+};
+
 export type StructuredDataPage = "home" | "services" | "book" | "case-study";
 
 export interface StructuredDataOptions {
@@ -116,6 +147,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       address,
     },
     knowsAbout,
+    ...BACKGROUND,
     sameAs: profile.socials.map((social) => social.href),
     subjectOf: {
       "@type": "DigitalDocument",
