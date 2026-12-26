@@ -245,7 +245,10 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
     vertexShader: /* glsl */ `
       #include <common>
       ${BUILDING_GLSL}
-      void main() { gl_Position = projectionMatrix * viewMatrix * vec4(buildingVertex().world, 1.0); }`,
+      void main() {
+        Building b = buildingVertex();
+        gl_Position = b.kind > 2.5 ? vec4(0.0) : projectionMatrix * viewMatrix * vec4(b.world, 1.0);
+      }`,
     fragmentShader: DEPTH_FRAG,
   });
   const casters = [0, 1].map(() => blocks.map((block) => new Mesh(block.geometry, outline)));

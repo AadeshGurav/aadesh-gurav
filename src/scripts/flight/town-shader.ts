@@ -64,6 +64,7 @@ void main() {
   vTurn = vec2(cos(aMore.x), sin(aMore.x));
   vec2 d = b.world.xz - cameraPosition.xz;
   gl_Position = projectionMatrix * viewMatrix * vec4(b.world - vec3(0.0, dot(d, d) / 12742000.0, 0.0), 1.0);
+  if (b.kind > 2.5) gl_Position = vec4(0.0); // a landmark: landmarks.ts draws it
 }
 `;
 

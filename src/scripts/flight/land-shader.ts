@@ -131,7 +131,7 @@ uniform vec4 uRunway;
 uniform vec2 uRunwaySize;
 uniform float uShoreRange, uSpacing, uReach;
 float greenness(vec3 photo) { return smoothstep(0.004, 0.035, photo.g - photo.r); }
-/** x and z on the map, height in metres (0 where nothing grows), kind: 0 and 1 broad trees, 2 and 3 palms. */
+/** x and z on the map, height in metres (0 where nothing grows), kind: 0 and 1 broad trees, 2 and 3 palms, 4 a clump of suru. */
 vec4 treeAt(vec2 cell) {
   float r1 = hash(cell), r2 = hash(cell + 71.3), r3 = hash(cell - 37.7), r4 = hash(cell + 13.1);
   vec2 at = (cell + 0.5 + (vec2(r1, r2) - 0.5) * 0.9) * uSpacing;
@@ -144,8 +144,11 @@ vec4 treeAt(vec2 cell) {
   // Country roads run between trees; in town and on the open plateau there are fewer.
   float roadside = smoothstep(0.03, 0.12, built.g) * (1.0 - smoothstep(0.1, 0.4, textureLod(uPlanAll, uv, 3.0).r)) * mix(0.12, 0.75, smoothstep(0.35, 0.6, noise(at * 0.004)));
   float sand = textureLod(uShore, uv, 0.0).b;
-  if (r3 > max(greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94, roadside) || shore < 9.0 || sand > 0.3 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
+  // The suru (casuarina) grove between Bhatye's sand and the road behind it.
+  bool suru = at.x > -3420.0 && at.x < -3200.0 && at.y > 5960.0 && at.y < 7360.0 && shore < 190.0;
+  if (r3 > max(max(greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94, roadside), suru ? 0.92 : 0.0) || shore < 9.0 || sand > 0.3 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
   if (built.r > 0.3 || built.g > 0.34) return vec4(at, 0.0, 0.0);
+  if (suru) return vec4(at, mix(11.0, 17.5, r2), 4.0);
   bool palm = r4 < mix(0.72, 0.07, smoothstep(120.0, 520.0, shore));
   // Badam trees are planted along roads; mango and cashew fill the hills.
   float kind = palm ? 2.0 + step(0.5, r1) : step(built.g > 0.02 ? 0.25 : 0.85, r2);

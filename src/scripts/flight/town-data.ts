@@ -5,6 +5,8 @@ export const CELLS = 256;
 export const TILED = 0;
 export const SHEET = 1;
 export const FLAT = 2;
+/** Room taken by a real landmark. It counts as solid, but landmarks.ts draws what stands there. */
+export const LANDMARK = 3;
 /** Half the paved width of a trunk, primary, secondary or tertiary, and small road, in metres. */
 export const ROAD_HALF = [5, 3.75, 3, 2.1];
 

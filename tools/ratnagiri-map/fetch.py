@@ -49,6 +49,23 @@ def mosaic(urls, size_m, px, resampling, nodata=0, band=1, **open_options):
     return out
 
 
+PLACES_QUERY = """
+[out:json][timeout:90];
+(
+  nwr["aeroway"](16.98,73.29,17.05,73.36);
+  nwr["landuse"="military"](16.90,73.20,17.16,73.46);
+  nwr["military"](16.90,73.20,17.16,73.46);
+  nwr["historic"](16.93,73.24,17.08,73.36);
+  nwr["man_made"="lighthouse"](16.93,73.24,17.08,73.36);
+  nwr["tourism"](16.93,73.24,17.08,73.36);
+  nwr["amenity"="place_of_worship"](16.96,73.26,17.01,73.32);
+  nwr["barrier"="city_wall"](16.93,73.24,17.08,73.36);
+  nwr["name"~"Thiba|Thibaw|Ratnadurg|Ratnadurga|Bhagwati|Bhagavati|Light ?house|Bhatye|Mandavi|Mandvi|Bhate",i](16.93,73.24,17.08,73.36);
+);
+out tags geom;
+"""
+
+
 def main():
     CACHE.mkdir(parents=True, exist_ok=True)
     dem = [
@@ -91,6 +108,10 @@ def main():
         body = urllib.parse.urlencode({"data": query}).encode()
         req = urllib.request.Request("https://overpass-api.de/api/interpreter", body, {"user-agent": "map-build-script"})
         (CACHE / "osm-shore.json").write_bytes(urllib.request.urlopen(req, timeout=100).read())
+    if not (CACHE / "osm-places.json").exists():  # the airfield for town.py, and the outlines landmarks.json was drawn from
+        body = urllib.parse.urlencode({"data": PLACES_QUERY}).encode()
+        req = urllib.request.Request("https://overpass-api.de/api/interpreter", body, {"user-agent": "map-build-script"})
+        (CACHE / "osm-places.json").write_bytes(urllib.request.urlopen(req, timeout=100).read())
     (CACHE / "meta.json").write_text(json.dumps({"cx": CX, "cy": CY, "inner": INNER_M, "outer": OUTER_M, "date": DATE}))
 
 

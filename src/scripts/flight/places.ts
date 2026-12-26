@@ -25,7 +25,7 @@ export const PLACES: Place[] = [
   { name: "Bhatye Beach", note: "The long straight beach south of the creek", x: -3317, z: 6667, from: 235, reach: 900 },
   { name: "Mandavi Beach", note: "The town beach, with its dark sand and jetty", x: -4408, z: 4950, from: 200, reach: 600 },
   { name: "Aare Ware Beach", note: "Twin beaches below the coast road", x: -4280, z: -2528, from: 250, reach: 900 },
-  { name: "Ganpatipule", note: "The seaside Ganpati temple and its beach", x: -6246, z: -12440, from: 250, reach: 900 },
+  { name: "Ganpatipule", note: "The seaside Ganpati temple and its beach", x: -6137, z: -12166, from: 250, reach: 900 },
 ];
 
 /** Once shown, a place's name comes up again only after the jet has been this many times its reach away. */

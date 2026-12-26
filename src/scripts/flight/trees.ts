@@ -35,7 +35,7 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
       ${CLOUD_GLSL}
       ${TREE_GLSL}
       // Half the picture's width for a tree 1 tall, as in trees.html.
-      const float REACH[4] = float[4](0.74, 0.7, 0.6, 0.6);
+      const float REACH[5] = float[5](0.74, 0.7, 0.6, 0.6, 0.7);
       uniform float uClose;
       out vec2 vA, vB;
       out float vBlend, vFull, vGlow;
@@ -58,13 +58,14 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         vec3 back = normalize(cameraPosition - centre);
         vec3 right = normalize(vec3(back.z, 0.0, -back.x) + vec3(1e-5, 0.0, 0.0));
         vec3 up = cross(back, right);
-        vec3 p = centre + (right * position.x + up * position.y) * REACH[kind] * tall;
+        vec3 p = centre + (right * position.x * (kind == 4 ? 0.8 : 1.0) + up * position.y) * REACH[kind] * tall;
         p += back * min(tall * 0.35, length(cameraPosition - centre) * 0.3); // keeps the lower edge out of a hillside
 
         float yaw = r1 * 6.2832;
         float side = fract((atan(back.x, back.z) - yaw) / 6.2832) * 8.0;
         float rise = degrees(asin(clamp(back.y, -1.0, 1.0))) + (r2 - 0.5) * 12.0;
-        float row = float(kind) * 3.0 + step(22.0, rise) + step(58.0, rise);
+        float row = float(kind == 4 ? 1 : kind) * 3.0 // suru borrows the badam's picture, slimmer and greyer
+           + step(22.0, rise) + step(58.0, rise);
         vec2 q = vec2(position.x, -position.y) * 0.5 + 0.5;
         vA = (vec2(floor(side), row) + q) / vec2(8.0, 12.0);
         vB = (vec2(mod(floor(side) + 1.0, 8.0), row) + q) / vec2(8.0, 12.0);
@@ -72,7 +73,7 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         vTurn = vec2(cos(yaw), sin(yaw));
 
         // Mango and cashew are a deeper green than the scanned trees; every tree differs a little.
-        vTint = (kind < 2 ? vec3(0.8, 1.12, 0.78) : vec3(1.0)) * mix(0.8, 1.35, r2) * vec3(mix(0.9, 1.18, r1), 1.0, 0.95);
+        vTint = (kind == 4 ? vec3(0.62, 0.86, 0.72) : kind < 2 ? vec3(0.8, 1.12, 0.78) : vec3(1.0)) * mix(0.8, 1.35, r2) * vec3(mix(0.9, 1.18, r1), 1.0, 0.95);
         vSun = uSunColor * cloudShade(tree.xy) * 0.6;
         vGlow = pow(max(0.5 - 0.5 * dot(back, uSunDir), 0.0), 3.0) * 0.45; // sunlight coming through the crown
         vSky = skyLight(vec3(0.0, 1.0, 0.0), 6.0);

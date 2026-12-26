@@ -20,7 +20,8 @@ import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
 import { createGrove } from "./grove.ts";
 import { createHills } from "./hills.ts";
-import { SHEET, TILED, forBuildingsNear, gapTo } from "./town-data.ts";
+import { createLandmarks } from "./landmarks.ts";
+import { LANDMARK, SHEET, TILED, forBuildingsNear, gapTo } from "./town-data.ts";
 import { createTown, type TownQuality } from "./town.ts";
 import { createTrees } from "./trees.ts";
 import { CLEAR_MORNING, type Weather } from "./weather.ts";
@@ -104,6 +105,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const hills = createHills(renderer, land.uniforms, small ? 1024 : 2048);
   const town = createTown(renderer, map.town, (x, z) => groundHeight(map, x, z), land.uniforms, townQuality);
   const roads = createRoads(map.town, (x, z) => groundHeight(map, x, z), land.uniforms, small ? { traffic: 700, beside: 420, most: 120 } : { traffic: 1700, beside: 900, most: 500 });
+  const landmarks = createLandmarks((x, z) => groundHeight(map, x, z), land.uniforms, townQuality.reach);
   const debris = createDebris(land.uniforms, small);
   const rubble = createRubble(land.uniforms, small ? 220 : 700);
   const wreck = createWreck(jet.group);
@@ -112,10 +114,10 @@ export async function createGame(options: GameOptions): Promise<Game> {
     ? { reach: 110, spacing: quality.treeSpacing, tufts: 44, tuftGap: 2.4, anisotropy: 2 }
     : { reach: 190, spacing: quality.treeSpacing, tufts: 100, tuftGap: 1.7, anisotropy: 8 });
   const shade = createShade(renderer, land.uniforms, small ? { px: 1024, near: 110, wide: 480 } : { px: 2048, near: 200, wide: 1000 });
-  for (const { casters } of [town, roads, grove]) shade.add(casters);
+  for (const { casters } of [town, landmarks, roads, grove]) shade.add(casters);
   const film = createFilm(renderer, small);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
-  scene.add(jet.group, town.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rubble.mesh, wreck.group, rain.lines, air.lines);
+  scene.add(jet.group, town.group, landmarks.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rubble.mesh, wreck.group, rain.lines, air.lines);
 
   const { runway } = map.info;
   const dir = new Vector3(runway.b[0] - runway.a[0], 0, runway.b[1] - runway.a[1]);
@@ -150,7 +152,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     const px = state.position.x + nose.x * state.speed * 0.25;
     const pz = state.position.z + nose.z * state.speed * 0.25;
     forBuildingsNear(map.town, px, pz, reach + 30, (i) => {
-      if (left <= 0 || !town.whole(i)) return;
+      if (left <= 0 || map.town.kind[i] === LANDMARK || !town.whole(i)) return;
       const [x, z, long, deep, turn] = map.town.boxes.subarray(i * 5, i * 5 + 5);
       const low = groundHeight(map, x, z);
       const top = low + map.town.height[i];
@@ -243,6 +245,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
       const low = groundHeight(map, bx, bz);
       const tall = map.town.height[i];
       if (gap > 24 || y > low + tall + 8) return;
+      // The real monuments stay standing.
+      if (map.town.kind[i] === LANDMARK) return debris.dust(x, y, z, any(-6, 6), any(-6, 6), 20);
       if (town.whole(i)) town.shatter(i, elapsed);
       if (gap > 2.5) return stripRoof(i, 1 - gap / 24, 0.05);
       town.wreck(i);
@@ -348,6 +352,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.update(eye);
     nose.set(0, 0, -1).applyQuaternion(state.attitude);
     town.update(eye, nose);
+    landmarks.update(eye);
     if (roads.update(elapsed, eye)) shade.refresh();
     land.uniforms.uJet.value.copy(state.position);
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
@@ -426,6 +431,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       shade.dispose();
       grove.dispose();
       town.dispose();
+      landmarks.dispose();
       roads.dispose();
       hills.dispose();
       land.dispose();

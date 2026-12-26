@@ -8,7 +8,8 @@ Position, size, direction and height are measured (see buildings.py). Whether a 
 guess from its height, size and satellite colour. unpackTown() in src/scripts/flight/town-data.ts reads this back.
 
 The outlines come from satellite pictures and the roads from OpenStreetMap, and the two can be a few metres apart. So a
-house that would stand on a road is moved off it, or trimmed. The airport belongs to the Coast Guard: only its real
+house that would stand on a road is moved off it, or trimmed. The landmarks in src/scripts/flight/landmarks.json are
+added as solid shapes of their own kind (3), and no ordinary house may stand in them. The airport belongs to the Coast Guard: only its real
 hangar and terminal stand there.
 """
 
@@ -107,6 +108,20 @@ def off_the_road(box, roads):
     return left
 
 
+def landmarks():
+    """x, z, length, depth, direction and height of everything solid about the landmarks, then the yards to keep empty."""
+    sites = json.loads((ROOT / "src/scripts/flight/landmarks.json").read_text())
+    found = [(x, z, w, d, np.radians(turn), h) for x, z, w, d, turn, h in sites["solids"]]
+    for lines, thick, h in ((sites["fortWall"], 3, 5), (sites["outerWall"], 2, 2.8)):
+        for line in lines:
+            for a, b in zip(line, line[1:]):
+                n = int(np.ceil(np.hypot(b[0] - a[0], b[1] - a[1]) / 14))
+                for k in range(n):
+                    p, q = ((np.array(a) + (np.array(b) - a) * t) for t in (k / n, (k + 1) / n))
+                    found.append((*(p + q) / 2, max(2, np.hypot(*(q - p))), thick, np.arctan2(*(q - p)[::-1]) % np.pi, h))
+    return found, [(x, z, w, d, np.radians(turn)) for x, z, w, d, turn in sites["courtyards"]]
+
+
 def main():
     rows = duckdb.sql(f"SELECT source, coalesce(confidence, 1), outline FROM '{CACHE}/buildings/outlines.parquet'").fetchall()
     shapes = shapely.make_valid(shapely.from_wkb([bytes(r[2]) for r in rows]))
@@ -121,6 +136,9 @@ def main():
     places = {e["id"]: shapely.Polygon(local(np.array([(p["lon"], p["lat"]) for p in e["geometry"]])))
               for e in json.loads((CACHE / "osm-places.json").read_text())["elements"] if len(e.get("geometry", [])) > 3}
     airport, hangar, terminal = (places[i] for i in (113661409, 677857033, 1360873486))
+    marks, open_ground = landmarks()
+    taken = shapely.union_all([shapely.Polygon(rectangle(*mark[:5])) for mark in marks + open_ground]).buffer(0.8)
+    shapely.prepare(taken)
     keep_clear = shapely.union_all([airport.buffer(FENCE), shapely.LineString([strip["a"], strip["b"]]).buffer(NO_HOUSES)])
 
     # Lanes that run past big sheds are the industrial estate's roads: wider, with lines.
@@ -145,7 +163,7 @@ def main():
     for sure, shape in [(1, hangar), (1, terminal)] + [(r[1], shape) for r, shape in zip(rows, shapes)]:
         area = shape.area
         ours = shape is hangar or shape is terminal
-        if area < 14 or (sure < 0.68 and area < 30) or (not ours and keep_clear.intersects(shape)):
+        if area < 14 or (sure < 0.68 and area < 30) or (not ours and (keep_clear.intersects(shape) or taken.intersects(shape))):
             continue
         found = []
         for box in boxes(shape):
@@ -165,7 +183,7 @@ def main():
             h = float(np.percentile(tall[at[:, 1].astype(int), at[:, 0].astype(int)], 80))
             r, g, b = photo[int((z + SIZE / 2) / pp), int((x + SIZE / 2) / pp)]
             out.append((x, z, min(w, 127), min(d, 127), angle, h, (r - b) / (r + b + 1)))
-    a = np.array(out)
+    a = np.array(out + [(*mark, 0) for mark in marks])
     print(f"{moved[0]} moved or trimmed off a road, {moved[1]} of them gone")
     print(f"{len(rows)} outlines, {len(a)} boxes")
     print("measured height, metres:", dict(zip(("5%", "25%", "50%", "75%", "95%", "99.9%", "most"), np.percentile(a[:, 5], [5, 25, 50, 75, 95, 99.9, 100]).round(1))))
@@ -178,7 +196,8 @@ def main():
     kind = np.where(dice < 0.25 + 0.5 * red, 0, np.where(dice < 0.8, 1, 2))
     kind = np.where((height > 7) | ((height > 5.5) & (dice > 0.45)), 2, kind)
     kind = np.where((area > 420) & (height < 11), np.where(dice < 0.7, 1, 2), kind)
-    print("tiled, sheet, flat:", np.bincount(kind))
+    kind[-len(marks):] = 3
+    print("tiled, sheet, flat, landmark:", np.bincount(kind))
 
     gx, gz = (np.floor((a[:, k] + SIZE / 2) / CELL).astype(int) for k in (0, 1))
     fx, fz = (np.round((((a[:, k] + SIZE / 2) / CELL) % 1) * 255).astype(int) for k in (0, 1))

@@ -8,6 +8,7 @@
 import {
   BufferAttribute,
   BufferGeometry,
+  CanvasTexture,
   DoubleSide,
   DynamicDrawUsage,
   Frustum,
@@ -22,6 +23,7 @@ import {
   Scene,
   ShaderMaterial,
   Sphere,
+  SRGBColorSpace,
   Vector2,
   Vector3,
   WebGLRenderTarget,
@@ -193,6 +195,51 @@ function palmTree({ lean, height, fronds, scale, at }: Palm, share: number): Buf
   return make.finish();
 }
 
+/** Three suru (casuarina) stems together: bare straight trunks, then short rising branches hung with wisps of needles. */
+function suruClump(share: number): BufferGeometry {
+  const make = sculptor();
+  const wisps = share < 1 ? 30 : 74;
+  [[0, 0, 1], [0.17, 0.1, 0.86], [-0.12, 0.18, 0.74]].forEach(([x, z, tall], s) => {
+    const lean = (y: number): V3 => [x + 0.03 * y * y * (s - 1), y * tall, z + 0.02 * y * y];
+    make.limb([lean(-0.03), lean(0.3), lean(0.65), lean(0.98)], [0.013, 0.01, 0.006, 0.001], share < 1 ? 4 : 6);
+    for (let i = 0; i < wisps; i++) {
+      const up = (i + 0.5) / wisps;
+      const y = mix(0.26, 0.98, up) + 0.02 * Math.sin(i * 5.1 + s);
+      const around = i * 2.4 + s + Math.sin(i * 1.7);
+      // Widest a third of the way up the crown, coming to a loose point.
+      const wide = 0.19 * Math.min(1, 0.5 + up * 2) * (1.04 - up) ** 0.75 * (0.3 + 0.7 * ((i * 0.618) % 1));
+      const [ox, oz] = [Math.cos(around), Math.sin(around)];
+      const stem = lean(y);
+      const tip: V3 = [stem[0] + ox * wide, stem[1] + wide * 0.5, stem[2] + oz * wide];
+      if (share === 1 && i % 3 === 0) make.limb([lean(y - 0.02), tip], [0.003, 0.0008], 3);
+      make.twig(tip, [ox * (0.2 + wide * 2), up * 0.3 - 0.05, oz * (0.2 + wide * 2)], (i * 0.61803 + s * 0.37) % 1);
+    }
+  });
+  return make.finish();
+}
+
+/** A wisp of suru needles, drawn here instead of downloaded: they are only fine hanging lines. */
+function needles(): CanvasTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = 256;
+  const pen = canvas.getContext("2d")!;
+  for (let i = 0; i < 58; i++) {
+    const [a, b, c] = [0.618, 0.755, 0.57].map((step) => (i * step) % 1);
+    const from = 128 + (a - 0.5) * 90;
+    const top = 14 + b * 90;
+    const out = (a - 0.5) * 210;
+    pen.strokeStyle = `hsl(${74 + c * 22} ${15 + b * 13}% ${23 + c * 20}%)`;
+    pen.lineWidth = 1.3 + c * 1.5;
+    pen.beginPath();
+    pen.moveTo(from, top);
+    pen.quadraticCurveTo(from + out * 0.55, top + 20, from + out * 0.75, Math.min(250, top + 70 + c * 100));
+    pen.stroke();
+  }
+  const texture = new CanvasTexture(canvas);
+  texture.colorSpace = SRGBColorSpace;
+  return texture;
+}
+
 const TREE_VERT = /* glsl */ `
 in vec3 aFace;
 in vec4 aSkin;  // corner or place on the skin, wood / twig / frond, a share of its own
@@ -246,7 +293,9 @@ void main() {
   } else if (part < 1.5) {
     float far = length(aFace) * 2.1;
     vec3 rim = out_ / max(length(out_), 1e-3);
-    #ifdef BADAM
+    #ifdef SURU
+    vec3 lie = vec3(0.0, -back.y, 0.0); // its needles hang
+    #elif defined(BADAM)
     vec3 lie = vec3(0.0, 0.9, 0.0); // its leaves lie in flat tiers
     #else
     vec3 lie = rim * 0.55 + vec3(0.0, 0.25, 0.0);
@@ -255,12 +304,22 @@ void main() {
     vec3 facing = normalize(back + lie + wild * 0.9);
     vec3 side = normalize(vec3(facing.z, 0.0, -facing.x) + vec3(1e-4, 0.0, 0.0));
     vec3 up = cross(facing, side);
+    #ifdef SURU
+    float spin = (own - 0.5) * 0.9 + sway * 0.12;
+    #else
     float spin = own * 6.2832 * 7.0 + sway * 0.05;
+    #endif
     side = side * cos(spin) + up * sin(spin);
     up = cross(facing, side);
-    world += (side * aSkin.x + up * aSkin.y) * TWIG_SIZE * tall * (0.8 + 0.5 * fract(own * 7.7));
+    float size = TWIG_SIZE * tall * (0.8 + 0.5 * fract(own * 7.7));
+    #ifdef SURU
+    size *= mix(1.3, 0.5, position.y);
+    #endif
+    world += (side * aSkin.x + up * aSkin.y) * size;
     float tile = step(0.5, fract(own * 3.7));
-    #ifdef BADAM
+    #ifdef SURU
+    vUv = aSkin.xy * 0.5 + 0.5;
+    #elif defined(BADAM)
     vUv = (vec2(tile, 1.0) * 256.0 + (aSkin.xy * vec2(1.0, -1.0) * 0.5 + 0.5) * 252.0 + 2.0) / vec2(1024.0, 512.0);
     #else
     vUv = (vec2(tile, 0.0) * 256.0 + (aSkin.xy * vec2(1.0, -1.0) * 0.5 + 0.5) * 252.0 + 2.0) / vec2(1024.0, 512.0);
@@ -270,6 +329,9 @@ void main() {
     deep = mix(0.4, 1.0, smoothstep(0.35, 0.95, far)) * mix(0.62, 1.0, smoothstep(-0.7, 0.4, rim.y * min(far, 1.0)));
     shade *= mix(0.25, 1.0, smoothstep(-0.55, 0.45, dot(rim, uSunDir) * min(far, 1.0)));
     vTint = mix(vec3(0.8, 0.95, 0.75), vec3(1.35, 1.3, 1.0), fract(own * 11.3)) * mix(0.85, 1.2, aOwn.y);
+    #ifdef SURU
+    vTint *= vec3(0.86, 0.8, 0.95);
+    #endif
   } else {
     vUv = (vec2(512.0 + step(0.5, fract(own * 9.1)) * 128.0, 0.0) + vec2(aSkin.x * 0.5 + 0.5, 1.0 - aSkin.y) * vec2(126.0, 508.0) + vec2(1.0, 2.0)) / vec2(1024.0, 512.0);
     vNormal = normalize(out_);
@@ -295,7 +357,7 @@ void main() {
 const TREE_FRAG = /* glsl */ `
 precision highp float;
 ${AIR_GLSL}
-uniform sampler2D uTwigs;
+uniform sampler2D uTwigs, uNeedles;
 in vec2 vUv;
 in vec3 vNormal, vTint, vSun, vSky, vPos;
 flat in float vPart;
@@ -311,8 +373,14 @@ void main() {
     color = texture(uTwigs, (vec2(770.0, 258.0) + q * 252.0) / vec2(1024.0, 512.0)).rgb * vTint;
     color *= vSun * max(dot(n, uSunDir), 0.0) + vSky * (0.65 + 0.35 * n.y);
   } else {
+    #ifdef SURU
+    vec4 leaf = texture(uNeedles, vUv);
+    leaf.rgb /= max(leaf.a, 0.05);
+    vec2 px = fwidth(vUv) * 256.0;
+    #else
     vec4 leaf = texture(uTwigs, vUv);
     vec2 px = fwidth(vUv) * vec2(1024.0, 512.0);
+    #endif
     float edge = 0.5 / (1.0 + 0.45 * max(log2(max(px.x, px.y)), 0.0));
     solid = (leaf.a - edge) / max(fwidth(leaf.a), 0.08) + 0.5;
     if (solid < 0.05) discard;
@@ -414,6 +482,8 @@ void main() {
 }
 `;
 
+const isPalm = (kind: number) => kind === 2 || kind === 3;
+
 /** Most trees of one kind drawn at once, in either ring. */
 const MOST = 420;
 
@@ -421,14 +491,16 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   const { reach, spacing } = quality;
   const twigs = photoTexture(map.twigs, quality.anisotropy);
   const edges = { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1) };
-  const uniforms = { ...shared, uTwigs: { value: twigs } };
-  const skin = (badam: boolean, size: number) =>
+  const wisp = needles();
+  const uniforms = { ...shared, uTwigs: { value: twigs }, uNeedles: { value: wisp } };
+  const leafKind = (kind: number) => (kind === 1 ? { BADAM: 1 } : kind === 4 ? { SURU: 1 } : {});
+  const skin = (kind: number, size: number) =>
     new ShaderMaterial({
       glslVersion: GLSL3,
       side: DoubleSide,
       alphaToCoverage: true,
       uniforms,
-      defines: { ...edges, TWIG_SIZE: size.toFixed(3), ...(badam && { BADAM: 1 }) },
+      defines: { ...edges, TWIG_SIZE: size.toFixed(3), ...leafKind(kind) },
       vertexShader: TREE_VERT,
       fragmentShader: TREE_FRAG,
     });
@@ -437,10 +509,11 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   const group = new Group();
   /** Per kind: the ring close by, then the ring behind it with fewer, larger twigs. */
   const stands = [
-    [broadTree(mango, false, 1), broadTree(mango, false, 0.42), skin(false, 0.105), skin(false, 0.16)],
-    [broadTree(badam, true, 1), broadTree(badam, true, 0.42), skin(true, 0.095), skin(true, 0.145)],
-    [palmTree(palmA, 1), palmTree(palmA, 0.5), skin(false, 0.1)],
-    [palmTree(palmB, 1), palmTree(palmB, 0.5), skin(false, 0.1)],
+    [broadTree(mango, false, 1), broadTree(mango, false, 0.42), skin(0, 0.105), skin(0, 0.16)],
+    [broadTree(badam, true, 1), broadTree(badam, true, 0.42), skin(1, 0.095), skin(1, 0.145)],
+    [palmTree(palmA, 1), palmTree(palmA, 0.5), skin(2, 0.1)],
+    [palmTree(palmB, 1), palmTree(palmB, 0.5), skin(3, 0.1)],
+    [suruClump(1), suruClump(0.4), skin(4, 0.062), skin(4, 0.095)],
   ].map((parts) => {
     const skins = parts.slice(2) as ShaderMaterial[];
     return (parts.slice(0, 2) as BufferGeometry[]).map((stock, ring) => {
@@ -541,15 +614,18 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   };
 
   // The same trees as the sun sees them, for shade.ts: every one around the camera, in view or not.
-  const leafy = (badam: boolean, size: number) =>
+  const leafy = (kind: number, size: number) =>
     new ShaderMaterial({
       glslVersion: GLSL3,
       side: DoubleSide,
       uniforms,
-      defines: { ...edges, OUTLINE: 1, TWIG_SIZE: size.toFixed(3), ...(badam && { BADAM: 1 }) },
+      defines: { ...edges, OUTLINE: 1, TWIG_SIZE: size.toFixed(3), ...leafKind(kind) },
       vertexShader: TREE_VERT,
       fragmentShader: /* glsl */ `
         precision mediump float;
+        #ifdef SURU
+        #define uTwigs uNeedles
+        #endif
         uniform sampler2D uTwigs;
         in highp vec2 vUv;
         flat in float vPart;
@@ -566,7 +642,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
     geometry.setAttribute("aTree", tree);
     geometry.setAttribute("aOwn", own);
     geometry.instanceCount = 0;
-    const mesh = new Mesh(geometry, leafy(kind === 1, kind === 1 ? 0.145 : 0.16));
+    const mesh = new Mesh(geometry, leafy(kind, kind === 4 ? 0.095 : kind === 1 ? 0.145 : 0.16));
     mesh.frustumCulled = false;
     return { mesh, tree, own };
   });
@@ -630,7 +706,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
         const close = Math.abs(trees[i] - wash.x) < near && Math.abs(trees[i + 2] - wash.z) < near;
         if (!close && !awake.has(j)) continue;
         const tall = trees[i + 3];
-        const palm = trees[i + 4] > 1;
+        const palm = isPalm(trees[i + 4]);
         const wind = close ? gustAt(wash, trees[i], trees[i + 1] + tall * 0.75, trees[i + 2], gust) : ((gust.x = gust.z = 0), 0);
         // Tall trees swing slowly, small ones fast; a palm gives far more than a mango. Leaves answer at once.
         swing(swings, j * 8, gust.x, gust.z, (palm ? 1.9 : 2.7) / Math.sqrt(tall), palm ? 0.5 : 0.2, 0.09, palm ? 0.5 : 0.24, dt);
@@ -651,7 +727,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
         const dx = trees[i] - x;
         const dz = trees[i + 2] - z;
         const tall = trees[i + 3];
-        const palm = trees[i + 4] > 1;
+        const palm = isPalm(trees[i + 4]);
         const high = (y - trees[i + 1]) / tall;
         if (Math.abs(dx) > 8 || Math.abs(dz) > 8 || high > (palm ? 1.02 : 0.95)) continue;
         const gap = Math.hypot(dx, dz);
@@ -718,6 +794,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
     },
     dispose() {
       gone = true;
+      wisp.dispose();
       for (const { mesh } of shadows) {
         mesh.geometry.dispose();
         mesh.material.dispose();

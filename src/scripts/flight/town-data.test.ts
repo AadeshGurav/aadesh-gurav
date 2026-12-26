@@ -2,8 +2,9 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
+import marks from "./landmarks.json" with { type: "json" };
 import { PLACES } from "./places.ts";
-import { ROAD_HALF, forBuildingsNear, gapTo, unpackTown } from "./town-data.ts";
+import { LANDMARK, ROAD_HALF, forBuildingsNear, gapTo, unpackTown } from "./town-data.ts";
 
 const file = new URL("../../../public/flight/", import.meta.url);
 const info = JSON.parse(readFileSync(new URL("map.json", file), "utf8"));
@@ -15,7 +16,7 @@ test("the packed town holds real, sensible buildings and roads", () => {
   for (let i = 0; i < town.count; i++) {
     const [x, z, long, deep, turn] = town.boxes.subarray(i * 5, i * 5 + 5);
     assert.ok(Math.abs(x) <= town.size / 2 && Math.abs(z) <= town.size / 2);
-    assert.ok(long >= 2 && deep >= 2 && turn >= 0 && turn < Math.PI && town.height[i] >= 2 && town.kind[i] < 3);
+    assert.ok(long >= 2 && deep >= 2 && turn >= 0 && turn < Math.PI && town.height[i] >= 2 && town.kind[i] <= LANDMARK);
   }
   assert.ok(town.roads.length > 1000);
   for (const road of town.roads) for (const v of road.points) assert.ok(Math.abs(v) <= town.size / 2);
@@ -38,6 +39,15 @@ test("the town centre is packed with buildings, and none stand on the runway", (
     });
   }
   assert.ok(beside.size > 0 && beside.size < 6, `${beside.size} buildings by the runway; only the hangar and terminal belong there`);
+});
+
+test("every landmark is solid where it is drawn, with no ordinary house inside it", () => {
+  for (const [x, z] of marks.solids) {
+    const here: number[] = [];
+    forBuildingsNear(town, x, z, 70, (i) => gapTo(town, i, x, z) <= 0 && here.push(town.kind[i]));
+    assert.ok(here.includes(LANDMARK), `nothing solid at ${x}, ${z}`);
+    assert.ok(here.every((kind) => kind === LANDMARK), `a house stands in the landmark at ${x}, ${z}`);
+  }
 });
 
 test("no building stands on a road, so traffic never drives through one", () => {
