@@ -5,7 +5,6 @@ import { createRoar } from "./roar.ts";
 import type { createChart } from "./chart.ts";
 import { attachControls, type FlightControls } from "./controls.ts";
 import type { Game, StartFrom } from "./game.ts";
-import { STALL_SPEED } from "./input.ts";
 import { createFinder, type Place } from "./places.ts";
 import { CLEAR_MORNING, aqiBand, fetchWeather, type Weather } from "./weather.ts";
 
@@ -56,7 +55,7 @@ export function startFlightPage(root: HTMLElement): void {
   const weatherEl = find("weather");
   const today_ = find("today");
   const liveBox = find<HTMLInputElement>("live");
-  const easyBox = find<HTMLInputElement>("easy");
+  const advancedBox = find<HTMLInputElement>("advanced-box");
   const sunsetBox = find<HTMLInputElement>("sunset");
   const effects = find<HTMLInputElement>("effects");
   const music = find<HTMLInputElement>("music");
@@ -79,11 +78,13 @@ export function startFlightPage(root: HTMLElement): void {
   let ticks = 0;
   let nose = false;
   let lit = false;
+  let landed = ""; // how the last touchdown went, shown while the jet rolls out
   let ended: ReturnType<typeof setTimeout> | 0 = 0;
   let today: Promise<Weather> | null = null;
 
   liveBox.checked = saved("live", true);
-  easyBox.checked = saved("easy", true);
+  advancedBox.checked = saved("advanced", false);
+  root.toggleAttribute("data-advanced", advancedBox.checked);
   effects.value = String(savedLevel("effects", 100));
   music.value = String(savedLevel("music", 60));
 
@@ -188,6 +189,8 @@ export function startFlightPage(root: HTMLElement): void {
     clearTimeout(ended);
     ended = 0;
     game?.restart(from);
+    if (game) controls?.cockpit.match(game.state());
+    landed = "";
     say("");
     setState("flying");
     sync();
@@ -204,6 +207,7 @@ export function startFlightPage(root: HTMLElement): void {
       const [{ createGame }, { createChart }] = await Promise.all([import("./game.ts"), import("./chart.ts")]);
       game = await createGame({
         canvas,
+        glass: find<HTMLCanvasElement>("glass"),
         small,
         calm,
         readInput: () => controls!.read(),
@@ -211,6 +215,11 @@ export function startFlightPage(root: HTMLElement): void {
         onGlass: roar.glass,
         onCrash: roar.crash,
         onKnock: roar.knock,
+        onTouch(sink) {
+          roar.tyres(Math.min(1, 0.25 + sink / 6));
+          if (small && !calm) navigator.vibrate?.(Math.round(20 + sink * 12));
+          if (sink > 0.4 || !landed) landed = `${sink < 1.3 ? "Smooth landing" : sink < 2.6 ? "Good landing" : "Hard landing"}, ${Math.round((sink * 196.85) / 10) * 10} ft a minute`;
+        },
         onLost: () => {
           setState("failed");
           status.textContent = "The 3D view stopped. Reload the page to fly again.";
@@ -238,11 +247,23 @@ export function startFlightPage(root: HTMLElement): void {
           heightEl.textContent = String(Math.max(0, Math.round(height * FEET)));
           const degrees = Math.round((heading + 360) % 360);
           headingEl.textContent = `${String(degrees).padStart(3, "0")}° ${compass(degrees)}`;
-          if (state.phase === "ground" && state.speed > STALL_SPEED) say(small ? "Pull the stick down to lift off" : "Hold W to lift off");
-          else if (state.phase === "ground" && state.speed < 2) say(small ? "Hold Boost to speed up" : "Hold Shift to speed up");
+          const advanced = advancedBox.checked;
+          if (advanced) controls?.cockpit.show(state);
+          if (state.phase === "air" && height > 30) landed = "";
+          if (state.phase === "ground") {
+            const full = advanced ? controls!.cockpit.lever > 0.5 : state.throttle > 0.2;
+            if (full) landed = "";
+            if (landed && state.speed > 2) say(landed);
+            else if (full && !state.slow) say(small ? "Pull the stick down to lift off" : advanced ? "Hold S to lift off" : "Hold W to lift off");
+            else if (state.speed < 2 && !full) say(advanced ? (small ? "Push the throttle up" : "Hold Shift to open the throttle") : small ? "Hold Boost to speed up" : "Hold Shift to speed up");
+            else say("");
+          } else if (state.phase === "air" && advanced && !controls!.cockpit.gearDown && height < 90 && state.climb < -1 && state.speed < 105) say("Wheels are up", true);
+          else if (advanced && controls!.cockpit.gearDown && state.gear < 0.5 && state.speed > 150) say("Too fast for the wheels");
+          else if (advanced && controls!.cockpit.flaps && state.speed > 170) say("Too fast for the flaps");
           else if (state.pullUp) say("Pull up", true);
-          else if (state.phase === "air" && state.speed < STALL_SPEED + 6) say("Too slow", true);
+          else if (state.phase === "air" && state.slow) say("Too slow", true);
           else say("");
+          if (warning.hasAttribute("data-danger") && !warning.hidden) roar.alarm();
           audio.updateTelemetry({ speedRatio: state.speed / 300, boosting: state.afterburner > 0.5, seaSkimming: height < 40 && state.phase === "air", active: state.phase !== "crashed" });
         },
       });
@@ -263,6 +284,7 @@ export function startFlightPage(root: HTMLElement): void {
       return;
     }
     controls = attachControls(root, canvas, {
+      onMove: roar.motor,
       onLook: (dx, dy, held) => game?.look(dx, dy, held),
       onKey(code) {
         if (code === "KeyR") restart();
@@ -276,8 +298,9 @@ export function startFlightPage(root: HTMLElement): void {
         }
       },
     });
-    game.setAssist(easyBox.checked);
+    game.setAdvanced(advancedBox.checked);
     game.restart(from);
+    controls.cockpit.match(game.state());
     setState("flying");
     canvas.focus({ preventScroll: true });
     sync();
@@ -298,13 +321,20 @@ export function startFlightPage(root: HTMLElement): void {
     settings.open = false;
     restart();
   });
+  // Otherwise the next press of Space would open the settings again instead of braking.
+  settings.addEventListener("toggle", () => {
+    if (!settings.open && root.dataset.state === "flying") canvas.focus({ preventScroll: true });
+  });
   liveBox.addEventListener("change", () => {
     save("live", liveBox.checked);
     void applyWeather();
   });
-  easyBox.addEventListener("change", () => {
-    save("easy", easyBox.checked);
-    game?.setAssist(easyBox.checked);
+  advancedBox.addEventListener("change", () => {
+    save("advanced", advancedBox.checked);
+    root.toggleAttribute("data-advanced", advancedBox.checked);
+    if (!game) return;
+    controls?.cockpit.match(game.state());
+    game.setAdvanced(advancedBox.checked);
   });
   sunsetBox.addEventListener("change", () => {
     game?.setTime(sunsetBox.checked ? "sunset" : "morning");

@@ -26,8 +26,8 @@ export interface MapData {
   nearPhoto: ImageBitmap;
   farPhoto: ImageBitmap;
   shore: ImageBitmap;
-  /** Where the beaches are, 0 to 255: the blue of the shore picture, kept where the code can read it. */
-  sand: { px: number; data: Uint8Array };
+  /** The shore picture kept where the code can read it, 0 to 255: how far it is to the waterline (land above 127), and how sandy. */
+  coast: { px: number; land: Uint8Array; sand: Uint8Array };
   /** Seven scanned ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones. Then leaves, a laterite wall and plaster. */
   scanColor: ImageBitmap;
   /** The same tiles in grey, side by side: slope east, slope south, height. */
@@ -136,7 +136,7 @@ async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
   return small;
 }
 
-function readSand(shore: ImageBitmap): MapData["sand"] {
+function readCoast(shore: ImageBitmap): MapData["coast"] {
   const px = shore.width;
   const canvas = document.createElement("canvas");
   canvas.width = canvas.height = px;
@@ -144,20 +144,31 @@ function readSand(shore: ImageBitmap): MapData["sand"] {
   pen.drawImage(shore, 0, 0);
   const { data } = pen.getImageData(0, 0, px, px);
   canvas.width = 0; // phones free the memory sooner this way
-  return { px, data: Uint8Array.from({ length: px * px }, (_, i) => data[i * 4 + 2]) };
+  return { px, land: Uint8Array.from({ length: px * px }, (_, i) => data[i * 4]), sand: Uint8Array.from({ length: px * px }, (_, i) => data[i * 4 + 2]) };
 }
 
-/** True on a sandy beach, from the dry sand down to where the waves break. */
-export function onSand({ info, sand: { px, data } }: Pick<MapData, "info" | "sand">, x: number, z: number): boolean {
+/** Reads one layer of the shore picture at a place, or null outside the detailed map. */
+function sampleCoast({ info, coast }: Pick<MapData, "info" | "coast">, layer: "land" | "sand", x: number, z: number): number | null {
+  const { px } = coast;
+  const data = coast[layer];
   const u = (x / info.near.size + 0.5) * px - 0.5;
   const v = (z / info.near.size + 0.5) * px - 0.5;
   const i = Math.floor(u);
   const j = Math.floor(v);
-  if (i < 0 || j < 0 || i >= px - 1 || j >= px - 1) return false;
+  if (i < 0 || j < 0 || i >= px - 1 || j >= px - 1) return null;
   const at = j * px + i;
   const top = data[at] + (data[at + 1] - data[at]) * (u - i);
   const low = data[at + px] + (data[at + px + 1] - data[at + px]) * (u - i);
-  return top + (low - top) * (v - j) > 90;
+  return top + (low - top) * (v - j);
+}
+
+/** True on a sandy beach, from the dry sand down to where the waves break. */
+export const onSand = (map: Pick<MapData, "info" | "coast">, x: number, z: number): boolean => (sampleCoast(map, "sand", x, z) ?? 0) > 90;
+
+/** True over the sea, a river or a lake, however high up the lake is. */
+export function onWater(map: Pick<MapData, "info" | "coast" | "near" | "far">, x: number, z: number): boolean {
+  const land = sampleCoast(map, "land", x, z);
+  return land === null ? groundHeight(map, x, z) < 0.45 : land < 126;
 }
 
 export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
@@ -185,7 +196,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     nearPhoto,
     farPhoto,
     shore,
-    sand: readSand(shore),
+    coast: readCoast(shore),
     scanColor,
     scanRelief,
     trees,

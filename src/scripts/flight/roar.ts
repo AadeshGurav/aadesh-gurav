@@ -13,6 +13,12 @@ export interface Roar {
   crash(wet: boolean): void;
   /** The wing going through a tree. */
   knock(): void;
+  /** Tyres meeting the ground, 0 to 1 for how loud. */
+  tyres(loud: number): void;
+  /** The motors that move the gear or the flaps. */
+  motor(part: "gear" | "flaps"): void;
+  /** Two short warning beeps, repeated for as long as it keeps being called. */
+  alarm(): void;
   dispose(): void;
 }
 
@@ -24,6 +30,9 @@ export function createRoar(): Roar {
   let master: GainNode | null = null;
   let crack: ((loud: number) => void) | null = null;
   let bang: GainNode | null = null;
+  let squeal: ((loud: number) => void) | null = null;
+  let whirr: Roar["motor"] | null = null;
+  let nextAlarm = 0;
 
   const build = (audio: AudioContext) => {
     const seconds = 3;
@@ -114,6 +123,55 @@ export function createRoar(): Roar {
       }
     };
 
+    const thud = (at: number, loud: number) => {
+      const boom = audio.createOscillator();
+      const gain = audio.createGain();
+      boom.frequency.setValueAtTime(110, at);
+      boom.frequency.exponentialRampToValueAtTime(38, at + 0.16);
+      gain.gain.setValueAtTime(0, audio.currentTime);
+      gain.gain.setValueAtTime(loud, at);
+      gain.gain.exponentialRampToValueAtTime(0.001, at + 0.28);
+      boom.connect(gain).connect(out);
+      boom.start(at);
+      boom.stop(at + 0.3);
+    };
+    squeal = (loud) => {
+      const t = audio.currentTime;
+      const source = audio.createBufferSource();
+      source.buffer = hiss;
+      const tone = audio.createBiquadFilter();
+      tone.type = "bandpass";
+      tone.Q.value = 5;
+      tone.frequency.setValueAtTime(1900, t);
+      tone.frequency.exponentialRampToValueAtTime(900, t + 0.22);
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(5 * loud, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.28);
+      source.connect(tone).connect(gain).connect(out);
+      source.start(t, Math.random() * 2, 0.3);
+      thud(t, 0.5 + 0.9 * loud);
+    };
+    whirr = (part) => {
+      const t = audio.currentTime;
+      const long = part === "gear" ? 1.3 : 0.9;
+      const spin = audio.createOscillator();
+      spin.type = "sawtooth";
+      spin.frequency.setValueAtTime(90, t);
+      spin.frequency.linearRampToValueAtTime(part === "gear" ? 205 : 270, t + 0.18);
+      const soft = audio.createBiquadFilter();
+      soft.type = "lowpass";
+      soft.frequency.value = 900;
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(0, t);
+      gain.gain.linearRampToValueAtTime(part === "gear" ? 0.13 : 0.08, t + 0.1);
+      gain.gain.setValueAtTime(part === "gear" ? 0.13 : 0.08, t + long - 0.08);
+      gain.gain.linearRampToValueAtTime(0, t + long);
+      spin.connect(soft).connect(gain).connect(out);
+      spin.start(t);
+      spin.stop(t + long);
+      if (part === "gear") thud(t + long, 0.8);
+    };
+
     set = ({ speed, throttle, afterburner, brake, running }) => {
       const t = audio.currentTime;
       const to = (param: AudioParam, value: number, ease = 0.08) => param.setTargetAtTime(value, t, ease);
@@ -150,6 +208,25 @@ export function createRoar(): Roar {
     },
     update: (now) => set?.(now),
     glass: (loud) => crack?.(loud),
+    tyres: (loud) => void (volume && squeal?.(loud)),
+    alarm() {
+      if (!ctx || !master || !volume || ctx.currentTime < nextAlarm) return;
+      nextAlarm = ctx.currentTime + 0.75;
+      for (const at of [0, 0.16]) {
+        const beep = ctx.createOscillator();
+        const gain = ctx.createGain();
+        const t = ctx.currentTime + at;
+        beep.type = "square";
+        beep.frequency.value = 1050;
+        gain.gain.setValueAtTime(0, ctx.currentTime);
+        gain.gain.setValueAtTime(0.05, t);
+        gain.gain.setValueAtTime(0, t + 0.09);
+        beep.connect(gain).connect(master);
+        beep.start(t);
+        beep.stop(t + 0.1);
+      }
+    },
+    motor: (part) => void (volume && whirr?.(part)),
     knock() {
       if (!ctx || !bang || !volume) return;
       const t = ctx.currentTime;

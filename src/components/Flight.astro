@@ -6,6 +6,8 @@ import "@/styles/flight.css";
   <img class="flight-poster" src="/flight/poster.webp" width="1440" height="810" alt="" decoding="async" fetchpriority="high" />
   <canvas class="flight-canvas" data-canvas tabindex="-1" aria-label="3D flight over Ratnagiri. Fly with the W, A, S and D keys or the on-screen stick."></canvas>
 
+  <canvas class="flight-glass" data-glass aria-hidden="true" hidden></canvas>
+
   <div class="flight-top">
     <a class="flight-chip" href="/">← Back</a>
     <dl class="flight-dials">
@@ -18,7 +20,7 @@ import "@/styles/flight.css";
       <div class="flight-panel">
         <p data-today></p>
         <label><input type="checkbox" data-live checked /> Live Ratnagiri weather and air quality</label>
-        <label><input type="checkbox" data-easy checked /> Easy steering (levels itself)</label>
+        <label><input type="checkbox" data-advanced-box /> <span>Advanced flight controls<small>You work the throttle, gear, flaps and brakes. Land anywhere flat, dry and firm.</small></span></label>
         <label><input type="checkbox" data-sunset /> Sunset light</label>
         <label class="flight-slide"><span>Engine and effects</span><input type="range" min="0" max="100" step="5" value="100" data-effects /></label>
         <label class="flight-slide"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" data-music /></label>
@@ -30,7 +32,8 @@ import "@/styles/flight.css";
           <button type="button" class="flight-chip" data-maps>Open this spot in Google Maps</button>
         </div>
         <p data-install hidden>For full screen on iPhone: tap Share, then Add to Home Screen, and open the game from there.</p>
-        <p class="flight-keys">W/S climb and dive · A/D turn · Q/E rudder · Shift boost · Space slow · M map · C view · F full screen · N sound on or off · R restart · drag to look around</p>
+        <p class="flight-keys" data-for="advanced">S/W pull back and push · A/D roll · Q/E rudder · Shift/X throttle up and down, Shift again at 100% for the burner · Space brakes · G gear · V flaps · M map · C view · F full screen · N sound on or off · R restart · drag to look around</p>
+        <p class="flight-keys" data-for="easy">W/S climb and dive · A/D turn · Q/E rudder · Shift boost · Space slow · M map · C view · F full screen · N sound on or off · R restart · drag to look around</p>
         <div class="flight-credits">
           <p>
             Weather and modelled air quality by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (CC BY 4.0), with
@@ -40,7 +43,7 @@ import "@/styles/flight.css";
             Roads and landmarks © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>.
             Buildings stand where they really are, moved a few metres where an outline ran onto a road, and left out beside the runway. Outlines from <a href="https://sites.research.google/gr/open-buildings/" rel="noopener" target="_blank">Google Open Buildings</a>,
             Microsoft and OpenStreetMap, merged by <a href="https://source.coop/vida/google-microsoft-osm-open-buildings" rel="noopener" target="_blank">VIDA</a>, with
-            heights from Google Open Buildings 2.5D. This building and road data is shared under the
+            heights from Google Open Buildings 2.5D. This building and road data is shared under the{" "}
             <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Wall colours, roof types, bridge heights, traffic and what stands beside the roads are made up.
             Contains modified Copernicus Sentinel data 2026.
             Ground and tree scans: <a href="https://polyhaven.com" rel="noopener" target="_blank">Poly Haven</a> (CC0).
@@ -91,6 +94,23 @@ import "@/styles/flight.css";
     <div class="flight-pads">
       <button type="button" class="flight-pad" data-hold="slow">Slow</button>
       <button type="button" class="flight-pad flight-pad--boost" data-hold="boost">Boost</button>
+    </div>
+  </div>
+
+  <div class="flight-cockpit" role="group" aria-label="Advanced flight controls">
+    <dl>
+      <div><dt>Climb, ft/min</dt><dd data-climb>0</dd></div>
+      <div><dt>Wing angle</dt><dd data-angle>0°</dd></div>
+      <div><dt>G</dt><dd data-load>1.0</dd></div>
+    </dl>
+    <div class="flight-switches">
+      <button type="button" class="flight-switch" data-gear aria-pressed="true"><span>Gear <kbd>G</kbd></span><strong>Down</strong></button>
+      <button type="button" class="flight-switch" data-flaps><span>Flaps <kbd>V</kbd></span><strong>Up</strong></button>
+      <button type="button" class="flight-switch" data-hold="brake"><span>Hold <kbd>Space</kbd></span><strong>Brakes</strong></button>
+    </div>
+    <div class="flight-lever" data-lever>
+      <input type="range" min="0" max="120" step="5" value="0" aria-label="Throttle" />
+      <output data-power>0%</output>
     </div>
   </div>
 

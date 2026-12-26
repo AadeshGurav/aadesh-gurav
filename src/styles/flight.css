@@ -26,6 +26,7 @@
 }
 
 .flight-poster { object-fit: cover; }
+.flight-glass { position: absolute; z-index: 1; inset: 0; width: 100%; height: 100%; pointer-events: none; }
 .flight-canvas { touch-action: none; outline: none; cursor: grab; }
 .flight-canvas:active { cursor: grabbing; }
 .flight:fullscreen { width: 100%; height: 100%; --under: 0px; }
@@ -291,7 +292,7 @@
 }
 
 .flight-panel label { display: flex; align-items: center; gap: 0.6rem; min-height: 2.75rem; cursor: pointer; }
-.flight-panel input { width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #e8794a; }
+.flight-panel input { flex-shrink: 0; width: 1.15rem; height: 1.15rem; margin: 0; accent-color: #e8794a; }
 .flight-slide span { flex: 0 0 9rem; }
 .flight-panel .flight-slide input { flex: 1; min-width: 0; height: 2.75rem; cursor: pointer; }
 .flight-panel .flight-chip { background: rgb(255 255 255 / 0.14); }
@@ -355,6 +356,92 @@
 
 .flight-pad--boost { width: 5.5rem; height: 5.5rem; margin-bottom: 1.5rem; }
 .flight-pad[data-pressed] { background: #d9622b; border-color: #fff; }
+
+/* ── Advanced controls ─────────────────────────────────── */
+
+.flight-cockpit {
+  position: absolute;
+  z-index: 2;
+  right: max(var(--edge), env(safe-area-inset-right, 0px));
+  bottom: calc(max(var(--edge), env(safe-area-inset-bottom, 0px)) + var(--under));
+  display: none;
+  grid-template: auto 12rem / 5rem 3.5rem;
+  gap: 0.5rem;
+}
+
+.flight[data-advanced][data-state="flying"] .flight-cockpit { display: grid; }
+.flight[data-advanced] .flight-pads, .flight:not([data-advanced]) [data-for="advanced"], .flight[data-advanced] [data-for="easy"] { display: none; }
+.flight-cockpit dl { grid-column: 1 / -1; display: grid; margin: 0; padding: 0.4rem 0.6rem; border-radius: 0.6rem; background: var(--veil); pointer-events: none; }
+.flight-cockpit dl div { display: flex; justify-content: space-between; gap: 0.5rem; font-size: 0.75rem; line-height: 1.45; }
+.flight-cockpit dd { margin: 0; font-weight: 700; font-variant-numeric: tabular-nums; }
+.flight-switches { display: grid; gap: 0.5rem; }
+
+.flight-switch {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  padding: 0;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 0.75rem;
+  background: rgb(8 18 26 / 0.5);
+  color: #fff;
+  font: inherit;
+  font-size: 0.75rem;
+  line-height: 1.3;
+  cursor: pointer;
+  touch-action: none;
+}
+
+.flight-switch strong { font-size: 0.9375rem; }
+.flight-switch kbd { font: inherit; opacity: 0.8; }
+.flight-switch[data-pressed] { background: #b84c1b; border-color: #fff; }
+.flight-switch[data-moving] strong { opacity: 0.55; }
+
+/* The top sixth is the burner. */
+.flight-lever {
+  --knob: 1.75rem;
+  position: relative;
+  border: 2px solid rgb(255 255 255 / 0.55);
+  border-radius: 0.75rem;
+  background: linear-gradient(rgb(184 76 27 / 0.75) 0 20.5%, rgb(8 18 26 / 0.5) 20.5%);
+  cursor: ns-resize;
+  touch-action: none;
+}
+
+.flight-lever::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0.25rem;
+  bottom: calc((100% - var(--knob)) * var(--power, 0));
+  height: var(--knob);
+  border-radius: 0.5rem;
+  background: #fff;
+  box-shadow: 0 1px 4px rgb(8 18 26 / 0.5);
+}
+
+.flight-lever[data-lit]::after { background: #ffb184; }
+.flight-lever input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; pointer-events: none; }
+.flight-lever:focus-within { outline: 2px solid #fff; outline-offset: 2px; }
+
+.flight-lever output {
+  position: absolute;
+  z-index: 1;
+  inset-inline: 0;
+  bottom: calc((100% - var(--knob)) * var(--power, 0));
+  color: #08121a;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: var(--knob);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  pointer-events: none;
+}
+
+.flight-panel label small { display: block; font-size: 0.75rem; opacity: 0.82; }
+.flight-panel label:has(small) { padding-block: 0.35rem; }
+
+@media (pointer: coarse) { .flight-cockpit { bottom: calc(max(1rem, env(safe-area-inset-bottom, 0px)) + var(--under)); right: max(1rem, env(safe-area-inset-right, 0px)); } .flight-switch kbd { display: none; } }
+@media (max-height: 24rem) { .flight-cockpit { grid-template-rows: auto 10rem; } }
 
 /* ── Start, loading and crash ──────────────────────────── */
 

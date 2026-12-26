@@ -2,13 +2,14 @@
 
 import { AgXToneMapping, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { isSoftwareWebGL } from "../landing/webgl-guard.ts";
+import { stepAdvanced } from "./advanced.ts";
 import { createFlightCamera, type View } from "./camera.ts";
 import { copyPhotos, type Pictures } from "./chart.ts";
-import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
+import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState, type World } from "./flight.ts";
 import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
-import { groundHeight, loadMap, onSand, type MapData } from "./map-data.ts";
+import { groundHeight, loadMap, onSand, onWater, type MapData } from "./map-data.ts";
 import { stillAir, washFrom } from "./physics.ts";
 import type { Place } from "./places.ts";
 import { createRain, createRushingAir } from "./rain.ts";
@@ -20,6 +21,7 @@ import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
 import { createGrove } from "./grove.ts";
 import { createHills } from "./hills.ts";
+import { createHud } from "./hud.ts";
 import { createLandmarks } from "./landmarks.ts";
 import { LANDMARK, SHEET, TILED, forBuildingsNear, gapTo } from "./town-data.ts";
 import { createTown, type TownQuality } from "./town.ts";
@@ -32,6 +34,8 @@ export type StartFrom = "runway" | "air" | Place;
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
+  /** Lies over the view, for the head-up display. */
+  glass: HTMLCanvasElement;
   small: boolean;
   calm: boolean;
   readInput(): FlightInput;
@@ -43,6 +47,8 @@ export interface GameOptions {
   onCrash(wet: boolean): void;
   /** A wing has gone through a tree. */
   onKnock(): void;
+  /** The wheels have met the ground, at this many metres per second. */
+  onTouch(sink: number): void;
   onLost(): void;
 }
 
@@ -55,7 +61,7 @@ export interface Game {
   run(on: boolean): void;
   setWeather(weather: Weather): void;
   setTime(time: TimeOfDay): void;
-  setAssist(on: boolean): void;
+  setAdvanced(on: boolean): void;
   setView(view: View): void;
   look(dx: number, dy: number, held: boolean): void;
   /** Degrees north and east of the jet, for opening the real place on a map. */
@@ -132,8 +138,6 @@ export async function createGame(options: GameOptions): Promise<Game> {
     return along > -40 && along < length + 40 && Math.abs(dx * dir.z - dz * dir.x) < runway.width / 2 + 12;
   };
 
-  const firm = (x: number, z: number) => onRunway(x, z) || onSand(map, x, z);
-
   const roof = (x: number, z: number) => {
     let top = -Infinity;
     forBuildingsNear(map.town, x, z, 64, (i) => {
@@ -142,7 +146,9 @@ export async function createGame(options: GameOptions): Promise<Game> {
     return top;
   };
 
-  const sea = (x: number, z: number) => groundHeight(map, x, z) < 0.45;
+  const sea = (x: number, z: number) => onWater(map, x, z);
+  // ponytail: roads count as rough ground, which only makes landing on one stricter. Look them up here if that matters.
+  const world: World = { ground, roof, surface: (x, z) => (onRunway(x, z) ? "paved" : onSand(map, x, z) ? "sand" : sea(x, z) ? "water" : "rough") };
 
   /** Passing close and fast breaks windows; past the speed of sound the boom reaches much further. */
   const breakGlass = () => {
@@ -223,10 +229,12 @@ export async function createGame(options: GameOptions): Promise<Game> {
     debris.leaves(hit.x, hit.y, hit.z, nose.x * state.speed * 0.35, nose.z * state.speed * 0.35, false, 60);
     if (hit.trunk) {
       state.phase = "crashed";
+      state.why = "You hit a tree.";
       return;
     }
     // The wing that hit is held back, so the jet slows, swings towards that side and drops the wing.
     state.speed *= 0.93;
+    state.velocity.multiplyScalar(0.93);
     state.attitude.multiply(twist.setFromAxisAngle(side.set(0, -0.35 * hit.side, -hit.side).normalize(), 0.3)).normalize();
     rig.jolt(0.8);
     options.onKnock();
@@ -265,7 +273,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
 
   let weather = CLEAR_MORNING;
   let time: TimeOfDay = "morning";
-  let assist = true;
+  let advanced = false;
+  const hud = createHud(options.glass);
   let state: FlightState;
   let elapsed = 0;
   let last = 0;
@@ -369,11 +378,12 @@ export async function createGame(options: GameOptions): Promise<Game> {
     wreck.update(dt, floor, sea);
     if (wrecked) debris.burn(dt, wreck.burning, (burning += dt));
     rubble.update(elapsed);
-    debris.update(elapsed, dt, state, ground, sea, onRunway);
+    debris.update(elapsed, dt, state, ground, sea, world.surface);
     if (dt > 0) breakGlass();
-    rain.update(dt, velocity.copy(nose).multiplyScalar(state.speed));
+    rain.update(dt, velocity.copy(state.velocity));
     air.update(velocity, options.calm ? 0 : state.speed, state.afterburner);
     film.render(scene, rig.camera, jet.group, dt, !options.calm, sky.air.uSunDir.value, sky.shafts, state.afterburner);
+    hud.draw(rig.camera, state, rig.view === "nose" && state.phase !== "crashed");
     options.onFrame(state, (Math.atan2(nose.x, -nose.z) * 180) / Math.PI, state.position.y - ground(state.position.x, state.position.z) - WHEEL_HEIGHT);
   };
 
@@ -384,8 +394,15 @@ export async function createGame(options: GameOptions): Promise<Game> {
     elapsed += dt;
     const input = options.readInput();
     const steps = Math.ceil(dt / 0.02);
-    if (state.phase !== "crashed") impact.set(0, 0, -1).applyQuaternion(state.attitude).multiplyScalar(state.speed);
-    for (let i = 0; i < steps; i++) stepFlight(state, input, dt / steps, assist, ground, firm, roof);
+    if (state.phase !== "crashed") impact.copy(state.velocity);
+    for (let i = 0; i < steps; i++) (advanced ? stepAdvanced : stepFlight)(state, input, dt / steps, world);
+    if (state.touch) {
+      if (state.phase !== "crashed") {
+        rig.jolt(Math.min(0.8, state.touch / 7));
+        options.onTouch(state.touch);
+      }
+      state.touch = 0;
+    }
     collide(dt);
     draw(dt);
     if (ms < 200) tune(ms);
@@ -416,7 +433,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       time = next;
       applySky();
     },
-    setAssist: (on) => (assist = on),
+    setAdvanced: (on) => (advanced = on),
     setView(view) {
       rig.view = view;
       film.cut();

@@ -406,7 +406,7 @@ export function createJet(lite: boolean): Jet {
   const hot = new Color(1.6, 0.55, 0.2);
   return {
     group,
-    update(elapsed, dt, { throttle, afterburner, pitch, roll, brake, speed, g, gear: down, phase, position }) {
+    update(elapsed, dt, { throttle, afterburner, pitch, roll, brake, speed, g, gear: down, phase, position, flaps: droop }) {
       flame.update(elapsed, dt, afterburner);
       glowMaterial.color.copy(hot).multiplyScalar(0.01 + throttle * 0.06 + afterburner * 1.6);
       // Mist forms just under the speed of sound (about 345 m/s here), and in hard turns when fast.
@@ -416,8 +416,8 @@ export function createJet(lite: boolean): Jet {
       mist.uniforms.uAmount.value = Math.max(sonic * 1.7, hard * 0.8);
       vapour.visible = mist.uniforms.uAmount.value > 0.02;
       for (const hinge of brakes) hinge.rotation.x = -brake * 0.95;
-      flaps[0].rotation.x = -pitch * 0.3 - roll * 0.25;
-      flaps[1].rotation.x = -pitch * 0.3 + roll * 0.25;
+      flaps[0].rotation.x = droop * 0.42 - pitch * 0.3 - roll * 0.25;
+      flaps[1].rotation.x = droop * 0.42 - pitch * 0.3 + roll * 0.25;
       gear.visible = down > 0.02;
       gear.scale.y = Math.max(0.02, down);
       const landed = phase === "ground";

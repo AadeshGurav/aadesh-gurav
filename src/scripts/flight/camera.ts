@@ -41,7 +41,9 @@ export function createFlightCamera(near: number): FlightCamera {
   /** Shakes the view: the burner's thump, air over the brakes, fast air near the ground. */
   const rattle = (s: FlightState, floor: (x: number, z: number) => number) => {
     const low = s.phase === "air" ? Math.max(0, 1 - (s.position.y - floor(s.position.x, s.position.z)) / 90) : 0;
-    const much = s.afterburner * 0.0032 + s.brake * 0.0036 + rush * rush * 0.0016 + low * rush * 0.0035 + (s.phase === "ground" ? Math.min(1, s.speed / 70) * 0.0014 : 0) + knock * 0.022;
+    // The wing shakes the jet as it runs out of lift.
+    const stall = s.phase === "air" ? Math.max(0, Math.min(1, (s.angle - 0.24) / 0.14)) : 0;
+    const much = s.afterburner * 0.0032 + s.brake * 0.0036 + rush * rush * 0.0016 + low * rush * 0.0035 + (s.phase === "ground" ? Math.min(1, s.speed / 70) * 0.0014 : 0) + knock * 0.022 + stall * 0.0045;
     const t = elapsed;
     camera.rotateX((Math.sin(t * 71) + Math.sin(t * 43 + 1.3) * 0.8 + Math.sin(t * 113 + 0.4) * 0.5) * much);
     camera.rotateY((Math.sin(t * 59 + 2.1) + Math.sin(t * 97) * 0.6) * much * 0.7);
@@ -94,6 +96,8 @@ export function createFlightCamera(near: number): FlightCamera {
         return;
       }
 
+      // The chase view looks where the jet is going, not where its nose points: slow and nose-high, those differ.
+      if (s.speed > 20 && s.phase === "air") nose.copy(s.velocity).normalize();
       const follow = fresh ? 1 : 1 - Math.exp(-5.5 * dt);
       trail.lerp(nose, follow).normalize();
       target.copy(top).multiplyScalar(0.62).addScaledVector(UP, top.y > -0.1 ? 0.38 : 0);

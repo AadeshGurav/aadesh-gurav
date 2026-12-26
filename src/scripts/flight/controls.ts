@@ -1,18 +1,22 @@
 /** Keyboard, touch stick, gamepad and drag-to-look, all turned into one FlightInput. */
 
+import { createCockpit, levers, type Cockpit } from "./cockpit.ts";
 import { NO_INPUT, type FlightInput } from "./input.ts";
 
 export interface FlightControls {
   read(): FlightInput;
+  cockpit: Cockpit;
   dispose(): void;
 }
 
 export interface ControlHooks {
   onLook(dx: number, dy: number, held: boolean): void;
   onKey(code: "KeyR" | "KeyC" | "KeyM" | "KeyN" | "KeyF" | "Escape"): void;
+  /** Gear or flaps have been switched. */
+  onMove(part: "gear" | "flaps"): void;
 }
 
-const FLY_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "Space", "ControlLeft"]);
+const FLY_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "Space", "ControlLeft", "KeyX"]);
 const DEAD_ZONE = 0.12;
 
 const dead = (v: number) => (Math.abs(v) < DEAD_ZONE ? 0 : (v - Math.sign(v) * DEAD_ZONE) / (1 - DEAD_ZONE));
@@ -21,7 +25,9 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
   const stop = new AbortController();
   const { signal } = stop;
   const keys = new Set<string>();
-  const held = { boost: false, slow: false };
+  const held = { boost: false, slow: false, brake: false };
+  const cockpit = createCockpit(root, signal, hooks.onMove);
+  const advanced = () => root.hasAttribute("data-advanced");
   const stick = root.querySelector<HTMLElement>("[data-stick]")!;
   const knob = root.querySelector<HTMLElement>("[data-knob]")!;
   let stickId: number | null = null;
@@ -30,7 +36,7 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
 
   const letGo = () => {
     keys.clear();
-    held.boost = held.slow = false;
+    held.boost = held.slow = held.brake = false;
     stickId = null;
     stickX = stickY = 0;
     knob.style.translate = "";
@@ -42,8 +48,13 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
     (e) => {
       if (root.dataset.state !== "flying" || e.metaKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest("a, button, summary, input") && (e.code === "Space" || e.code === "Enter")) return;
+      if (e.target instanceof HTMLInputElement && e.code.startsWith("Arrow")) return; // a focused slider keeps its own arrow keys
       if (e.code === "KeyR" || e.code === "KeyC" || e.code === "KeyM" || e.code === "KeyN" || e.code === "KeyF" || e.code === "Escape") {
         if (!e.repeat) hooks.onKey(e.code);
+      } else if (advanced() && (e.code === "KeyG" || e.code === "KeyV")) {
+        if (e.repeat) return;
+        if (e.code === "KeyG") cockpit.swapGear();
+        else cockpit.nextFlaps();
       } else if (FLY_KEYS.has(e.code)) {
         e.preventDefault();
         keys.add(e.code);
@@ -134,19 +145,26 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
     );
   }
 
+  let then = 0;
+  let pressed: boolean[] = [];
+
   const key = (...codes: string[]) => (codes.some((c) => keys.has(c)) ? 1 : 0);
 
   return {
     read() {
-      // The touch stick and gamepads work like a real stick: pull back (down) to climb, push to dive. W still climbs.
+      // The touch stick and gamepads work like a real stick: pull back (down) to climb, push to dive. In easy steering W
+      // points up; with advanced controls the keys follow the stick too.
+      const pull = key("KeyS", "ArrowDown") - key("KeyW", "ArrowUp");
       const input: FlightInput = {
         ...NO_INPUT,
         roll: key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + stickX,
-        pitch: key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown") + stickY,
+        pitch: (advanced() ? pull : -pull) + stickY,
         yaw: key("KeyE") - key("KeyQ"),
         boost: held.boost || Boolean(key("ShiftLeft", "ShiftRight")),
         throttleDown: held.slow || Boolean(key("Space", "ControlLeft")),
+        brake: held.brake || Boolean(key("Space")),
       };
+      let way = key("ShiftLeft", "ShiftRight") - key("KeyX");
       const pad = navigator.getGamepads?.().find((p) => p?.connected && p.mapping === "standard");
       if (pad) {
         input.roll += dead(pad.axes[0]);
@@ -154,11 +172,26 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
         input.yaw += (pad.buttons[5]?.value ?? 0) - (pad.buttons[4]?.value ?? 0);
         input.boost ||= (pad.buttons[7]?.value ?? 0) > 0.4;
         input.throttleDown ||= (pad.buttons[6]?.value ?? 0) > 0.4;
+        way += dead(pad.buttons[7]?.value ?? 0) - dead(pad.buttons[6]?.value ?? 0);
+        input.brake ||= Boolean(pad.buttons[0]?.pressed);
+        // B gear, X flaps, Y view, Start restarts. Each acts once a press.
+        const now = pad.buttons.map((button) => button.pressed);
+        const fresh = (i: number) => now[i] && !pressed[i];
+        if (advanced() && fresh(1)) cockpit.swapGear();
+        if (advanced() && fresh(2)) cockpit.nextFlaps();
+        if (fresh(3)) hooks.onKey("KeyC");
+        if (fresh(9)) hooks.onKey("KeyR");
+        pressed = now;
       }
+      const at = performance.now();
+      if (advanced()) cockpit.nudge(way, Math.min(0.1, (at - then) / 1000));
+      then = at;
+      Object.assign(input, levers(cockpit));
       input.roll = Math.max(-1, Math.min(1, input.roll));
       input.pitch = Math.max(-1, Math.min(1, input.pitch));
       return input;
     },
+    cockpit,
     dispose: () => stop.abort(),
   };
 }
