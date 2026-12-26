@@ -17,8 +17,9 @@ const types = { ".html": "text/html", ".js": "text/javascript", ".gltf": "model/
     route.fulfill({ body: fs.readFileSync(file), contentType: types[path.extname(file)] ?? "application/octet-stream" });
   });
   await page.goto("http://bake.test/tools/ratnagiri-map/trees.html");
-  const sheets = await page.evaluate(() => window.baked);
-  ["trees-color.png", "trees-normal.png"].forEach((name, i) => {
+  const { sheets, shapes } = await page.evaluate(() => window.baked);
+  fs.writeFileSync(path.join(root, "src/scripts/flight/tree-shapes.json"), JSON.stringify(shapes) + "\n");
+  ["trees-color.png", "trees-normal.png", "twigs.png"].forEach((name, i) => {
     const file = path.join(root, ".cache/ratnagiri", name);
     fs.writeFileSync(file, Buffer.from(sheets[i].split(",")[1], "base64"));
     console.log(name, (fs.statSync(file).size / 1024).toFixed(0), "KB");

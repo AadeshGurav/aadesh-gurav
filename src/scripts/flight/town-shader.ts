@@ -126,7 +126,9 @@ void main() {
       color *= mix(1.0, 0.8 + 0.4 * hash(floor(vec2(across / 0.24, down / 0.34)) + seed), clamp(1.4 - px.y / 0.17, 0.0, 1.0));
     } else if (kind < 1.5) {
       vec3 sheet = r1 < 0.34 ? vec3(0.09, 0.2, 0.36) : r1 < 0.72 ? vec3(0.34, 0.35, 0.36) : r1 < 0.86 ? vec3(0.32, 0.1, 0.065) : vec3(0.13, 0.27, 0.19);
-      color = mix(sheet, vec3(0.2, 0.09, 0.045), smoothstep(0.52, 0.85, old) * r2);
+      bool wide = vSize.x * vSize.y > 420.0; // factory sheds have paler, newer sheets
+      if (wide) sheet = r1 < 0.6 ? vec3(0.5, 0.49, 0.45) : r1 < 0.85 ? vec3(0.2, 0.33, 0.46) : vec3(0.42, 0.43, 0.44);
+      color = mix(sheet, vec3(0.2, 0.09, 0.045), smoothstep(0.52, 0.85, old) * r2 * (wide ? 0.35 : 1.0));
       n = normalize(n + vec3(vTurn.x, 0.0, vTurn.y) * sin(across * 28.0) * 0.32 * clamp(1.5 - px.x / 0.09, 0.0, 1.0));
       color *= 1.0 - 0.3 * line(fract(across / 1.05), 0.5, 0.02, px.x) * clamp(1.5 - px.x / 0.2, 0.0, 1.0);
       shine = 0.35;
@@ -157,16 +159,32 @@ void main() {
       float joint = max(line(fract(brick.x), 0.0, 0.05, px.x / 0.42), line(fract(brick.y), 0.0, 0.08, px.y / 0.24));
       color = mix(vec3(0.27, 0.115, 0.065) * (0.75 + 0.5 * hash(floor(brick))), vec3(0.2, 0.15, 0.12), joint * clamp(1.4 - px.y / 0.12, 0.0, 1.0));
     }
+    bool shed = kind > 0.5 && kind < 1.5 && vSize.x * vSize.y > 420.0;
+    float sheetWall = 0.0, gate = 0.0;
+    if (shed) {
+      // Factory sheds as in the Ratnagiri industrial estate: ribbed sheets, often in blue and white bands, over a low wall.
+      float base = 1.1 + 1.6 * step(0.7, r1);
+      sheetWall = smoothstep(base - px.y, base + px.y, v);
+      float band = smoothstep(-px.x, px.x, abs(fract(u / 2.1) - 0.5) * 2.1 - 0.525);
+      vec3 blue = vec3(0.03, 0.17, 0.42), cream = vec3(0.6, 0.59, 0.53);
+      vec3 ribs = r1 < 0.5 ? mix(cream, mix(blue, cream, band), clamp(1.6 - px.x / 1.2, 0.0, 1.0) * 0.5 + 0.5) : r1 < 0.7 ? cream : vec3(0.085, 0.11, 0.15);
+      ribs *= 1.0 + 0.16 * sin(u * 26.0) * clamp(1.5 - px.x / 0.1, 0.0, 1.0);
+      color = mix(vec3(0.5, 0.48, 0.44) * mix(0.85, 1.1, r2), ribs, sheetWall);
+      shine = 0.25 * sheetWall;
+      // A tall sliding door in the middle of one end, half open.
+      vec2 door = vec2(min(vSize.y * 0.2, 2.8), min(eave * 0.8, 4.6));
+      if (endWall) gate = line(u, 0.0, door.x, px.x) * line(v, door.y * 0.5, door.y * 0.5, px.y);
+      color = mix(color, u * ln.x > 0.0 ? vec3(0.02) : vec3(0.2, 0.21, 0.22) * (1.0 + 0.2 * sin(v * 30.0) * clamp(1.5 - px.y / 0.1, 0.0, 1.0)), gate);
+    }
     // Four months of monsoon: dark streaks from the top, red splash at the foot.
     float streak = noise(vec2(u * 2.3 + seed * 90.0, v * 0.16)) * 0.6 + noise(vec2(u * 7.0, v * 0.4)) * 0.4;
     float topDown = 1.0 - clamp((eave - v) / max(tall * 1.6, 3.0), 0.0, 1.0);
-    color *= 1.0 - (kind > 1.5 ? 0.62 : 0.3) * smoothstep(0.42, 0.85, streak * (0.55 + 0.6 * topDown)) * mix(0.5, 1.0, r3);
+    color *= 1.0 - (kind > 1.5 ? 0.62 : shed ? 0.2 : 0.3) * smoothstep(0.42, 0.85, streak * (0.55 + 0.6 * topDown)) * mix(0.5, 1.0, r3);
     color = mix(color, vec3(0.2, 0.095, 0.055), (1.0 - smoothstep(0.1, 1.1 + noise(vec2(u, seed)) * 0.7, v)) * 0.65);
 
     bool gable = v > eave;
     bool ground = cell.y < 0.5;
     bool shop = ground && floors > 1.5 && r3 > 0.45 && !endWall;
-    bool shed = kind > 0.5 && kind < 1.5 && vSize.x * vSize.y > 420.0;
     float has = gable || v < 0.0 || part > 2.5 || (kind > 1.5 && v > tall * floors) || shed ? 0.0 : shop ? 1.0 : step(0.22, r);
     vec2 half_ = shop ? vec2(bay * 0.42, tall * 0.36) : ground && r > 0.85 ? vec2(0.55, tall * 0.42) : vec2(min(0.75, bay * 0.3), 0.62);
     vec2 at = shop || (ground && r > 0.85) ? vec2(q.x, q.y + tall * 0.52 - half_.y - 0.05) : q;

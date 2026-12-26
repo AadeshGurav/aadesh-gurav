@@ -239,6 +239,7 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uRelief: { value: tileLayers(map.scanRelief, aniso, true) },
     uSpacing: { value: quality.treeSpacing },
     uReach: { value: (quality.treesAcross / 2 - 1) * quality.treeSpacing },
+    uClose: { value: 0 }, // set by grove.ts: nearer trees than this are built leaf by leaf
     uWaves: { value: waveTexture(aniso) },
     uRunway: { value: new Vector4(runway.a[0], runway.a[1], along.x, along.y) },
     uRunwaySize: { value: new Vector2(length, runway.width) },

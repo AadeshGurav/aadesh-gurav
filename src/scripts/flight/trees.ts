@@ -35,9 +35,10 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
       ${CLOUD_GLSL}
       ${TREE_GLSL}
       // Half the picture's width for a tree 1 tall, as in trees.html.
-      const float REACH[4] = float[4](0.74, 0.86, 0.6, 0.6);
+      const float REACH[4] = float[4](0.74, 0.7, 0.6, 0.6);
+      uniform float uClose;
       out vec2 vA, vB;
-      out float vBlend;
+      out float vBlend, vFull, vGlow;
       out vec2 vTurn;
       flat out vec3 vTint;
       out vec3 vSun, vSky, vAir, vClear;
@@ -47,7 +48,9 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         float dist = length(tree.xy - uEye.xz);
         float tall = tree.z * (1.0 - smoothstep(uReach * 0.85, uReach, dist));
         gl_Position = vec4(2.0, 2.0, 2.0, 0.0);
-        if (tall < 0.05) return;
+        // Full trees from grove.ts stand here instead when you are close.
+        vFull = uClose > 0.0 ? smoothstep(0.84, 0.95, dist / uClose) : 1.0;
+        if (tall < 0.05 || vFull <= 0.0) return;
 
         float r1 = hash(cell + 5.7), r2 = hash(cell + 27.1);
         int kind = int(tree.w + 0.5);
@@ -71,6 +74,7 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         // Mango and cashew are a deeper green than the scanned trees; every tree differs a little.
         vTint = (kind < 2 ? vec3(0.8, 1.12, 0.78) : vec3(1.0)) * mix(0.8, 1.35, r2) * vec3(mix(0.9, 1.18, r1), 1.0, 0.95);
         vSun = uSunColor * cloudShade(tree.xy) * 0.6;
+        vGlow = pow(max(0.5 - 0.5 * dot(back, uSunDir), 0.0), 3.0) * 0.45; // sunlight coming through the crown
         vSky = skyAt(vec3(0.0, 1.0, 0.0), 6.0);
         vAir = throughAir(vec3(0.0), p - cameraPosition);
         vClear = throughAir(vec3(1.0), p - cameraPosition) - vAir;
@@ -81,7 +85,7 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
       uniform sampler2D uTrees, uFacing;
       uniform vec3 uSunDir;
       in vec2 vA, vB;
-      in float vBlend;
+      in float vBlend, vFull, vGlow;
       in vec2 vTurn;
       flat in vec3 vTint;
       in vec3 vSun, vSky, vAir, vClear;
@@ -98,8 +102,8 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         n = normalize(vec3(n.x * vTurn.x + n.z * vTurn.y, n.y, n.z * vTurn.x - n.x * vTurn.y));
         float sun = dot(n, uSunDir);
         float lit = max(sun, 0.0) + 0.16 * max(0.35 - sun, 0.0); // a little light comes through the leaves
-        vec3 color = leaf.rgb * vTint * (vSun * lit + vSky * (0.5 + 0.5 * n.y));
-        outColor = vec4(color * vClear + vAir, clamp(solid, 0.0, 1.0));
+        vec3 color = leaf.rgb * vTint * (vSun * (lit + vec3(0.75, 0.85, 0.2) * vGlow) + vSky * (0.5 + 0.5 * n.y));
+        outColor = vec4(color * vClear + vAir, clamp(solid, 0.0, 1.0) * vFull);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

@@ -109,6 +109,8 @@ def main():
     planes = [counts, step, fz[order]]
     planes += [np.clip(np.round(v[order]), lo, 255) for v, lo in ((a[:, 2] * 2, 4), (a[:, 3] * 2, 4), ((a[:, 4] / np.pi * 256) % 256 // 1, 0), (height * 4, 8), (kind, 0))]
 
+    # Lanes that run past big sheds are the industrial estate's roads: wider, with lines.
+    sheds = shapely.STRtree(shapely.points(a[area > 420, :2]))
     ways = []
     for way in json.loads((CACHE / "osm.json").read_text())["elements"]:
         road = WIDTHS.get(way.get("tags", {}).get("highway", ""))
@@ -118,7 +120,8 @@ def main():
         line = shapely.LineString(local(np.array([(p["lon"], p["lat"]) for p in way["geometry"]]))).simplify(0.7)
         for part in shapely.get_parts(line.intersection(shapely.box(*([-SIZE / 2 + 30] * 2), *([SIZE / 2 - 30] * 2)))):
             if part.geom_type == "LineString" and part.length > 5:
-                ways.append((road, np.round(np.array(part.coords) * 2).astype(int)))
+                busy = road == 3 and part.length > 60 and len(sheds.query(part, "dwithin", 45)) > part.length / 90
+                ways.append((2 if busy else road, np.round(np.array(part.coords) * 2).astype(int)))
     print(f"{len(ways)} roads, {sum(np.hypot(*np.diff(p, axis=0).T).sum() for _, p in ways) / 2000:.0f} km")
     moves = np.concatenate([np.diff(p, axis=0, prepend=[[0, 0]]) for _, p in ways]).T.ravel()
     zig = np.where(moves < 0, -2 * moves - 1, 2 * moves)

@@ -13,6 +13,7 @@ import { createRoads } from "./roads.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
 import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
+import { createGrove } from "./grove.ts";
 import { createHills } from "./hills.ts";
 import { forBuildingsNear, gapTo } from "./town-data.ts";
 import { createTown, type TownQuality } from "./town.ts";
@@ -88,12 +89,15 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const land = createLand(map, sky, quality);
   const hills = createHills(renderer, land.uniforms, small ? 1024 : 2048);
   const town = createTown(renderer, map.town, (x, z) => groundHeight(map, x, z), land.uniforms, townQuality);
-  const roads = createRoads(map.town, (x, z) => groundHeight(map, x, z), land.uniforms, small ? { traffic: 1100, poles: 450, most: 500 } : { traffic: 2200, poles: 900, most: 2400 });
+  const roads = createRoads(map.town, (x, z) => groundHeight(map, x, z), land.uniforms, small ? { traffic: 700, beside: 420, most: 120 } : { traffic: 1700, beside: 900, most: 500 });
   const debris = createDebris(land.uniforms, small);
   const trees = createTrees(map, land.uniforms, quality);
+  const grove = createGrove(renderer, map, land.uniforms, (x, z) => groundHeight(map, x, z), small
+    ? { reach: 110, spacing: quality.treeSpacing, tufts: 44, tuftGap: 2.4, anisotropy: 2 }
+    : { reach: 190, spacing: quality.treeSpacing, tufts: 100, tuftGap: 1.7, anisotropy: 8 });
   const film = createFilm(renderer, small);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
-  scene.add(jet.group, town.group, roads.group, trees, land.mesh, debris.mesh, rain.lines, air.lines);
+  scene.add(jet.group, town.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rain.lines, air.lines);
 
   const { runway } = map.info;
   const dir = new Vector3(runway.b[0] - runway.a[0], 0, runway.b[1] - runway.a[1]);
@@ -232,6 +236,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.uniforms.uJet.value.copy(state.position);
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
     trees.visible = state.position.y < 2200;
+    grove.update(eye, rig.camera);
     debris.update(elapsed, dt, state, ground, sea, onRunway);
     if (dt > 0) breakGlass();
     rain.update(dt, velocity.copy(nose).multiplyScalar(state.speed));
@@ -290,6 +295,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       trees.material.uniforms.uTrees.value.dispose();
       trees.material.uniforms.uFacing.value.dispose();
       trees.material.dispose();
+      grove.dispose();
       town.dispose();
       roads.dispose();
       hills.dispose();

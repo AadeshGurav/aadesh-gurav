@@ -1,0 +1,572 @@
+/**
+ * The trees and grass right around the camera, built leaf by leaf instead of from one flat picture. Every twig and palm
+ * frond is a photo of real leaves on a small card (tools/ratnagiri-map/trees.html), so a whole tree is a few hundred
+ * triangles. The graphics card works out where trees stand, as it does for the far ones in trees.ts, and the answer is
+ * read back so only the trees in view are drawn.
+ */
+
+import {
+  BufferAttribute,
+  BufferGeometry,
+  DoubleSide,
+  DynamicDrawUsage,
+  Frustum,
+  GLSL3,
+  Group,
+  InstancedBufferAttribute,
+  InstancedBufferGeometry,
+  Matrix4,
+  Mesh,
+  OrthographicCamera,
+  PlaneGeometry,
+  Scene,
+  ShaderMaterial,
+  Sphere,
+  Vector2,
+  Vector3,
+  WebGLRenderTarget,
+  type Camera,
+  type IUniform,
+  type WebGLRenderer,
+} from "three";
+import { photoTexture } from "./land.ts";
+import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, TREE_GLSL } from "./land-shader.ts";
+import { EDGE_BLEND, type MapData } from "./map-data.ts";
+import shapes from "./tree-shapes.json" with { type: "json" };
+
+export interface GroveQuality {
+  /** How far full trees reach, in metres; within the first half of it they carry all their twigs. */
+  reach: number;
+  spacing: number;
+  /** Grass tufts across, and metres between them. */
+  tufts: number;
+  tuftGap: number;
+  anisotropy: number;
+}
+
+interface Crown {
+  twigs: string;
+  limbs: string;
+}
+interface Palm {
+  lean: number;
+  height: number;
+  fronds: number[][];
+  scale: number;
+  at: number[];
+}
+
+/** Wood, twig or frond. */
+const WOOD = 0;
+const TWIG = 1;
+const FROND = 2;
+
+type V3 = [number, number, number];
+const mix = (a: number, b: number, t: number) => a + (b - a) * t;
+
+/** Undoes the packing in trees.html: three bytes a point, for a tree 1 tall standing on 0. */
+export function unpackPoints(text: string): V3[] {
+  const raw = atob(text);
+  return Array.from({ length: raw.length / 3 }, (_, i) => [(raw.charCodeAt(i * 3) - 128) / 127, raw.charCodeAt(i * 3 + 1) / 255, (raw.charCodeAt(i * 3 + 2) - 128) / 127]);
+}
+
+function sculptor() {
+  const at: number[] = [];
+  const face: number[] = [];
+  const skin: number[] = [];
+  const index: number[] = [];
+  const add = (p: V3, n: V3, u: number, v: number, part: number, share: number) => {
+    at.push(...p);
+    face.push(...n);
+    skin.push(u, v, part, share);
+    return at.length / 3 - 1;
+  };
+  return {
+    /** A tapering limb through a few points. */
+    limb(points: V3[], thick: number[], sides: number, share = 0) {
+      const first = at.length / 3;
+      let along = 0;
+      points.forEach((p, i) => {
+        const a = points[Math.max(0, i - 1)];
+        const b = points[Math.min(points.length - 1, i + 1)];
+        const d = new Vector3(b[0] - a[0], b[1] - a[1], b[2] - a[2]).normalize();
+        const right = new Vector3(d.y, -d.x, 0.001).cross(d).normalize();
+        const fore = new Vector3().crossVectors(d, right);
+        if (i) along += Math.hypot(p[0] - points[i - 1][0], p[1] - points[i - 1][1], p[2] - points[i - 1][2]);
+        for (let s = 0; s <= sides; s++) {
+          const t = (s / sides) * Math.PI * 2;
+          const n: V3 = [0, 1, 2].map((k) => right.getComponent(k) * Math.cos(t) + fore.getComponent(k) * Math.sin(t)) as V3;
+          add([p[0] + n[0] * thick[i], p[1] + n[1] * thick[i], p[2] + n[2] * thick[i]], n, s / sides, along, WOOD, share);
+          if (i && s) {
+            const here = first + i * (sides + 1) + s;
+            index.push(here, here - 1, here - sides - 1, here - 1, here - sides - 2, here - sides - 1);
+          }
+        }
+      });
+    },
+    /** A leafy card that the shader turns; `n` points out of the crown. */
+    twig(p: V3, n: V3, share: number) {
+      const [a, b, c, d] = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([u, v]) => add(p, n, u, v, TWIG, share));
+      index.push(a, b, c, a, c, d);
+    },
+    /** One palm leaf: a strip folded along its rib, `rows` of [left, rib, right]. */
+    frond(rows: V3[][], normals: V3[][], share: number) {
+      rows.forEach((row, i) => {
+        const here = row.map((p, k) => add(p, normals[i][k], k - 1, i / (rows.length - 1), FROND, share));
+        if (i) for (const k of [0, 1]) index.push(here[k], here[k + 1], here[k] - 3, here[k + 1], here[k + 1] - 3, here[k] - 3);
+      });
+    },
+    finish(): BufferGeometry {
+      const geometry = new BufferGeometry();
+      geometry.setAttribute("position", new BufferAttribute(Float32Array.from(at), 3));
+      geometry.setAttribute("aFace", new BufferAttribute(Float32Array.from(face), 3));
+      geometry.setAttribute("aSkin", new BufferAttribute(Float32Array.from(skin), 4));
+      geometry.setIndex(new BufferAttribute(Uint16Array.from(index), 1));
+      return geometry;
+    },
+  };
+}
+
+/** Mango (kind 0) or badam (kind 1). `share` of the twigs are kept, for trees further off. */
+function broadTree(crown: Crown, badam: boolean, share: number): BufferGeometry {
+  const make = sculptor();
+  const twigs = unpackPoints(crown.twigs);
+  const limbs = unpackPoints(crown.limbs);
+  const middle: V3 = [0, 1, 2].map((k) => (Math.min(...twigs.map((p) => p[k])) + Math.max(...twigs.map((p) => p[k]))) / 2) as V3;
+  const fork = badam ? 0.9 : 0.27;
+  make.limb([[0, -0.04, 0], [0.004, 0.05, 0], [0.012, fork * 0.6, 0.004], [0.006, fork, 0]], badam ? [0.028, 0.02, 0.014, 0.004] : [0.062, 0.042, 0.034, 0.03], share < 1 ? 5 : 7);
+  for (const p of limbs) {
+    const from: V3 = badam ? [0.008, Math.max(0.16, p[1] - 0.09), 0.002] : [0.006, fork - 0.02, 0];
+    const bend: V3 = badam ? [mix(from[0], p[0], 0.5), mix(from[1], p[1], 0.75), mix(from[2], p[2], 0.5)] : [p[0] * 0.42, mix(fork, p[1], 0.55), p[2] * 0.42];
+    make.limb([from, bend, p], badam ? [0.008, 0.006, 0.003] : [0.022, 0.014, 0.006], share < 1 ? 3 : 5);
+  }
+  // Steps through the list so that any share of it still covers the whole crown.
+  const keep = Math.round(twigs.length * share);
+  for (let i = 0; i < keep; i++) {
+    const p = twigs[(i * 97) % twigs.length];
+    const out = p.map((v, k) => (v - middle[k]) * (k === 1 ? 1.15 : 1)) as V3;
+    make.twig(p, out, (i * 0.61803) % 1);
+  }
+  return make.finish();
+}
+
+/** A coconut palm with the same trunk and fronds as its far picture. */
+function palmTree({ lean, height, fronds, scale, at }: Palm, share: number): BufferGeometry {
+  const make = sculptor();
+  const put = (x: number, y: number, z: number): V3 => [x * scale + at[0], y * scale + at[1], z * scale + at[2]];
+  const trunk = (t: number): V3 => [lean * t * t * height, t * height, lean * 0.09 * t * height];
+  const steps = share < 1 ? 5 : 9;
+  const stops = Array.from({ length: steps + 1 }, (_, i) => (i / steps) ** 1.3);
+  make.limb(stops.map((t) => put(...trunk(t))), stops.map((t) => (0.2 - 0.08 * t + 0.16 * Math.exp(-t * 22)) * scale), share < 1 ? 5 : 8, 1);
+  const [tx, ty, tz] = trunk(1);
+  const rows = share < 1 ? 5 : 8;
+  fronds.forEach(([around, rise, long, age], f) => {
+    if (share < 1 && f % 3 === 2) return;
+    const [ox, oz] = [Math.cos(around), Math.sin(around)];
+    let [reach, y, tilt] = [0, 0, rise];
+    const cards: V3[][] = [];
+    const normals: V3[][] = [];
+    for (let s = 0; s <= 46; s++) {
+      if (Math.floor((s * rows) / 46) !== Math.floor(((s - 1) * rows) / 46)) {
+        const wide = share < 1 ? 1.05 : 0.86;
+        const drop = wide * (0.2 + age * 0.4);
+        const [nx, ny] = [-Math.sin(tilt), Math.cos(tilt)];
+        const side = (k: number) => put(tx + ox * reach - oz * wide * k, ty + y - (k ? drop : 0), tz + oz * reach + ox * wide * k);
+        cards.push([side(-1), side(0), side(1)]);
+        normals.push([-1, 0, 1].map((k) => [ox * nx - oz * k * 0.55, ny, oz * nx + ox * k * 0.55] as V3));
+      }
+      const step = long / 46;
+      reach += Math.cos(tilt) * step;
+      y += Math.sin(tilt) * step;
+      tilt -= ((0.8 + age * 0.5) * (0.35 + (1.4 * s) / 46)) / 46;
+    }
+    make.frond(cards, normals, age);
+  });
+  if (share === 1) {
+    for (let i = 0; i < 8; i++) {
+      const [x, y, z] = [tx + Math.cos(i * 2.4) * 0.34, ty - 0.35 - (i % 3) * 0.13, tz + Math.sin(i * 2.4) * 0.34];
+      make.limb([put(x, y - 0.17, z), put(x, y - 0.02, z), put(x, y + 0.14, z)], [0.03, 0.15, 0.03].map((r) => r * scale), 5, 2);
+    }
+  }
+  return make.finish();
+}
+
+const TREE_VERT = /* glsl */ `
+in vec3 aFace;
+in vec4 aSkin;  // corner or place on the skin, wood / twig / frond, a share of its own
+in vec4 aTree;  // foot of the tree, and its height
+in vec2 aOwn;   // which way it is turned, a share of its own
+${GROUND_GLSL}
+${AIR_GLSL}
+${CLOUD_GLSL}
+uniform float uClose;
+uniform sampler2D uHills;
+out vec2 vUv;
+out vec3 vNormal, vTint, vSun, vSky, vPos;
+flat out float vPart;
+vec3 turned(vec3 v, vec2 t) { return vec3(v.x * t.x + v.z * t.y, v.y, v.z * t.x - v.x * t.y); }
+void main() {
+  vec2 turn = vec2(cos(aOwn.x), sin(aOwn.x));
+  float tall = aTree.w, part = aSkin.z, own = aSkin.w;
+  vec3 local = turned(position, turn) * tall;
+  vec3 foot = aTree.xyz - vec3(0.0, 0.15, 0.0);
+  vec3 out_ = turned(aFace, turn);
+  float sway = sin(uTime * 1.3 + aTree.x * 0.11 + aTree.z * 0.07) + 0.5 * sin(uTime * 2.9 + own * 40.0);
+  local.xz += vec2(0.012, 0.007) * sway * local.y;
+  vec3 world = foot + local;
+  vec3 back = normalize(cameraPosition - world);
+  vTint = vec3(1.0);
+  vPart = part;
+  float shade = cloudShade(aTree.xz) * textureLod(uHills, aTree.xz / uNearSize + 0.5, 0.0).r;
+  float deep = 1.0;
+  if (part < 0.5) {
+    vUv = vec2(aSkin.x, aSkin.y * tall);
+    vNormal = out_;
+    // Bark is grey and mossy; a palm's trunk is paler and ringed; coconuts are green.
+    vTint = own < 0.5 ? vec3(0.9, 0.86, 0.78) : own < 1.5 ? vec3(1.25, 1.18, 1.06) * (0.72 + 0.4 * fract(vUv.y * 3.2)) : vec3(1.1, 1.25, 0.35);
+    deep = own < 0.5 ? mix(1.0, 0.45, smoothstep(0.2, 0.5, position.y)) : 1.0;
+  } else if (part < 1.5) {
+    float far = length(aFace) * 2.1;
+    vec3 rim = out_ / max(length(out_), 1e-3);
+    #ifdef BADAM
+    vec3 lie = vec3(0.0, 0.9, 0.0); // its leaves lie in flat tiers
+    #else
+    vec3 lie = rim * 0.55 + vec3(0.0, 0.25, 0.0);
+    #endif
+    vec3 wild = vec3(fract(own * 17.3), fract(own * 31.7), fract(own * 53.1)) - 0.5;
+    vec3 facing = normalize(back + lie + wild * 0.9);
+    vec3 side = normalize(vec3(facing.z, 0.0, -facing.x) + vec3(1e-4, 0.0, 0.0));
+    vec3 up = cross(facing, side);
+    float spin = own * 6.2832 * 7.0 + sway * 0.05;
+    side = side * cos(spin) + up * sin(spin);
+    up = cross(facing, side);
+    world += (side * aSkin.x + up * aSkin.y) * TWIG_SIZE * tall * (0.8 + 0.5 * fract(own * 7.7));
+    float tile = step(0.5, fract(own * 3.7));
+    #ifdef BADAM
+    vUv = (vec2(tile, 1.0) * 256.0 + (aSkin.xy * vec2(1.0, -1.0) * 0.5 + 0.5) * 252.0 + 2.0) / vec2(1024.0, 512.0);
+    #else
+    vUv = (vec2(tile, 0.0) * 256.0 + (aSkin.xy * vec2(1.0, -1.0) * 0.5 + 0.5) * 252.0 + 2.0) / vec2(1024.0, 512.0);
+    #endif
+    vNormal = normalize(rim * 0.8 + facing * 0.45 + vec3(0.0, 0.2, 0.0));
+    // Twigs deep in the crown, low down, or on the side away from the sun get less light.
+    deep = mix(0.4, 1.0, smoothstep(0.35, 0.95, far)) * mix(0.62, 1.0, smoothstep(-0.7, 0.4, rim.y * min(far, 1.0)));
+    shade *= mix(0.25, 1.0, smoothstep(-0.55, 0.45, dot(rim, uSunDir) * min(far, 1.0)));
+    vTint = mix(vec3(0.8, 0.95, 0.75), vec3(1.35, 1.3, 1.0), fract(own * 11.3)) * mix(0.85, 1.2, aOwn.y);
+  } else {
+    vUv = (vec2(512.0 + step(0.5, fract(own * 9.1)) * 128.0, 0.0) + vec2(aSkin.x * 0.5 + 0.5, 1.0 - aSkin.y) * vec2(126.0, 508.0) + vec2(1.0, 2.0)) / vec2(1024.0, 512.0);
+    vNormal = normalize(out_);
+    deep = mix(1.0, 0.6, own);
+    vTint = own > 0.9 ? vec3(1.5, 0.85, 0.5) : mix(vec3(1.0, 1.1, 0.9), vec3(1.15, 1.0, 0.7), own) * mix(0.85, 1.25, aOwn.y);
+    world.y -= sway * 0.02 * length(position.xz) * tall;
+  }
+  vPos = world - cameraPosition;
+  vSun = uSunColor * shade * 0.6;
+  vSky = skyAt(normalize(vNormal * vec3(0.6, 0.5, 0.6) + vec3(0.0, 0.7, 0.0)), 5.0) * deep;
+  vSun *= mix(0.55, 1.0, deep);
+  gl_Position = projectionMatrix * viewMatrix * vec4(world - vec3(0.0, earthDrop(world.xz), 0.0), 1.0);
+  // The last trees before the far pictures take over shrink their leaves away one by one.
+  if (part > 0.5 && length(aTree.xz - uEye.xz) > uClose * (0.86 + 0.14 * own)) gl_Position = vec4(2.0, 2.0, 2.0, 0.0);
+}
+`;
+
+const TREE_FRAG = /* glsl */ `
+precision highp float;
+${AIR_GLSL}
+uniform sampler2D uTwigs;
+in vec2 vUv;
+in vec3 vNormal, vTint, vSun, vSky, vPos;
+flat in float vPart;
+out vec4 outColor;
+#define gl_FragColor outColor
+void main() {
+  vec3 view = -normalize(vPos);
+  vec3 n = normalize(vNormal), color;
+  float solid = 1.0;
+  if (vPart < 0.5) {
+    // The bark picture is mirrored back and forth so it never shows a seam.
+    vec2 q = abs(fract(vUv * vec2(1.0, 0.35)) * 2.0 - 1.0);
+    color = texture(uTwigs, (vec2(770.0, 258.0) + q * 252.0) / vec2(1024.0, 512.0)).rgb * vTint;
+    color *= vSun * max(dot(n, uSunDir), 0.0) + vSky * (0.65 + 0.35 * n.y);
+  } else {
+    vec4 leaf = texture(uTwigs, vUv);
+    vec2 px = fwidth(vUv) * vec2(1024.0, 512.0);
+    float edge = 0.5 / (1.0 + 0.45 * max(log2(max(px.x, px.y)), 0.0));
+    solid = (leaf.a - edge) / max(fwidth(leaf.a), 0.08) + 0.5;
+    if (solid < 0.05) discard;
+    if (vPart > 1.5 && dot(n, view) < 0.0) n = -n;
+    color = leaf.rgb * vTint;
+    float sun = dot(n, uSunDir);
+    // Leaves glow yellow-green when the sun is behind them, and shine a little on their waxy side.
+    float through = pow(max(-dot(view, uSunDir) * 0.5 + 0.5, 0.0), 3.0) * (0.35 + 0.65 * max(-sun, 0.0));
+    float wax = pow(max(dot(n, normalize(view + uSunDir)), 0.0), 24.0) * 0.05;
+    color = color * (vSun * (max(sun * 0.85 + 0.15, 0.0) + vec3(0.75, 0.85, 0.2) * through) + vSky * (0.62 + 0.38 * n.y)) + vSun * wax;
+  }
+  outColor = vec4(throughAir(color, vPos), clamp(solid, 0.0, 1.0));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+const GRASS_VERT = /* glsl */ `
+in vec2 aCell;
+${GROUND_GLSL}
+${AIR_GLSL}
+${CLOUD_GLSL}
+${TREE_GLSL}
+uniform sampler2D uPlan, uHills;
+uniform vec3 uPlanFrame;
+uniform float uTuftGap, uTuftReach;
+out vec2 vUv;
+out vec3 vLight, vPos;
+void main() {
+  gl_Position = vec4(2.0, 2.0, 2.0, 0.0);
+  vec2 cell = floor(uEye.xz / uTuftGap) + aCell;
+  float r1 = hash(cell + 3.1), r2 = hash(cell - 11.9), r3 = hash(cell + 57.3);
+  vec2 p = (cell + vec2(r1, r2)) * uTuftGap;
+  float dist = length(p - uEye.xz);
+  if (dist > uTuftReach || max(abs(p.x), abs(p.y)) > uNearSize * 0.5 - 800.0) return;
+  vec2 uv = p / uNearSize + 0.5;
+  vec2 d = p - uRunway.xy;
+  float along = dot(d, uRunway.zw), across = abs(dot(d, vec2(-uRunway.w, uRunway.z)));
+  if (along > -60.0 && along < uRunwaySize.x + 60.0 && across < uRunwaySize.y * 0.5 + 9.0) return;
+  vec4 coast = textureLod(uShore, uv, 0.0);
+  if ((coast.r - 0.5) * 2.0 * uShoreRange < 14.0 || coast.b > 0.2 || textureLod(uPlanAll, uv, 0.0).r > 0.3) return;
+  vec4 plan = textureLod(uPlan, (p - uPlanFrame.xy) / uPlanFrame.z + 0.5, 0.0);
+  float edge = (0.5 - plan.g) * 12.0;
+  if (edge < 1.3) return;
+  float verge = smoothstep(1.2, 2.6, edge) * (1.0 - smoothstep(4.6, 5.9, edge));
+  float clump = noise(p * 0.21) * 0.65 + noise(p * 0.7 + 9.0) * 0.35;
+  float green = greenness(textureLod(uNearPhoto, uv, 0.0).rgb);
+  float lived = textureLod(uPlanAll, uv, 3.0).r;
+  float grows = max(verge * 0.85, mix(0.5, 0.75, green) * (1.0 - 0.7 * smoothstep(0.06, 0.3, lived)));
+  if (clump * 0.8 + r3 * 0.2 > grows) return;
+  float tall = mix(0.3, 0.6, r1) * mix(0.7, 1.9, verge * smoothstep(0.2, 0.6, grows - clump + 0.3)) * (1.0 - smoothstep(uTuftReach * 0.7, uTuftReach, dist));
+  float wide = tall * mix(1.1, 1.9, r2);
+  vec3 foot = vec3(p.x, groundAt(p), p.y);
+  vec3 back = cameraPosition - foot;
+  vec3 side = normalize(vec3(back.z, 0.0, -back.x) + vec3(1e-4, 0.0, 0.0));
+  vec3 world = foot + side * position.x * wide + vec3(0.0, (position.y + 0.94) * tall, 0.0);
+  world.xz += vec2(0.09, 0.05) * (sin(uTime * 2.1 + p.x * 0.3 + p.y * 0.2) + 0.6) * (position.y + 1.0) * tall;
+  vUv = (vec2(770.0, 2.0) + (vec2(position.x * (r3 > 0.5 ? 1.0 : -1.0), -position.y) * 0.5 + 0.5) * 252.0) / vec2(1024.0, 512.0);
+  vPos = world - cameraPosition;
+  float shade = cloudShade(p) * textureLod(uHills, uv, 0.0).r * (1.0 - 0.8 * plan.r);
+  vec3 tint = mix(vec3(1.0, 0.96, 0.9), vec3(0.42, 0.72, 0.38), green * 0.8) * mix(0.75, 1.2, r3);
+  vLight = tint * (uSunColor * shade * 0.6 * (0.35 + 0.5 * uSunDir.y) + skyAt(vec3(0.0, 1.0, 0.0), 6.0)) * mix(0.45, 1.0, position.y * 0.5 + 0.5);
+  gl_Position = projectionMatrix * viewMatrix * vec4(world - vec3(0.0, earthDrop(p), 0.0), 1.0);
+}
+`;
+
+const GRASS_FRAG = /* glsl */ `
+precision highp float;
+${AIR_GLSL}
+uniform sampler2D uTwigs;
+in vec2 vUv;
+in vec3 vLight, vPos;
+out vec4 outColor;
+#define gl_FragColor outColor
+void main() {
+  vec4 leaf = texture(uTwigs, vUv);
+  vec2 px = fwidth(vUv) * vec2(1024.0, 512.0);
+  float edge = 0.45 / (1.0 + 0.6 * max(log2(max(px.x, px.y)), 0.0));
+  float solid = (leaf.a - edge) / max(fwidth(leaf.a), 0.1) + 0.5;
+  if (solid < 0.05) discard;
+  outColor = vec4(throughAir(leaf.rgb * vLight, vPos), clamp(solid, 0.0, 1.0));
+  #include <tonemapping_fragment>
+  #include <colorspace_fragment>
+}
+`;
+
+/** Most trees of one kind drawn at once, in either ring. */
+const MOST = 420;
+
+export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Record<string, IUniform>, ground: (x: number, z: number) => number, quality: GroveQuality) {
+  const { reach, spacing } = quality;
+  const twigs = photoTexture(map.twigs, quality.anisotropy);
+  const edges = { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1) };
+  const uniforms = { ...shared, uTwigs: { value: twigs } };
+  const skin = (badam: boolean, size: number) =>
+    new ShaderMaterial({
+      glslVersion: GLSL3,
+      side: DoubleSide,
+      alphaToCoverage: true,
+      uniforms,
+      defines: { ...edges, TWIG_SIZE: size.toFixed(3), ...(badam && { BADAM: 1 }) },
+      vertexShader: TREE_VERT,
+      fragmentShader: TREE_FRAG,
+    });
+
+  const [mango, badam, palmA, palmB] = shapes as unknown as [Crown, Crown, Palm, Palm];
+  const group = new Group();
+  /** Per kind: the ring close by, then the ring behind it with fewer, larger twigs. */
+  const stands = [
+    [broadTree(mango, false, 1), broadTree(mango, false, 0.42), skin(false, 0.105), skin(false, 0.16)],
+    [broadTree(badam, true, 1), broadTree(badam, true, 0.42), skin(true, 0.095), skin(true, 0.145)],
+    [palmTree(palmA, 1), palmTree(palmA, 0.5), skin(false, 0.1)],
+    [palmTree(palmB, 1), palmTree(palmB, 0.5), skin(false, 0.1)],
+  ].map((parts) => {
+    const skins = parts.slice(2) as ShaderMaterial[];
+    return (parts.slice(0, 2) as BufferGeometry[]).map((stock, ring) => {
+      const geometry = new InstancedBufferGeometry();
+      geometry.setIndex(stock.getIndex());
+      for (const name of ["position", "aFace", "aSkin"]) geometry.setAttribute(name, stock.getAttribute(name));
+      const tree = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(DynamicDrawUsage);
+      const own = new InstancedBufferAttribute(new Float32Array(MOST * 2), 2).setUsage(DynamicDrawUsage);
+      geometry.setAttribute("aTree", tree);
+      geometry.setAttribute("aOwn", own);
+      geometry.instanceCount = 0;
+      const mesh = new Mesh(geometry, skins[Math.min(ring, skins.length - 1)]);
+      mesh.frustumCulled = false;
+      group.add(mesh);
+      return { mesh, tree, own };
+    });
+  });
+
+  // The lookup: a small picture whose every pixel is one planting spot. The top half holds each tree's place in its
+  // spot, height and kind; the bottom half its turn and shade of green.
+  const across = 2 * Math.ceil((reach + 240) / spacing);
+  const target = new WebGLRenderTarget(across, across * 2, { depthBuffer: false });
+  const from = new Vector2();
+  const survey = new ShaderMaterial({
+    glslVersion: GLSL3,
+    depthTest: false,
+    uniforms: { ...shared, uFrom: { value: from }, uAcross: { value: across } },
+    vertexShader: "void main() { gl_Position = vec4(position.xy, 0.0, 1.0); }",
+    fragmentShader: /* glsl */ `
+      precision highp float;
+      uniform float uNearSize;
+      uniform float uAcross, uTime, uCloud;
+      uniform vec2 uFrom;
+      ${CLOUD_GLSL.replace("uniform float uTime;", "")}
+      ${TREE_GLSL}
+      out vec4 c;
+      void main() {
+        vec2 at = floor(gl_FragCoord.xy);
+        bool own = at.y >= uAcross;
+        vec2 cell = uFrom + at - vec2(0.0, own ? uAcross : 0.0);
+        if (own) { c = vec4(hash(cell + 5.7), hash(cell + 27.1), 0.0, 1.0); return; }
+        vec4 tree = treeAt(cell);
+        c = vec4(tree.xy / uSpacing - cell, tree.z / 20.0, (tree.w + 1.0) / 8.0);
+      }`,
+  });
+  const sheet = new PlaneGeometry(2, 2);
+  const desk = new Scene().add(new Mesh(sheet, survey));
+  desk.children[0].frustumCulled = false;
+  const easel = new OrthographicCamera();
+  const pixels = new Uint8Array(across * across * 2 * 4);
+  let busy = false;
+  let gone = false;
+  const middle = new Vector2(Infinity, Infinity);
+  /** Seven numbers a tree: foot, height, kind, turn, share. */
+  let trees = new Float32Array(0);
+  const look = (cx: number, cz: number) => {
+    busy = true;
+    from.set(cx - across / 2, cz - across / 2);
+    const [fx, fz] = [from.x, from.y];
+    const before = renderer.getRenderTarget();
+    renderer.setRenderTarget(target);
+    renderer.render(desk, easel);
+    renderer.setRenderTarget(before);
+    void renderer.readRenderTargetPixelsAsync(target, 0, 0, across, across * 2, pixels).then(() => {
+      if (gone) return;
+      const list: number[] = [];
+      for (let i = 0; i < across * across; i++) {
+        const tall = (pixels[i * 4 + 2] / 255) * 20;
+        if (tall < 1) continue;
+        const x = (fx + (i % across) + pixels[i * 4] / 255) * spacing;
+        const z = (fz + Math.floor(i / across) + pixels[i * 4 + 1] / 255) * spacing;
+        const own = (i + across * across) * 4;
+        list.push(x, ground(x, z), z, tall, Math.round((pixels[i * 4 + 3] / 255) * 8) - 1, (pixels[own] / 255) * Math.PI * 2, pixels[own + 1] / 255);
+      }
+      trees = Float32Array.from(list);
+      middle.set(cx, cz);
+      busy = false;
+    }, () => (busy = false));
+  };
+
+  const card = new PlaneGeometry(2, 2);
+  const lawn = new InstancedBufferGeometry();
+  lawn.setIndex(card.getIndex());
+  lawn.setAttribute("position", card.getAttribute("position"));
+  const cells = new Float32Array(quality.tufts ** 2 * 2);
+  for (let i = 0; i < quality.tufts ** 2; i++) cells.set([(i % quality.tufts) - quality.tufts / 2, Math.floor(i / quality.tufts) - quality.tufts / 2], i * 2);
+  lawn.setAttribute("aCell", new InstancedBufferAttribute(cells, 2));
+  lawn.instanceCount = quality.tufts ** 2;
+  const grass = new Mesh(
+    lawn,
+    new ShaderMaterial({
+      glslVersion: GLSL3,
+      side: DoubleSide,
+      alphaToCoverage: true,
+      defines: edges,
+      uniforms: { ...uniforms, uTuftGap: { value: quality.tuftGap }, uTuftReach: { value: (quality.tufts / 2 - 1) * quality.tuftGap } },
+      vertexShader: GRASS_VERT,
+      fragmentShader: GRASS_FRAG,
+    }),
+  );
+  grass.frustumCulled = false;
+  group.add(grass);
+
+  const frustum = new Frustum();
+  const seen = new Matrix4();
+  const ball = new Sphere();
+  return {
+    group,
+    update(eye: Vector3, camera: Camera) {
+      const high = eye.y - ground(eye.x, eye.z);
+      group.visible = high < reach;
+      grass.visible = high < quality.tufts * quality.tuftGap * 0.5;
+      const cx = Math.round(eye.x / spacing);
+      const cz = Math.round(eye.z / spacing);
+      const off = Math.max(Math.abs(cx - middle.x), Math.abs(cz - middle.y)) * spacing;
+      if (group.visible && !busy && off > 60) look(cx, cz);
+      // Until the list for this spot is in, the far pictures stand in for these trees.
+      shared.uClose.value = group.visible && off < 240 ? reach : 0;
+      const counts = stands.map(() => [0, 0]);
+      if (shared.uClose.value) {
+        camera.updateMatrixWorld();
+        frustum.setFromProjectionMatrix(seen.multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse), camera.coordinateSystem, camera.reversedDepth);
+        for (let i = 0; i < trees.length; i += 7) {
+          const [x, y, z, tall, kind, turn, own] = trees.subarray(i, i + 7);
+          const gap = Math.hypot(x - eye.x, z - eye.z);
+          if (gap > reach) continue;
+          ball.center.set(x, y + tall * 0.5, z);
+          ball.radius = tall * 0.8;
+          if (!frustum.intersectsSphere(ball)) continue;
+          const ring = gap > reach * 0.45 ? 1 : 0;
+          const slot = counts[kind][ring];
+          if (slot >= MOST) continue;
+          counts[kind][ring]++;
+          stands[kind][ring].tree.setXYZW(slot, x, y, z, tall);
+          stands[kind][ring].own.setXY(slot, turn, own);
+        }
+      }
+      stands.forEach((rings, kind) =>
+        rings.forEach(({ mesh, tree, own }, ring) => {
+          const count = counts[kind][ring];
+          mesh.visible = count > 0;
+          mesh.geometry.instanceCount = count;
+          if (!count) return;
+          for (const slot of [tree, own]) {
+            slot.clearUpdateRanges();
+            slot.addUpdateRange(0, count * slot.itemSize);
+            slot.needsUpdate = true;
+          }
+        }),
+      );
+    },
+    dispose() {
+      gone = true;
+      for (const { mesh } of stands.flat()) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
+      lawn.dispose();
+      grass.material.dispose();
+      card.dispose();
+      sheet.dispose();
+      survey.dispose();
+      target.dispose();
+      twigs.dispose();
+    },
+  };
+}

@@ -83,6 +83,19 @@ float cloudShade(vec2 p) {
 }
 `;
 
+/** Sun, sky and a little mirror shine on solid things. Needs AIR_GLSL, CLOUD_GLSL, uHills and uNearSize before it. */
+export const LIGHT_GLSL = /* glsl */ `
+vec3 lightOn(vec3 color, vec3 n, vec3 view, vec2 p, float shine) {
+  float shade = cloudShade(p) * textureLod(uHills, p / uNearSize + 0.5, 0.0).r;
+  vec3 ambient = skyAt(vec3(n.x * 0.7, max(n.y, 0.0) * 0.8 + 0.25, n.z * 0.7), 5.0) * (0.65 + 0.35 * n.y);
+  vec3 up = reflect(-view, n);
+  up.y = abs(up.y) + 0.03;
+  float fresnel = 0.05 + 0.95 * pow(1.0 - max(dot(n, view), 0.0), 5.0);
+  float glint = pow(max(dot(normalize(up), uSunDir), 0.0), 220.0);
+  return color * (uSunColor * max(dot(n, uSunDir), 0.0) * shade * 0.6 + ambient) + (skyAt(normalize(up), 2.0) * fresnel + uSunColor * glint * shade * 3.0) * shine;
+}
+`;
+
 /**
  * Where trees stand. The satellite photo decides, so forest is where forest is; coconut palms keep to the low coast.
  * Shared by the trees and by the ground they shade. Needs CLOUD_GLSL before it.
@@ -109,7 +122,8 @@ vec4 treeAt(vec2 cell) {
   if (r3 > max(greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94, roadside) || shore < 9.0 || sand > 0.3 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
   if (built.r > 0.3 || built.g > 0.34) return vec4(at, 0.0, 0.0);
   bool palm = r4 < mix(0.72, 0.07, smoothstep(120.0, 520.0, shore));
-  float kind = palm ? 2.0 + step(0.5, r1) : step(0.68, r2);
+  // Badam trees are planted along roads; mango and cashew fill the hills.
+  float kind = palm ? 2.0 + step(0.5, r1) : step(built.g > 0.02 ? 0.25 : 0.85, r2);
   float tall = palm ? mix(10.0, 17.0, r2) : kind > 0.5 ? mix(5.0, 9.5, r1) : mix(6.5, 13.0, r1 * r1);
   return vec4(at, tall, kind);
 }
@@ -249,43 +263,59 @@ Plan planAt(vec2 p, vec2 un) {
   return Plan(mix(all.r * 0.45, near.r, inside), (0.5 - mix(all.g, near.g, inside)) * 12.0, near.b - 16.0, near.a, inside);
 }
 
-/** Worn Konkan road: bleached, patched tar with broken edges, red earth and dry grass beside it. Returns how paved it is. */
+/**
+ * A road as it is in Ratnagiri: smooth grey tar between cream edge lines, a black crumbled lip, gravel and red earth
+ * beside it, then straw and fallen leaves. Lanes have no lines and rougher edges. Returns how paved the point is.
+ */
 float roadOn(inout vec3 ground, vec2 p, Plan plan, float dist) {
-  if (plan.edge > 5.5) return 0.0;
+  if (plan.edge > 5.9) return 0.0;
   float half_ = plan.sharp > 0.5 ? clamp(abs(plan.side) - plan.edge, 2.0, 5.5) : 3.0;
-  float big = smoothstep(3.2, 3.9, half_); // highways are kept up better than lanes
+  float big = smoothstep(2.4, 2.8, half_); // lined and level; a lane is neither
   float px = max(fwidth(p.x) + fwidth(p.y), 0.02);
   float coarse = noise(p * 0.21), fine = noise(p * 1.1), grit = noise(p * 4.3);
-  float edge = plan.edge + ((coarse - 0.5) * 1.5 + (fine - 0.5) * 0.9 + (grit - 0.5) * 0.35) * mix(1.0, 0.35, big);
+  float close = 1.0 - smoothstep(0.03, 0.22, px); // single stones only show from close by
+  float edge = plan.edge + ((coarse - 0.5) * 1.3 + (fine - 0.5) * 0.7 + (grit - 0.5) * 0.3) * mix(1.0, 0.22, big);
   float far = smoothstep(500.0, 2500.0, dist);
+  float seen = 1.0 - smoothstep(3000.0, 8000.0, dist);
 
-  // Shoulder: red murum, driven smooth next to the tar and lost in dry grass further out.
-  float shoulder = (1.0 - smoothstep(0.4, mix(2.4, 4.2, coarse), edge)) * (1.0 - smoothstep(3000.0, 8000.0, dist));
-  vec3 murum = vec3(0.27, 0.135, 0.075) * (0.7 + 0.35 * fine + 0.3 * grit);
-  ground = mix(ground, murum, shoulder * mix(0.85, 0.5, far));
+  // Straw, dry grass and brown leaves on the verge.
+  float speck = noise(p * 9.0), pebble = noise(p * 21.0);
+  vec3 straw = mix(vec3(0.33, 0.245, 0.13), vec3(0.17, 0.105, 0.065), smoothstep(0.35, 0.7, fine * 0.5 + speck * 0.5)) * (0.75 + 0.5 * mix(0.5, speck, close));
+  float verge = smoothstep(1.2, 2.6, edge) * (1.0 - smoothstep(3.6, 5.6, edge + (coarse - 0.5) * 1.6));
+  ground = mix(ground, straw, verge * seen * mix(0.8, 0.35, far) * smoothstep(0.2, 0.45, coarse * 0.6 + fine * 0.4));
+  // Gravel next to the tar: dark road metal in places, red earth in others, pressed flat by wheels.
+  float shoulder = (1.0 - smoothstep(0.9, mix(1.7, 3.4, coarse), edge)) * seen;
+  vec3 red = vec3(0.235, 0.105, 0.066), metal = vec3(0.125, 0.098, 0.082);
+  vec3 gravel = mix(red, metal, smoothstep(0.38, 0.62, noise(p * 0.13 + 7.0) * 0.6 + fine * 0.4)) * (0.72 + 0.3 * fine + 0.26 * grit);
+  gravel *= mix(1.0, 0.55 + 0.9 * pebble, close * 0.75);
+  gravel = mix(gravel, vec3(0.33, 0.3, 0.27), close * smoothstep(0.8, 0.88, noise(p * 13.0 + 40.0)) * 0.8);
+  ground = mix(ground, gravel, shoulder * mix(0.92, 0.5, far));
 
-  vec3 scan = texture(uScan, vec3(p / 5.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb;
-  float age = mix(0.6 + 0.8 * noise(p * 0.017 + 40.0), 0.45, big * 0.6);
-  vec3 tar = mix(vec3(0.085, 0.083, 0.081), vec3(0.2, 0.183, 0.163), clamp(age, 0.0, 1.0));
-  tar *= mix(vec3(1.0), scan, 0.85 * (1.0 - far)) * (0.86 + 0.28 * noise(p * 0.6));
-  // Newer patches of dark tar, and holes worn down to the red earth.
-  tar = mix(tar, vec3(0.06), smoothstep(0.66, 0.7, noise(p * 0.19 + 11.0) + (grit - 0.5) * 0.06) * 0.6);
-  tar = mix(tar, murum * 0.8, smoothstep(0.77, 0.84, noise(p * 0.5 + 5.0) + (grit - 0.5) * 0.1) * (1.0 - big));
+  vec3 scan = texture(uScan, vec3(p / 3.1, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb;
+  // One even grey that bleaches with age from one stretch of road to the next.
+  float age = noise(p * 0.008 + 40.0);
+  vec3 tar = mix(vec3(0.165, 0.163, 0.165), vec3(0.262, 0.252, 0.24), smoothstep(0.2, 0.8, age));
+  tar *= mix(vec3(1.0), clamp(scan, 0.6, 1.35), 0.5 * (1.0 - far)) * (0.94 + 0.12 * noise(p * 0.6)) * mix(1.0, 0.86 + 0.28 * pebble, close);
+  // A few darker repairs on any road; holes only in lanes.
+  tar *= 1.0 - 0.22 * smoothstep(0.8, 0.82, noise(p * 0.27 + 11.0) + (grit - 0.5) * 0.02);
+  tar = mix(tar, gravel * 0.8, smoothstep(0.79, 0.85, noise(p * 0.5 + 5.0) + (grit - 0.5) * 0.1) * (1.0 - big));
   if (plan.sharp > 0.5) {
-    // Wheels polish two bands a lane; dust gathers between them and along the edges.
+    // Wheels polish two bands a lane, and oil drips between them.
     float lane = abs(abs(plan.side) - half_ * 0.5);
-    tar *= 1.0 - 0.22 * (1.0 - smoothstep(0.25, 0.75, abs(lane - 0.8)));
+    tar *= 1.0 + 0.07 * (1.0 - smoothstep(0.2, 0.7, abs(lane - 0.75))) - 0.1 * (1.0 - smoothstep(0.1, 0.55, lane)) * (0.5 + fine);
   }
-  tar = mix(tar, murum, smoothstep(-1.5, 0.3, edge) * mix(0.6, 0.3, big));
-  if (plan.sharp > 0.9 && half_ > 2.7) {
-    float thin = 0.075, soft = max(px * 0.6, 0.03), gain = min(1.0, thin / soft * 1.6);
+  // Red dust drifts in from the sides.
+  tar = mix(tar, red * 0.95, smoothstep(mix(-1.3, -0.7, big), 0.2, edge) * mix(0.5, 0.22, big) * (0.4 + coarse));
+  tar *= mix(1.0, 0.42 + 0.3 * grit, smoothstep(-0.22, -0.06, edge) * (1.0 - far));
+  if (plan.sharp > 0.9 && half_ > 2.6) {
+    float thin = 0.06, soft = max(px * 0.6, 0.02), gain = min(1.0, thin / soft * 1.7);
     float middle = 1.0 - smoothstep(thin, thin + soft, abs(plan.side));
     float dash = smoothstep(0.5 - px * 0.12, 0.5 + px * 0.12, plan.dash);
-    float rim = big * (1.0 - smoothstep(thin, thin + soft, abs(plan.edge + 0.45)));
-    float worn = mix(0.25, 0.85, big) * smoothstep(0.2, 0.55, fine * 0.6 + grit * 0.4 + big * 0.25);
-    tar = mix(tar, vec3(0.62, 0.6, 0.55), clamp(middle * dash + rim, 0.0, 1.0) * worn * gain);
+    float rim = 1.0 - smoothstep(thin * 1.3, thin * 1.3 + soft, abs(plan.edge + 0.38 + (fine - 0.5) * 0.05));
+    float worn = 0.62 + 0.38 * smoothstep(0.25, 0.5, fine * 0.5 + grit * 0.5);
+    tar = mix(tar, vec3(0.6, 0.55, 0.47), clamp(middle * dash + rim, 0.0, 1.0) * worn * gain);
   }
-  float soft = max(px * 0.5, 0.06);
+  float soft = max(px * 0.5, 0.05);
   float on = (1.0 - smoothstep(-soft, soft, edge)) * (1.0 - smoothstep(9000.0, 16000.0, dist));
   on *= mix(1.0, 0.6, (1.0 - plan.sharp) * far); // far lanes half vanish under trees and dust
   ground = mix(ground, tar, on);
@@ -369,6 +399,9 @@ void main() {
       float dry = smoothstep(0.35, 0.65, noise(p * 0.011) * 0.6 + noise(p * 0.05) * 0.4 + green * 0.5 - 0.12);
       // Between houses the grass is worn down to packed red earth.
       dry *= 1.0 - smoothstep(0.06, 0.3, lived) * 0.85;
+      // After the monsoon the open plateau dries to straw, with the red earth showing through.
+      float turf = flat_ * (1.0 - green) * (1.0 - smoothstep(0.05, 0.25, lived)) * smoothstep(0.22, 0.5, noise(p * 0.019 + 60.0) * 0.6 + noise(p * 0.09) * 0.4);
+      photo = mix(photo, vec3(1.42, 1.12, 0.62) * dot(photo, LUMA) * 1.12, turf * 0.85 * (1.0 - k));
       float bare = flat_ * (1.0 - wood) * (1.0 - dry);
       float stones = smoothstep(0.5, 0.68, noise(p * 0.043 + 3.0) * 0.55 + noise(p * 0.17) * 0.3 + noise(p * 0.7) * 0.15);
       float w[7] = float[7](bare * (1.0 - stones), flat_ * (1.0 - wood) * dry, steep * (1.0 - wood) * (1.0 - sand), sand, 0.0, flat_ * wood, bare * stones);

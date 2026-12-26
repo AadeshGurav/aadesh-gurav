@@ -34,6 +34,8 @@ export interface MapData {
   /** Trees photographed from 8 sides and 3 heights, and which way each leaf faces. */
   trees: ImageBitmap;
   treesFacing: ImageBitmap;
+  /** Leafy twigs, palm fronds, a grass tuft and bark, for the trees close by. */
+  twigs: ImageBitmap;
   town: Town;
 }
 
@@ -109,8 +111,8 @@ async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
 export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
   const info: MapInfo = await (await fetchOk(`${base}map.json`)).json();
   let done = 0;
-  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 10), value));
-  const [near, far, nearPhoto, farPhoto, shore, scanColor, scanRelief, trees, treesFacing, town] = await Promise.all([
+  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 11), value));
+  const [near, far, nearPhoto, farPhoto, shore, scanColor, scanRelief, trees, treesFacing, twigs, town] = await Promise.all([
     track(fetchHeights(`${base}near.bin`, info.near.px, info.near.step)),
     track(fetchHeights(`${base}far.bin`, info.far.px, info.far.step)),
     track(fetchBitmap(`${base}near.webp`, maxPhotoPx)),
@@ -120,6 +122,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     track(fetchBitmap(`${base}scan-relief.webp`, 4096)),
     track(fetchBitmap(`${base}trees.webp`, 4096)),
     track(fetchBitmap(`${base}trees-normal.webp`, 4096)),
+    track(fetchBitmap(`${base}twigs.webp`, 4096)),
     track(fetchPacked(`${base}town.bin`).then((bytes) => unpackTown(bytes, info.near.size))),
   ]);
   return {
@@ -133,6 +136,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     scanRelief,
     trees,
     treesFacing,
+    twigs,
     town,
   };
 }
