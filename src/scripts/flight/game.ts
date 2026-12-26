@@ -9,6 +9,7 @@ import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
 import { createRain, createRushingAir } from "./rain.ts";
+import { createRoads } from "./roads.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
 import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
@@ -87,11 +88,12 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const land = createLand(map, sky, quality);
   const hills = createHills(renderer, land.uniforms, small ? 1024 : 2048);
   const town = createTown(renderer, map.town, (x, z) => groundHeight(map, x, z), land.uniforms, townQuality);
+  const roads = createRoads(map.town, (x, z) => groundHeight(map, x, z), land.uniforms, small ? { traffic: 1100, poles: 450, most: 500 } : { traffic: 2200, poles: 900, most: 2400 });
   const debris = createDebris(land.uniforms, small);
   const trees = createTrees(map, land.uniforms, quality);
   const film = createFilm(renderer, small);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
-  scene.add(jet.group, town.group, trees, land.mesh, debris.mesh, rain.lines, air.lines);
+  scene.add(jet.group, town.group, roads.group, trees, land.mesh, debris.mesh, rain.lines, air.lines);
 
   const { runway } = map.info;
   const dir = new Vector3(runway.b[0] - runway.a[0], 0, runway.b[1] - runway.a[1]);
@@ -226,6 +228,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.update(eye);
     nose.set(0, 0, -1).applyQuaternion(state.attitude);
     town.update(eye, nose);
+    roads.update(elapsed, eye);
     land.uniforms.uJet.value.copy(state.position);
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
     trees.visible = state.position.y < 2200;
@@ -288,6 +291,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       trees.material.uniforms.uFacing.value.dispose();
       trees.material.dispose();
       town.dispose();
+      roads.dispose();
       hills.dispose();
       land.dispose();
       jet.dispose();

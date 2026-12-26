@@ -249,8 +249,8 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uHills: { value: null },
     uJet: { value: new Vector3() },
     uJetNose: { value: new Vector2(0, -1) },
-    uDeep: { value: new Color(0.006, 0.062, 0.088) },
-    uShallow: { value: new Color(0.05, 0.31, 0.28) },
+    uDeep: { value: new Color(0.009, 0.056, 0.072) },
+    uShallow: { value: new Color(0.085, 0.2, 0.165) },
   };
 
   const material = new ShaderMaterial({

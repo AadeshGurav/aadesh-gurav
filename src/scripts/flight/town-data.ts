@@ -17,7 +17,7 @@ export interface Town {
   boxes: Float32Array;
   height: Float32Array;
   kind: Uint8Array;
-  roads: { kind: number; points: Float32Array }[];
+  roads: { kind: number; bridge: boolean; points: Float32Array }[];
 }
 
 export function unpackTown(bytes: Uint8Array, size: number): Town {
@@ -60,7 +60,7 @@ export function unpackTown(bytes: Uint8Array, size: number): Town {
       line[k] = x += move(i);
       line[k + 1] = z += move(points + i);
     }
-    roads.push({ kind: roadKind[w], points: line });
+    roads.push({ kind: roadKind[w] & 7, bridge: roadKind[w] > 7, points: line });
   }
   return { size, count, start, boxes, height, kind, roads };
 }

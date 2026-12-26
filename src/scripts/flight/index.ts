@@ -27,8 +27,8 @@ const save = (key: string, value: boolean) => {
   }
 };
 
-function describe(weather: Weather): string {
-  if (!weather.live) return `${CLEAR_MORNING.sky} (not live)`;
+function describe(weather: Weather, sunset: boolean): string {
+  if (!weather.live) return `Clear ${sunset ? "evening" : "morning"} (not live)`;
   const parts = [weather.temperature === null ? weather.sky : `${weather.sky}, ${Math.round(weather.temperature)}°C`];
   parts.push(`wind ${Math.round(weather.wind * 3.6)} km/h from ${compass(weather.windFrom)}`);
   if (weather.aqi !== null) parts.push(`AQI ${weather.aqi} ${aqiBand(weather.aqi).toLowerCase()}`);
@@ -99,7 +99,7 @@ export function startFlightPage(root: HTMLElement): void {
       if (!liveBox.checked) return;
     }
     game.setWeather(weather);
-    weatherEl.textContent = liveBox.checked && !weather.live ? "Live weather is unavailable, so it's a clear morning" : describe(weather);
+    weatherEl.textContent = liveBox.checked && !weather.live ? `Live weather is unavailable, so it's a clear ${sunsetBox.checked ? "evening" : "morning"}` : describe(weather, sunsetBox.checked);
   }
 
   const restart = () => {
@@ -202,7 +202,10 @@ export function startFlightPage(root: HTMLElement): void {
     save("easy", easyBox.checked);
     game?.setAssist(easyBox.checked);
   });
-  sunsetBox.addEventListener("change", () => game?.setTime(sunsetBox.checked ? "sunset" : "morning"));
+  sunsetBox.addEventListener("change", () => {
+    game?.setTime(sunsetBox.checked ? "sunset" : "morning");
+    void applyWeather();
+  });
   soundBox.addEventListener("change", () => {
     audio.setMuted(!soundBox.checked);
     roar.setMuted(!soundBox.checked);

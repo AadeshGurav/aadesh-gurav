@@ -64,6 +64,8 @@ def main():
     px = SIZE / tall.shape[0]
     photo = np.asarray(Image.open(OUT / "near.webp").convert("RGB")).astype(np.float32)
     pp = SIZE / photo.shape[0]
+    shore = np.asarray(Image.open(OUT / "shore.webp"))[..., 0].astype(np.float32) / 255
+    ps = SIZE / shore.shape[0]
     strip = json.loads((OUT / "map.json").read_text())["runway"]
     keep_clear = shapely.LineString([strip["a"], strip["b"]]).buffer(70)
 
@@ -75,6 +77,8 @@ def main():
         for x, z, w, d, angle in boxes(shape):
             if max(abs(x), abs(z)) > SIZE / 2 - 60:
                 continue
+            if (shore[int((z + SIZE / 2) / ps), int((x + SIZE / 2) / ps)] - 0.5) * 640 < -14:
+                continue  # a ship or raft taken for a house
             u, v = np.array([np.cos(angle), np.sin(angle)]), np.array([-np.sin(angle), np.cos(angle)])
             grid = np.array([(i * w * 0.4, j * d * 0.4) for i in (-1, -0.5, 0, 0.5, 1) for j in (-1, 0, 1)])
             at = (np.array([x, z]) + grid[:, :1] * u + grid[:, 1:] * v + SIZE / 2) / px
@@ -110,6 +114,7 @@ def main():
         road = WIDTHS.get(way.get("tags", {}).get("highway", ""))
         if road is None:
             continue
+        road += 8 * (way["tags"].get("bridge", "no") != "no")
         line = shapely.LineString(local(np.array([(p["lon"], p["lat"]) for p in way["geometry"]]))).simplify(0.7)
         for part in shapely.get_parts(line.intersection(shapely.box(*([-SIZE / 2 + 30] * 2), *([SIZE / 2 - 30] * 2)))):
             if part.geom_type == "LineString" and part.length > 5:

@@ -19,6 +19,9 @@ import {
   Mesh,
   OneFactor,
   OrthographicCamera,
+  HalfFloatType,
+  NoBlending,
+  RGBAFormat,
   RGFormat,
   Scene,
   ShaderMaterial,
@@ -79,15 +82,19 @@ function stockBuilding(): { geometry: BufferGeometry; plain: number } {
   return { geometry, plain };
 }
 
-/** Flat ribbons along every road, mitred at the bends. aEdge is metres outside the paved edge. */
+/**
+ * Flat ribbons along every road, mitred at the bends. aRoad is metres outside the paved edge, metres right of the
+ * middle, and metres along it.
+ */
 function roadRibbons(town: Town): BufferGeometry {
   const VERGE = 6;
   const position: number[] = [];
-  const edge: number[] = [];
+  const road: number[] = [];
   const index: number[] = [];
   for (const { kind, points } of town.roads) {
     const half = ROAD_HALF[kind];
     const n = points.length / 2;
+    let along = 0;
     for (let i = 0; i < n; i++) {
       const at = (k: number) => new Vector2(points[Math.min(n - 1, Math.max(0, k)) * 2], points[Math.min(n - 1, Math.max(0, k)) * 2 + 1]);
       const before = at(i).sub(at(i - 1)).normalize();
@@ -96,23 +103,25 @@ function roadRibbons(town: Town): BufferGeometry {
       if (i === n - 1) after.copy(before);
       const across = before.clone().add(after).normalize();
       const wide = (half + VERGE) / Math.max(0.5, across.dot(after));
-      const base = edge.length;
+      const base = road.length / 3;
+      if (i) along += Math.hypot(points[i * 2] - points[i * 2 - 2], points[i * 2 + 1] - points[i * 2 - 1]);
       for (const side of [-1, 0, 1]) {
         position.push(points[i * 2] - across.y * wide * side, 0, points[i * 2 + 1] + across.x * wide * side);
-        edge.push(side ? VERGE : -half);
+        road.push(side ? VERGE : -half, side * (half + VERGE), along);
       }
       if (i < n - 1) for (const k of [0, 1]) index.push(base + k, base + k + 1, base + k + 3, base + k + 1, base + k + 4, base + k + 3);
     }
   }
   const geometry = new BufferGeometry();
   geometry.setAttribute("position", new BufferAttribute(Float32Array.from(position), 3));
-  geometry.setAttribute("aEdge", new BufferAttribute(Float32Array.from(edge), 1));
+  geometry.setAttribute("aRoad", new BufferAttribute(Float32Array.from(road), 3));
   geometry.setIndex(new BufferAttribute(Uint32Array.from(index), 1));
   return geometry;
 }
 
-function planTarget(px: number): WebGLRenderTarget {
-  return new WebGLRenderTarget(px, px, { format: RGFormat, depthBuffer: false, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
+function planTarget(px: number, fine: boolean): WebGLRenderTarget {
+  const kind = fine ? { format: RGBAFormat, type: HalfFloatType, depthBuffer: true } : { format: RGFormat, depthBuffer: false };
+  return new WebGLRenderTarget(px, px, { ...kind, generateMipmaps: true, minFilter: LinearMipmapLinearFilter, magFilter: LinearFilter });
 }
 
 export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: number, z: number) => number, shared: Record<string, IUniform>, quality: TownQuality) {
@@ -171,8 +180,9 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
     group.add(mesh);
   }
 
-  // Seen from straight above: red is roofs or their shadows, green is how far inside a road's edge a point is.
-  const flat = { uFrame: { value: new Vector4() }, uAway: { value: new Vector2() } };
+  // Seen from straight above: red is roofs or their shadows, green is how far inside a road's edge a point is. The
+  // sharp picture also has metres right of the road's middle (blue) and its dashes (alpha).
+  const flat = { uFrame: { value: new Vector4() }, uAway: { value: new Vector2() }, uNearer: { value: renderer.capabilities.reversedDepthBuffer ? -1 : 1 } };
   const brush = { glslVersion: GLSL3, side: DoubleSide, depthTest: false, depthWrite: false, blending: CustomBlending, blendEquation: MaxEquation, blendSrc: OneFactor, blendDst: OneFactor, uniforms: flat } as const;
   const roofBrush = new ShaderMaterial({
     ...brush,
@@ -185,17 +195,28 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
         Building b = buildingVertex();
         gl_Position = vec4((b.world.xz + uAway * max(b.local.y, 0.0) - uFrame.xy) / uFrame.z, 0.0, 1.0);
       }`,
-    fragmentShader: "out vec4 c; void main() { c = vec4(1.0, 0.0, 0.0, 1.0); }",
+    fragmentShader: "out vec4 c; void main() { c = vec4(1.0, 0.0, 0.0, 0.0); }",
   });
   const roadBrush = new ShaderMaterial({
     ...brush,
-    vertexShader: "uniform vec4 uFrame; in float aEdge; out float vEdge; void main() { vEdge = aEdge; gl_Position = vec4((position.xz - uFrame.xy) / uFrame.z, 0.0, 1.0); }",
-    fragmentShader: "in float vEdge; out vec4 c; void main() { c = vec4(0.0, clamp(0.5 - vEdge / 12.0, 0.0, 1.0), 0.0, 1.0); }",
+    // Where roads cross, the one whose middle is nearest wins, by depth.
+    vertexShader: /* glsl */ `
+      uniform vec4 uFrame;
+      uniform float uNearer;
+      in vec3 aRoad;
+      out vec3 vRoad;
+      void main() {
+        vRoad = aRoad;
+        gl_Position = vec4((position.xz - uFrame.xy) / uFrame.z, 0.5 + uNearer * aRoad.x * 0.03, 1.0);
+      }`,
+    // White dashes are 3 m long with 6 m between them.
+    fragmentShader: "in vec3 vRoad; out vec4 c; void main() { c = vec4(0.0, clamp(0.5 - vRoad.x / 12.0, 0.0, 1.0), vRoad.y + 16.0, clamp(1.25 - abs(fract(vRoad.z / 9.0) - 0.5) * 4.5, 0.0, 1.0)); }",
   });
   const desk = new Scene();
   const easel = new OrthographicCamera();
   const roads = new Mesh(roadRibbons(town), roadBrush);
   roads.frustumCulled = false;
+  roads.renderOrder = -1;
   desk.add(roads);
   const stamps = blocks.map((block) => {
     const stamp = new Mesh(block.geometry, roofBrush);
@@ -216,9 +237,10 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
     renderer.setRenderTarget(before);
   };
 
-  const whole = planTarget(quality.mapPx);
-  const sharp = planTarget(quality.planPx);
+  const whole = planTarget(quality.mapPx, false);
+  const sharp = planTarget(quality.planPx, true);
   paint(whole, 0, 0, town.size / 2);
+  Object.assign(roadBrush, { depthTest: true, depthWrite: true, blending: NoBlending });
   shared.uPlanAll.value = whole.texture;
   shared.uPlan.value = sharp.texture;
   const frame: Vector4 = shared.uPlanFrame.value;

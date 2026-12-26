@@ -4,10 +4,11 @@
 # ///
 """Reads only the Ratnagiri windows of the open elevation and satellite files into .cache/ratnagiri/.
 
-Sources: Copernicus GLO-30 (heights), Sentinel-2A L2A of 2026-11-11 (photo bands).
+Sources: Copernicus GLO-30 (heights), Sentinel-2A L2A of 2026-11-11 (photo bands), OpenStreetMap (beaches).
 """
 
 import json
+import urllib.parse
 import urllib.request
 from pathlib import Path
 
@@ -84,6 +85,12 @@ def main():
             np.save(CACHE / f"{band}_inner.npy", mosaic(urls, INNER_M, 3072, Resampling.bilinear))
         if not (CACHE / f"{band}_outer.npy").exists():  # the files' own 80 m preview level is enough here
             np.save(CACHE / f"{band}_outer.npy", mosaic(urls, OUTER_M, 1024, Resampling.average, OVERVIEW_LEVEL=2))
+    if not (CACHE / "osm-shore.json").exists():
+        box = "16.88,73.17,17.19,73.48"
+        query = f'[out:json][timeout:80];(way["natural"="beach"]({box});relation["natural"="beach"]({box}););out geom;'
+        body = urllib.parse.urlencode({"data": query}).encode()
+        req = urllib.request.Request("https://overpass-api.de/api/interpreter", body, {"user-agent": "map-build-script"})
+        (CACHE / "osm-shore.json").write_bytes(urllib.request.urlopen(req, timeout=100).read())
     (CACHE / "meta.json").write_text(json.dumps({"cx": CX, "cy": CY, "inner": INNER_M, "outer": OUTER_M, "date": DATE}))
 
 

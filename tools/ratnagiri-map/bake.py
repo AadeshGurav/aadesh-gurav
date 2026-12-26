@@ -15,7 +15,7 @@ from pathlib import Path
 
 import numpy as np
 from numba import njit
-from PIL import Image
+from PIL import Image, ImageDraw
 from pyproj import Transformer
 from scipy import ndimage as ndi
 
@@ -121,6 +121,21 @@ def runway_from_osm(osm):
     return pts[0], pts[-1], float(way["tags"].get("width", 45))
 
 
+def beaches(n):
+    """Where OpenStreetMap maps a beach, softened at the rim: 1 on sand, 0 elsewhere."""
+    big = Image.new("L", (n, n))
+    pen = ImageDraw.Draw(big)
+    for e in json.loads((CACHE / "osm-shore.json").read_text())["elements"]:
+        if e.get("tags", {}).get("natural") != "beach":
+            continue
+        rings = [e["geometry"]] if "geometry" in e else [m["geometry"] for m in e["members"] if m.get("role") == "outer"]
+        for ring in rings:
+            if len(ring) > 2:
+                pen.polygon([tuple((v + INNER / 2) * n / INNER for v in local(p["lon"], p["lat"])) for p in ring], fill=1)
+    grown = ndi.binary_dilation(np.asarray(big) > 0, iterations=round(12 / (INNER / n)) or 1)
+    return ndi.gaussian_filter(grown.astype(np.float32), 9 / (INNER / n))
+
+
 def flatten_runway(h, res, a, b):
     """Grades a smooth strip under the runway, like the real one, and blends it into the hill."""
     n = h.shape[0]
@@ -191,11 +206,14 @@ def main():
     h, strip, y0, y1 = flatten_runway(h, res, a, b)
     level = np.where(dem["inner"] < 14, 0, dem["inner"])  # lakes keep their height, sea and rivers sit at zero
     base = np.where(s > 0, level + (h - level) * np.clip(s / 25, 0.12, 1), level)
+    sand = beaches(n)
+    # The height data sees trees and huts, so a real beach's long gentle slope is put back.
+    base = np.where(s > 0, base + (np.minimum(base, 0.5 + s * 0.035) - base) * np.clip(sand * 1.6, 0, 1), base)
     cut = erode((base / res).copy(), DROPLETS, 7) * res - base
     cut -= ndi.gaussian_filter(cut, 6)
     gy, gx = np.gradient(ndi.gaussian_filter(base, 2), res)
     steep = np.clip((np.hypot(gx, gy) - 0.04) / 0.16, 0, 1)
-    detail = np.clip(cut, -9, 5) * steep * np.clip(s / 60, 0, 1) * (1 - strip)
+    detail = np.clip(cut, -9, 5) * steep * np.clip(s / 60, 0, 1) * (1 - strip) * (1 - np.clip(sand * 1.6, 0, 1))
     near = np.where(s > 0, np.maximum(base + detail, 0.5), base)
     print(f"land {(s > 0).mean():.0%}, highest {near.max():.0f} m, gullies change heights by {np.abs(detail[s > 0]).mean():.2f} m on average")
 
@@ -205,13 +223,13 @@ def main():
     (OUT / "near.bin").write_bytes(pack_heights(near, HEIGHT_STEP["near"]))
     (OUT / "far.bin").write_bytes(pack_heights(far, HEIGHT_STEP["far"]))
     near_photo, far_photo = photo("inner", wet["inner"], shore["inner"]), photo("outer", wet["outer"], shore["outer"])
-    save_webp("near.webp", near_photo, quality=76)
+    save_webp("near.webp", near_photo, quality=71)
     save_webp("far.webp", far_photo, quality=70)
-    # Red: distance to the waterline. Green: how open the water is, so surf breaks on beaches but not up rivers.
+    # Red: distance to the waterline. Green: how open the water is, so surf breaks on the coast but not up rivers. Blue: sand.
     field = resize(shore["inner"], 1536)
     core = (shore["inner"] < -250).astype(np.float32)
     exposed = np.clip(resize(ndi.gaussian_filter(core, 300 / (INNER / 3072), mode="nearest"), 1536) * 2.5, 0, 1)
-    save_webp("shore.webp", np.stack([0.5 + field / (2 * SHORE_RANGE_M), exposed, exposed], -1), quality=90)
+    save_webp("shore.webp", np.stack([0.5 + field / (2 * SHORE_RANGE_M), exposed, beaches(1536)], -1), quality=92)
 
     places = {
         "lighthouse": ("Ratnagiri Lighthouse", 73.2724, 16.9877),

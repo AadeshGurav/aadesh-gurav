@@ -102,9 +102,12 @@ vec4 treeAt(vec2 cell) {
   float along = dot(d, uRunway.zw), across = abs(dot(d, vec2(-uRunway.w, uRunway.z)));
   if (along > -250.0 && along < uRunwaySize.x + 250.0 && across < 90.0) return vec4(at, 0.0, 0.0);
   float shore = (textureLod(uShore, uv, 0.0).r - 0.5) * 2.0 * uShoreRange;
-  if (r3 > greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94 || shore < 9.0 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
   vec2 built = textureLod(uPlanAll, uv, 0.0).rg;
-  if (built.r > 0.3 || built.g > 0.36) return vec4(at, 0.0, 0.0);
+  // Country roads run between trees; in town and on the open plateau there are fewer.
+  float roadside = smoothstep(0.03, 0.12, built.g) * (1.0 - smoothstep(0.1, 0.4, textureLod(uPlanAll, uv, 3.0).r)) * mix(0.12, 0.75, smoothstep(0.35, 0.6, noise(at * 0.004)));
+  float sand = textureLod(uShore, uv, 0.0).b;
+  if (r3 > max(greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94, roadside) || shore < 9.0 || sand > 0.3 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
+  if (built.r > 0.3 || built.g > 0.34) return vec4(at, 0.0, 0.0);
   bool palm = r4 < mix(0.72, 0.07, smoothstep(120.0, 520.0, shore));
   float kind = palm ? 2.0 + step(0.5, r1) : step(0.68, r2);
   float tall = palm ? mix(10.0, 17.0, r2) : kind > 0.5 ? mix(5.0, 9.5, r1) : mix(6.5, 13.0, r1 * r1);
@@ -233,12 +236,79 @@ float treeShade(vec2 p) {
   return shade;
 }
 
-/** Red: in a building's shadow. Green: above 0.5 on a road. Sharp around the camera, coarse further away. */
-vec2 planAt(vec2 p, vec2 un) {
+struct Plan { float shadow; float edge; float side; float dash; float sharp; };
+/**
+ * What lies on the ground: a building's shadow, metres outside the nearest road's paved edge (below 0 on the road),
+ * metres right of its middle, and a wave that runs along it. Sharp around the camera, coarse further away.
+ */
+Plan planAt(vec2 p, vec2 un) {
   vec2 all = texture(uPlanAll, un).rg;
   vec2 q = (p - uPlanFrame.xy) / uPlanFrame.z;
   float inside = 1.0 - smoothstep(0.42, 0.49, max(abs(q.x), abs(q.y)));
-  return inside > 0.0 ? mix(vec2(all.r * 0.45, all.g), texture(uPlan, q + 0.5).rg, inside) : vec2(all.r * 0.45, all.g);
+  vec4 near = inside > 0.0 ? texture(uPlan, q + 0.5) : vec4(0.0);
+  return Plan(mix(all.r * 0.45, near.r, inside), (0.5 - mix(all.g, near.g, inside)) * 12.0, near.b - 16.0, near.a, inside);
+}
+
+/** Worn Konkan road: bleached, patched tar with broken edges, red earth and dry grass beside it. Returns how paved it is. */
+float roadOn(inout vec3 ground, vec2 p, Plan plan, float dist) {
+  if (plan.edge > 5.5) return 0.0;
+  float half_ = plan.sharp > 0.5 ? clamp(abs(plan.side) - plan.edge, 2.0, 5.5) : 3.0;
+  float big = smoothstep(3.2, 3.9, half_); // highways are kept up better than lanes
+  float px = max(fwidth(p.x) + fwidth(p.y), 0.02);
+  float coarse = noise(p * 0.21), fine = noise(p * 1.1), grit = noise(p * 4.3);
+  float edge = plan.edge + ((coarse - 0.5) * 1.5 + (fine - 0.5) * 0.9 + (grit - 0.5) * 0.35) * mix(1.0, 0.35, big);
+  float far = smoothstep(500.0, 2500.0, dist);
+
+  // Shoulder: red murum, driven smooth next to the tar and lost in dry grass further out.
+  float shoulder = (1.0 - smoothstep(0.4, mix(2.4, 4.2, coarse), edge)) * (1.0 - smoothstep(3000.0, 8000.0, dist));
+  vec3 murum = vec3(0.27, 0.135, 0.075) * (0.7 + 0.35 * fine + 0.3 * grit);
+  ground = mix(ground, murum, shoulder * mix(0.85, 0.5, far));
+
+  vec3 scan = texture(uScan, vec3(p / 5.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb;
+  float age = mix(0.6 + 0.8 * noise(p * 0.017 + 40.0), 0.45, big * 0.6);
+  vec3 tar = mix(vec3(0.085, 0.083, 0.081), vec3(0.2, 0.183, 0.163), clamp(age, 0.0, 1.0));
+  tar *= mix(vec3(1.0), scan, 0.85 * (1.0 - far)) * (0.86 + 0.28 * noise(p * 0.6));
+  // Newer patches of dark tar, and holes worn down to the red earth.
+  tar = mix(tar, vec3(0.06), smoothstep(0.66, 0.7, noise(p * 0.19 + 11.0) + (grit - 0.5) * 0.06) * 0.6);
+  tar = mix(tar, murum * 0.8, smoothstep(0.77, 0.84, noise(p * 0.5 + 5.0) + (grit - 0.5) * 0.1) * (1.0 - big));
+  if (plan.sharp > 0.5) {
+    // Wheels polish two bands a lane; dust gathers between them and along the edges.
+    float lane = abs(abs(plan.side) - half_ * 0.5);
+    tar *= 1.0 - 0.22 * (1.0 - smoothstep(0.25, 0.75, abs(lane - 0.8)));
+  }
+  tar = mix(tar, murum, smoothstep(-1.5, 0.3, edge) * mix(0.6, 0.3, big));
+  if (plan.sharp > 0.9 && half_ > 2.7) {
+    float thin = 0.075, soft = max(px * 0.6, 0.03), gain = min(1.0, thin / soft * 1.6);
+    float middle = 1.0 - smoothstep(thin, thin + soft, abs(plan.side));
+    float dash = smoothstep(0.5 - px * 0.12, 0.5 + px * 0.12, plan.dash);
+    float rim = big * (1.0 - smoothstep(thin, thin + soft, abs(plan.edge + 0.45)));
+    float worn = mix(0.25, 0.85, big) * smoothstep(0.2, 0.55, fine * 0.6 + grit * 0.4 + big * 0.25);
+    tar = mix(tar, vec3(0.62, 0.6, 0.55), clamp(middle * dash + rim, 0.0, 1.0) * worn * gain);
+  }
+  float soft = max(px * 0.5, 0.06);
+  float on = (1.0 - smoothstep(-soft, soft, edge)) * (1.0 - smoothstep(9000.0, 16000.0, dist));
+  on *= mix(1.0, 0.6, (1.0 - plan.sharp) * far); // far lanes half vanish under trees and dust
+  ground = mix(ground, tar, on);
+  return on;
+}
+
+/** Lacy foam: bright threads between round holes, as a spent wave leaves. \`px\` is metres per pixel. */
+float lace(vec2 p, float cell, float px) {
+  float fine = 1.0 - smoothstep(0.25, 0.8, px / cell);
+  if (fine <= 0.0) return 0.34;
+  // Bent out of shape and uneven in size, so it never looks like netting.
+  p += (vec2(noise(p / cell * 0.55), noise(p / cell * 0.55 + 31.0)) - 0.5) * cell * 2.2;
+  vec2 q = p / cell, i = floor(q), f = q - i;
+  float a = 9.0, b = 9.0;
+  for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++) {
+    vec2 g = vec2(x, y);
+    vec2 d = g + vec2(hash(i + g), hash(i + g + 19.7)) * 0.9 - f;
+    float r = dot(d, d);
+    if (r < a) { b = a; a = r; } else b = min(b, r);
+  }
+  float gap = sqrt(b) - sqrt(a);
+  float thick = 0.1 + 0.4 * noise(q * 0.45 + 9.0);
+  return mix(0.34, (1.0 - smoothstep(0.0, thick, gap)) * (0.55 + 0.45 * noise(q * 1.7)), fine);
 }
 
 void main() {
@@ -254,11 +324,18 @@ void main() {
   vec3 n = vec3(slope.r * 2.0 - 1.0, 0.0, slope.g * 2.0 - 1.0);
   n.y = sqrt(max(0.0, 1.0 - dot(n.xz, n.xz)));
 
-  vec2 coast = texture(uShore, un).rg;
+  vec3 coast = texture(uShore, un).rgb;
   float nearShore = (coast.r - 0.5) * 2.0 * uShoreRange;
   float farShore = clamp((texture(uFarHeight, uf).r - 0.6) * 300.0, -uShoreRange, uShoreRange);
   float shore = mix(nearShore, farShore, k);
-  float soft = max(fwidth(shore), 0.6);
+  // On a beach the last of each wave runs up the sand and slides back.
+  float beach = smoothstep(0.2, 0.5, coast.b) * (1.0 - k);
+  float still = shore + (noise(p * 0.06) - 0.5) * 5.0 * coast.g;
+  float open = (1.0 - k) * smoothstep(0.08, 0.4, coast.g);
+  float bend = noise(p * 0.017) * 7.0;
+  float run = beach * open * (4.5 + 3.5 * sin(uTime * 0.5 + bend) + 1.6 * (noise(p * 0.16 + uTime * 0.06) - 0.5) * 2.0);
+  shore = still - run;
+  float soft = max(fwidth(shore), 0.12);
   float isLand = smoothstep(-soft, soft, shore);
 
   float shade = cloudShade(p) * jetShade(vPos);
@@ -269,7 +346,9 @@ void main() {
   vec2 dx = dFdx(p), dy = dFdy(p);
   float dhx = dFdx(vPos.y), dhy = dFdy(vPos.y);
   if (isLand > 0.0) {
-    vec2 plan = planAt(p, un) * (1.0 - k);
+    Plan plan = planAt(p, un);
+    plan.shadow *= 1.0 - k;
+    plan.edge += k * 20.0;
     float lived = textureLod(uPlanAll, un, 3.0).r * (1.0 - k);
     float green = greenness(photo);
     photo = max(mix(vec3(dot(photo, LUMA)), photo, 1.25), 0.0) * vec3(1.0, 0.97, 0.84);
@@ -277,7 +356,14 @@ void main() {
     float steep = smoothstep(0.10, 0.30, 1.0 - n.y + (noise(p * 0.03) - 0.5) * 0.08);
     float fade = 1.0 - smoothstep(9000.0, 22000.0, dist);
     if (fade > 0.0) {
-      float sand = (1.0 - smoothstep(16.0, 60.0, shore)) * (1.0 - green) * (1.0 - steep) * (1.0 - smoothstep(4.0, 9.0, vPos.y));
+      // Real sand lies where the map has a beach. The rest of the open coast is dark, wave-washed rock.
+      float sand = smoothstep(0.3, 0.55, coast.b + (noise(p * 0.09) - 0.5) * 0.22 + (noise(p * 0.5) - 0.5) * 0.1) * (1.0 - k);
+      float rocks = open * (1.0 - sand) * (1.0 - smoothstep(6.0, 26.0, still + (noise(p * 0.08) - 0.5) * 16.0));
+      steep = max(steep * (1.0 - sand), rocks);
+      photo = mix(photo, vec3(0.5, 0.405, 0.285) * (0.86 + 0.28 * noise(p * 0.021)), sand * 0.85);
+      photo = mix(photo, vec3(0.085, 0.07, 0.058), rocks * 0.75);
+      float mud = (1.0 - sand) * (1.0 - open) * (1.0 - green) * (1.0 - smoothstep(4.0, 22.0, still)) * (1.0 - k);
+      photo = mix(photo, vec3(0.17, 0.125, 0.085), mud * 0.6);
       float wood = green * smoothstep(0.55, 0.95, dist / uReach);
       float flat_ = (1.0 - steep * (1.0 - wood)) * (1.0 - sand);
       float dry = smoothstep(0.35, 0.65, noise(p * 0.011) * 0.6 + noise(p * 0.05) * 0.4 + green * 0.5 - 0.12);
@@ -286,7 +372,7 @@ void main() {
       float bare = flat_ * (1.0 - wood) * (1.0 - dry);
       float stones = smoothstep(0.5, 0.68, noise(p * 0.043 + 3.0) * 0.55 + noise(p * 0.17) * 0.3 + noise(p * 0.7) * 0.15);
       float w[7] = float[7](bare * (1.0 - stones), flat_ * (1.0 - wood) * dry, steep * (1.0 - wood) * (1.0 - sand), sand, 0.0, flat_ * wood, bare * stones);
-      float tiles[7] = float[7](9.0, 19.0, 34.0, 13.0, 7.0, 58.0, 8.0);
+      float tiles[7] = float[7](9.0, 19.0, 34.0, 7.0, 7.0, 58.0, 8.0);
       float owns[7] = float[7](0.45, 0.2, 0.2, 0.5, 0.0, 0.4, 0.35);
       float far = clamp(log2(dist / 110.0), 0.0, 5.0);
       float close = 1.0 - smoothstep(150.0, 1600.0, dist);
@@ -329,6 +415,14 @@ void main() {
             s.color = mix(s.color, more.color, part) * (0.7 + 0.6 * noise(p * 0.031 + 8.0));
             s.relief = mix(s.relief, more.relief.yxz, part);
           }
+          if (i == 3) {
+            // Trampled sand has no pattern: a turned second copy and wide soft patches hide the tile.
+            Skin more = skinAt(l, p.yx * mat2(0.8, 0.6, -0.6, 0.8) + 17.0, dx.yx, dy.yx, 11.3, far);
+            float part = smoothstep(0.35, 0.65, noise(p * 0.13) * 0.6 + noise(p * 0.41) * 0.4);
+            s.color = mix(s.color, more.color, part);
+            s.color = mix(textureLod(uScan, vec3(0.5, 0.5, l), 9.0).rgb, s.color, mix(0.35, 0.8, close)) * (0.86 + 0.28 * noise(p * 0.067));
+            s.relief = mix(mix(s.relief, more.relief, part), vec3(0.0, 0.0, 0.5), 0.4);
+          }
           lean = vec3(s.relief.x, 0.0, s.relief.y) * (i == 5 ? 1.0 : 1.4);
         }
         // Higher parts of each layer win where two meet: stones stick out of the sand instead of fading into it.
@@ -344,32 +438,39 @@ void main() {
     }
     if (dist < uReach) shade *= mix(treeShade(p), 1.0, smoothstep(0.7, 1.0, dist / uReach));
     ground *= mix(1.0, 0.72, clamp((slope.b - 0.5) * 2.2, 0.0, 1.0));
-    float rough = (noise(p * 0.55) - 0.5) * 0.05;
-    float road = smoothstep(0.47, 0.53, plan.g + rough) * (1.0 - smoothstep(9000.0, 16000.0, dist));
-    float verge = smoothstep(0.3, 0.46, plan.g + rough * 2.0) * (1.0 - road) * (1.0 - smoothstep(1500.0, 5000.0, dist));
-    ground = mix(ground, vec3(0.21, 0.105, 0.06) * (0.75 + 0.5 * noise(p * 0.8)), verge * 0.7);
-    vec3 tar = vec3(0.105, 0.1, 0.094) * (0.8 + 0.4 * noise(p * 0.13)) * mix(vec3(1.0), texture(uScan, vec3(p / 6.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb, 0.5);
-    ground = mix(ground, tar, road);
+    float road = roadOn(ground, p, plan, dist);
     n = normalize(mix(n, vec3(0.0, 1.0, 0.0), road * 0.7));
-    shade *= 1.0 - plan.r * 0.92;
+    shade *= 1.0 - plan.shadow * 0.92;
     float nook = 1.0 - 0.4 * lived;
     vec4 paint = dist < 24000.0 ? runwayPaint(p) : vec4(0.0);
     ground = mix(ground, paint.rgb, paint.a);
     n = normalize(mix(n, vec3(0.0, 1.0, 0.0), paint.a));
-    float wetSand = 1.0 - smoothstep(0.0, 14.0, shore);
-    ground *= 1.0 - 0.35 * wetSand;
+    // Damp sand up to the last high wave, with a film of water on it that mirrors the sky.
+    float wobble = (noise(p * 0.11) - 0.5) * 5.0;
+    float damp = beach * (1.0 - smoothstep(10.0, 19.0, still + wobble)) + (1.0 - beach) * (1.0 - smoothstep(1.0, 9.0, still));
+    float film = beach * (1.0 - smoothstep(4.0, 12.5, still + wobble)) * (0.55 + 0.45 * noise(p * vec2(0.07, 0.23)));
+    ground *= mix(1.0, 0.44, damp);
+    // The dark line of weed and husks the tide leaves behind.
+    float tide = still + wobble * 1.6 + (noise(p * 0.7) - 0.5) * 2.2 - 20.0;
+    ground *= 1.0 - 0.5 * beach * open * (1.0 - smoothstep(0.3, 1.3, abs(tide))) * smoothstep(0.35, 0.6, noise(p * 1.7));
+    n = normalize(mix(n, vec3(0.0, 1.0, 0.0), film));
     float lit = max(dot(n, uSunDir), 0.0) * shade;
     vec3 ambient = skyAt(vec3(n.x * 0.5, 0.85, n.z * 0.5), 6.0) * (0.55 + 0.45 * n.y) * nook * mix(0.45, 1.0, hills.g * hills.g);
-    color = ground * (uSunColor * lit * 0.6 + ambient * 1.0);
+    color = ground * (uSunColor * lit * 0.6 + ambient);
+    if (film > 0.0) {
+      vec3 up = reflect(-view, normalize(n + vec3(noise(p * 0.8) - 0.5, 0.0, noise(p * 0.8 + 7.0) - 0.5) * 0.03));
+      float shine = 0.03 + 0.97 * pow(1.0 - clamp(view.y, 0.0, 1.0), 5.0);
+      color = mix(color, skyAt(normalize(vec3(up.x, abs(up.y) + 0.02, up.z)), 1.5), shine * film * 0.9);
+    }
   }
 
   if (isLand < 1.0) {
     vec2 drift = uDrift * 0.3 + vec2(uTime * 0.4, uTime * 0.25);
     vec2 s1 = texture(uWaves, (p + drift) / 43.0).rg - 0.5;
     vec2 s2 = texture(uWaves, (mat2(0.8, -0.6, 0.6, 0.8) * p - drift * 1.7) / 190.0).rg - 0.5;
-    vec2 s3 = texture(uWaves, (p + drift * 3.0) / 1310.0).rg - 0.5;
+    vec2 s3 = (texture(uWaves, (p + drift * 3.0) / 1310.0).rg + texture(uWaves, (mat2(0.35, 0.94, -0.94, 0.35) * p - drift * 2.0) / 1873.0).rg - 1.0) * 0.7;
     float calm = 1.0 / (1.0 + dist / 1900.0); // far waves blur into an even surface
-    vec2 tilt = (s1 * 0.34 * (1.0 - smoothstep(200.0, 1800.0, dist)) + s2 * 0.3 + s3 * 0.22) * mix(0.35, 1.0, max(k, coast.g)) * calm * uWaves10;
+    vec2 tilt = (s1 * 0.34 * (1.0 - smoothstep(200.0, 1800.0, dist)) + s2 * 0.3 * mix(1.0, 0.12, smoothstep(500.0, 2600.0, dist)) + s3 * 0.22) * mix(0.35, 1.0, max(k, coast.g)) * calm * uWaves10;
     vec3 wn = normalize(vec3(-tilt.x, 1.0, -tilt.y));
     float facing = max(dot(wn, view), 0.0);
     float fresnel = 0.02 + 0.98 * pow(1.0 - facing, 5.0) * mix(0.62, 1.0, calm);
@@ -380,7 +481,11 @@ void main() {
     float shallow = exp(min(shore, 0.0) / 95.0);
     float murk = exp(min(shore, 0.0) / 900.0);
     vec3 body = mix(uDeep, uShallow, shallow * 0.8 + murk * 0.2);
-    body = mix(body, photo * 0.8, 0.35 * murk);
+    body = mix(body, photo * 0.8, 0.4 * murk);
+    // Waves stir up the sand, so the last stretch before a beach is cloudy, then clear over the bottom.
+    float stir = beach * exp(min(shore, 0.0) / 55.0) * (0.7 + 0.5 * noise(p * 0.03 + uTime * 0.02));
+    body = mix(body, vec3(0.27, 0.25, 0.165), clamp(stir, 0.0, 0.85));
+    body = mix(body, vec3(0.3, 0.235, 0.15), beach * smoothstep(-5.0, 0.0, shore) * 0.8);
     body *= (0.35 + 0.65 * shade) * (uSunColor * max(uSunDir.y, 0.0) * 0.3 + skyAt(vec3(0.0, 1.0, 0.0), 6.0));
 
     float tight = mix(70.0, 600.0, calm);
@@ -388,17 +493,40 @@ void main() {
     // Each ripple flashes on its own, so the sun's path is a glitter and not one bright patch.
     float flash = smoothstep(0.5, 0.78, noise(p * 1.3 + uTime * 1.9) * 0.6 + noise(p * 3.9 - uTime * 2.7) * 0.4) * 2.6;
     glint *= mix(0.12 + flash, 0.75, smoothstep(250.0, 1400.0, dist));
+    // Breakers: each wave stands up, folds over at its front and drags lace behind it. Rocks tear them apart.
+    float surf = 0.0;
+    float mpp = max(fwidth(p.x), fwidth(p.y));
+    if (open > 0.0 && shore > -130.0 && dist < 16000.0) {
+      const float LONG = 27.0;
+      float reach = still + (noise(p * 0.011 + 2.0) - 0.5) * 34.0 + (noise(p * 0.05) - 0.5) * 7.0;
+      float phase = (uTime * 3.6 - reach) / LONG;
+      float id = floor(phase), back = (phase - id) * LONG; // metres behind the front
+      float zone = smoothstep(-92.0, -34.0, still) * open;
+      float whole = smoothstep(0.34, 0.52, noise(p * 0.018 + id * 17.3) * 0.75 + noise(p * 0.09 + id * 5.1) * 0.25 + 0.16 * smoothstep(-50.0, -8.0, still));
+      #ifdef LITE
+      float threads = lace(p + vec2(id * 9.1, uTime * 0.25), 1.3, mpp);
+      #else
+      float threads = lace(p + vec2(id * 9.1, uTime * 0.25), 2.4, mpp);
+      threads = max(threads, 0.8 * lace(p * mat2(0.8, 0.6, -0.6, 0.8) + 4.0, 0.95, mpp));
+      #endif
+      float torn = noise(p * 0.55 + uTime * 0.3);
+      surf = whole * zone * (smoothstep(3.4, 0.6, back + torn * 2.6) + 0.75 * threads * exp(-back / 7.5));
+      surf += zone * (1.0 - beach) * threads * smoothstep(-16.0, -1.0, still) * (0.5 + torn);
+      // The sheet of water sliding on the sand, edged with one thin bright line.
+      float thin = beach * open;
+      surf += thin * (0.85 * smoothstep(-1.5 - mpp, -0.35, shore) * (0.5 + torn) + 0.5 * threads * smoothstep(-15.0, -1.0, shore));
+      // From far off the lines are thinner than a pixel; show their average instead of broken dashes.
+      surf = mix(min(surf, 1.0), 0.16 * zone + 0.3 * smoothstep(-20.0, -2.0, still) * open, smoothstep(3.0, 14.0, mpp));
+      float face = whole * zone * smoothstep(LONG - 5.0, LONG - 0.6, back);
+      body *= 1.0 - 0.45 * face;
+      fresnel *= 1.0 - 0.6 * max(face, clamp(stir, 0.0, 1.0) * 0.5);
+    }
     vec3 sea = mix(body, sky, fresnel) + uSunColor * min(glint * shade * fresnel * 3.2, 2.2);
 
-    float reach = shore + (noise(p * 0.035) - 0.5) * 26.0;
-    float roll = 0.5 + 0.5 * sin(reach * 0.32 + uTime * 0.75);
-    float surf = smoothstep(-46.0, -4.0, reach) * smoothstep(0.62, 0.95, roll) + smoothstep(-9.0, -1.0, shore);
-    surf *= 0.35 + 0.65 * noise(p * 0.3 + uTime * 0.2);
-    surf *= (1.0 - k) * smoothstep(0.1, 0.5, coast.g);
     // Whitecaps, once the wind is strong enough to break waves in the open.
     vec2 crest = vec2(dot(p, vec2(0.8, 0.6)) * 0.055, dot(p, vec2(-0.6, 0.8)) * 0.16);
     surf += smoothstep(1.2, 2.2, uWaves10) * (1.0 - k) * coast.g * 0.55 * smoothstep(0.66, 0.92, noise(crest + drift * 0.03) * 0.55 + noise(crest * 3.7 - drift * 0.05) * 0.3 + noise(p * 0.9) * 0.15);
-    sea = mix(sea, vec3(0.8) * (uSunColor * shade * 0.3 + skyAt(vec3(0.0, 1.0, 0.0), 6.0)), clamp(surf, 0.0, 0.85) * (1.0 - smoothstep(6000.0, 16000.0, dist)));
+    sea = mix(sea, vec3(0.82) * (uSunColor * shade * 0.3 + skyAt(vec3(0.0, 1.0, 0.0), 6.0)), clamp(surf, 0.0, 0.92) * (1.0 - smoothstep(6000.0, 16000.0, dist)));
     color = mix(sea, color, isLand);
   }
 
