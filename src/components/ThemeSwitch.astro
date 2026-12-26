@@ -1,0 +1,35 @@
+---
+/** "Lights off". Works with CSS alone (:has in paper.css); the script only remembers the choice. */
+---
+
+<input class="theme-input" type="checkbox" role="switch" id="story-dark" autocomplete="off" />
+<label class="theme" for="story-dark">Lights off</label>
+<script is:inline>
+  {
+    document.documentElement.classList.add("js");
+    const dark = document.getElementById("story-dark");
+    const read = () => {
+      try {
+        dark.checked = localStorage.getItem("story-theme") === "dark";
+      } catch {}
+    };
+    read();
+    // The Back button and other tabs: pick up a choice made on another page.
+    addEventListener("pageshow", read);
+    addEventListener("storage", read);
+    dark.addEventListener("change", () => {
+      try {
+        localStorage.setItem("story-theme", dark.checked ? "dark" : "light");
+      } catch {}
+    });
+  }
+</script>
+
+<style>
+  .theme-input { position: absolute; top: 16px; right: var(--gutter); width: 1px; height: 1px; opacity: 0; }
+  .theme { display: inline-flex; align-items: center; gap: 9px; min-height: 44px; padding-inline: 14px; border-radius: 999px; background: var(--color-paper); font-size: 0.9375rem; white-space: nowrap; cursor: pointer; user-select: none; }
+  .theme::before { content: ""; width: 12px; height: 12px; border: 1.5px solid currentColor; border-radius: 50%; }
+  .theme-input:checked + .theme::before { background: currentColor; }
+  .theme:hover { color: var(--color-accent); }
+  .theme-input:focus-visible + .theme { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+</style>

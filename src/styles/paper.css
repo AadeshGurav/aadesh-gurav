@@ -1,0 +1,88 @@
+/*
+  The paper look, shared by the story and every page it opens: white drawing paper, ink, one red line.
+  Light by default; ThemeSwitch.astro turns the lights off. Import after tokens.css, which stays dark
+  for the old home page and the flight game.
+*/
+
+:root {
+  color-scheme: light;
+  --color-paper: oklch(0.993 0.002 240);
+  --color-paper-2: oklch(0.975 0.004 240);
+  --color-paper-3: oklch(0.94 0.008 240);
+  --color-ink: oklch(0.22 0.025 240);
+  --color-ink-2: oklch(0.34 0.024 238);
+  --color-muted: oklch(0.48 0.022 235);
+  --color-rule: oklch(0.84 0.01 238);
+  --color-accent: oklch(0.56 0.17 38);
+  --color-focus: var(--color-accent);
+  --color-screen: oklch(0.21 0.022 235);
+  --color-screen-ink: oklch(0.94 0.008 220);
+  --color-screen-muted: oklch(0.73 0.02 225);
+  --color-screen-accent: oklch(0.76 0.13 45);
+
+  --gutter: clamp(20px, 5vw, 72px);
+  --stroke: 1.5px;
+
+  /* Paper has no glass: shared parts (the booking dialog) go flat and square. */
+  --glass-bg: var(--color-paper);
+  --glass-bg-elevated: var(--color-paper);
+  --glass-bg-subtle: transparent;
+  --glass-border: var(--color-ink);
+  --glass-border-hover: var(--color-accent);
+  --glass-specular: transparent;
+  --glass-shadow-lg: 0 0 transparent;
+  --glass-blur-deep: none;
+  --radius-card: 0;
+  --radius-glass-sm: 0;
+  --radius-glass: 0;
+}
+
+:root:has(#story-dark:checked) {
+  color-scheme: dark;
+  --color-paper: oklch(0.17 0.018 228);
+  --color-paper-2: oklch(0.2 0.02 228);
+  --color-paper-3: oklch(0.26 0.024 228);
+  --color-ink: oklch(0.95 0.006 220);
+  --color-ink-2: oklch(0.86 0.01 222);
+  --color-muted: oklch(0.74 0.018 225);
+  --color-rule: oklch(0.36 0.022 228);
+  --color-accent: oklch(0.72 0.14 42);
+  --color-screen: oklch(0.115 0.015 228);
+}
+
+.skip {
+  position: fixed;
+  z-index: 2;
+  top: 16px;
+  left: var(--gutter);
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  padding-inline: 14px;
+  border-radius: 999px;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-size: 0.9375rem;
+  translate: 0 -200%;
+}
+
+.skip:focus-visible { translate: 0; }
+
+:focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
+
+/* The one button. */
+.pill {
+  display: inline-flex;
+  align-items: center;
+  min-height: 48px;
+  padding-inline: 24px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--color-ink);
+  color: var(--color-paper);
+  font: 600 1.0625rem/1 var(--font-body);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.pill:active { scale: 0.97; }

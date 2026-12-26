@@ -4,27 +4,6 @@
   Where scroll timelines exist, each run draws down to the "pen line" at 76% of the viewport.
 */
 
-:root {
-  color-scheme: light;
-  --color-paper: oklch(0.993 0.002 240);
-  --color-ink: oklch(0.22 0.025 240);
-  --color-muted: oklch(0.48 0.022 235);
-  --color-accent: oklch(0.56 0.17 38);
-  --color-screen: oklch(0.21 0.022 235);
-  --color-screen-ink: oklch(0.94 0.008 220);
-  --color-screen-muted: oklch(0.73 0.02 225);
-  --color-screen-accent: oklch(0.76 0.13 45);
-}
-
-:root:has(#story-dark:checked) {
-  color-scheme: dark;
-  --color-paper: oklch(0.17 0.018 228);
-  --color-ink: oklch(0.95 0.006 220);
-  --color-muted: oklch(0.74 0.018 225);
-  --color-accent: oklch(0.72 0.14 42);
-  --color-screen: oklch(0.115 0.015 228);
-}
-
 *, *::before, *::after { box-sizing: border-box; }
 
 /* On both, or a phone zooms the page out to fit whatever is still flying in. */
@@ -65,59 +44,13 @@ strong { display: block; font-weight: 600; }
   white-space: nowrap;
 }
 
-/* ---------- chrome: a skip link and one switch ---------- */
+/* ---------- chrome: one switch ---------- */
 
-.skip,
-.theme {
-  position: absolute;
-  z-index: 2;
-  top: 16px;
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding-inline: 14px;
-  border-radius: 999px;
-  background: var(--color-paper);
-  font-size: 0.9375rem;
-}
-
-.skip { position: fixed; left: var(--gutter); translate: 0 -200%; color: var(--color-ink); }
-.skip:focus-visible { translate: 0; }
-
-.theme-input {
-  position: absolute;
-  top: 16px;
-  right: var(--gutter);
-  width: 1px;
-  height: 1px;
-  opacity: 0;
-}
-
-.theme { right: calc(var(--gutter) - 14px); gap: 9px; cursor: pointer; user-select: none; }
-
-.theme::before {
-  content: "";
-  width: 12px;
-  height: 12px;
-  border: 1.5px solid currentColor;
-  border-radius: 50%;
-}
-
-.theme-input:checked + .theme::before { background: currentColor; }
-
-.theme:hover { color: var(--color-accent); }
-
-:focus-visible,
-.theme-input:focus-visible + .theme {
-  outline: 2px solid var(--color-accent);
-  outline-offset: 2px;
-}
+.theme { position: absolute; z-index: 2; top: 16px; right: calc(var(--gutter) - 14px); }
 
 /* ---------- the page ---------- */
 
 :root {
-  --gutter: clamp(20px, 5vw, 72px);
-  --stroke: 1.5px;
   --turn: 20px;
   --spine: 50%;
 }
@@ -184,22 +117,6 @@ strong { display: block; font-weight: 600; }
   scale: 1 var(--tail, 0);
   transform-origin: 50% 100%;
 }
-
-/* The page's one button. */
-.pill {
-  display: inline-flex;
-  align-items: center;
-  min-height: 48px;
-  padding-inline: 24px;
-  border: 0;
-  border-radius: 999px;
-  background: var(--color-ink);
-  color: var(--color-paper);
-  font: 600 1.0625rem/1 var(--font-body);
-  cursor: pointer;
-}
-
-.pill:active { scale: 0.97; }
 
 /* ---------- moving type ---------- */
 
