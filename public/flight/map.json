@@ -1,0 +1,74 @@
+{
+ "near": {
+  "size": 30720,
+  "px": 2048,
+  "step": 0.35
+ },
+ "far": {
+  "size": 122880,
+  "px": 1024,
+  "step": 1.0
+ },
+ "shoreRange": 320,
+ "center": {
+  "lon": 73.325,
+  "lat": 17.035
+ },
+ "runway": {
+  "a": [
+   -208.3,
+   2990.6
+  ],
+  "b": [
+   1042.1,
+   1673.9
+  ],
+  "ya": 90.62,
+  "yb": 92.91,
+  "width": 45.0
+ },
+ "places": [
+  {
+   "id": "lighthouse",
+   "name": "Ratnagiri Lighthouse",
+   "x": -5647,
+   "z": 5185
+  },
+  {
+   "id": "fort",
+   "name": "Bhagvati Fort",
+   "x": -5894,
+   "z": 4231
+  },
+  {
+   "id": "palace",
+   "name": "Thibaw Palace",
+   "x": -1529,
+   "z": 5686
+  },
+  {
+   "id": "mandavi",
+   "name": "Mandavi Beach",
+   "x": -4408,
+   "z": 4864
+  },
+  {
+   "id": "bhatye",
+   "name": "Bhatye Beach",
+   "x": -3317,
+   "z": 6667
+  },
+  {
+   "id": "aareware",
+   "name": "Aare Ware Beach",
+   "x": -4280,
+   "z": -2528
+  },
+  {
+   "id": "ganpatipule",
+   "name": "Ganpatipule",
+   "x": -6246,
+   "z": -12440
+  }
+ ]
+}
