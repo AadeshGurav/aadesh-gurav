@@ -124,7 +124,7 @@ strong { display: block; font-weight: 600; }
 .human__ink { position: relative; width: fit-content; }
 .human__ink { display: inline-block; }
 
-/* The year's last two digits, on a strip that comes to rest at 19. */
+/* Leave the final year visible even without animation. */
 .roll {
   display: inline-block;
   height: 1em;
@@ -132,7 +132,7 @@ strong { display: block; font-weight: 600; }
   vertical-align: top;
 }
 
-.roll__strip { display: block; translate: 0 -87.5%; }
+.roll__strip { display: block; translate: 0 calc(1em - 100%); }
 .roll__strip span { display: block; height: 1em; }
 
 /* ---------- scene 1 ---------- */
@@ -278,8 +278,6 @@ h2 {
 
 .call--first .dot,
 .call--next .dot { left: -4.5px; }
-
-.call__status { display: block; color: var(--color-muted); }
 
 .source {
   grid-area: source;
@@ -507,7 +505,7 @@ h2 {
   99% { opacity: 1; }
   to { opacity: 0; translate: 100%; }
 }
-@keyframes rewind { from { translate: 0; } to { translate: 0 -87.5%; } }
+@keyframes rewind { from { translate: 0; } }
 @keyframes smear-y {
   0%, 14% { filter: none; }
   15%, 26% { filter: url(#y1); }

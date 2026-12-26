@@ -5,14 +5,15 @@ import { content } from "@/content";
 const { profile, projects } = content;
 // Three projects are told above; the rest live on /projects/.
 const others = projects.filter((project) => project.show).length - 3;
+const profiles = profile.socials.filter(({ label }) => ["GitHub", "LinkedIn", "Instagram", "Himalayas", "XING"].includes(label));
 const doors = [
-  { title: "Hire me", note: "Full-time. I bring my own pen.", href: `mailto:${profile.email}?subject=Full-time%20role`, more: "Read the résumé", moreHref: profile.resumeUrl },
+  { title: "Hire me", note: "For a full-time role.", href: `mailto:${profile.email}?subject=Full-time%20role`, more: "My résumé", moreHref: profile.resumeUrl },
   { title: "Borrow me", note: "For one stubborn problem.", href: "/book/", more: "See what I fix", moreHref: "/services/" },
 ];
 ---
 
 <section class="ending" aria-labelledby="ending-title">
-  <h2 id="ending-title">That was my pen. <span>Pick a door.</span></h2>
+  <h2 id="ending-title">What are you still doing <span>by hand?</span></h2>
   <div class="ending__row">
     <img src={profile.avatarUrl} width="400" height="400" alt={`${profile.name}, in glasses and a blue blazer`} loading="lazy" />
     {doors.map((door) => (
@@ -27,8 +28,7 @@ const doors = [
   </div>
   <p class="ending__links">
     <a href="/projects/">{others} more projects</a>
-    <a href="https://github.com/AadeshGurav" rel="me noopener">GitHub</a>
-    <a href="https://www.linkedin.com/in/aadesh-gurav/" rel="me noopener">LinkedIn</a>
+    {profiles.map(({ label, href }) => <a {href} rel="me noopener">{label}</a>)}
   </p>
 </section>
 
@@ -54,6 +54,7 @@ const doors = [
     img { grid-column: 1 / -1; height: 320px; object-position: 50% 30%; }
     .door__frame { min-height: 260px; }
     .door__leaf { padding: 16px; }
+    .door strong { font-size: min(8vw, 2rem); }
   }
 
   @media (prefers-reduced-motion: no-preference) {

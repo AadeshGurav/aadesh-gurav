@@ -9,8 +9,8 @@ const dots = [[66, 370], [46, 206], [366, 370], [362, 46], [608, 74], [638, 280]
 <section class="drawing" aria-labelledby="drawing-title">
   <Drop class="drawing__in" />
   <h2 id="drawing-title">
-    It counts the dimensions.
-    <span class="drawing__you">You sign.</span>
+    AI marks the drawing.
+    <span class="drawing__you">You keep the pen.</span>
   </h2>
 
   <div class="sheet" data-cue>
@@ -37,8 +37,9 @@ const dots = [[66, 370], [46, 206], [366, 370], [362, 46], [608, 74], [638, 280]
     </div>
 
     <div class="sheet__block">
-      <p><strong>Robot</strong> Found all six. In early tests, 96% of its marks were right.</p>
-      <p><strong>You</strong> The other 4%, and anything it missed.</p>
+      <p>At SSK Innovations, I built a tool to circle dimensions for inspectors. A wrong circle stands out. A missing one is harder to spot.</p>
+      <p>In an early test on four drawings, 96% of its marks were right. It found 88% of the dimensions.</p>
+      <p><strong>Your turn.</strong> This one has six dimensions. Check my work?</p>
       <div class="sheet__sign">
         <svg viewBox="0 0 200 60" aria-hidden="true">
           <path pathLength="1" d="M6 42C18 4 36 4 27 34s14 20 25-4 16-14 13 5 16 14 27-7 20-5 16 9c11 9 42-7 86-17" />
@@ -55,7 +56,7 @@ const dots = [[66, 370], [46, 206], [366, 370], [362, 46], [608, 74], [638, 280]
   const button = document.querySelector<HTMLButtonElement>(".sheet__sign button")!;
   button.addEventListener("click", () => {
     button.closest(".sheet")!.classList.add("signed");
-    document.querySelector(".sheet__done")!.textContent = "Approved. That was your whole job.";
+    document.querySelector(".sheet__done")!.textContent = "You counted them, right?";
     button.setAttribute("aria-disabled", "true");
   }, { once: true });
 </script>
