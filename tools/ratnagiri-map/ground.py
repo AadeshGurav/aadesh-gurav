@@ -97,7 +97,7 @@ layers = [
     layer("terrain_red_01"),
 ]
 byte = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
-save(byte(np.concatenate([c for c, *_ in layers])), "scan-color.webp", quality=62)
+save(byte(np.concatenate([c for c, *_ in layers])), "scan-color.webp", quality=48)
 save(byte(np.concatenate([np.concatenate(rest, 1) for _, *rest in layers])), "scan-relief.webp", quality=22)
 save(spread(trees), "trees.webp", quality=58, alpha_quality=60, exact=True)
 twigs = Image.open(CACHE / "twigs.png").convert("RGBA")
