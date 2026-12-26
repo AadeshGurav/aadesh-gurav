@@ -7,11 +7,11 @@ import SiteFooter from "@/components/SiteFooter.astro";
 import SiteHeader from "@/components/SiteHeader.astro";
 import StackSection from "@/components/StackSection.astro";
 import WorkSection from "@/components/WorkSection.astro";
-import { content } from "@/content";
+import { content, homeProjects as projects } from "@/content";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/site.css";
 
-const { profile, projects, skills, contact, timeline } = content;
+const { profile, skills, contact, timeline } = content;
 
 const usedTechs = new Set(projects.flatMap((project) => project.stack));
 

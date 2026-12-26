@@ -1,5 +1,5 @@
 ---
-/** One project page. Default slot: a figure before the write-up. Slot "aside": replaces the related links. */
+/** One project page. The default slot holds an optional figure before the write-up. */
 import Page from "@/layouts/Page.astro";
 import ProjectVideo from "@/components/ProjectVideo.astro";
 import Testimonials from "@/components/Testimonials.astro";
@@ -47,7 +47,7 @@ const rich = (text: string) =>
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
           <li><a href={homeHref}>Home</a></li>
-          <li><a href="/projects/">Case studies</a></li>
+          <li><a href="/projects/">Projects</a></li>
           <li aria-current="page">{name}</li>
         </ol>
       </nav>
@@ -57,9 +57,11 @@ const rich = (text: string) =>
           <p class="case-hero__lede">{curlQuotes(lede)}</p>
           <ul class="case-hero__meta" role="list">
             <li>{kind}</li>
-            <li>
-              By <a href={homeHref} rel="author">{profile.name}</a>{published && <>, <time datetime={published}>{publishedLabel}</time></>}
-            </li>
+            {published && (
+              <li>
+                By <a href={homeHref} rel="author">{profile.name}</a>, <time datetime={published}>{publishedLabel}</time>
+              </li>
+            )}
             {meta.map((item) => <li>{item}</li>)}
           </ul>
         </div>
@@ -96,28 +98,25 @@ const rich = (text: string) =>
           </div>
         </section>
       ))}
-      <slot name="aside">
+      {links.length > 0 && (
         <aside class="case-section" aria-labelledby="more-title">
-          <h2 id="more-title">Code and related pages</h2>
+          <h2 id="more-title">Source code</h2>
           <ul class="case-section__text" role="list">
             {links.map(({ label, href }) => <li><a {href}>{label}</a></li>)}
           </ul>
         </aside>
-      </slot>
+      )}
     </div>
 
     <Testimonials />
 
     <section class="case-cta" aria-labelledby="case-cta-title">
-      <h2 id="case-cta-title">Hiring for this kind of work?</h2>
-      <p>
-        I&apos;m open to Applied AI Engineer, Forward Deployed Engineer and Software Engineer roles, remote or on-site,
-        and to freelance projects.
-      </p>
+      <h2 id="case-cta-title">Got a similar problem?</h2>
       <div class="actions">
-        <a class="pill" href="/book/" data-calendly-trigger>Book a discovery call</a>
-        <a class="pill pill--line" href={profile.resumeUrl}>View résumé (PDF)</a>
-        <a class="text-link" href="/services/">See services</a>
+        <a class="pill" href="/book/" data-calendly-trigger>Book a call</a>
+        <a class="pill pill--line" href="/projects/">All projects</a>
+        <a class="text-link" href="/services/">Services</a>
+        <a class="text-link" href={profile.resumeUrl}>Résumé (PDF)</a>
       </div>
     </section>
   </main>

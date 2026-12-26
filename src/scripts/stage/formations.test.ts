@@ -8,8 +8,9 @@ import { POINTS, standAt } from "./formations/primitives.ts";
 const ids = Object.keys(drawings);
 const inside = (v: number) => Number.isFinite(v) && Math.abs(v) < 2.5;
 
-test("every project shown on the page has a drawing", () => {
-  assert.deepEqual(projects.filter((p) => p.show && !(p.id in drawings)).map((p) => p.id), []);
+test("every featured project has a drawing on the home stage", () => {
+  const featured = projects.filter((p) => p.show && p.category !== "earlier-ssk");
+  assert.deepEqual(featured.filter((p) => !(p.id in drawings)).map((p) => p.id), []);
 });
 
 test("every drawing fits the point budget and stays on the stage", () => {

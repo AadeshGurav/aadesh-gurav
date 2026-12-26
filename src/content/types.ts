@@ -7,6 +7,7 @@ export interface SocialLink {
 export type ProjectCategory =
   | "applied-ai"
   | "backend-distributed"
+  | "earlier-ssk"
   | "freelance"
   | "open-source-experimental";
 
@@ -88,12 +89,9 @@ export interface ContactInfo {
 export interface ServiceOffering {
   id: string;
   title: string;
-  shortTitle?: string;
   category: string;
   summary: string;
-  deliverables: string[];
-  stack: string[];
-  proofProjectIds: string[];
+  example: { label: string; href: string };
   idealFor: string;
   /** Canonical path + hash for this service on the site, e.g. "/services/#backend-engineering". */
   url: string;
@@ -102,10 +100,7 @@ export interface ServiceOffering {
 export interface EngagementModel {
   id: string;
   title: string;
-  cadence: string;
   summary: string;
-  bestFor: string;
-  deliverables: string[];
 }
 
 export interface FaqEntry {
@@ -119,7 +114,7 @@ export interface ServiceArea {
   id: string;
   name: string;
   type: "City" | "Region" | "State" | "Country" | "Global";
-  description: string;
+  description?: string;
   region?: string;
   country?: string;
 }

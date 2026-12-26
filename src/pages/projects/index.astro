@@ -6,8 +6,18 @@ import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/case-study.css";
 
-const day = (iso: string) =>
-  new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
+const groups = [
+  {
+    id: "more-projects",
+    title: "More projects",
+    pages: projectPages.filter(({ project }) => project.category !== "earlier-ssk"),
+  },
+  {
+    id: "ssk",
+    title: "Earlier work at SSK Innovations",
+    pages: projectPages.filter(({ project }) => project.category === "earlier-ssk"),
+  },
+];
 ---
 
 <Page
@@ -25,7 +35,7 @@ const day = (iso: string) =>
       </nav>
       <h1>Case studies</h1>
       <p class="case-hero__lede">
-        How I built a few of these systems, what went wrong, and what I would still change.
+        The happy path is in the README. <a href="#more-projects">Skip to projects</a>
       </p>
     </header>
 
@@ -37,28 +47,27 @@ const day = (iso: string) =>
             <div class="case-list__text">
               <p>{curlQuotes(study.summary)}</p>
               <p class="case-list__result num">{study.result}</p>
-              <p class="case-list__meta">
-                {study.kind}, <time datetime={study.published}>{day(study.published)}</time>
-              </p>
             </div>
           </article>
         </li>
       ))}
     </ul>
 
-    <section class="case-more" aria-labelledby="more-projects">
-      <h2 id="more-projects">More projects</h2>
-      <ul class="case-list" role="list">
-        {projectPages.map(({ project, path }) => (
-          <li>
-            <article>
-              <h3><a href={path}>{project.name}</a></h3>
-              <p>{curlQuotes(project.summary!)}</p>
-              <p class="case-list__meta">{project.deploymentLabel}</p>
-            </article>
-          </li>
-        ))}
-      </ul>
-    </section>
+    {groups.map(({ id, title, pages }) => (
+      <section class="case-more" aria-labelledby={id}>
+        <h2 id={id}>{title}</h2>
+        <ul class="case-list" role="list">
+          {pages.map(({ project, path }) => (
+            <li>
+              <article>
+                <h3><a href={path}>{project.name}</a></h3>
+                <p>{curlQuotes(project.summary!)}</p>
+                {project.status === "wip" && <p class="case-list__meta">In progress</p>}
+              </article>
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
   </main>
 </Page>

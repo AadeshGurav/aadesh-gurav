@@ -1,4 +1,4 @@
-import { content, projectPages, type Project } from "@/content";
+import { content, homeProjects, projectPages, type Project } from "@/content";
 import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES, roleName } from "@/content/background";
 import { caseStudies, caseStudyAt, modifiedAt } from "@/content/pages";
 import {
@@ -310,7 +310,10 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
               ? {
                   mainEntity: {
                     "@type": "ItemList",
-                    itemListElement: caseStudies.map((item, index) => ({
+                    itemListElement: [
+                      ...caseStudies,
+                      ...projectPages.map(({ path, project }) => ({ title: project.name, path })),
+                    ].map((item, index) => ({
                       "@type": "ListItem",
                       position: index + 1,
                       name: item.title,
@@ -355,7 +358,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
       : page === "case-study" || page === "project"
         ? [
             { "@type": "ListItem", position: 1, name: "Home", item: baseUrl },
-            { "@type": "ListItem", position: 2, name: "Case studies", item: `${baseUrl}projects/` },
+            { "@type": "ListItem", position: 2, name: "Projects", item: `${baseUrl}projects/` },
             { "@type": "ListItem", position: 3, name: study?.name ?? pageProject?.name ?? pageTitle, item: canonicalUrl },
           ]
         : [
@@ -378,8 +381,8 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     "@type": "ItemList",
     "@id": `${baseUrl}#projects`,
     name: "Selected AI & Backend Systems",
-    numberOfItems: projects.length,
-    itemListElement: projects.map((project, index) => ({
+    numberOfItems: homeProjects.length,
+    itemListElement: homeProjects.map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: projectNode(baseUrl, project),

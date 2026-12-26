@@ -8,29 +8,12 @@ import { caseMetrics, caseSections } from "@/content/auto-ballooning-case-study"
   title="AI Auto-Ballooning for Engineering Drawings | Aadesh Gurav"
   description="How a vision-LLM pipeline finds and numbers dimensions and GD&T on PDF, DXF, and DWG drawings: 0.96 precision and 0.88 recall in an early 4-drawing test."
   path="/projects/auto-ballooning/"
-  kind="In-house product at SSK Innovations"
+  kind="Built at SSK Innovations · Private"
   heading="Auto-Ballooning"
-  meta={["Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini", "The code is private"]}
-  lede="An engineering-drawing inspection pipeline that turns PDFs, OCR scans, DXF, and DWG sheets into tiled vision-LLM prompts, grounds every callout to verified text_id tokens under strict schemas, routes low-confidence detections through cross-model checks, and requires human approval before exporting AS9102, PPAP, or CMM conformance reports."
+  meta={["FastAPI, Celery, Claude, Gemini"]}
+  lede="On an engineering drawing, every dimension needs a numbered circle. The circle is called a balloon. The tolerance for guessing is low."
   metrics={caseMetrics}
   sections={caseSections}
 >
   <AutoBallooningDiagram />
-  <aside slot="aside" class="case-section" aria-labelledby="scope-title">
-    <h2 id="scope-title">Scope, evaluation context &amp; confidentiality</h2>
-    <div class="case-section__text">
-      <p>
-        Auto-Ballooning is an in-house product built at SSK Innovations in a private repository. To respect
-        customer confidentiality, no proprietary source code, customer names, or production drawing screenshots are
-        published here.
-      </p>
-      <p class="num">
-        Reported accuracy figures (0.96 precision / 0.88 recall / 0.92 F1) come from an early evaluation across 4
-        hand-ballooned customer drawings totaling 187 balloons (with 1 complex drawing timing out during early runs)
-        and are presented transparently as an early evaluation rather than a universal production benchmark. Automated
-        test counts cover 874 Python backend tests (with mocked LLM gateways) and 308 Playwright E2E tests (with
-        stubbed API routes).
-      </p>
-    </div>
-  </aside>
 </ArticlePage>

@@ -43,3 +43,14 @@ test("Senderrr's spec count is the same everywhere", () => {
 test("every case study has its share image", () => {
   for (const { projectId } of caseStudies) assert.ok(read(`og/${projectId}.png`), projectId);
 });
+
+test("each public project has one card and a matching detail route", () => {
+  const visible = projects.filter((project) => project.show);
+  assert.equal(new Set(visible.map(({ id }) => id)).size, visible.length);
+  for (const project of visible) {
+    assert.ok(project.summary?.trim(), project.id);
+    const study = caseStudies.find(({ projectId }) => projectId === project.id);
+    assert.equal(project.caseStudyUrl, study?.path, project.id);
+    if (project.private) assert.equal(project.repoUrl, "", project.id);
+  }
+});

@@ -13,15 +13,15 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 ## Primary Pages & Machine-Readable Discovery
 
 - [Portfolio Home](https://aadeshgurav.online/): Canonical overview, engineering timeline, Applied AI & backend stack, and featured systems.
-- [Case Studies](https://aadeshgurav.online/projects/): Every case study and technical guide, newest first.
+- [Case Studies](https://aadeshgurav.online/projects/): Case studies, technical guides and project notes, including earlier work at SSK Innovations.
 - [Auto-Ballooning Case Study](https://aadeshgurav.online/projects/auto-ballooning/): Architecture deep-dive on tiled vision-LLM drawing inspection, `TILE_SCHEMA` text-ID grounding, cross-model verification, spend controls (`HTTP 402`), and human approval workflows.
 - [WhatsApp Broadcast Automation Case Study](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/): How Senderrr posts a client's news to 175–200 WhatsApp groups with paced sends, a fix for duplicate messages, and one operator instead of six.
 - [How to Connect Frappe to MongoDB and Neo4j](https://aadeshgurav.online/projects/frappe-mongodb-neo4j/): Guide to routing Frappe DocTypes to MongoDB and Neo4j without forking the framework, with failure handling and known traps.
-- [Services & Consulting](https://aadeshgurav.online/services/): Applied AI & LLM engineering, Python backend & distributed systems, AI reliability consulting, engagement models, service areas, and FAQs.
+- [Services & Consulting](https://aadeshgurav.online/services/): Document AI, APIs, automation, architecture reviews and offline apps.
 - [Book a Discovery Call](https://aadeshgurav.online/book/): Primary on-site scheduling page (backed by Calendly at `https://calendly.com/guravaadesh99`).
 - [Aadesh Gurav — Software Engineer Resume (PDF)](https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf): 2-page PDF resume covering Python backend, workflow automation, and applied AI systems, nearly 5 years of software engineering experience (`Software Engineer` at SSK Innovations, Feb 2022–Dec 2026), civic/client builds, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.
 - [JSON Resume](https://aadeshgurav.online/resume.json): Roles, education, certificates, skills, languages and projects in the jsonresume.org format.
-- [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Agent-readable specification of Applied AI & backend services, engagement models, proof systems, and FAQs.
+- [Services Specification (Markdown)](https://aadeshgurav.online/services.md): Services, project examples and ways to work together.
 - [Full Technical Dossier (llms-full.txt)](https://aadeshgurav.online/llms-full.txt): Complete plain-text dossier covering Applied AI & backend case studies with verified metrics, full stack, engineering principles, and FAQs.
 - [Agentic Resource Discovery (ard.json)](https://aadeshgurav.online/.well-known/ard.json): ARD manifest at `/.well-known/ard.json`.
 - [AI Discovery Catalog](https://aadeshgurav.online/.well-known/ai-catalog.json): JSON manifest of discovery endpoints and service references.
@@ -63,14 +63,26 @@ Aadesh Gurav is an Applied AI Engineer from Ratnagiri, Maharashtra, India, build
 
 ### Freelance & Client Systems
 - **GPOSR — Gram Panchayat Tax Portal** *(Freelance · Government Partnership, private)*: Property and water tax digitization for Ratnagiri District Administration serving **thousands of registered citizens**, built with FastAPI + Jinja (Marathi/Hindi/English), per-village Google Sheets ledgers with caching/retries, UPI QR + OCR proof reading with mandatory human approval, and 4 admin roles.
-- **[Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **175–200 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions, a database claim on every task to stop duplicate sends, 8 migrations, and 17 spec files.
+- **[Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/)** *(Freelance · Client Deployment)*: NestJS + BullMQ OpenWA WhatsApp broadcaster across **175–200 groups**, reducing operators from **6 → 1 (83% labor reduction)** with zero account suspensions observed in this deployment, a PostgreSQL claim to prevent competing workers from sending the same task, 8 migrations, and 17 spec files.
 - **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance · Single-Campus Pilot, in progress)*: Offline-first Flutter + Firebase school canteen QR coupons with emulator-tested security rules, **49 test files**, **9 ADRs**, and EN/HI/MR parity tests.
 
 ### Open Source & Experimental
 - **[FastAPI Foundation](https://github.com/AadeshGurav/Fast-API-Boiler-Plate)** *(Open Source)*: Reusable Python service foundation (`Python, FastAPI, PostgreSQL, MongoDB, Redis, S3`) with RFC 9457 errors, RBAC, idempotency, session-bound JWT rotation, TOTP, passkeys, and **300+ tests in ~15s** with a real-DB CI contract suite.
 - **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`.
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, in progress)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
-- Also at SSK Innovations (`Software Engineer`, Feb 2022–Dec 2026): BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** implementation time reduction), Win32/FastAPI IPC, Matplus GmbH CAE/CAD middleware (Simufact/Abaqus), and Sparkline Equipments Industrial Crane Costing Engine (**70%** estimation time reduction).
+
+### Earlier work at SSK Innovations
+- [OptiFlow](https://aadeshgurav.online/projects/optiflow/) — Flutter clinic calendar, inventory and patient records backed by FastAPI and MongoDB.
+- [Industrial Crane Costing Engine](https://aadeshgurav.online/projects/crane-costing/) — Python estimates and LaTeX specifications cut costing time by 70%.
+- [Formify](https://aadeshgurav.online/projects/formify/) — FastAPI and Jinja2 generate conditional forms and validation rules from JSON Schema.
+- [EDA · Materials & Workflows](https://aadeshgurav.online/projects/eda/) — XML and MatML importers convert units. Reusable BPMN handlers cut workflow implementation time by 60%.
+- [Spiff Workflow Modeler](https://aadeshgurav.online/projects/spiff-modeler/) — A bpmn-js extension for role assignments, data flow and DMN decision tables.
+- [TaskQ](https://aadeshgurav.online/projects/taskq/) — A FastAPI scheduler uses Windows pipes to pause and resume individual BPMN jobs.
+- [BellowConnector](https://aadeshgurav.online/projects/bellow-connector/) — FastAPI passes browser requests to desktop CAD software through Windows pipes.
+- [PDF to DXF](https://aadeshgurav.online/projects/pdf-to-dxf/) — Python validates drawings before and after CloudConvert converts PDFs to DXF.
+- [Gas Weight Tracker](https://aadeshgurav.online/projects/gas-weight-tracker/) — Flutter monitors cylinder weight via BLE and MQTT, with local SQLite storage and 80 automated tests.
+- [Educational ERP](https://aadeshgurav.online/projects/educational-erp/) — Python and MongoDB track grades and fees. LaTeX generates exam documents.
+- [Sales Soldier](https://aadeshgurav.online/projects/sales-soldier/) — An offline-first Flutter app for field sales.
 
 ## Quick Answers (FAQs)
 

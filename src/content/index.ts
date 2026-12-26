@@ -27,6 +27,9 @@ export const projectPages = content.projects
   .filter((project) => !caseStudies.some((study) => study.projectId === project.id))
   .map((project) => ({ project, path: `/projects/${project.id}/` }));
 
+/** The illustrated home gallery and its stack filter only cover the featured work. */
+export const homeProjects = content.projects.filter((project) => project.category !== "earlier-ssk");
+
 /** Unfiltered project list (including hidden ones), for the admin editor. */
 export const allProjects = rawProjects;
 

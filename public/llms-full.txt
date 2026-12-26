@@ -106,14 +106,25 @@
 ### 3.8 Senderrr *(Freelance — Client Deployment)*
 - **Case Study URL**: https://aadeshgurav.online/projects/whatsapp-broadcast-automation/ *(private repository)*
 - **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
-- **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **175–200 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions**, a database claim on every task to stop duplicate sends, jitter, quiet hours, 8 migrations, **17 spec files**, and cloud/local/Android-phone deployment switch.
+- **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **175–200 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions observed in this deployment**, a PostgreSQL claim to prevent competing workers from sending the same task, jitter, quiet hours, 8 migrations, **17 spec files**, and cloud/local/Android-phone deployment switch.
 
-### 3.9 Open Source, Experimental & Earlier Shipped Systems
-- **SSK Innovations Core Backends (2022–2024)**: BPMN 2.0 workflow engine (`SpiffWorkflow`, **60%** workflow implementation time reduction) with Win32/FastAPI IPC; Matplus GmbH CAE/CAD middleware (Simufact/Abaqus); Sparkline Equipments Industrial Crane Costing Engine (**70%** manual estimation time reduction).
+### 3.9 Earlier work at SSK Innovations
+- [OptiFlow](https://aadeshgurav.online/projects/optiflow/) — Flutter clinic calendar, inventory and patient records backed by FastAPI and MongoDB.
+- [Industrial Crane Costing Engine](https://aadeshgurav.online/projects/crane-costing/) — Python estimates and LaTeX specifications cut costing time by 70%.
+- [Formify](https://aadeshgurav.online/projects/formify/) — FastAPI and Jinja2 generate conditional forms and validation rules from JSON Schema.
+- [EDA · Materials & Workflows](https://aadeshgurav.online/projects/eda/) — XML and MatML importers convert units. Reusable BPMN handlers cut workflow implementation time by 60%.
+- [Spiff Workflow Modeler](https://aadeshgurav.online/projects/spiff-modeler/) — A bpmn-js extension for role assignments, data flow and DMN decision tables.
+- [TaskQ](https://aadeshgurav.online/projects/taskq/) — A FastAPI scheduler uses Windows pipes to pause and resume individual BPMN jobs.
+- [BellowConnector](https://aadeshgurav.online/projects/bellow-connector/) — FastAPI passes browser requests to desktop CAD software through Windows pipes.
+- [PDF to DXF](https://aadeshgurav.online/projects/pdf-to-dxf/) — Python validates drawings before and after CloudConvert converts PDFs to DXF.
+- [Gas Weight Tracker](https://aadeshgurav.online/projects/gas-weight-tracker/) — Flutter monitors cylinder weight via BLE and MQTT, with local SQLite storage and 80 automated tests.
+- [Educational ERP](https://aadeshgurav.online/projects/educational-erp/) — Python and MongoDB track grades and fees. LaTeX generates exam documents.
+- [Sales Soldier](https://aadeshgurav.online/projects/sales-soldier/) — An offline-first Flutter app for field sales.
+
+### 3.10 Open source and experiments
 - **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance — Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **49 test files**, **9 ADRs**, EN/HI/MR parity test.
 - **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`. Guide: https://aadeshgurav.online/projects/frappe-mongodb-neo4j/
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, WIP)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
-- **[OptiFlow](https://github.com/AadeshGurav/OptiFlow)** *(2024)*: Flutter + FastAPI + MongoDB clinic appointment manager with WhatsApp and maps.
 - **[JARVIS](https://github.com/AadeshGurav/JARVIS)** *(Experimental, WIP)*: 7-agent Alpine Linux PID 1 AI OS architecture and draft PRD.
 - **[Termux](https://github.com/AadeshGurav/Termux)** *(2019)*: Android Unix/shell tutorial series.
 
@@ -121,7 +132,7 @@
 
 ## 4. Services, Engagement Models & Engineering Principles
 
-- **Services**: Applied AI & LLM Engineering (`/services/#ai-engineering`), Python Backend & Distributed Systems (`/services/#backend-engineering`), AI Reliability & Architecture Consulting (`/services/#architecture-consulting`), End-to-End Product & Field MVP Delivery (`/services/#freelance-mvp-delivery`).
+- [AI for documents](https://aadeshgurav.online/services/#ai-engineering), [APIs and automation](https://aadeshgurav.online/services/#backend-engineering), [architecture reviews](https://aadeshgurav.online/services/#architecture-consulting) and [web and mobile apps](https://aadeshgurav.online/services/#freelance-mvp-delivery).
 - **Engagement Models**: Full-Time & Embedded Applied AI / Backend Roles (remote worldwide, hybrid, or on-site); AI Guardrails & Architecture Consulting; Fixed-Scope Product & Automation Build (2–8 weeks).
 - **Engineering Principles**: Assume duplicates and partial failures (idempotency keys, fail-closed gates, transactional outbox); human sign-off and confidence/spend bounds on AI workflows; ADR-first documentation; real-dependency testing.
 

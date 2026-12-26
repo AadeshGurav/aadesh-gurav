@@ -38,18 +38,12 @@ export const GET: APIRoute = ({ site }) => {
     certificates: CERTIFICATES.map(({ name, date }) => ({ name, issuer: CERTIFICATE_ISSUER, issued: date })),
     skills: skills.map((group) => ({ name: group.category, keywords: group.items })),
     languages: LANGUAGES_SPOKEN.map(({ language }) => ({ language })),
-    projects: projects
-      .filter((project) => project.show)
-      .sort((a, b) => a.order - b.order)
-      .map((project) => {
-        const link = project.caseStudyUrl ? url(project.caseStudyUrl) : !project.private && project.repoUrl;
-        return {
-          name: project.name,
-          description: project.schemaDescription ?? project.description,
-          keywords: project.stack,
-          ...(link ? { url: link } : {}),
-        };
-      }),
+    projects: projects.map((project) => ({
+      name: project.name,
+      description: project.schemaDescription ?? project.description,
+      keywords: project.stack,
+      url: url(project.caseStudyUrl ?? `/projects/${project.id}/`),
+    })),
   };
   return new Response(JSON.stringify(resume, null, 2), {
     headers: { "Content-Type": "application/json; charset=utf-8" },
