@@ -75,7 +75,7 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         vTint = (kind < 2 ? vec3(0.8, 1.12, 0.78) : vec3(1.0)) * mix(0.8, 1.35, r2) * vec3(mix(0.9, 1.18, r1), 1.0, 0.95);
         vSun = uSunColor * cloudShade(tree.xy) * 0.6;
         vGlow = pow(max(0.5 - 0.5 * dot(back, uSunDir), 0.0), 3.0) * 0.45; // sunlight coming through the crown
-        vSky = skyAt(vec3(0.0, 1.0, 0.0), 6.0);
+        vSky = skyLight(vec3(0.0, 1.0, 0.0), 6.0);
         vAir = throughAir(vec3(0.0), p - cameraPosition);
         vClear = throughAir(vec3(1.0), p - cameraPosition) - vAir;
         gl_Position = projectionMatrix * viewMatrix * vec4(p - vec3(0.0, earthDrop(tree.xy), 0.0), 1.0);
@@ -102,7 +102,8 @@ export function createTrees(map: MapData, shared: Record<string, IUniform>, qual
         n = normalize(vec3(n.x * vTurn.x + n.z * vTurn.y, n.y, n.z * vTurn.x - n.x * vTurn.y));
         float sun = dot(n, uSunDir);
         float lit = max(sun, 0.0) + 0.16 * max(0.35 - sun, 0.0); // a little light comes through the leaves
-        vec3 color = leaf.rgb * vTint * (vSun * (lit + vec3(0.75, 0.85, 0.2) * vGlow) + vSky * (0.5 + 0.5 * n.y));
+        leaf.rgb = mix(vec3(dot(leaf.rgb, vec3(0.3, 0.6, 0.1))), leaf.rgb, 0.8) * vec3(0.92, 0.94, 1.0);
+        vec3 color = leaf.rgb * vTint * (vSun * (lit + vec3(0.5, 0.6, 0.16) * vGlow) + vSky * (0.5 + 0.5 * n.y));
         outColor = vec4(color * vClear + vAir, clamp(solid, 0.0, 1.0) * vFull);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>

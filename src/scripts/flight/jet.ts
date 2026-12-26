@@ -15,6 +15,7 @@ import {
   DoubleSide,
   Float32BufferAttribute,
   Group,
+  LatheGeometry,
   LinearFilter,
   LinearMipmapLinearFilter,
   Mesh,
@@ -332,18 +333,76 @@ export function createJet(lite: boolean): Jet {
     return hinge;
   });
 
-  // Landing gear, scaled away when raised.
+  // Landing gear: white legs, polished pistons, ribbed tyres on bare hubs, and the doors they fold behind.
   const gear = new Group();
   body.add(gear);
-  for (const [x, z] of [[0, 3.6], [-1.1, 8.3], [1.1, 8.3]]) {
-    add(new CylinderGeometry(0.05, 0.06, 1.15, 8).translate(x, -1.15, z), dark, gear);
-    add(new CylinderGeometry(0.3, 0.3, 0.2, 18).rotateZ(Math.PI / 2).translate(x, -1.65, z), dark, gear);
-  }
+  const white = new MeshStandardMaterial({ color: 0xc4c8c8, roughness: 0.45, metalness: 0.1, side: DoubleSide });
+  const chrome = new MeshStandardMaterial({ color: 0xb9bec2, roughness: 0.18, metalness: 1 });
+  const rubber = new MeshStandardMaterial({ color: 0x17181a, roughness: 0.93 });
+  const alloy = new MeshStandardMaterial({ color: 0x8d9295, roughness: 0.4, metalness: 0.7 });
+  const wheels: Group[] = [];
+  const rod = (from: Vector3, to: Vector3, thick: number, material: MeshStandardMaterial, parent: Group) => {
+    const bar = add(new CylinderGeometry(thick, thick, from.distanceTo(to), 10), material, parent);
+    bar.position.copy(from).lerp(to, 0.5);
+    bar.quaternion.setFromUnitVectors(new Vector3(0, 1, 0), to.clone().sub(from).normalize());
+  };
+  const wheel = (x: number, y: number, z: number, r: number, wide: number, parent: Group) => {
+    const turning = new Group();
+    turning.position.set(x, y, z);
+    const w = wide / 2;
+    const tread = [[0.56, -0.8], [0.8, -1], [0.93, -0.9], [0.99, -0.55], [1, -0.3], [0.985, -0.28], [0.985, -0.22], [1, -0.2], [1, 0.2], [0.985, 0.22], [0.985, 0.28], [1, 0.3], [0.99, 0.55], [0.93, 0.9], [0.8, 1], [0.56, 0.8]];
+    add(new LatheGeometry(tread.map(([a, b]) => new Vector2(a * r, b * w)), 28).rotateZ(Math.PI / 2), rubber, turning);
+    const rim = [[0, 0.5], [0.16, 0.5], [0.2, 0.35], [0.44, 0.35], [0.5, 0.62], [0.58, 0.78]];
+    for (const side of [-1, 1]) add(new LatheGeometry(rim.map(([a, b]) => new Vector2(a * r, b * w * side)), 20).rotateZ(Math.PI / 2), alloy, turning);
+    for (let i = 0; i < 6; i++) for (const side of [-1, 1]) add(new CylinderGeometry(r * 0.06, r * 0.06, 0.012, 8).rotateZ(Math.PI / 2).translate(side * w * 0.37, Math.cos(i * 1.0472) * r * 0.32, Math.sin(i * 1.0472) * r * 0.32), rubber, turning);
+    parent.add(turning);
+    wheels.push(turning);
+  };
+  // Each leg slides up into its casing as the weight comes on.
+  const legs = [0, -1, 1].map((side) => {
+    const x = side * 1.12;
+    const z = side ? 8.3 : 3.6;
+    const r = side ? 0.33 : 0.23;
+    const y = -1.95 + r;
+    const low = new Group();
+    gear.add(low);
+    const top = new Vector3(side ? side * 0.72 : 0, -0.45, side ? z : z + 0.12);
+    const foot = new Vector3(x, y, z);
+    const mid = top.clone().lerp(foot, side ? 0.58 : 0.5);
+    rod(top, mid, side ? 0.085 : 0.065, white, gear);
+    rod(mid.clone().lerp(top, 0.3), foot, side ? 0.052 : 0.04, chrome, low);
+    // Drag brace, and the scissor link that keeps the wheel straight.
+    rod(new Vector3(side * 0.35, -0.6, z - 0.95), mid, 0.035, white, gear);
+    const knee = mid.clone().lerp(foot, 0.45).add(new Vector3(0, 0, 0.2));
+    rod(mid, knee, 0.022, white, low);
+    rod(knee, foot.clone().add(new Vector3(0, 0.09, 0.02)), 0.022, white, low);
+    if (side) {
+      rod(new Vector3(side * 0.25, -0.68, z), mid, 0.04, white, gear);
+      wheel(x + side * 0.17, y, z, r, 0.24, low);
+      rod(foot, new Vector3(x + side * 0.17, y, z), 0.045, white, low);
+      const door = add(new BoxGeometry(0.03, 0.78, 0.95), skin, gear);
+      door.position.set(side * 1.0, -0.86, z + 0.02);
+      door.rotation.z = side * 0.42;
+    } else {
+      for (const s of [-1, 1]) wheel(s * 0.12, y, z, r, 0.13, low);
+      rod(new Vector3(-0.12, y, z), new Vector3(0.12, y, z), 0.032, white, low);
+      for (const s of [-1, 1]) add(new BoxGeometry(0.02, 0.42, 1.15), skin, gear).position.set(s * 0.27, -0.78, z + 0.15);
+      add(new CylinderGeometry(0.075, 0.05, 0.08, 14).rotateX(-Math.PI / 2).translate(0, -1.0, z - 0.1), chrome, gear);
+    }
+    return low;
+  });
+  // The body rides on its legs: a spring for the weight, oil to stop it bouncing.
+  let sink = 0;
+  let sinking = 0;
+  let falling = 0;
+  let rolling = 0;
+  let lastY = 0;
+  let wasDown = false;
 
   const hot = new Color(1.6, 0.55, 0.2);
   return {
     group,
-    update(elapsed, dt, { throttle, afterburner, pitch, roll, brake, speed, g, gear: down }) {
+    update(elapsed, dt, { throttle, afterburner, pitch, roll, brake, speed, g, gear: down, phase, position }) {
       flame.update(elapsed, dt, afterburner);
       glowMaterial.color.copy(hot).multiplyScalar(0.01 + throttle * 0.06 + afterburner * 1.6);
       // Mist forms just under the speed of sound (about 345 m/s here), and in hard turns when fast.
@@ -357,6 +416,21 @@ export function createJet(lite: boolean): Jet {
       flaps[1].rotation.x = -pitch * 0.3 + roll * 0.25;
       gear.visible = down > 0.02;
       gear.scale.y = Math.max(0.02, down);
+      const landed = phase === "ground";
+      if (landed && !wasDown) sinking = Math.min(3.2, Math.max(0, falling)) * 0.9; // how hard it came down goes into the legs
+      if (dt > 0) falling = (lastY - position.y) / dt;
+      lastY = position.y;
+      wasDown = landed;
+      const weight = landed ? 0.05 * Math.max(0.2, 1 - (speed / 75) ** 2) : 0;
+      for (let left = Math.min(dt, 0.1); left > 0; left -= 0.01) {
+        sinking += ((weight - sink) * 190 - sinking * 13) * Math.min(left, 0.01);
+        sink = Math.min(0.22, Math.max(-0.02, sink + sinking * Math.min(left, 0.01)));
+      }
+      body.position.y = -sink;
+      for (const low of legs) low.position.y = sink;
+      // Wheels spin with the ground and keep turning for a while after take-off.
+      rolling = landed ? speed / 0.33 : rolling * Math.exp(-0.7 * dt);
+      for (const wheel of wheels) wheel.rotation.x -= rolling * dt;
     },
     dispose() {
       flame.dispose();

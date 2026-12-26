@@ -19,6 +19,7 @@ import {
   type Vector3,
 } from "three";
 import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, LIGHT_GLSL } from "./land-shader.ts";
+import { DEPTH_FRAG, SHADE_GLSL } from "./shade.ts";
 import { placeOn, type Way } from "./roads.ts";
 import { ROAD_HALF, forBuildingsNear, gapTo, type Town } from "./town-data.ts";
 import { AUTO, BIKE, CAR, JEEP, SHADE_BLEND } from "./vehicles.ts";
@@ -325,7 +326,7 @@ void main() {
       color = mix(color, vec3(0.2, 0.095, 0.055), (1.0 - smoothstep(0.05, 0.6, vLocal.y)) * 0.6);
     }
   }
-  color = lightOn(color, n, view, at.xz, shine) * (skin >= ${WALL} ? mix(0.5, 1.0, smoothstep(-0.1, 0.7, vLocal.y)) : 1.0);
+  color = lightOn(color, n, view, at, shine) * (skin >= ${WALL} ? mix(0.5, 1.0, smoothstep(-0.1, 0.7, vLocal.y)) : 1.0);
   if (skin == ${BULB}) color += vec3(9.0, 6.6, 3.6) * clamp(max(1.0 - uSunDir.y * 4.0, uCloud * uCloud * 0.8), 0.0, 1.0);
   outColor = vec4(throughAir(color, vPos), 1.0);
   #include <tonemapping_fragment>
@@ -379,11 +380,13 @@ void main() {
 
 const SHADE_FRAG = /* glsl */ `
 precision highp float;
+uniform vec3 uSunDir;
 uniform float uCloud;
+${SHADE_GLSL}
 in vec3 vPos;
 in vec2 vAt;
 out vec4 outColor;
-void main() { outColor = vec4(0.012, 0.014, 0.02, 0.66 * (1.0 - uCloud * 0.8) * (1.0 - smoothstep(0.9, 1.0, vAt.y)) * exp(-length(vPos) / 1500.0)); }
+void main() { outColor = vec4(0.012, 0.014, 0.02, 0.66 * (1.0 - castOn(vPos + cameraPosition, 0.1).near) * (1.0 - uCloud * 0.8) * (1.0 - smoothstep(0.9, 1.0, vAt.y)) * exp(-length(vPos) / 1500.0)); }
 `;
 
 export function createRoadside(ways: Way[], town: Town, ground: (x: number, z: number) => number, shared: Record<string, IUniform>, reach: number, defines: Record<string, string>) {
@@ -433,14 +436,23 @@ export function createRoadside(ways: Way[], town: Town, ground: (x: number, z: n
   let parked: number[] = [];
   let [atX, atZ, sunX] = [Infinity, Infinity, 0];
   let waiting = true;
+  // Poles and walls as the sun sees them, for shade.ts.
+  const casters = [...posts, walls].map(({ mesh }) => {
+    const { defines, uniforms } = mesh.material;
+    const caster = new Mesh(mesh.geometry, new ShaderMaterial({ glslVersion: GLSL3, side: DoubleSide, defines, uniforms, vertexShader: SOLID_VERT, fragmentShader: DEPTH_FRAG }));
+    caster.frustumCulled = false;
+    return caster;
+  });
   return {
     group,
+    casters: { near: casters },
     /** x, z, direction, kind and share of every parked vehicle around the camera. */
     parked: () => parked,
-    update(eye: Vector3) {
+    /** True when things have been laid out anew. */
+    update(eye: Vector3): boolean {
       group.visible = eye.y - ground(eye.x, eye.z) < reach * 0.8;
       const sun: Vector3 = shared.uSunDir.value;
-      if (!group.visible || (!waiting && Math.hypot(eye.x - atX, eye.z - atZ) < 35 && sun.x === sunX)) return;
+      if (!group.visible || (!waiting && Math.hypot(eye.x - atX, eye.z - atZ) < 35 && sun.x === sunX)) return false;
       [atX, atZ, sunX, waiting] = [eye.x, eye.z, sun.x, false];
       for (const it of layers) it.clear();
       parked = [];
@@ -474,12 +486,14 @@ export function createRoadside(ways: Way[], town: Town, ground: (x: number, z: n
         parked.push(...kit.parked);
       }
       for (const it of layers) it.send();
+      return true;
     },
     dispose() {
       for (const { mesh } of layers) {
         mesh.geometry.dispose();
         mesh.material.dispose();
       }
+      for (const caster of casters) caster.material.dispose();
     },
   };
 }

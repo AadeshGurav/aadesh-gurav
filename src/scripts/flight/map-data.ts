@@ -85,6 +85,33 @@ export function groundHeight(map: Pick<MapData, "near" | "far">, x: number, z: n
   return near + (sampleGrid(map.far, x, z) - near) * t * t * (3 - 2 * t);
 }
 
+/**
+ * The survey's heights come in half-metre steps, which on a runway would leave a wheel in the air. The strip is made
+ * the even slope it really is, easing into the land around it.
+ */
+export function levelRunway({ size, px, data }: HeightGrid, { a, b, ya, yb, width }: MapInfo["runway"]): void {
+  const cell = size / px;
+  const long = Math.hypot(b[0] - a[0], b[1] - a[1]);
+  const [ux, uz] = [(b[0] - a[0]) / long, (b[1] - a[1]) / long];
+  const flat = width / 2 + cell * 1.5;
+  const ease = 90;
+  const rows = [Math.min(a[1], b[1]), Math.max(a[1], b[1])].map((z, i) => Math.round((z + size / 2) / cell) + (i ? 12 : -12));
+  const columns = [Math.min(a[0], b[0]), Math.max(a[0], b[0])].map((x, i) => Math.round((x + size / 2) / cell) + (i ? 12 : -12));
+  for (let row = rows[0]; row <= rows[1]; row++) {
+    for (let column = columns[0]; column <= columns[1]; column++) {
+      const dx = (column + 0.5) * cell - size / 2 - a[0];
+      const dz = (row + 0.5) * cell - size / 2 - a[1];
+      const along = dx * ux + dz * uz;
+      const beyond = Math.max(0, -along - 60, along - long - 60);
+      const off = Math.hypot(Math.max(0, Math.abs(dx * uz - dz * ux) - flat), beyond) / ease;
+      if (off >= 1) continue;
+      const i = row * px + column;
+      const even = ya + (yb - ya) * (along / long);
+      data[i] = even + (data[i] - even) * off * off * (3 - 2 * off);
+    }
+  }
+}
+
 async function fetchOk(url: string): Promise<Response> {
   const res = await fetch(url);
   if (!res.ok) throw new Error(`${url} answered ${res.status}`);
@@ -125,6 +152,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     track(fetchBitmap(`${base}twigs.webp`, 4096)),
     track(fetchPacked(`${base}town.bin`).then((bytes) => unpackTown(bytes, info.near.size))),
   ]);
+  levelRunway({ ...info.near, data: near }, info.runway);
   return {
     info,
     near: { ...info.near, data: near },

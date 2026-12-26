@@ -16,6 +16,7 @@ import {
   HalfFloatType,
   LinearFilter,
   LinearMipmapLinearFilter,
+  Matrix4,
   Mesh,
   NoColorSpace,
   RedFormat,
@@ -253,6 +254,12 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uPlan: { value: null },
     uPlanFrame: { value: new Vector4() },
     uHills: { value: null },
+    // Filled in by shade.ts and sky.ts: shadows of near things, and of the jet.
+    uShade: { value: null },
+    uShadeNear: { value: new Matrix4() },
+    uShadeWide: { value: new Matrix4() },
+    uShadeTexel: { value: 1 },
+    uShadeTrees: { value: 0 }, // 1 while grove.ts has real trees standing around the camera
     uJet: { value: new Vector3() },
     uJetNose: { value: new Vector2(0, -1) },
     uDeep: { value: new Color(0.009, 0.056, 0.072) },
@@ -264,7 +271,7 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uniforms,
     vertexShader: LAND_VERT,
     fragmentShader: LAND_FRAG,
-    defines: { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1), ...(quality.lite && { LITE: 1 }) },
+    defines: { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1), JET_TAPS: quality.lite ? 9 : 16, ...(quality.lite && { LITE: 1 }) },
   });
   const mesh = new Mesh(buildClipmap(quality.ringCells), material);
   mesh.frustumCulled = false;
@@ -279,7 +286,7 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
       mesh.geometry.dispose();
       material.dispose();
       for (const { value } of Object.values(uniforms)) {
-        if (value instanceof Texture && uniforms.uSky.value !== value) value.dispose();
+        if (value instanceof Texture && uniforms.uSky.value !== value && uniforms.uJetShade.value !== value) value.dispose();
       }
     },
   };

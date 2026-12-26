@@ -126,6 +126,7 @@ export function startFlightPage(root: HTMLElement): void {
         readInput: () => controls!.read(),
         onProgress: (done) => (status.textContent = `Loading Ratnagiri… ${Math.round(done * 100)}%`),
         onGlass: roar.glass,
+        onCrash: roar.crash,
         onLost: () => {
           setState("failed");
           status.textContent = "The 3D view stopped. Reload the page to fly again.";

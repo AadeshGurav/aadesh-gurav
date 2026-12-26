@@ -7,6 +7,7 @@ import {
   Color,
   CubeCamera,
   DirectionalLight,
+  type DepthTexture,
   HalfFloatType,
   LinearMipmapLinearFilter,
   NoToneMapping,
@@ -27,8 +28,8 @@ export type TimeOfDay = "morning" | "sunset";
 // Azimuth is degrees clockwise from north. The morning is about 8:30 in November: the sun is low enough over the
 // hills to throw long shadows, which is what makes slopes and houses stand out.
 const MOODS = {
-  morning: { elevation: 25, azimuth: 121, rayleigh: 1.1, turbidity: 1.6, mie: 0.003, sun: 0xfff0dc, strength: 4.2, exposure: 0.82 },
-  sunset: { elevation: 7, azimuth: 252, rayleigh: 2.2, turbidity: 4, mie: 0.005, sun: 0xffa45c, strength: 3.4, exposure: 0.95 },
+  morning: { elevation: 25, azimuth: 121, rayleigh: 1.1, turbidity: 1.6, mie: 0.003, sun: 0xfff0dc, strength: 4.2, exposure: 1.02, pale: 0.42 },
+  sunset: { elevation: 7, azimuth: 252, rayleigh: 2.2, turbidity: 4, mie: 0.005, sun: 0xffa45c, strength: 3.4, exposure: 1.2, pale: 0.04 },
 };
 
 /** Haze per metre at sea level: the thicker of the reported visibility and what today's PM2.5 alone would cause. */
@@ -63,12 +64,12 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
   let light: ReturnType<PMREMGenerator["fromCubemap"]> | null = null;
 
   const sun = new DirectionalLight(0xffffff, 1);
-  // Only the jet uses this shadow; the ground works out its own shade from the map.
+  // Only the jet is in this picture. It falls on the jet itself and, through uJetShade, on the ground.
   sun.castShadow = true;
   sun.shadow.mapSize.set(1024, 1024);
   sun.shadow.normalBias = 0.03;
   sun.shadow.bias = -0.001;
-  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 5, far: 40 });
+  Object.assign(sun.shadow.camera, { left: -8.5, right: 8.5, top: 8.5, bottom: -8.5, near: 5, far: 40 });
   sun.shadow.camera.updateProjectionMatrix();
   scene.add(dome, sun, sun.target);
 
@@ -82,14 +83,19 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
     uHaze: { value: 7.5e-5 },
     uDust: { value: new Vector3(1, 1, 1) },
     uCloud: { value: 0.2 },
+    uPale: { value: 0 }, // how much sea mist whitens the blue
     uWaves10: { value: 1 },
+    uJetShade: { value: null as DepthTexture | null },
+    uJetShadeFrom: { value: sun.shadow.matrix },
   };
 
   // The baked copy greys over with cloud too, so the sea and the jet reflect the sky that is really there.
   clean.material.uniforms.uCloud = air.uCloud;
+  clean.material.uniforms.uPale = air.uPale;
+  const earth = (clean.material.uniforms.uEarth = { value: new Color(0, 0, 0) });
   clean.material.fragmentShader = clean.material.fragmentShader
-    .replace("void main() {", `uniform float uCloud;\n${OVERCAST_GLSL}\nvoid main() {`)
-    .replace("gl_FragColor = vec4( texColor, 1.0 );", "gl_FragColor = vec4( overcast( texColor ), 1.0 );");
+    .replace("void main() {", `uniform float uCloud, uPale;\nuniform vec3 uEarth;\n${OVERCAST_GLSL}\nvoid main() {`)
+    .replace("gl_FragColor = vec4( texColor, 1.0 );", "gl_FragColor = vec4( overcast( texColor ), 1.0 ); if ( uEarth.r > 0.0 ) gl_FragColor.rgb = mix( uEarth, mix( gl_FragColor.rgb, vec3( dot( gl_FragColor.rgb, vec3( 0.25, 0.6, 0.15 ) ) ), 0.45 ), smoothstep( -0.06, 0.02, direction.y ) );");
 
   Object.assign(dome.material.uniforms, air);
   dome.material.vertexShader = dome.material.vertexShader.replace(
@@ -123,6 +129,7 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
       air.uSunDir.value.set(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el));
       air.uSunColor.value.set(mood.sun).multiplyScalar(mood.strength);
       air.uCloud.value = weather.cloud;
+      air.uPale.value = mood.pale;
       air.uHaze.value = hazePerMetre(weather);
       const dusty = Math.min(1, weather.pm25 / 120);
       air.uDust.value.set(1 + dusty * 0.06, 1, 1 - dusty * 0.2);
@@ -152,8 +159,12 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
 
       const tone = renderer.toneMapping;
       renderer.toneMapping = NoToneMapping;
+      // The jet is lit by a second copy: a greyer sky above, sunlit red earth below.
+      earth.value.setRGB(0.2, 0.135, 0.09).multiply(air.uSunColor.value).multiplyScalar((air.uSunDir.value.y * 0.6 * (1 - 0.7 * weather.cloud ** 2)) / 0.42);
       cubeCamera.update(renderer, bakeScene);
       const next = pmrem.fromCubemap(cube.texture);
+      earth.value.setRGB(0, 0, 0);
+      cubeCamera.update(renderer, bakeScene);
       renderer.toneMapping = tone;
       light?.dispose();
       light = next;
@@ -162,6 +173,7 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
     update(elapsed, dt, camera, jet) {
       sun.target.position.copy(jet);
       sun.position.copy(air.uSunDir.value).multiplyScalar(20).add(jet);
+      air.uJetShade.value = sun.shadow.map?.depthTexture ?? null;
       dome.position.copy(camera);
       dome.material.uniforms.time.value = elapsed;
       air.uTime.value = elapsed;

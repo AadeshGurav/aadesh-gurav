@@ -1,6 +1,6 @@
 /** Puts the map, sky, jet, camera and flying together and runs the frame loop. */
 
-import { ACESFilmicToneMapping, Scene, Vector3, WebGLRenderer } from "three";
+import { AgXToneMapping, Scene, Vector3, WebGLRenderer } from "three";
 import { isSoftwareWebGL } from "../landing/webgl-guard.ts";
 import { createFlightCamera, type View } from "./camera.ts";
 import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
@@ -10,6 +10,7 @@ import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
 import { createRain, createRushingAir } from "./rain.ts";
 import { createRoads } from "./roads.ts";
+import { createShade } from "./shade.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
 import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
@@ -31,6 +32,8 @@ export interface GameOptions {
   onProgress(done: number): void;
   /** Glass breaking near the jet, 0 to 1 for how loud. */
   onGlass(loud: number): void;
+  /** The jet has hit land, or water if `wet`. */
+  onCrash(wet: boolean): void;
   onLost(): void;
 }
 
@@ -73,7 +76,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     throw error;
   }
 
-  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMapping = AgXToneMapping; // keeps bright colours from turning neon, as a camera does
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
   const sky = createSky(renderer, scene);
@@ -95,6 +98,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const grove = createGrove(renderer, map, land.uniforms, (x, z) => groundHeight(map, x, z), small
     ? { reach: 110, spacing: quality.treeSpacing, tufts: 44, tuftGap: 2.4, anisotropy: 2 }
     : { reach: 190, spacing: quality.treeSpacing, tufts: 100, tuftGap: 1.7, anisotropy: 8 });
+  const shade = createShade(renderer, land.uniforms, small ? { px: 1024, near: 110, wide: 480 } : { px: 2048, near: 200, wide: 1000 });
+  for (const { casters } of [town, roads, grove]) shade.add(casters);
   const film = createFilm(renderer, small);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
   scene.add(jet.group, town.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rain.lines, air.lines);
@@ -166,6 +171,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
   let elapsed = 0;
   let last = 0;
   let frame = 0;
+  let wrecked = false;
   const velocity = new Vector3();
   const nose = new Vector3();
 
@@ -237,13 +243,16 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.update(eye);
     nose.set(0, 0, -1).applyQuaternion(state.attitude);
     town.update(eye, nose);
-    roads.update(elapsed, eye);
+    if (roads.update(elapsed, eye)) shade.refresh();
     land.uniforms.uJet.value.copy(state.position);
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
     trees.visible = state.position.y < 2200;
-    grove.update(eye, rig.camera);
+    if (grove.update(eye, rig.camera)) shade.refresh();
+    shade.update(eye, nose, ground);
     debris.update(elapsed, dt, state, ground, sea, onRunway);
     if (dt > 0) breakGlass();
+    if (state.phase === "crashed" && !wrecked) options.onCrash(sea(state.position.x, state.position.z));
+    wrecked = state.phase === "crashed";
     rain.update(dt, velocity.copy(nose).multiplyScalar(state.speed));
     air.update(velocity, options.calm ? 0 : state.speed, state.afterburner);
     film.render(scene, rig.camera, jet.group, dt, !options.calm, sky.air.uSunDir.value, sky.shafts, state.afterburner);
@@ -300,6 +309,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       trees.material.uniforms.uTrees.value.dispose();
       trees.material.uniforms.uFacing.value.dispose();
       trees.material.dispose();
+      shade.dispose();
       grove.dispose();
       town.dispose();
       roads.dispose();

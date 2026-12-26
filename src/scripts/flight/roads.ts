@@ -163,7 +163,7 @@ export function createRoads(town: Town, ground: (x: number, z: number) => number
           float stain = noise(vec2(at.x + at.z, at.y * 0.35) * 0.9);
           vec3 color = n.y > 0.8 ? vec3(0.13, 0.122, 0.112) * (0.8 + 0.4 * noise(at.xz * 0.5)) : vec3(0.33, 0.31, 0.27) * (0.6 + 0.6 * stain);
           color *= mix(0.5, 1.0, smoothstep(-0.5, 1.6, at.y)); // the tide's dark mark on the piers
-          outColor = vec4(throughAir(lightOn(color, n, view, at.xz, 0.0), vPos), 1.0);
+          outColor = vec4(throughAir(lightOn(color, n, view, at, 0.0), vPos), 1.0);
           #include <tonemapping_fragment>
           #include <colorspace_fragment>
         }`,
@@ -192,10 +192,12 @@ export function createRoads(town: Town, ground: (x: number, z: number) => number
   const spot = new Float32Array(4);
   return {
     group,
-    update(elapsed: number, eye: Vector3) {
-      roadside.update(eye);
+    casters: roadside.casters,
+    /** True when the walls and poles around the camera have just been laid out anew. */
+    update(elapsed: number, eye: Vector3): boolean {
+      const moved = roadside.update(eye);
       vehicles.group.visible = eye.y < 1600;
-      if (!vehicles.group.visible) return;
+      if (!vehicles.group.visible) return moved;
       vehicles.begin();
       const near = (reach: number, x: number, z: number, extra = 0) => (x - eye.x) ** 2 + (z - eye.z) ** 2 < (reach + extra) ** 2;
       ways.forEach((way, w) => {
@@ -220,6 +222,7 @@ export function createRoads(town: Town, ground: (x: number, z: number) => number
       const still = roadside.parked();
       for (let i = 0; i < still.length; i += 6) vehicles.put(still[i], still[i + 1], still[i + 2], still[i + 3], still[i + 4], still[i + 5], -1000);
       vehicles.end();
+      return moved;
     },
     dispose() {
       bridges.geometry.dispose();

@@ -1,11 +1,15 @@
 /** Engine, wind and air-brake sound, made on the spot from noise. The music stays in drive/audio.ts. */
 
+import { blast } from "./blast.ts";
+
 export interface Roar {
   start(): void;
   setMuted(muted: boolean): void;
   update(now: { speed: number; throttle: number; afterburner: number; brake: number; running: boolean }): void;
   /** Windows breaking, 0 to 1 for how loud. */
   glass(loud: number): void;
+  /** The jet hitting land, or water if `wet`. */
+  crash(wet: boolean): void;
   dispose(): void;
 }
 
@@ -16,6 +20,7 @@ export function createRoar(): Roar {
   let set: ((now: Parameters<Roar["update"]>[0]) => void) | null = null;
   let master: GainNode | null = null;
   let crack: ((loud: number) => void) | null = null;
+  let bang: GainNode | null = null;
 
   const build = (audio: AudioContext) => {
     const seconds = 3;
@@ -32,6 +37,9 @@ export function createRoar(): Roar {
     const limit = audio.createDynamicsCompressor();
     out.connect(limit).connect(audio.destination);
     master = out;
+    // The engine dies with the jet, so the crash has its own way out.
+    bang = audio.createGain();
+    bang.connect(limit);
 
     const layer = (type: BiquadFilterType, hz: number, q: number) => {
       const source = audio.createBufferSource();
@@ -134,9 +142,13 @@ export function createRoar(): Roar {
     setMuted(next) {
       muted = next;
       if (ctx && master && muted) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      if (ctx) bang?.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.05);
     },
     update: (now) => set?.(now),
     glass: (loud) => crack?.(loud),
+    crash(wet) {
+      if (ctx && bang && !muted) blast(ctx, bang, wet);
+    },
     dispose() {
       set = crack = null;
       void ctx?.close().catch(() => {});

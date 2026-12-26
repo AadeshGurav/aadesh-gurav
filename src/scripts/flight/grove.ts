@@ -32,6 +32,7 @@ import {
 import { photoTexture } from "./land.ts";
 import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, TREE_GLSL } from "./land-shader.ts";
 import { EDGE_BLEND, type MapData } from "./map-data.ts";
+import { SHADE_GLSL } from "./shade.ts";
 import shapes from "./tree-shapes.json" with { type: "json" };
 
 export interface GroveQuality {
@@ -199,6 +200,7 @@ in vec2 aOwn;   // which way it is turned, a share of its own
 ${GROUND_GLSL}
 ${AIR_GLSL}
 ${CLOUD_GLSL}
+${SHADE_GLSL}
 uniform float uClose;
 uniform sampler2D uHills;
 out vec2 vUv;
@@ -260,12 +262,17 @@ void main() {
     world.y -= sway * 0.02 * length(position.xz) * tall;
   }
   vPos = world - cameraPosition;
+  #ifndef OUTLINE
+  shade *= castOn(world, part < 0.5 ? 0.35 : 0.9).sun;
+  #endif
   vSun = uSunColor * shade * 0.6;
-  vSky = skyAt(normalize(vNormal * vec3(0.6, 0.5, 0.6) + vec3(0.0, 0.7, 0.0)), 5.0) * deep;
+  vSky = skyLight(vNormal * vec3(0.6, 0.5, 0.6) + vec3(0.0, 0.7, 0.0), 5.0) * deep;
   vSun *= mix(0.55, 1.0, deep);
   gl_Position = projectionMatrix * viewMatrix * vec4(world - vec3(0.0, earthDrop(world.xz), 0.0), 1.0);
   // The last trees before the far pictures take over shrink their leaves away one by one.
+  #ifndef OUTLINE
   if (part > 0.5 && length(aTree.xz - uEye.xz) > uClose * (0.86 + 0.14 * own)) gl_Position = vec4(2.0, 2.0, 2.0, 0.0);
+  #endif
 }
 `;
 
@@ -294,12 +301,12 @@ void main() {
     solid = (leaf.a - edge) / max(fwidth(leaf.a), 0.08) + 0.5;
     if (solid < 0.05) discard;
     if (vPart > 1.5 && dot(n, view) < 0.0) n = -n;
-    color = leaf.rgb * vTint;
+    color = mix(vec3(dot(leaf.rgb, vec3(0.3, 0.6, 0.1))), leaf.rgb, 0.8) * vTint * vec3(0.92, 0.94, 1.0);
     float sun = dot(n, uSunDir);
     // Leaves glow yellow-green when the sun is behind them, and shine a little on their waxy side.
     float through = pow(max(-dot(view, uSunDir) * 0.5 + 0.5, 0.0), 3.0) * (0.35 + 0.65 * max(-sun, 0.0));
     float wax = pow(max(dot(n, normalize(view + uSunDir)), 0.0), 24.0) * 0.05;
-    color = color * (vSun * (max(sun * 0.85 + 0.15, 0.0) + vec3(0.75, 0.85, 0.2) * through) + vSky * (0.62 + 0.38 * n.y)) + vSun * wax;
+    color = color * (vSun * (max(sun * 0.85 + 0.15, 0.0) + vec3(0.5, 0.6, 0.16) * through) + vSky * (0.62 + 0.38 * n.y)) + vSun * wax;
   }
   outColor = vec4(throughAir(color, vPos), clamp(solid, 0.0, 1.0));
   #include <tonemapping_fragment>
@@ -313,6 +320,7 @@ ${GROUND_GLSL}
 ${AIR_GLSL}
 ${CLOUD_GLSL}
 ${TREE_GLSL}
+${SHADE_GLSL}
 uniform sampler2D uPlan, uHills;
 uniform vec3 uPlanFrame;
 uniform float uTuftGap, uTuftReach;
@@ -349,9 +357,10 @@ void main() {
   world.xz += vec2(0.09, 0.05) * (sin(uTime * 2.1 + p.x * 0.3 + p.y * 0.2) + 0.6) * (position.y + 1.0) * tall;
   vUv = (vec2(770.0, 2.0) + (vec2(position.x * (r3 > 0.5 ? 1.0 : -1.0), -position.y) * 0.5 + 0.5) * 252.0) / vec2(1024.0, 512.0);
   vPos = world - cameraPosition;
-  float shade = cloudShade(p) * textureLod(uHills, uv, 0.0).r * (1.0 - 0.8 * plan.r);
+  Cast near = castOn(foot + vec3(0.0, tall * 0.5, 0.0), 0.1);
+  float shade = cloudShade(p) * textureLod(uHills, uv, 0.0).r * near.sun * (1.0 - 0.8 * plan.r * (1.0 - near.houses));
   vec3 tint = mix(vec3(1.0, 0.96, 0.9), vec3(0.42, 0.72, 0.38), green * 0.8) * mix(0.75, 1.2, r3);
-  vLight = tint * (uSunColor * shade * 0.6 * (0.35 + 0.5 * uSunDir.y) + skyAt(vec3(0.0, 1.0, 0.0), 6.0)) * mix(0.45, 1.0, position.y * 0.5 + 0.5);
+  vLight = tint * (uSunColor * shade * 0.6 * (0.35 + 0.5 * uSunDir.y) + skyLight(vec3(0.0, 1.0, 0.0), 6.0)) * mix(0.45, 1.0, position.y * 0.5 + 0.5);
   gl_Position = projectionMatrix * viewMatrix * vec4(world - vec3(0.0, earthDrop(p), 0.0), 1.0);
 }
 `;
@@ -483,6 +492,58 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
     }, () => (busy = false));
   };
 
+  // The same trees as the sun sees them, for shade.ts: every one around the camera, in view or not.
+  const leafy = (badam: boolean, size: number) =>
+    new ShaderMaterial({
+      glslVersion: GLSL3,
+      side: DoubleSide,
+      uniforms,
+      defines: { ...edges, OUTLINE: 1, TWIG_SIZE: size.toFixed(3), ...(badam && { BADAM: 1 }) },
+      vertexShader: TREE_VERT,
+      fragmentShader: /* glsl */ `
+        precision mediump float;
+        uniform sampler2D uTwigs;
+        in highp vec2 vUv;
+        flat in float vPart;
+        out vec4 outColor;
+        void main() { if (vPart > 0.5 && textureLod(uTwigs, vUv, 1.0).a < 0.4) discard; outColor = vec4(1.0); }`,
+    });
+  const shadows = stands.map((rings, kind) => {
+    const from = rings[1].mesh.geometry;
+    const geometry = new InstancedBufferGeometry();
+    geometry.setIndex(from.getIndex());
+    for (const name of ["position", "aFace", "aSkin"]) geometry.setAttribute(name, from.getAttribute(name));
+    const tree = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(DynamicDrawUsage);
+    const own = new InstancedBufferAttribute(new Float32Array(MOST * 2), 2).setUsage(DynamicDrawUsage);
+    geometry.setAttribute("aTree", tree);
+    geometry.setAttribute("aOwn", own);
+    geometry.instanceCount = 0;
+    const mesh = new Mesh(geometry, leafy(kind === 1, kind === 1 ? 0.145 : 0.16));
+    mesh.frustumCulled = false;
+    return { mesh, tree, own };
+  });
+  const castFrom = new Vector2(Infinity, Infinity);
+  let castList = trees;
+  /** Lists the trees that throw shadows here. Returns true if the list is new. */
+  const cast = (eye: Vector3): boolean => {
+    if (castList === trees && Math.hypot(eye.x - castFrom.x, eye.z - castFrom.y) < 24) return false;
+    castList = trees;
+    castFrom.set(eye.x, eye.z);
+    const counts = shadows.map(() => 0);
+    for (let i = 0; i < trees.length; i += 7) {
+      const kind = trees[i + 4];
+      if (counts[kind] >= MOST || Math.hypot(trees[i] - eye.x, trees[i + 2] - eye.z) > reach * 1.25) continue;
+      shadows[kind].tree.setXYZW(counts[kind], trees[i], trees[i + 1], trees[i + 2], trees[i + 3]);
+      shadows[kind].own.setXY(counts[kind]++, trees[i + 5], trees[i + 6]);
+    }
+    shadows.forEach(({ mesh, tree, own }, kind) => {
+      mesh.geometry.instanceCount = counts[kind];
+      mesh.visible = counts[kind] > 0;
+      tree.needsUpdate = own.needsUpdate = true;
+    });
+    return true;
+  };
+
   const card = new PlaneGeometry(2, 2);
   const lawn = new InstancedBufferGeometry();
   lawn.setIndex(card.getIndex());
@@ -511,7 +572,9 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   const ball = new Sphere();
   return {
     group,
-    update(eye: Vector3, camera: Camera) {
+    casters: { near: shadows.map(({ mesh }) => mesh) },
+    /** True when a new set of trees now throws shadows. */
+    update(eye: Vector3, camera: Camera): boolean {
       const high = eye.y - ground(eye.x, eye.z);
       group.visible = high < reach;
       grass.visible = high < quality.tufts * quality.tuftGap * 0.5;
@@ -521,6 +584,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
       if (group.visible && !busy && off > 60) look(cx, cz);
       // Until the list for this spot is in, the far pictures stand in for these trees.
       shared.uClose.value = group.visible && off < 240 ? reach : 0;
+      shared.uShadeTrees.value = shared.uClose.value ? 1 : 0;
       const counts = stands.map(() => [0, 0]);
       if (shared.uClose.value) {
         camera.updateMatrixWorld();
@@ -553,9 +617,14 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
           }
         }),
       );
+      return shared.uClose.value ? cast(eye) : false;
     },
     dispose() {
       gone = true;
+      for (const { mesh } of shadows) {
+        mesh.geometry.dispose();
+        mesh.material.dispose();
+      }
       for (const { mesh } of stands.flat()) {
         mesh.geometry.dispose();
         mesh.material.dispose();

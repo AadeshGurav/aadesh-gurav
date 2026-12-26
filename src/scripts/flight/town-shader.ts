@@ -1,5 +1,7 @@
 /** Shaders for town.ts. Needs the shared blocks from land-shader.ts. */
 
+import { SHADE_GLSL } from "./shade.ts";
+
 /** Turns one stock shape into any of the map's buildings: a hipped or gabled house, a sheet-metal shed, a flat block. */
 export const BUILDING_GLSL = /* glsl */ `
 in float aPart; // 0 wall, 1 roof slope, 2 roof end, 3 stair room, 4 water tank
@@ -66,6 +68,7 @@ precision highp float;
 precision highp sampler2DArray;
 ${air}
 ${cloud}
+${SHADE_GLSL}
 uniform sampler2D uHills, uNearPhoto;
 uniform sampler2DArray uScan;
 uniform float uNearSize;
@@ -99,6 +102,7 @@ void main() {
   vec3 view = -vPos / dist;
   vec3 n = normalize(cross(dFdx(vPos), dFdy(vPos)));
   if (dot(n, view) < 0.0) n = -n;
+  vec3 flat_ = n;
   vec3 ln = vec3(n.x * vTurn.x + n.z * vTurn.y, n.y, n.z * vTurn.x - n.x * vTurn.y);
   vec2 p = vPos.xz + cameraPosition.xz;
   float kind = vWho.x, seed = vWho.y, part = vWho.z;
@@ -233,10 +237,11 @@ void main() {
   }
 
   vec2 hills = textureLod(uHills, p / uNearSize + 0.5, 0.0).rg;
-  float shade = cloudShade(p) * hills.r;
+  float open = cloudShade(p) * hills.r;
+  float shade = open * castOn(vPos + cameraPosition + flat_ * 0.12, 0.3).sun;
   float lit = max(dot(n, uSunDir), 0.0) * shade;
-  vec3 ambient = skyAt(vec3(n.x * 0.7, max(n.y, 0.0) * 0.8 + 0.25, n.z * 0.7), 5.0) * (0.62 + 0.38 * n.y) * sky * mix(1.0, hills.g, 0.5);
-  vec3 bounce = vec3(0.17, 0.11, 0.07) * uSunColor * max(uSunDir.y, 0.0) * shade * 0.32 * (0.5 - 0.5 * n.y);
+  vec3 ambient = skyLight(vec3(n.x * 0.7, max(n.y, 0.0) * 0.8 + 0.25, n.z * 0.7), 5.0) * (0.6 + 0.4 * n.y) * sky * mix(1.0, hills.g, 0.5);
+  vec3 bounce = earthLight(n.y, open) * mix(0.45, 1.0, sky);
   vec3 lightOut = color * (uSunColor * lit * 0.6 + ambient + bounce);
 
   vec3 mirror = reflect(-view, n);

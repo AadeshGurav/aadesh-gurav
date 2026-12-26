@@ -254,7 +254,7 @@ void main() {
   else if (part == ${REAR}) { color = vec3(0.35, 0.01, 0.008); shine = 0.7; }
   else if (part == ${HOOD}) { color = kind == ${AUTO} ? vec3(0.62, 0.31, 0.015) : r < 0.5 ? vec3(0.5, 0.36, 0.05) : vec3(0.1, 0.22, 0.1); shine = 0.15; }
   if (part != ${GLASS} && part != ${HEAD}) color = mix(color, vec3(0.27, 0.135, 0.075), 0.32 * (1.0 - smoothstep(0.15, 0.9, vLocal.y))); // road dust
-  color = lightOn(color, n, view, vPos.xz + cameraPosition.xz, shine) * mix(0.55, 1.0, smoothstep(0.1, 0.75, vLocal.y));
+  color = lightOn(color, n, view, vPos + cameraPosition, shine) * mix(0.55, 1.0, smoothstep(0.1, 0.75, vLocal.y));
   float dusk = clamp(max(1.0 - uSunDir.y * 4.0, uCloud * uCloud * 0.8), 0.0, 1.0);
   if (part == ${FRONT}) color += vec3(5.0, 4.4, 3.2) * dusk * step(0.0, dot(flat_.xz, vNose));
   if (part == ${REAR}) color += vec3(1.6, 0.05, 0.03) * dusk;

@@ -34,6 +34,7 @@ import {
   type WebGLRenderer,
 } from "three";
 import { AIR_GLSL, CLOUD_GLSL } from "./land-shader.ts";
+import { DEPTH_FRAG } from "./shade.ts";
 import { CELLS, ROAD_HALF, type Town } from "./town-data.ts";
 import { BUILDING_GLSL, TOWN_VERT, townFrag } from "./town-shader.ts";
 
@@ -237,6 +238,18 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
     renderer.setRenderTarget(before);
   };
 
+  // The same buildings as seen by the sun, for shade.ts.
+  const outline = new ShaderMaterial({
+    glslVersion: GLSL3,
+    side: DoubleSide,
+    vertexShader: /* glsl */ `
+      #include <common>
+      ${BUILDING_GLSL}
+      void main() { gl_Position = projectionMatrix * viewMatrix * vec4(buildingVertex().world, 1.0); }`,
+    fragmentShader: DEPTH_FRAG,
+  });
+  const casters = [0, 1].map(() => blocks.map((block) => new Mesh(block.geometry, outline)));
+
   const whole = planTarget(quality.mapPx, false);
   const sharp = planTarget(quality.planPx, true);
   paint(whole, 0, 0, town.size / 2);
@@ -250,6 +263,7 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
   const panes = (i: number) => blocks[home[i]].geometry.getAttribute("aBroken") as InstancedBufferAttribute;
   return {
     group,
+    casters: { near: casters[0], wide: casters[1] },
     whole: (i: number) => panes(i).getX(place[i]) === NEVER,
     /** Breaks a building's windows from the given moment on. */
     shatter(i: number, when: number) {
@@ -292,7 +306,7 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
       for (const block of blocks) block.geometry.dispose();
       stock.dispose();
       roads.geometry.dispose();
-      for (const m of [material, roofBrush, roadBrush]) m.dispose();
+      for (const m of [material, outline, roofBrush, roadBrush]) m.dispose();
       whole.dispose();
       sharp.dispose();
     },

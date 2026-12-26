@@ -1,5 +1,7 @@
 /** Shaders for land.ts. The first two blocks are shared with trees and buildings. */
 
+import { SHADE_GLSL } from "./shade.ts";
+
 /** Ground height, matching groundHeight() in map-data.ts, and the drop of the far ground over the Earth's curve. */
 export const GROUND_GLSL = /* glsl */ `
 uniform vec3 uEye;
@@ -26,6 +28,8 @@ float earthDrop(vec2 p) {
 export const OVERCAST_GLSL = /* glsl */ `
 vec3 overcast(vec3 c) {
   float grey = dot(c, vec3(0.25, 0.6, 0.15));
+  // Even a clear day here has sea mist and dust in it, which makes the blue paler than the textbook sky.
+  c = mix(c, vec3(0.94, 1.0, 1.05) * grey * 1.42, uPale);
   return mix(c, vec3(0.93, 0.98, 1.04) * grey * 0.72, uCloud * uCloud * 0.9);
 }
 `;
@@ -37,11 +41,19 @@ vec3 overcast(vec3 c) {
 export const AIR_GLSL = /* glsl */ `
 uniform samplerCube uSky;
 uniform vec3 uSunDir, uSunColor, uDust;
-uniform float uHaze, uCloud;
+uniform float uHaze, uCloud, uPale;
 const float HAZE_HEIGHT = 950.0;
 const float SKY_LIGHT = 0.42; // brings the sky's own scale in line with sunlit ground
 
 ${OVERCAST_GLSL}vec3 skyAt(vec3 dir, float lod) { return textureLod(uSky, dir, lod).rgb * SKY_LIGHT; }
+/** What the open sky adds to a surface facing \`dir\`. Clouds, dust and the land all send some of it back, so it is much less blue than the sky itself. */
+vec3 skyLight(vec3 dir, float lod) {
+  vec3 c = skyAt(normalize(dir), lod);
+  // Measured skies give shade about a quarter of the light of a sunny spot when the sun is this low.
+  return mix(c, dot(c, vec3(0.25, 0.6, 0.15)) * vec3(1.04, 1.0, 0.95), 0.5) * 1.6;
+}
+/** Sunlight thrown back up by the red earth, onto walls and the undersides of things. */
+vec3 earthLight(float ny, float shade) { return vec3(0.2, 0.135, 0.09) * uSunColor * max(uSunDir.y, 0.0) * shade * 0.6 * (0.5 - 0.5 * ny); }
 vec3 hazeAt(vec3 dir) {
   vec3 c = skyAt(normalize(vec3(dir.x, max(dir.y, 0.0) + 0.05, dir.z)), 2.5);
   float grey = dot(c, vec3(0.25, 0.6, 0.15));
@@ -85,9 +97,11 @@ float cloudShade(vec2 p) {
 
 /** Sun, sky and a little mirror shine on solid things. Needs AIR_GLSL, CLOUD_GLSL, uHills and uNearSize before it. */
 export const LIGHT_GLSL = /* glsl */ `
-vec3 lightOn(vec3 color, vec3 n, vec3 view, vec2 p, float shine) {
-  float shade = cloudShade(p) * textureLod(uHills, p / uNearSize + 0.5, 0.0).r;
-  vec3 ambient = skyAt(vec3(n.x * 0.7, max(n.y, 0.0) * 0.8 + 0.25, n.z * 0.7), 5.0) * (0.65 + 0.35 * n.y);
+${SHADE_GLSL}
+vec3 lightOn(vec3 color, vec3 n, vec3 view, vec3 at, float shine) {
+  float open = cloudShade(at.xz) * textureLod(uHills, at.xz / uNearSize + 0.5, 0.0).r;
+  float shade = open * castOn(at + n * 0.06, 0.12).sun;
+  vec3 ambient = skyLight(vec3(n.x * 0.7, max(n.y, 0.0) * 0.8 + 0.25, n.z * 0.7), 5.0) * (0.6 + 0.4 * n.y) + earthLight(n.y, open);
   vec3 up = reflect(-view, n);
   up.y = abs(up.y) + 0.03;
   float fresnel = 0.05 + 0.95 * pow(1.0 - max(dot(n, view), 0.0), 5.0);
@@ -154,12 +168,15 @@ ${AIR_GLSL}
 ${CLOUD_GLSL}
 precision highp sampler2DArray;
 ${TREE_GLSL}
+${SHADE_GLSL}
 uniform sampler2D uNearSlope, uFarSlope, uFarPhoto, uWaves, uPlan, uHills;
 uniform vec3 uPlanFrame;
 uniform sampler2DArray uScan, uRelief;
 uniform float uWaves10;
 uniform vec3 uDeep, uShallow, uJet;
 uniform vec2 uJetNose;
+uniform highp sampler2DShadow uJetShade;
+uniform highp mat4 uJetShadeFrom;
 in vec3 vPos;
 out vec4 outColor;
 #define gl_FragColor outColor
@@ -183,23 +200,39 @@ vec4 runwayPaint(vec2 p) {
   float paint = clamp(dash + edge + bars + aim, 0.0, 1.0);
   float wear = 0.85 + 0.15 * noise(p * 0.4);
   float rubber = box(across, 5.0, 4.0) * box(end - 330.0, 190.0, 90.0) * 0.5;
-  vec3 tar = vec3(0.092, 0.088, 0.082) * (0.85 + 0.3 * noise(p * 0.09)) * (1.0 - rubber);
+  vec3 tar = vec3(0.142, 0.138, 0.13) * (0.86 + 0.28 * noise(p * 0.09)) * (1.0 - rubber);
+  // Laid in long strips, a paver's width each, and patched here and there.
+  tar *= 1.0 - 0.16 * box(mod(across + 3.75, 7.5) - 3.75, 0.07, fc) - 0.07 * step(0.72, noise(floor(vec2(across / 7.5 + 0.5, along / 31.0)) * 7.3));
   // A working runway is kept sealed, so the scan's deep cracks only show faintly.
-  tar *= mix(vec3(1.0), max(texture(uScan, vec3(across / 7.0, along / 7.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb, 0.62), 0.6);
+  tar *= mix(vec3(1.0), max(texture(uScan, vec3(across / 7.0, along / 7.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb, 0.7), 0.42);
   return vec4(mix(tar, vec3(0.72) * wear, paint), on);
 }
 
-/** The jet's own shadow: a delta shape where the sun's ray to this point passes the jet. Softer from higher up. */
-float jetShade(vec3 at) {
+/**
+ * The jet's own shadow (x), taken from a picture of the real shape seen from the sun: wheels, fins and all. It is sharp
+ * where the jet nearly touches and blurs with height, because the sun is half a degree wide. y is the skylight the
+ * jet hides from the ground under it, which is what makes it sit on the runway.
+ */
+vec2 jetShade(vec3 at) {
   float high = uJet.y - at.y;
-  if (high < 0.0 || high > 420.0) return 1.0;
-  vec2 d = at.xz + uSunDir.xz * high / uSunDir.y - uJet.xz;
-  vec2 q = vec2(dot(d, vec2(-uJetNose.y, uJetNose.x)), dot(d, uJetNose));
-  float soft = 0.25 + high * 0.012;
-  float body = (1.0 - smoothstep(0.75 - soft * 0.3, 0.75 + soft, abs(q.x))) * (1.0 - smoothstep(6.4, 6.4 + soft, abs(q.y)));
-  float wing = 1.0 - smoothstep(-soft, soft, abs(q.x) - clamp((1.6 - q.y) * 0.75, 0.0, 4.1));
-  wing *= smoothstep(-4.6 - soft, -4.6 + soft, q.y) * (1.0 - smoothstep(1.6 - soft, 1.6 + soft, q.y));
-  return 1.0 - 0.72 * max(body, wing) / (1.0 + high * 0.006);
+  if (high < 0.0 || high > 420.0) return vec2(1.0);
+  vec2 d = at.xz - uJet.xz, q = vec2(dot(d, vec2(-uJetNose.y, uJetNose.x)), dot(d, uJetNose));
+  float open = 1.0;
+  if (high < 40.0) {
+    float belly = max(high - 0.8, 0.3);
+    vec2 body = q / (vec2(0.95, 5.6) + belly * 0.9), wing = (q + vec2(0.0, 2.9)) / (vec2(3.0, 2.3) + belly * 0.9);
+    open -= 0.7 * exp(-dot(body, body) * 1.1) / (1.0 + belly * belly * 0.1) + 0.42 * exp(-dot(wing, wing) * 1.1) / (1.0 + belly * belly * 0.08);
+  }
+  vec3 s = (uJetShadeFrom * vec4(at, 1.0)).xyz;
+  if (max(abs(s.x - 0.5), abs(s.y - 0.5)) > 0.62) return vec2(1.0, max(open, 0.0));
+  s.z = clamp(s.z, 0.0, 1.0);
+  float wide = clamp(high / uSunDir.y * 0.0047 / 17.0, 0.0011, 0.2);
+  float turn = fract(52.9829189 * fract(dot(gl_FragCoord.xy, vec2(0.06711056, 0.00583715)))) * 6.2832, sun = 0.0;
+  for (int i = 0; i < JET_TAPS; i++) {
+    float r = sqrt((float(i) + 0.5) / float(JET_TAPS)) * wide, a = float(i) * 2.39996 + turn;
+    sun += texture(uJetShade, vec3(s.xy + r * vec2(cos(a), sin(a)), s.z));
+  }
+  return vec2(sun / float(JET_TAPS), max(open, 0.0));
 }
 
 const vec3 LUMA = vec3(0.3, 0.6, 0.1);
@@ -368,7 +401,8 @@ void main() {
   float soft = max(fwidth(shore), 0.12);
   float isLand = smoothstep(-soft, soft, shore);
 
-  float shade = cloudShade(p) * jetShade(vPos);
+  vec2 jet = jetShade(vPos);
+  float shade = cloudShade(p) * jet.x;
   vec2 hills = mix(texture(uHills, un).rg, vec2(1.0), k);
   shade *= mix(1.0, hills.r, isLand);
   vec3 color = vec3(0.0);
@@ -381,7 +415,7 @@ void main() {
     plan.edge += k * 20.0;
     float lived = textureLod(uPlanAll, un, 3.0).r * (1.0 - k);
     float green = greenness(photo);
-    photo = max(mix(vec3(dot(photo, LUMA)), photo, 1.25), 0.0) * vec3(1.0, 0.97, 0.84);
+    photo = max(mix(vec3(dot(photo, LUMA)), photo, 0.95), 0.0) * vec3(1.0, 0.98, 0.9);
     vec3 ground = photo;
     float steep = smoothstep(0.10, 0.30, 1.0 - n.y + (noise(p * 0.03) - 0.5) * 0.08);
     float fade = 1.0 - smoothstep(9000.0, 22000.0, dist);
@@ -401,7 +435,7 @@ void main() {
       dry *= 1.0 - smoothstep(0.06, 0.3, lived) * 0.85;
       // After the monsoon the open plateau dries to straw, with the red earth showing through.
       float turf = flat_ * (1.0 - green) * (1.0 - smoothstep(0.05, 0.25, lived)) * smoothstep(0.22, 0.5, noise(p * 0.019 + 60.0) * 0.6 + noise(p * 0.09) * 0.4);
-      photo = mix(photo, vec3(1.42, 1.12, 0.62) * dot(photo, LUMA) * 1.12, turf * 0.85 * (1.0 - k));
+      photo = mix(photo, vec3(1.28, 1.1, 0.74) * dot(photo, LUMA) * 1.12, turf * 0.85 * (1.0 - k));
       float bare = flat_ * (1.0 - wood) * (1.0 - dry);
       float stones = smoothstep(0.5, 0.68, noise(p * 0.043 + 3.0) * 0.55 + noise(p * 0.17) * 0.3 + noise(p * 0.7) * 0.15);
       float w[7] = float[7](bare * (1.0 - stones), flat_ * (1.0 - wood) * dry, steep * (1.0 - wood) * (1.0 - sand), sand, 0.0, flat_ * wood, bare * stones);
@@ -469,7 +503,12 @@ void main() {
       ground = mix(photo, sum / total * mix(0.72, 1.18, hollow / total), fade);
       n = normalize(n + tilt / total * fade);
     }
-    if (dist < uReach) shade *= mix(treeShade(p), 1.0, smoothstep(0.7, 1.0, dist / uReach));
+    // Close by, houses, trees and walls throw their true shadows; further off, simpler drawn ones take over.
+    Cast thrown = castOn(vPos, 0.1);
+    shade *= thrown.sun;
+    plan.shadow *= 1.0 - thrown.houses;
+    float drawn = 1.0 - thrown.near * uShadeTrees;
+    if (dist < uReach && drawn > 0.0) shade *= mix(1.0, treeShade(p), drawn * (1.0 - smoothstep(0.7, 1.0, dist / uReach)));
     ground *= mix(1.0, 0.72, clamp((slope.b - 0.5) * 2.2, 0.0, 1.0));
     float road = roadOn(ground, p, plan, dist);
     n = normalize(mix(n, vec3(0.0, 1.0, 0.0), road * 0.7));
@@ -488,7 +527,7 @@ void main() {
     ground *= 1.0 - 0.5 * beach * open * (1.0 - smoothstep(0.3, 1.3, abs(tide))) * smoothstep(0.35, 0.6, noise(p * 1.7));
     n = normalize(mix(n, vec3(0.0, 1.0, 0.0), film));
     float lit = max(dot(n, uSunDir), 0.0) * shade;
-    vec3 ambient = skyAt(vec3(n.x * 0.5, 0.85, n.z * 0.5), 6.0) * (0.55 + 0.45 * n.y) * nook * mix(0.45, 1.0, hills.g * hills.g);
+    vec3 ambient = skyLight(vec3(n.x * 0.5, 0.85, n.z * 0.5), 6.0) * (0.55 + 0.45 * n.y) * nook * mix(0.45, 1.0, hills.g * hills.g) * jet.y;
     color = ground * (uSunColor * lit * 0.6 + ambient);
     if (film > 0.0) {
       vec3 up = reflect(-view, normalize(n + vec3(noise(p * 0.8) - 0.5, 0.0, noise(p * 0.8 + 7.0) - 0.5) * 0.03));
