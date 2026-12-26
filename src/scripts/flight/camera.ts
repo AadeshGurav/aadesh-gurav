@@ -28,6 +28,7 @@ export function createFlightCamera(near: number): FlightCamera {
   let yaw = 0;
   let pitch = 0;
   let held = false;
+  let left = 0; // seconds since the view was let go
   let fresh = true;
   let elapsed = 0;
   let lag = 0;
@@ -61,7 +62,9 @@ export function createFlightCamera(near: number): FlightCamera {
       elapsed += dt;
       nose.set(0, 0, -1).applyQuaternion(s.attitude);
       top.set(0, 1, 0).applyQuaternion(s.attitude);
-      if (!held) {
+      // A turned view stays put while parked. In the air it waits a moment, then swings back behind the jet.
+      left = held || s.speed < 15 ? 0 : left + dt;
+      if (left > 1.5) {
         const back = Math.exp(-2.2 * dt);
         yaw *= back;
         pitch *= back;

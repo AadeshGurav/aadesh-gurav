@@ -35,7 +35,8 @@ export function createFilm(renderer: WebGLRenderer, lite: boolean) {
         float open = 0.0;
         for (int i = 0; i < 4; i++) {
           vec2 uv = vUv + (vec2(i & 1, i >> 1) * 2.0 - 1.0) * px;
-          vec3 c = min(textureLod(uImage, uv, 0.0).rgb, vec3(24.0));
+          vec3 c = clamp(textureLod(uImage, uv, 0.0).rgb, 0.0, 24.0);
+          if (!(c.r + c.g + c.b < 73.0)) c = vec3(0.0); // one broken pixel must not light up the whole screen
           float most = max(c.r, max(c.g, c.b));
           sum += c * smoothstep(1.1, 2.6, most);
           float z = textureLod(uDepth, uv, 0.0).r;

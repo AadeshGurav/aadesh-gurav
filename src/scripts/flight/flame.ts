@@ -69,7 +69,7 @@ export function createFlame(lite: boolean) {
           // The jet of gas squeezes and swells between shocks, then frays and widens as it slows.
           float wide = 0.36 + 0.16 * z - 0.05 * cos(cell * 6.2832) * exp(-cell * 0.4);
           float ragged = r + (swirl - 0.5) * (0.12 + 0.5 * z);
-          float gas = exp(-pow(max(ragged, 0.0) / wide, 2.0) * 2.4) * pow(1.0 - z, 1.7);
+          float gas = exp(-pow(max(ragged, 0.0) / wide, 2.0) * 2.4) * pow(max(1.0 - z, 0.0), 1.7); // a power of less than 0 is no number, and glows white
           vec3 tone = mix(vec3(0.36, 0.42, 1.0), vec3(1.0, 0.42, 0.16), smoothstep(0.02, 0.3, z + (0.5 - r) * 0.25));
           tone = mix(tone, vec3(0.85, 0.2, 0.07), smoothstep(0.45, 1.0, z));
           light += tone * gas * (0.55 + 0.9 * swirl) * 0.85;

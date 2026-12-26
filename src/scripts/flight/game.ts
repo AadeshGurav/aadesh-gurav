@@ -197,7 +197,11 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const sharpest = Math.min(window.devicePixelRatio || 1, small ? 1.5 : 2);
   let ratio = sharpest;
   let slowness = 0;
+  // Changing the canvas size wipes it, so that only ever happens right before a frame is drawn. Otherwise the wiped
+  // canvas is what gets shown, as a pale flash.
+  let resized = true;
   const resize = () => {
+    resized = false;
     const { clientWidth: w, clientHeight: h } = canvas;
     if (!w || !h) return;
     renderer.setPixelRatio(ratio);
@@ -206,7 +210,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     rig.camera.aspect = w / h;
     rig.camera.updateProjectionMatrix();
   };
-  const watcher = new ResizeObserver(resize);
+  const watcher = new ResizeObserver(() => (resized = true));
   watcher.observe(canvas);
   resize();
 
@@ -217,11 +221,12 @@ export async function createGame(options: GameOptions): Promise<Game> {
     const kept = Math.min(sharpest, Math.max(0.65, next));
     if (Math.abs(kept - ratio) > 0.02) {
       ratio = kept;
-      resize();
+      resized = true;
     }
   };
 
   const draw = (dt: number) => {
+    if (resized) resize();
     rig.update(state, dt, ground, options.calm);
     jet.group.visible = rig.view === "chase" && state.phase !== "crashed";
     jet.group.position.copy(state.position);

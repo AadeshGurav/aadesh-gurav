@@ -163,20 +163,23 @@ const TILE = 512;
 
 /** Cuts a stacked picture into layers. With `grey`, three pictures side by side become one layer's red, green and blue. */
 function tileLayers(image: ImageBitmap, anisotropy: number, grey: boolean): DataArrayTexture {
+  const { width, height } = image;
   const canvas = document.createElement("canvas");
-  canvas.width = image.width;
-  canvas.height = image.height;
+  canvas.width = width;
+  canvas.height = height;
   const pen = canvas.getContext("2d", { willReadFrequently: true })!;
   pen.drawImage(image, 0, 0);
-  const from = pen.getImageData(0, 0, image.width, image.height).data;
-  const layers = image.height / TILE;
+  image.close();
+  const from = pen.getImageData(0, 0, width, height).data;
+  const layers = height / TILE;
+  canvas.width = canvas.height = 0;
   let out = new Uint8Array(from.buffer);
   if (grey) {
-    out = new Uint8Array(TILE * image.height * 4);
-    for (let y = 0; y < image.height; y++) {
+    out = new Uint8Array(TILE * height * 4);
+    for (let y = 0; y < height; y++) {
       for (let x = 0; x < TILE; x++) {
         const i = (y * TILE + x) * 4;
-        for (let k = 0; k < 3; k++) out[i + k] = from[(y * image.width + x + k * TILE) * 4];
+        for (let k = 0; k < 3; k++) out[i + k] = from[(y * width + x + k * TILE) * 4];
         out[i + 3] = 255;
       }
     }
@@ -202,6 +205,8 @@ export function photoTexture(image: ImageBitmap, anisotropy: number, srgb = true
   tex.generateMipmaps = true;
   tex.anisotropy = anisotropy;
   tex.needsUpdate = true;
+  // The graphics card has its own copy now. Phones run short of memory and reload the page when these stay.
+  tex.onUpdate = () => image.close();
   return tex;
 }
 
