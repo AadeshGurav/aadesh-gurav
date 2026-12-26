@@ -81,7 +81,9 @@ const X = new Vector3(1, 0, 0);
 const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
-/** Moves the jet on by dt seconds. `ground` gives the land or sea height; `runway` says if a point is on the strip. */
+/**
+ * Moves the jet on by dt seconds. `ground` gives the land or sea height; `runway` says if a point is on the strip;
+ * `roof` gives the top of a building there, or -Infinity. */
 export function stepFlight(
   s: FlightState,
   input: FlightInput,
@@ -89,6 +91,7 @@ export function stepFlight(
   assist: boolean,
   ground: (x: number, z: number) => number,
   runway: (x: number, z: number) => boolean,
+  roof: (x: number, z: number) => number = () => -Infinity,
 ): void {
   if (s.phase === "crashed") return;
   s.pitch = ease(s.pitch, clamp(input.pitch, -1, 1), 7, dt);
@@ -185,13 +188,14 @@ export function stepFlight(
       s.phase = "crashed";
     }
   }
+  if (s.phase === "air" && s.position.y < roof(s.position.x, s.position.z) + 0.8) s.phase = "crashed";
   if ((s.phase as FlightPhase) === "crashed") s.speed = s.throttle = s.afterburner = s.brake = s.push = 0;
 
   s.pullUp = false;
   if (s.phase === "air" && s.gear < 0.5) {
     for (const ahead of [1, 2, 3.2]) {
       probe.copy(s.position).addScaledVector(forward, s.speed * ahead);
-      if (probe.y < ground(probe.x, probe.z) + 14) s.pullUp = true;
+      if (probe.y < Math.max(ground(probe.x, probe.z) + 14, roof(probe.x, probe.z) + 5)) s.pullUp = true;
     }
   }
 }

@@ -2,12 +2,12 @@
  "near": {
   "size": 30720,
   "px": 2048,
-  "step": 0.35
+  "step": 0.5
  },
  "far": {
   "size": 122880,
   "px": 1024,
-  "step": 1.0
+  "step": 2.0
  },
  "shoreRange": 320,
  "center": {

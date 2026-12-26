@@ -97,3 +97,12 @@ test("boost shoves, brakes bite, and easy steering never slows into a stall", ()
   run(s, { throttleDown: true }, 20);
   assert.ok(s.speed > STALL_SPEED && s.position.y > 700, `${s.speed} m/s at ${s.position.y} m`);
 });
+
+test("flying into a building crashes, flying over it does not", () => {
+  const roof = (x: number, z: number) => (Math.abs(x) < 10 && Math.abs(z + 300) < 10 ? 20 : -Infinity);
+  for (const [height, end] of [[12, "crashed"], [40, "air"]] as const) {
+    const s = createFlight(new Vector3(0, height, 0), 0, 200);
+    for (let i = 0; i < 120; i++) stepFlight(s, NO_INPUT, 1 / 60, true, flat, strip, roof);
+    assert.equal(s.phase, end, `at ${height} m`);
+  }
+});

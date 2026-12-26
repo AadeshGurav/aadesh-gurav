@@ -24,9 +24,10 @@ import type { Weather } from "./weather.ts";
 
 export type TimeOfDay = "morning" | "sunset";
 
-// Azimuth is degrees clockwise from north, so the morning sun stands in the south-east, over the hills.
+// Azimuth is degrees clockwise from north. The morning is about 8:30 in November: the sun is low enough over the
+// hills to throw long shadows, which is what makes slopes and houses stand out.
 const MOODS = {
-  morning: { elevation: 40, azimuth: 132, rayleigh: 1.1, turbidity: 1.6, mie: 0.003, sun: 0xfff0dc, strength: 4.2, exposure: 0.82 },
+  morning: { elevation: 25, azimuth: 121, rayleigh: 1.1, turbidity: 1.6, mie: 0.003, sun: 0xfff0dc, strength: 4.2, exposure: 0.82 },
   sunset: { elevation: 7, azimuth: 252, rayleigh: 2.2, turbidity: 4, mie: 0.005, sun: 0xffa45c, strength: 3.4, exposure: 0.95 },
 };
 
@@ -41,6 +42,8 @@ export interface FlightSky {
   /** Shared by every shader that needs light and haze. */
   air: Record<string, IUniform>;
   exposure: number;
+  /** Colour and strength of the light shafts round the sun. */
+  shafts: Color;
   set(time: TimeOfDay, weather: Weather): void;
   update(elapsed: number, dt: number, camera: Vector3, jet: Vector3): void;
   dispose(): void;
@@ -112,6 +115,7 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
   const result: FlightSky = {
     air,
     exposure: 1,
+    shafts: new Color(),
     set(time, weather) {
       const mood = MOODS[time];
       const el = (mood.elevation * Math.PI) / 180;
@@ -126,6 +130,8 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
       const to = ((weather.windFrom + 180) * Math.PI) / 180;
       wind.set(Math.sin(to), -Math.cos(to)).multiplyScalar(weather.wind);
       result.exposure = mood.exposure;
+      // Dusty or misty air shows its light; a covered sun sends none.
+      result.shafts.set(mood.sun).multiplyScalar(mood.strength * 0.13 * (1 - weather.cloud ** 2) * Math.min(1.8, 0.7 + air.uHaze.value * 6000));
 
       sun.color.set(mood.sun);
       sun.intensity = mood.strength * (1 - 0.75 * weather.cloud ** 2);

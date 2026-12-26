@@ -32,6 +32,7 @@ export function createFlightCamera(near: number): FlightCamera {
   let elapsed = 0;
   let lag = 0;
   let rush = 0;
+  let wreck = 0;
 
   /** Shakes the view: the burner's thump, air over the brakes, fast air near the ground. */
   const rattle = (s: FlightState, floor: (x: number, z: number) => number) => {
@@ -75,7 +76,9 @@ export function createFlightCamera(near: number): FlightCamera {
       camera.fov = fresh ? fov : camera.fov + (fov - camera.fov) * (1 - Math.exp(-4.5 * dt));
       camera.updateProjectionMatrix();
 
-      if (this.view === "nose") {
+      // After a crash the view backs off and climbs, to see what happened.
+      wreck = s.phase === "crashed" && !fresh ? wreck + (1 - wreck) * (1 - Math.exp(-1.6 * dt)) : 0;
+      if (this.view === "nose" && s.phase !== "crashed") {
         camera.position.copy(s.position).addScaledVector(nose, 6.6).addScaledVector(top, 0.55);
         camera.quaternion.copy(s.attitude).multiply(swing.setFromAxisAngle(UP, yaw));
         if (!calm) rattle(s, floor);
@@ -89,11 +92,11 @@ export function createFlightCamera(near: number): FlightCamera {
       roof.lerp(target, fresh ? 1 : 1 - Math.exp(-4.5 * dt)).normalize();
       fresh = false;
 
-      const reach = (portrait ? 24 : 18.5) + rush * 2 + lag;
+      const reach = (portrait ? 24 : 18.5) + rush * 2 + lag + wreck * 42;
       side.crossVectors(trail, roof).normalize();
       target.copy(trail).multiplyScalar(-1);
       target.applyQuaternion(swing.setFromAxisAngle(roof, yaw)).applyQuaternion(swing.setFromAxisAngle(side, -pitch));
-      camera.position.copy(s.position).addScaledVector(target, reach).addScaledVector(roof, 4.4);
+      camera.position.copy(s.position).addScaledVector(target, reach).addScaledVector(roof, 4.4).addScaledVector(UP, wreck * 24);
       camera.position.y = Math.max(camera.position.y, floor(camera.position.x, camera.position.z) + 1.6);
       target.copy(s.position).addScaledVector(roof, 2.2).addScaledVector(trail, Math.abs(yaw) + Math.abs(pitch) > 0.05 ? 0 : 24);
       camera.up.copy(roof);

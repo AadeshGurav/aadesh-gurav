@@ -3,6 +3,8 @@
  * Metres everywhere: +x east, +z south, y up, origin at the map centre.
  */
 
+import { unpackTown, type Town } from "./town-data.ts";
+
 export interface HeightGrid {
   size: number;
   px: number;
@@ -32,6 +34,7 @@ export interface MapData {
   /** Trees photographed from 8 sides and 3 heights, and which way each leaf faces. */
   trees: ImageBitmap;
   treesFacing: ImageBitmap;
+  town: Town;
 }
 
 /** Undoes `pack_heights` in bake.py: two byte planes of zigzag leftovers from a left + up - corner guess. */
@@ -86,11 +89,13 @@ async function fetchOk(url: string): Promise<Response> {
   return res;
 }
 
-async function fetchHeights(url: string, px: number, step: number): Promise<Float32Array> {
+async function fetchPacked(url: string): Promise<Uint8Array> {
   const res = await fetchOk(url);
   const raw = res.body!.pipeThrough(new DecompressionStream("gzip"));
-  return unpackHeights(new Uint8Array(await new Response(raw).arrayBuffer()), px, step);
+  return new Uint8Array(await new Response(raw).arrayBuffer());
 }
+
+const fetchHeights = async (url: string, px: number, step: number) => unpackHeights(await fetchPacked(url), px, step);
 
 async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
   const blob = await (await fetchOk(url)).blob();
@@ -104,8 +109,8 @@ async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
 export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
   const info: MapInfo = await (await fetchOk(`${base}map.json`)).json();
   let done = 0;
-  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 9), value));
-  const [near, far, nearPhoto, farPhoto, shore, scanColor, scanRelief, trees, treesFacing] = await Promise.all([
+  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 10), value));
+  const [near, far, nearPhoto, farPhoto, shore, scanColor, scanRelief, trees, treesFacing, town] = await Promise.all([
     track(fetchHeights(`${base}near.bin`, info.near.px, info.near.step)),
     track(fetchHeights(`${base}far.bin`, info.far.px, info.far.step)),
     track(fetchBitmap(`${base}near.webp`, maxPhotoPx)),
@@ -115,6 +120,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     track(fetchBitmap(`${base}scan-relief.webp`, 4096)),
     track(fetchBitmap(`${base}trees.webp`, 4096)),
     track(fetchBitmap(`${base}trees-normal.webp`, 4096)),
+    track(fetchPacked(`${base}town.bin`).then((bytes) => unpackTown(bytes, info.near.size))),
   ]);
   return {
     info,
@@ -127,5 +133,6 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     scanRelief,
     trees,
     treesFacing,
+    town,
   };
 }

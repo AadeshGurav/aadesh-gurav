@@ -242,6 +242,11 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uWaves: { value: waveTexture(aniso) },
     uRunway: { value: new Vector4(runway.a[0], runway.a[1], along.x, along.y) },
     uRunwaySize: { value: new Vector2(length, runway.width) },
+    // Filled in by town.ts and hills.ts.
+    uPlanAll: { value: null },
+    uPlan: { value: null },
+    uPlanFrame: { value: new Vector4() },
+    uHills: { value: null },
     uJet: { value: new Vector3() },
     uJetNose: { value: new Vector2(0, -1) },
     uDeep: { value: new Color(0.006, 0.062, 0.088) },

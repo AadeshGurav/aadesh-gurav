@@ -61,6 +61,7 @@ export function startFlightPage(root: HTMLElement): void {
   let ticks = 0;
   let nose = false;
   let lit = false;
+  let ended: ReturnType<typeof setTimeout> | 0 = 0;
   let today: Promise<Weather> | null = null;
 
   liveBox.checked = saved("live", true);
@@ -102,6 +103,8 @@ export function startFlightPage(root: HTMLElement): void {
   }
 
   const restart = () => {
+    clearTimeout(ended);
+    ended = 0;
     game?.restart(from);
     say("");
     setState("flying");
@@ -122,15 +125,20 @@ export function startFlightPage(root: HTMLElement): void {
         calm,
         readInput: () => controls!.read(),
         onProgress: (done) => (status.textContent = `Loading Ratnagiri… ${Math.round(done * 100)}%`),
+        onGlass: roar.glass,
         onLost: () => {
           setState("failed");
           status.textContent = "The 3D view stopped. Reload the page to fly again.";
         },
         onFrame(state, heading, height) {
-          if (state.phase === "crashed" && root.dataset.state === "flying") {
-            setState("crashed");
+          if (state.phase === "crashed" && root.dataset.state === "flying" && !ended) {
             say("");
-            root.querySelector<HTMLButtonElement>(".flight-gate [data-again]")!.focus();
+            // Long enough to see the crash before the message covers it.
+            ended = setTimeout(() => {
+              ended = 0;
+              setState("crashed");
+              root.querySelector<HTMLButtonElement>(".flight-gate [data-again]")!.focus();
+            }, 1500);
           }
           roar.update({ speed: state.speed, throttle: state.throttle, afterburner: state.afterburner, brake: state.brake, running: state.phase !== "crashed" });
           // A short buzz when the burner lights, on phones that can.

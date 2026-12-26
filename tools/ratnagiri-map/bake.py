@@ -25,7 +25,7 @@ OUT = ROOT / "public" / "flight"
 META = json.loads((CACHE / "meta.json").read_text())
 INNER, OUTER = META["inner"], META["outer"]
 SHORE_RANGE_M = 320  # the shore field covers this far on each side of the waterline
-HEIGHT_STEP = {"near": 0.35, "far": 1.0}  # metres per stored unit
+HEIGHT_STEP = {"near": 0.5, "far": 2.0}  # metres per stored unit
 DROPLETS = 900_000
 HAZE = np.array([0.010, 0.017, 0.022])  # light the air itself added to red, green and blue that morning
 

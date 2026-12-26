@@ -221,8 +221,8 @@ function vapourMaterial(): ShaderMaterial {
         return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       void main() {
         float mist = noise(vec2(vUv.x * 26.0, vUv.y * 3.0 - uTime * 19.0)) * 0.6 + noise(vec2(vUv.x * 70.0, vUv.y * 7.0 - uTime * 33.0)) * 0.4;
-        float edge = smoothstep(0.0, 0.12, vUv.y) * pow(1.0 - vUv.y, 1.3);
-        gl_FragColor = vec4(vec3(0.93, 0.96, 1.0), edge * (0.25 + mist) * mix(1.0, 0.35, vFace) * uAmount);
+        float edge = smoothstep(0.0, 0.12, vUv.y) * pow(clamp(1.0 - vUv.y, 0.0, 1.0), 1.3);
+        gl_FragColor = vec4(vec3(1.1, 1.13, 1.18), clamp(edge * (0.25 + mist) * mix(1.0, 0.35, vFace) * uAmount, 0.0, 0.8));
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,

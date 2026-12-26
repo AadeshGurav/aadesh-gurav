@@ -88,7 +88,7 @@ float cloudShade(vec2 p) {
  * Shared by the trees and by the ground they shade. Needs CLOUD_GLSL before it.
  */
 export const TREE_GLSL = /* glsl */ `
-uniform sampler2D uNearPhoto, uShore;
+uniform sampler2D uNearPhoto, uShore, uPlanAll;
 uniform vec4 uRunway;
 uniform vec2 uRunwaySize;
 uniform float uShoreRange, uSpacing, uReach;
@@ -103,6 +103,8 @@ vec4 treeAt(vec2 cell) {
   if (along > -250.0 && along < uRunwaySize.x + 250.0 && across < 90.0) return vec4(at, 0.0, 0.0);
   float shore = (textureLod(uShore, uv, 0.0).r - 0.5) * 2.0 * uShoreRange;
   if (r3 > greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94 || shore < 9.0 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
+  vec2 built = textureLod(uPlanAll, uv, 0.0).rg;
+  if (built.r > 0.3 || built.g > 0.36) return vec4(at, 0.0, 0.0);
   bool palm = r4 < mix(0.72, 0.07, smoothstep(120.0, 520.0, shore));
   float kind = palm ? 2.0 + step(0.5, r1) : step(0.68, r2);
   float tall = palm ? mix(10.0, 17.0, r2) : kind > 0.5 ? mix(5.0, 9.5, r1) : mix(6.5, 13.0, r1 * r1);
@@ -135,7 +137,8 @@ ${AIR_GLSL}
 ${CLOUD_GLSL}
 precision highp sampler2DArray;
 ${TREE_GLSL}
-uniform sampler2D uNearSlope, uFarSlope, uFarPhoto, uWaves;
+uniform sampler2D uNearSlope, uFarSlope, uFarPhoto, uWaves, uPlan, uHills;
+uniform vec3 uPlanFrame;
 uniform sampler2DArray uScan, uRelief;
 uniform float uWaves10;
 uniform vec3 uDeep, uShallow, uJet;
@@ -230,6 +233,14 @@ float treeShade(vec2 p) {
   return shade;
 }
 
+/** Red: in a building's shadow. Green: above 0.5 on a road. Sharp around the camera, coarse further away. */
+vec2 planAt(vec2 p, vec2 un) {
+  vec2 all = texture(uPlanAll, un).rg;
+  vec2 q = (p - uPlanFrame.xy) / uPlanFrame.z;
+  float inside = 1.0 - smoothstep(0.42, 0.49, max(abs(q.x), abs(q.y)));
+  return inside > 0.0 ? mix(vec2(all.r * 0.45, all.g), texture(uPlan, q + 0.5).rg, inside) : vec2(all.r * 0.45, all.g);
+}
+
 void main() {
   vec3 toPoint = vPos - cameraPosition;
   float dist = length(toPoint);
@@ -251,11 +262,15 @@ void main() {
   float isLand = smoothstep(-soft, soft, shore);
 
   float shade = cloudShade(p) * jetShade(vPos);
+  vec2 hills = mix(texture(uHills, un).rg, vec2(1.0), k);
+  shade *= mix(1.0, hills.r, isLand);
   vec3 color = vec3(0.0);
 
   vec2 dx = dFdx(p), dy = dFdy(p);
   float dhx = dFdx(vPos.y), dhy = dFdy(vPos.y);
   if (isLand > 0.0) {
+    vec2 plan = planAt(p, un) * (1.0 - k);
+    float lived = textureLod(uPlanAll, un, 3.0).r * (1.0 - k);
     float green = greenness(photo);
     photo = max(mix(vec3(dot(photo, LUMA)), photo, 1.25), 0.0) * vec3(1.0, 0.97, 0.84);
     vec3 ground = photo;
@@ -266,6 +281,8 @@ void main() {
       float wood = green * smoothstep(0.55, 0.95, dist / uReach);
       float flat_ = (1.0 - steep * (1.0 - wood)) * (1.0 - sand);
       float dry = smoothstep(0.35, 0.65, noise(p * 0.011) * 0.6 + noise(p * 0.05) * 0.4 + green * 0.5 - 0.12);
+      // Between houses the grass is worn down to packed red earth.
+      dry *= 1.0 - smoothstep(0.06, 0.3, lived) * 0.85;
       float bare = flat_ * (1.0 - wood) * (1.0 - dry);
       float stones = smoothstep(0.5, 0.68, noise(p * 0.043 + 3.0) * 0.55 + noise(p * 0.17) * 0.3 + noise(p * 0.7) * 0.15);
       float w[7] = float[7](bare * (1.0 - stones), flat_ * (1.0 - wood) * dry, steep * (1.0 - wood) * (1.0 - sand), sand, 0.0, flat_ * wood, bare * stones);
@@ -327,13 +344,22 @@ void main() {
     }
     if (dist < uReach) shade *= mix(treeShade(p), 1.0, smoothstep(0.7, 1.0, dist / uReach));
     ground *= mix(1.0, 0.72, clamp((slope.b - 0.5) * 2.2, 0.0, 1.0));
+    float rough = (noise(p * 0.55) - 0.5) * 0.05;
+    float road = smoothstep(0.47, 0.53, plan.g + rough) * (1.0 - smoothstep(9000.0, 16000.0, dist));
+    float verge = smoothstep(0.3, 0.46, plan.g + rough * 2.0) * (1.0 - road) * (1.0 - smoothstep(1500.0, 5000.0, dist));
+    ground = mix(ground, vec3(0.21, 0.105, 0.06) * (0.75 + 0.5 * noise(p * 0.8)), verge * 0.7);
+    vec3 tar = vec3(0.105, 0.1, 0.094) * (0.8 + 0.4 * noise(p * 0.13)) * mix(vec3(1.0), texture(uScan, vec3(p / 6.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb, 0.5);
+    ground = mix(ground, tar, road);
+    n = normalize(mix(n, vec3(0.0, 1.0, 0.0), road * 0.7));
+    shade *= 1.0 - plan.r * 0.92;
+    float nook = 1.0 - 0.4 * lived;
     vec4 paint = dist < 24000.0 ? runwayPaint(p) : vec4(0.0);
     ground = mix(ground, paint.rgb, paint.a);
     n = normalize(mix(n, vec3(0.0, 1.0, 0.0), paint.a));
     float wetSand = 1.0 - smoothstep(0.0, 14.0, shore);
     ground *= 1.0 - 0.35 * wetSand;
     float lit = max(dot(n, uSunDir), 0.0) * shade;
-    vec3 ambient = skyAt(vec3(n.x * 0.5, 0.85, n.z * 0.5), 6.0) * (0.55 + 0.45 * n.y);
+    vec3 ambient = skyAt(vec3(n.x * 0.5, 0.85, n.z * 0.5), 6.0) * (0.55 + 0.45 * n.y) * nook * mix(0.45, 1.0, hills.g * hills.g);
     color = ground * (uSunColor * lit * 0.6 + ambient * 1.0);
   }
 
@@ -359,7 +385,10 @@ void main() {
 
     float tight = mix(70.0, 600.0, calm);
     float glint = pow(max(dot(normalize(bounce), uSunDir), 0.0), tight) * tight * 0.011;
-    vec3 sea = mix(body, sky, fresnel) + uSunColor * glint * shade * fresnel * 6.0;
+    // Each ripple flashes on its own, so the sun's path is a glitter and not one bright patch.
+    float flash = smoothstep(0.5, 0.78, noise(p * 1.3 + uTime * 1.9) * 0.6 + noise(p * 3.9 - uTime * 2.7) * 0.4) * 2.6;
+    glint *= mix(0.12 + flash, 0.75, smoothstep(250.0, 1400.0, dist));
+    vec3 sea = mix(body, sky, fresnel) + uSunColor * min(glint * shade * fresnel * 3.2, 2.2);
 
     float reach = shore + (noise(p * 0.035) - 0.5) * 26.0;
     float roll = 0.5 + 0.5 * sin(reach * 0.32 + uTime * 0.75);
@@ -376,5 +405,6 @@ void main() {
   outColor = vec4(throughAir(color, toPoint), 1.0);
   #include <tonemapping_fragment>
   #include <colorspace_fragment>
+  outColor.a = isLand; // film.ts adds mirror images where this is 0
 }
 `;

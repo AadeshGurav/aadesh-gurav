@@ -33,7 +33,7 @@ def grid(size_m, px):
     return from_origin(CX - size_m / 2, CY + size_m / 2, res, res), px
 
 
-def mosaic(urls, size_m, px, resampling, nodata=0, **open_options):
+def mosaic(urls, size_m, px, resampling, nodata=0, band=1, **open_options):
     transform, n = grid(size_m, px)
     out = np.zeros((n, n), np.float32)
     seen = np.zeros((n, n), bool)
@@ -41,9 +41,9 @@ def mosaic(urls, size_m, px, resampling, nodata=0, **open_options):
         with rasterio.open(url, **open_options) as src, WarpedVRT(
             src, crs=UTM, transform=transform, width=n, height=n, resampling=resampling, src_nodata=nodata, nodata=nodata
         ) as vrt:
-            band = vrt.read(1).astype(np.float32)
-        take = (band != nodata) & ~seen
-        out[take], seen = band[take], seen | take
+            values = vrt.read(band).astype(np.float32)
+        take = (values != nodata) & ~seen
+        out[take], seen = values[take], seen | take
         print("  read", url.rsplit("/", 2)[-2][-28:], url.rsplit("/", 1)[-1], f"{take.mean():.0%}", flush=True)
     return out
 

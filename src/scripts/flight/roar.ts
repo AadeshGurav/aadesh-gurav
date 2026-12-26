@@ -4,6 +4,8 @@ export interface Roar {
   start(): void;
   setMuted(muted: boolean): void;
   update(now: { speed: number; throttle: number; afterburner: number; brake: number; running: boolean }): void;
+  /** Windows breaking, 0 to 1 for how loud. */
+  glass(loud: number): void;
   dispose(): void;
 }
 
@@ -13,6 +15,7 @@ export function createRoar(): Roar {
   let lit = false;
   let set: ((now: Parameters<Roar["update"]>[0]) => void) | null = null;
   let master: GainNode | null = null;
+  let crack: ((loud: number) => void) | null = null;
 
   const build = (audio: AudioContext) => {
     const seconds = 3;
@@ -68,6 +71,37 @@ export function createRoar(): Roar {
       boom.stop(t + 0.75);
     };
 
+    let quiet = 0;
+    crack = (loud) => {
+      const t = audio.currentTime;
+      if (t < quiet || muted) return;
+      quiet = t + 0.09;
+      const source = audio.createBufferSource();
+      source.buffer = hiss;
+      source.playbackRate.value = 1.6 + Math.random();
+      const sharp = audio.createBiquadFilter();
+      sharp.type = "highpass";
+      sharp.frequency.value = 3200;
+      const gain = audio.createGain();
+      gain.gain.setValueAtTime(2.6 * loud, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.5);
+      source.connect(sharp).connect(gain).connect(out);
+      source.start(t, Math.random() * 2, 0.55);
+      // Falling pieces ring at random high notes.
+      for (let i = 0; i < 7; i++) {
+        const ping = audio.createOscillator();
+        const ring = audio.createGain();
+        const at = t + 0.03 + Math.random() * 0.6;
+        ping.frequency.value = 2400 + Math.random() * 5200;
+        ring.gain.setValueAtTime(0, t);
+        ring.gain.setValueAtTime(0.07 * loud, at);
+        ring.gain.exponentialRampToValueAtTime(0.0004, at + 0.16);
+        ping.connect(ring).connect(out);
+        ping.start(at);
+        ping.stop(at + 0.18);
+      }
+    };
+
     set = ({ speed, throttle, afterburner, brake, running }) => {
       const t = audio.currentTime;
       const to = (param: AudioParam, value: number, ease = 0.08) => param.setTargetAtTime(value, t, ease);
@@ -102,8 +136,9 @@ export function createRoar(): Roar {
       if (ctx && master && muted) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
     },
     update: (now) => set?.(now),
+    glass: (loud) => crack?.(loud),
     dispose() {
-      set = null;
+      set = crack = null;
       void ctx?.close().catch(() => {});
       ctx = null;
     },
