@@ -9,6 +9,7 @@ import {
   BufferGeometry,
   ClampToEdgeWrapping,
   Color,
+  DataArrayTexture,
   DataTexture,
   DataUtils,
   GLSL3,
@@ -38,6 +39,11 @@ export interface LandQuality {
   /** Smallest cell in metres. */
   cell: number;
   anisotropy: number;
+  /** Trees stand on a square grid around the camera: how many each way, and how many metres apart. */
+  treesAcross: number;
+  treeSpacing: number;
+  /** Leaves out the costliest blending, for phones. */
+  lite: boolean;
 }
 
 const LEVELS = 9;
@@ -153,7 +159,41 @@ function waveTexture(anisotropy: number): DataTexture {
   return tex;
 }
 
-function photoTexture(image: ImageBitmap, anisotropy: number, srgb = true): Texture {
+const TILE = 512;
+
+/** Cuts a stacked picture into layers. With `grey`, three pictures side by side become one layer's red, green and blue. */
+function tileLayers(image: ImageBitmap, anisotropy: number, grey: boolean): DataArrayTexture {
+  const canvas = document.createElement("canvas");
+  canvas.width = image.width;
+  canvas.height = image.height;
+  const pen = canvas.getContext("2d", { willReadFrequently: true })!;
+  pen.drawImage(image, 0, 0);
+  const from = pen.getImageData(0, 0, image.width, image.height).data;
+  const layers = image.height / TILE;
+  let out = new Uint8Array(from.buffer);
+  if (grey) {
+    out = new Uint8Array(TILE * image.height * 4);
+    for (let y = 0; y < image.height; y++) {
+      for (let x = 0; x < TILE; x++) {
+        const i = (y * TILE + x) * 4;
+        for (let k = 0; k < 3; k++) out[i + k] = from[(y * image.width + x + k * TILE) * 4];
+        out[i + 3] = 255;
+      }
+    }
+  }
+  const tex = new DataArrayTexture(out, TILE, TILE, layers);
+  tex.format = RGBAFormat;
+  tex.colorSpace = grey ? NoColorSpace : SRGBColorSpace;
+  tex.wrapS = tex.wrapT = RepeatWrapping;
+  tex.minFilter = LinearMipmapLinearFilter;
+  tex.magFilter = LinearFilter;
+  tex.generateMipmaps = true;
+  tex.anisotropy = anisotropy;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+export function photoTexture(image: ImageBitmap, anisotropy: number, srgb = true): Texture {
   const tex = new Texture(image);
   tex.flipY = false;
   tex.colorSpace = srgb ? SRGBColorSpace : NoColorSpace;
@@ -180,9 +220,6 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
   along.normalize();
   const aniso = quality.anisotropy;
 
-  const detail = photoTexture(map.ground, aniso, false);
-  detail.wrapS = detail.wrapT = RepeatWrapping;
-
   const uniforms: ShaderMaterial["uniforms"] = {
     uEye: { value: new Vector3() },
     ...sky.air,
@@ -198,7 +235,10 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uFarPhoto: { value: photoTexture(map.farPhoto, aniso) },
     uShore: { value: photoTexture(map.shore, 1, false) },
     uShoreRange: { value: map.info.shoreRange },
-    uDetail: { value: detail },
+    uScan: { value: tileLayers(map.scanColor, aniso, false) },
+    uRelief: { value: tileLayers(map.scanRelief, aniso, true) },
+    uSpacing: { value: quality.treeSpacing },
+    uReach: { value: (quality.treesAcross / 2 - 1) * quality.treeSpacing },
     uWaves: { value: waveTexture(aniso) },
     uRunway: { value: new Vector4(runway.a[0], runway.a[1], along.x, along.y) },
     uRunwaySize: { value: new Vector2(length, runway.width) },
@@ -213,7 +253,7 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uniforms,
     vertexShader: LAND_VERT,
     fragmentShader: LAND_FRAG,
-    defines: { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1) },
+    defines: { EDGE_FROM: EDGE_BLEND[0].toFixed(1), EDGE_TO: EDGE_BLEND[1].toFixed(1), ...(quality.lite && { LITE: 1 }) },
   });
   const mesh = new Mesh(buildClipmap(quality.ringCells), material);
   mesh.frustumCulled = false;

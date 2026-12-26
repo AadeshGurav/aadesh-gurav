@@ -11,9 +11,12 @@ import {
   Color,
   ConeGeometry,
   CylinderGeometry,
+  DataTexture,
   DoubleSide,
   Float32BufferAttribute,
   Group,
+  LinearFilter,
+  LinearMipmapLinearFilter,
   Mesh,
   MeshBasicMaterial,
   MeshPhysicalMaterial,
@@ -21,6 +24,9 @@ import {
   RepeatWrapping,
   ShaderMaterial,
   SRGBColorSpace,
+  TorusGeometry,
+  Vector2,
+  Vector3,
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 
@@ -83,51 +89,112 @@ function finish(pos: number[], uv: number[], index: number[]): BufferGeometry {
   raw.setAttribute("uv", new Float32BufferAttribute(uv, 2));
   raw.setIndex(index);
   const geometry = mergeVertices(raw, 1e-4);
+  // Mirrored parts come out inside out. A shape that faces outwards has a positive volume; turn the others.
+  const at = geometry.getAttribute("position");
+  const order = geometry.getIndex()!;
+  const [a, b, c] = [new Vector3(), new Vector3(), new Vector3()];
+  const middle = geometry.boundingBox ?? (geometry.computeBoundingBox(), geometry.boundingBox!);
+  const inside = middle.getCenter(new Vector3());
+  let volume = 0;
+  for (let i = 0; i < order.count; i += 3) {
+    a.fromBufferAttribute(at, order.getX(i)).sub(inside);
+    b.fromBufferAttribute(at, order.getX(i + 1)).sub(inside);
+    c.fromBufferAttribute(at, order.getX(i + 2)).sub(inside);
+    volume += a.dot(b.cross(c));
+  }
+  if (volume < 0) {
+    for (let i = 0; i < order.count; i += 3) {
+      const first = order.getX(i);
+      order.setX(i, order.getX(i + 1));
+      order.setX(i + 1, first);
+    }
+  }
   geometry.computeVertexNormals();
   return geometry;
 }
 
-/** Two-tone grey paint with panel lines and rivet rows, drawn once so no image has to download. */
-function paint(): CanvasTexture {
+/** Two-tone grey paint, worn and streaked, with sunken panel lines and rivets. Drawn here so nothing has to download. */
+function paint(): { map: CanvasTexture; normalMap: DataTexture; roughnessMap: DataTexture } {
   const size = 1024;
-  const canvas = document.createElement("canvas");
-  canvas.width = canvas.height = size;
-  const g = canvas.getContext("2d")!;
-  g.fillStyle = "#8d979f";
-  g.fillRect(0, 0, size, size);
+  const sheet = () => {
+    const canvas = document.createElement("canvas");
+    canvas.width = canvas.height = size;
+    return canvas.getContext("2d", { willReadFrequently: true })!;
+  };
   let seed = 7;
   const random = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
-  g.filter = "blur(14px)";
-  g.fillStyle = "#6f7b85";
-  for (let i = 0; i < 26; i++) {
-    g.beginPath();
-    g.ellipse(random() * size, random() * size, 50 + random() * 110, 24 + random() * 50, random() * 3, 0, 7);
-    g.fill();
+  const color = sheet();
+  const height = sheet();
+  color.fillStyle = "#838d94";
+  color.fillRect(0, 0, size, size);
+  color.filter = "blur(10px)";
+  color.fillStyle = "#66727b";
+  for (let i = 0; i < 24; i++) {
+    color.beginPath();
+    color.ellipse(random() * size, random() * size, 50 + random() * 110, 24 + random() * 50, random() * 3, 0, 7);
+    color.fill();
   }
-  g.filter = "none";
-  g.strokeStyle = "rgba(28,34,40,0.5)";
-  g.lineWidth = 1.6;
-  for (let i = 1; i < 17; i++) {
-    const y = (i / 17) * size + (random() - 0.5) * 16;
-    g.beginPath();
-    g.moveTo(0, y);
-    g.lineTo(size, y);
-    g.stroke();
+  // Panels fade and get repainted at different times, so no two match exactly.
+  color.filter = "none";
+  height.fillStyle = "#808080";
+  height.fillRect(0, 0, size, size);
+  const rows = [0, 58, 131, 190, 262, 318, 401, 466, 520, 604, 668, 731, 803, 858, 921, 978, size];
+  for (let r = 0; r + 1 < rows.length; r++) {
+    const [top, tall] = [rows[r], rows[r + 1] - rows[r]];
+    for (let x = random() * 60 - 60; x < size; ) {
+      const wide = 62 + random() * 120;
+      color.fillStyle = random() < 0.5 ? `rgba(20,26,32,${random() * 0.13})` : `rgba(214,222,228,${random() * 0.12})`;
+      color.fillRect(x, top, wide, tall);
+      color.fillStyle = "rgba(24,29,34,0.6)";
+      height.fillStyle = "#000";
+      for (const pen of [color, height]) {
+        pen.fillRect(x, top, 1.5, tall);
+        pen.fillRect(x, top, wide, 1.5);
+      }
+      height.fillStyle = "#b4b4b4";
+      color.fillStyle = "rgba(24,29,34,0.28)";
+      for (let k = 7; k < wide - 4; k += 8) for (const y of [top + 6, top + tall - 6]) for (const pen of [color, height]) pen.fillRect(x + k, y, 1.6, 1.6);
+      for (let k = 14; k < tall - 10; k += 8) for (const pen of [color, height]) pen.fillRect(x + 6, top + k, 1.6, 1.6);
+      if (random() < 0.3) {
+        // Oil and dirt pulled back by the air from a hatch or a joint.
+        const long = 30 + random() * 110;
+        const dirt = color.createLinearGradient(0, top, 0, top + long);
+        dirt.addColorStop(0, `rgba(22,20,16,${0.12 + random() * 0.25})`);
+        dirt.addColorStop(1, "rgba(22,20,16,0)");
+        color.fillStyle = dirt;
+        color.fillRect(x + random() * wide * 0.8, top, 2 + random() * 9, long);
+      }
+      x += wide;
+    }
   }
-  for (let i = 0; i < 12; i++) {
-    const x = (i / 12) * size;
-    g.beginPath();
-    g.moveTo(x, 0);
-    g.lineTo(x, size);
-    g.stroke();
+  const bumps = height.getImageData(0, 0, size, size).data;
+  const seen = color.getImageData(0, 0, size, size).data;
+  const normal = new Uint8Array(size * size * 4);
+  const rough = new Uint8Array(size * size * 4);
+  const at = (x: number, y: number) => bumps[(((y + size) % size) * size + ((x + size) % size)) * 4];
+  for (let y = 0, i = 0; y < size; y++) {
+    for (let x = 0; x < size; x++, i += 4) {
+      normal[i] = 127.5 + (at(x - 1, y) - at(x + 1, y)) * 0.3;
+      normal[i + 1] = 127.5 + (at(x, y - 1) - at(x, y + 1)) * 0.3;
+      normal[i + 2] = normal[i + 3] = rough[i + 3] = 255;
+      rough[i + 1] = 150 + (140 - seen[i]) * 0.5 + (random() - 0.5) * 26; // dirtier is duller
+      rough[i + 2] = 255;
+    }
   }
-  g.fillStyle = "rgba(20,24,28,0.05)";
-  for (let i = 0; i < 260; i++) g.fillRect(random() * size, random() * size, 1 + random() * 3, 12 + random() * 70);
-  const tex = new CanvasTexture(canvas);
-  tex.colorSpace = SRGBColorSpace;
-  tex.wrapS = tex.wrapT = RepeatWrapping;
-  tex.anisotropy = 8;
-  return tex;
+  const map = new CanvasTexture(color.canvas);
+  map.flipY = false;
+  map.colorSpace = SRGBColorSpace;
+  const normalMap = new DataTexture(normal, size, size);
+  const roughnessMap = new DataTexture(rough, size, size);
+  for (const tex of [map, normalMap, roughnessMap]) {
+    tex.wrapS = tex.wrapT = RepeatWrapping;
+    tex.minFilter = LinearMipmapLinearFilter;
+    tex.magFilter = LinearFilter;
+    tex.generateMipmaps = true;
+    tex.anisotropy = 8;
+    tex.needsUpdate = true;
+  }
+  return { map, normalMap, roughnessMap };
 }
 
 /** Afterburner plume with standing shock diamonds. */
@@ -173,13 +240,14 @@ export function createJet(): Jet {
   body.position.set(0, 0, -6.9); // slices count from the nose; this puts the balance point at the origin
   group.add(body);
 
-  const skin = new MeshStandardMaterial({ map: paint(), metalness: 0.25, roughness: 0.52, side: DoubleSide });
+  const skin = new MeshStandardMaterial({ ...paint(), normalScale: new Vector2(0.8, 0.8), metalness: 0.12 });
   const dark = new MeshStandardMaterial({ color: 0x1b1d1f, metalness: 0.35, roughness: 0.6, side: DoubleSide });
-  const radome = new MeshStandardMaterial({ color: 0x4c555c, metalness: 0.05, roughness: 0.6 });
-  const accent = new MeshStandardMaterial({ color: 0xd9622b, roughness: 0.5, side: DoubleSide });
+  const radome = new MeshStandardMaterial({ color: 0x3c444a, metalness: 0.05, roughness: 0.62 });
+  const accent = new MeshStandardMaterial({ color: 0xd9622b, roughness: 0.5 });
   const glass = new MeshPhysicalMaterial({ color: 0x0f1a20, metalness: 0.35, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 });
   const add = (geometry: BufferGeometry, material: MeshStandardMaterial | ShaderMaterial | MeshBasicMaterial, parent: Group = body) => {
     const mesh = new Mesh(geometry, material);
+    mesh.castShadow = mesh.receiveShadow = material instanceof MeshStandardMaterial;
     parent.add(mesh);
     return mesh;
   };
@@ -226,11 +294,22 @@ export function createJet(): Jet {
   add(plate([[0, 8.3], [0.45, 9.0], [2.3, 11.1]], [[0, 11.9], [0.45, 12.0], [2.3, 12.75]], 0.1, upright), skin);
   add(plate([[1.95, 10.72], [2.3, 11.1]], [[1.95, 12.62], [2.3, 12.75]], 0.115, upright), accent);
 
-  add(new CylinderGeometry(0.56, 0.44, 0.95, 28, 1, true).rotateX(-Math.PI / 2).translate(0, 0.06, 12.85), dark);
-  // The inside of the pipe is sooty and unlit, or the sky would shine in it.
-  add(new CylinderGeometry(0.545, 0.425, 0.94, 28, 1, true).rotateX(-Math.PI / 2).translate(0, 0.06, 12.85), new MeshBasicMaterial({ color: 0x0b0a0a, side: BackSide }));
+  // Nozzle: a ring of overlapping heat-stained petals around a deep, sooty pipe.
+  const steel = new MeshStandardMaterial({ color: 0x3a3632, metalness: 0.85, roughness: 0.42, side: DoubleSide });
+  const petals = 18;
+  for (let i = 0; i < petals; i++) {
+    const petal = new CylinderGeometry(0.57, 0.43, 0.9, 3, 1, true, 0, ((Math.PI * 2) / petals) * 1.08);
+    petal.rotateX(-Math.PI / 2).rotateZ((i / petals) * Math.PI * 2).scale(1 + (i % 2) * 0.025, 1 + (i % 2) * 0.025, 1).translate(0, 0.06, 12.86);
+    add(petal, steel);
+  }
+  add(new CylinderGeometry(0.585, 0.575, 0.16, 36, 1, true).rotateX(-Math.PI / 2).translate(0, 0.06, 12.44), dark);
+  const pipe = new MeshStandardMaterial({ color: 0x15110f, metalness: 0.2, roughness: 0.95, envMapIntensity: 0.12, side: BackSide });
+  add(new CylinderGeometry(0.5, 0.42, 2.6, 36, 6, true).rotateX(-Math.PI / 2).translate(0, 0.06, 12.0), pipe);
+  const holder = new MeshStandardMaterial({ color: 0x0c0a09, roughness: 0.9, envMapIntensity: 0.1 });
+  for (const r of [0.16, 0.3]) add(new TorusGeometry(r, 0.016, 6, 30).translate(0, 0.06, 11.7), holder);
+  for (let i = 0; i < 6; i++) add(new CylinderGeometry(0.012, 0.012, 0.46, 5).translate(0, 0.23, 0).rotateZ((i / 6) * Math.PI * 2).translate(0, 0.06, 11.7), holder);
   const glowMaterial = new MeshBasicMaterial({ color: 0x000000 });
-  add(new CylinderGeometry(0.53, 0.53, 0.02, 24).rotateX(Math.PI / 2).translate(0, 0.06, 12.45), glowMaterial);
+  add(new CylinderGeometry(0.44, 0.44, 0.02, 24).rotateX(Math.PI / 2).translate(0, 0.06, 11.1), glowMaterial);
 
   const flame = flameMaterial();
   const plume = add(new ConeGeometry(0.4, 1, 24, 24, true).translate(0, 0.5, 0).rotateX(Math.PI / 2), flame);
@@ -260,6 +339,8 @@ export function createJet(): Jet {
     },
     dispose() {
       skin.map?.dispose();
+      skin.normalMap?.dispose();
+      skin.roughnessMap?.dispose();
       group.traverse((o) => {
         if (o instanceof Mesh) {
           o.geometry.dispose();

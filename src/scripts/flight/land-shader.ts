@@ -83,6 +83,33 @@ float cloudShade(vec2 p) {
 }
 `;
 
+/**
+ * Where trees stand. The satellite photo decides, so forest is where forest is; coconut palms keep to the low coast.
+ * Shared by the trees and by the ground they shade. Needs CLOUD_GLSL before it.
+ */
+export const TREE_GLSL = /* glsl */ `
+uniform sampler2D uNearPhoto, uShore;
+uniform vec4 uRunway;
+uniform vec2 uRunwaySize;
+uniform float uShoreRange, uSpacing, uReach;
+float greenness(vec3 photo) { return smoothstep(0.004, 0.035, photo.g - photo.r); }
+/** x and z on the map, height in metres (0 where nothing grows), kind: 0 and 1 broad trees, 2 and 3 palms. */
+vec4 treeAt(vec2 cell) {
+  float r1 = hash(cell), r2 = hash(cell + 71.3), r3 = hash(cell - 37.7), r4 = hash(cell + 13.1);
+  vec2 at = (cell + 0.5 + (vec2(r1, r2) - 0.5) * 0.9) * uSpacing;
+  vec2 uv = at / uNearSize + 0.5;
+  vec2 d = at - uRunway.xy;
+  float along = dot(d, uRunway.zw), across = abs(dot(d, vec2(-uRunway.w, uRunway.z)));
+  if (along > -250.0 && along < uRunwaySize.x + 250.0 && across < 90.0) return vec4(at, 0.0, 0.0);
+  float shore = (textureLod(uShore, uv, 0.0).r - 0.5) * 2.0 * uShoreRange;
+  if (r3 > greenness(textureLod(uNearPhoto, uv, 0.0).rgb) * 0.94 || shore < 9.0 || max(abs(at.x), abs(at.y)) > uNearSize * 0.5 - 800.0) return vec4(at, 0.0, 0.0);
+  bool palm = r4 < mix(0.72, 0.07, smoothstep(120.0, 520.0, shore));
+  float kind = palm ? 2.0 + step(0.5, r1) : step(0.68, r2);
+  float tall = palm ? mix(10.0, 17.0, r2) : kind > 0.5 ? mix(5.0, 9.5, r1) : mix(6.5, 13.0, r1 * r1);
+  return vec4(at, tall, kind);
+}
+`;
+
 export const LAND_VERT = /* glsl */ `
 uniform float uCell, uHalf;
 ${GROUND_GLSL}
@@ -106,10 +133,11 @@ precision highp float;
 ${GROUND_GLSL}
 ${AIR_GLSL}
 ${CLOUD_GLSL}
-uniform sampler2D uNearSlope, uFarSlope, uNearPhoto, uFarPhoto, uShore, uDetail, uWaves;
-uniform float uShoreRange, uWaves10;
-uniform vec4 uRunway;
-uniform vec2 uRunwaySize;
+precision highp sampler2DArray;
+${TREE_GLSL}
+uniform sampler2D uNearSlope, uFarSlope, uFarPhoto, uWaves;
+uniform sampler2DArray uScan, uRelief;
+uniform float uWaves10;
 uniform vec3 uDeep, uShallow, uJet;
 uniform vec2 uJetNose;
 in vec3 vPos;
@@ -136,6 +164,8 @@ vec4 runwayPaint(vec2 p) {
   float wear = 0.85 + 0.15 * noise(p * 0.4);
   float rubber = box(across, 5.0, 4.0) * box(end - 330.0, 190.0, 90.0) * 0.5;
   vec3 tar = vec3(0.092, 0.088, 0.082) * (0.85 + 0.3 * noise(p * 0.09)) * (1.0 - rubber);
+  // A working runway is kept sealed, so the scan's deep cracks only show faintly.
+  tar *= mix(vec3(1.0), max(texture(uScan, vec3(across / 7.0, along / 7.0, 4.0)).rgb / textureLod(uScan, vec3(0.5, 0.5, 4.0), 9.0).rgb, 0.62), 0.6);
   return vec4(mix(tar, vec3(0.72) * wear, paint), on);
 }
 
@@ -148,8 +178,56 @@ float jetShade(vec3 at) {
   float soft = 0.25 + high * 0.012;
   float body = (1.0 - smoothstep(0.75 - soft * 0.3, 0.75 + soft, abs(q.x))) * (1.0 - smoothstep(6.4, 6.4 + soft, abs(q.y)));
   float wing = 1.0 - smoothstep(-soft, soft, abs(q.x) - clamp((1.6 - q.y) * 0.75, 0.0, 4.1));
-  wing *= smoothstep(-4.6 - soft, -4.6 + soft, q.y);
+  wing *= smoothstep(-4.6 - soft, -4.6 + soft, q.y) * (1.0 - smoothstep(1.6 - soft, 1.6 + soft, q.y));
   return 1.0 - 0.72 * max(body, wing) / (1.0 + high * 0.006);
+}
+
+const vec3 LUMA = vec3(0.3, 0.6, 0.1);
+struct Skin { vec3 color; vec3 relief; };
+
+/**
+ * One scanned layer. Its size doubles with distance and the two nearest sizes blend, so the ground keeps the same
+ * amount of detail on screen from the runway to the horizon. Each size is turned, which hides the repeats.
+ */
+Skin skinAt(float layer, vec2 p, vec2 dx, vec2 dy, float tile, float far) {
+  float k = floor(far), f = smoothstep(0.2, 0.8, far - k);
+  Skin s = Skin(vec3(0.0), vec3(0.0));
+  for (int i = 0; i < 2; i++) {
+    float share = i == 0 ? 1.0 - f : f;
+    if (share < 0.01) continue;
+    float size = tile * exp2(k + float(i)), turn = (k + float(i)) * 2.4;
+    mat2 r = mat2(cos(turn), sin(turn), -sin(turn), cos(turn)) / size;
+    vec3 at = vec3(r * p, layer);
+    s.color += textureGrad(uScan, at, r * dx, r * dy).rgb * share;
+    vec3 relief = textureGrad(uRelief, at, r * dx, r * dy).rgb;
+    s.relief += vec3(((relief.xy * 2.0 - 1.0) * (r * size)), relief.z) * share; // slopes turn back with the tile
+  }
+  return s;
+}
+
+/** Real light and shade from the scan, on the colour the satellite saw. \`own\` is how much of the scan's hue comes along. */
+vec3 paintWith(vec3 photo, Skin s, float layer, float own) {
+  vec3 mean = textureLod(uScan, vec3(0.5, 0.5, layer), 9.0).rgb;
+  return mix(photo * s.color / mean, s.color * dot(photo, LUMA) / dot(mean, LUMA), own);
+}
+
+/** Shadows of the trees around a point, thrown along the real sun direction. */
+float treeShade(vec2 p) {
+  float reach = min(length(uSunDir.xz) / uSunDir.y, 3.0);
+  vec2 away = -normalize(uSunDir.xz);
+  vec2 cell = floor((p - away * reach * 5.0) / uSpacing - 0.5);
+  float shade = 1.0;
+  for (int i = 0; i < 4; i++) {
+    vec4 t = treeAt(cell + vec2(i & 1, i >> 1));
+    if (t.z <= 0.0) continue;
+    bool palm = t.w > 1.5;
+    vec2 d = p - t.xy - away * reach * t.z * (palm ? 0.85 : 0.5);
+    vec2 q = vec2(dot(d, vec2(-away.y, away.x)), dot(d, away) / (1.0 + 0.35 * reach));
+    float r = length(q) / (t.z * (palm ? 0.23 : 0.44)) + (noise(p * 1.3) - 0.5) * 0.5;
+    shade *= 1.0 - (palm ? 0.5 : 0.68) * (1.0 - smoothstep(0.65, 1.1, r));
+    shade *= 1.0 - 0.35 * (1.0 - smoothstep(0.0, t.z * 0.4, length(p - t.xy)));
+  }
+  return shade;
 }
 
 void main() {
@@ -175,27 +253,79 @@ void main() {
   float shade = cloudShade(p) * jetShade(vPos);
   vec3 color = vec3(0.0);
 
+  vec2 dx = dFdx(p), dy = dFdy(p);
+  float dhx = dFdx(vPos.y), dhy = dFdy(vPos.y);
   if (isLand > 0.0) {
-    photo = max(mix(vec3(dot(photo, vec3(0.3, 0.6, 0.1))), photo, 1.25), 0.0) * vec3(1.0, 0.97, 0.84);
+    float green = greenness(photo);
+    photo = max(mix(vec3(dot(photo, LUMA)), photo, 1.25), 0.0) * vec3(1.0, 0.97, 0.84);
     vec3 ground = photo;
-    float detailFade = 1.0 - smoothstep(1500.0, 9000.0, dist);
-    float steep = smoothstep(0.10, 0.34, 1.0 - n.y);
-    if (detailFade > 0.0) {
-      float green = smoothstep(-0.01, 0.05, photo.g - photo.r);
-      float sand = (1.0 - smoothstep(20.0, 70.0, shore)) * (1.0 - green) * (1.0 - steep) * (1.0 - smoothstep(4.0, 9.0, vPos.y));
-      vec4 w = vec4(green * (1.0 - steep), (1.0 - green) * (1.0 - steep), steep, 0.0);
-      w = mix(w, vec4(0.0, 0.0, 0.0, 1.0), sand);
-      vec4 fine = vec4(texture(uDetail, p / 11.0).rgb, 0.5), broad = vec4(texture(uDetail, mat2(0.8, 0.6, -0.6, 0.8) * p / 53.0).rgb, 0.5);
-      float bump = dot(w, mix(broad, fine, 0.45 * (1.0 - smoothstep(60.0, 420.0, dist)) + 0.15));
-      // From higher up the 10 m photo looks soft, so a wide copy of the pattern carries on where the fine one ends.
-      bump = mix(0.5 + (dot(w, vec4(texture(uDetail, mat2(0.6, -0.8, 0.8, 0.6) * p / 330.0).rgb, 0.5)) - 0.5) * 0.8, bump, 1.0 - smoothstep(500.0, 2000.0, dist) * 0.75);
-      vec3 tint = w.x * vec3(0.10, 0.17, 0.045) + w.y * vec3(0.30, 0.155, 0.085) + w.z * vec3(0.25, 0.115, 0.07) + w.w * vec3(0.52, 0.42, 0.29);
-      float level = dot(photo, vec3(0.3, 0.6, 0.1)) / max(dot(tint, vec3(0.3, 0.6, 0.1)), 0.02);
-      vec3 up = mix(photo, tint * clamp(level, 0.5, 1.7), 0.42);
-      ground = mix(photo, up * (0.42 + 1.16 * bump), detailFade);
-      vec2 tilt = vec2(dFdx(bump), dFdy(bump)) * detailFade;
-      n = normalize(n - (dFdx(vPos) * tilt.x + dFdy(vPos) * tilt.y) / max(dot(dFdx(vPos), dFdx(vPos)) + dot(dFdy(vPos), dFdy(vPos)), 1e-4) * 0.9);
+    float steep = smoothstep(0.10, 0.30, 1.0 - n.y + (noise(p * 0.03) - 0.5) * 0.08);
+    float fade = 1.0 - smoothstep(9000.0, 22000.0, dist);
+    if (fade > 0.0) {
+      float sand = (1.0 - smoothstep(16.0, 60.0, shore)) * (1.0 - green) * (1.0 - steep) * (1.0 - smoothstep(4.0, 9.0, vPos.y));
+      float wood = green * smoothstep(0.55, 0.95, dist / uReach);
+      float flat_ = (1.0 - steep * (1.0 - wood)) * (1.0 - sand);
+      float dry = smoothstep(0.35, 0.65, noise(p * 0.011) * 0.6 + noise(p * 0.05) * 0.4 + green * 0.5 - 0.12);
+      float bare = flat_ * (1.0 - wood) * (1.0 - dry);
+      float stones = smoothstep(0.5, 0.68, noise(p * 0.043 + 3.0) * 0.55 + noise(p * 0.17) * 0.3 + noise(p * 0.7) * 0.15);
+      float w[7] = float[7](bare * (1.0 - stones), flat_ * (1.0 - wood) * dry, steep * (1.0 - wood) * (1.0 - sand), sand, 0.0, flat_ * wood, bare * stones);
+      float tiles[7] = float[7](9.0, 19.0, 34.0, 13.0, 7.0, 58.0, 8.0);
+      float owns[7] = float[7](0.45, 0.2, 0.2, 0.5, 0.0, 0.4, 0.35);
+      float far = clamp(log2(dist / 110.0), 0.0, 5.0);
+      float close = 1.0 - smoothstep(150.0, 1600.0, dist);
+      vec3 sum = vec3(0.0), tilt = vec3(0.0);
+      float total = 0.0, hollow = 0.0;
+      for (int i = 0; i < 7; i++) {
+        #ifdef LITE
+        if (w[i] < 0.12) continue;
+        #else
+        if (w[i] < 0.02) continue;
+        #endif
+        float l = float(i);
+        Skin s;
+        vec3 lean;
+        if (i == 2) {
+          // Cliffs are wrapped from the side, so rock never smears down a steep face.
+          float side = smoothstep(0.35, 0.65, abs(n.x) / (abs(n.x) + abs(n.z) + 1e-4));
+          #ifdef LITE
+          side = step(0.5, side);
+          #endif
+          s = Skin(vec3(0.0), vec3(0.0));
+          lean = vec3(0.0);
+          if (side < 0.99) {
+            Skin a = skinAt(l, vec2(p.x, -vPos.y * 1.5), vec2(dx.x, -dhx * 1.5), vec2(dy.x, -dhy * 1.5), tiles[i], far);
+            s.color += a.color * (1.0 - side); s.relief += a.relief * (1.0 - side);
+            lean += vec3(a.relief.x, -a.relief.y, 0.0) * (1.0 - side);
+          }
+          if (side > 0.01) {
+            Skin b = skinAt(l, vec2(p.y, -vPos.y * 1.5), vec2(dx.y, -dhx * 1.5), vec2(dy.y, -dhy * 1.5), tiles[i], far);
+            s.color += b.color * side; s.relief += b.relief * side;
+            lean += vec3(0.0, -b.relief.y, b.relief.x) * side;
+          }
+          lean *= 1.5;
+        } else {
+          s = skinAt(l, p, dx, dy, tiles[i], i == 5 ? max(far - 4.0, 0.0) : far);
+          if (i == 5) {
+            // Patches of a second, larger copy break up the rows a repeated forest would show from above.
+            Skin more = skinAt(l, p.yx + 31.0, dx.yx, dy.yx, 97.0, max(far - 4.0, 0.0));
+            float part = smoothstep(0.4, 0.6, noise(p * 0.017) * 0.7 + noise(p * 0.06) * 0.3);
+            s.color = mix(s.color, more.color, part) * (0.7 + 0.6 * noise(p * 0.031 + 8.0));
+            s.relief = mix(s.relief, more.relief.yxz, part);
+          }
+          lean = vec3(s.relief.x, 0.0, s.relief.y) * (i == 5 ? 1.0 : 1.4);
+        }
+        // Higher parts of each layer win where two meet: stones stick out of the sand instead of fading into it.
+        float weight = w[i] * (0.25 + s.relief.z);
+        sum += paintWith(photo, s, l, owns[i] * mix(0.55, 1.25, close)) * weight;
+        tilt += lean * weight;
+        hollow += s.relief.z * weight;
+        total += weight;
+      }
+      total = max(total, 1e-3);
+      ground = mix(photo, sum / total * mix(0.72, 1.18, hollow / total), fade);
+      n = normalize(n + tilt / total * fade);
     }
+    if (dist < uReach) shade *= mix(treeShade(p), 1.0, smoothstep(0.7, 1.0, dist / uReach));
     ground *= mix(1.0, 0.72, clamp((slope.b - 0.5) * 2.2, 0.0, 1.0));
     vec4 paint = dist < 24000.0 ? runwayPaint(p) : vec4(0.0);
     ground = mix(ground, paint.rgb, paint.a);

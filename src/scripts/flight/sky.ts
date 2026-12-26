@@ -42,7 +42,7 @@ export interface FlightSky {
   air: Record<string, IUniform>;
   exposure: number;
   set(time: TimeOfDay, weather: Weather): void;
-  update(elapsed: number, dt: number, camera: Vector3): void;
+  update(elapsed: number, dt: number, camera: Vector3, jet: Vector3): void;
   dispose(): void;
 }
 
@@ -60,6 +60,13 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
   let light: ReturnType<PMREMGenerator["fromCubemap"]> | null = null;
 
   const sun = new DirectionalLight(0xffffff, 1);
+  // Only the jet uses this shadow; the ground works out its own shade from the map.
+  sun.castShadow = true;
+  sun.shadow.mapSize.set(1024, 1024);
+  sun.shadow.normalBias = 0.03;
+  sun.shadow.bias = -0.001;
+  Object.assign(sun.shadow.camera, { left: -8, right: 8, top: 8, bottom: -8, near: 5, far: 40 });
+  sun.shadow.camera.updateProjectionMatrix();
   scene.add(dome, sun, sun.target);
 
   const wind = new Vector2();
@@ -122,7 +129,6 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
 
       sun.color.set(mood.sun);
       sun.intensity = mood.strength * (1 - 0.75 * weather.cloud ** 2);
-      sun.position.copy(air.uSunDir.value).multiplyScalar(100);
       scene.environmentIntensity = 0.42 - 0.12 * weather.cloud;
 
       for (const { material } of [dome, clean]) {
@@ -147,7 +153,9 @@ export function createSky(renderer: WebGLRenderer, scene: Scene): FlightSky {
       light = next;
       scene.environment = next.texture;
     },
-    update(elapsed, dt, camera) {
+    update(elapsed, dt, camera, jet) {
+      sun.target.position.copy(jet);
+      sun.position.copy(air.uSunDir.value).multiplyScalar(20).add(jet);
       dome.position.copy(camera);
       dome.material.uniforms.time.value = elapsed;
       air.uTime.value = elapsed;

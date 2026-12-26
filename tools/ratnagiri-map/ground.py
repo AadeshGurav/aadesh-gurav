@@ -2,10 +2,12 @@
 # requires-python = ">=3.11"
 # dependencies = ["numpy", "scipy", "pillow"]
 # ///
-"""Packs the close-up ground patterns into one tile: treetops in red, dry earth in green, rock in blue.
+"""Packs the close-up ground and the trees for the web. Run scans.py and trees.cjs first.
 
-Dry earth and rock are Material Maker's own example materials (MIT), exported first with:
-  "Material Maker" --export-material --target "Unity/URP" --size 512 -o .cache/ratnagiri/mm dry_earth.ptex rock.ptex
+scan-color.webp   seven ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones
+scan-relief.webp  the same seven in grey, side by side: slope east, slope south, height
+trees.webp        tree pictures with their outline; trees-normal.webp which way each leaf faces
+Ground and trees come from Poly Haven scans (CC0); the forest tile is stamped from the tree pictures.
 """
 
 from pathlib import Path
@@ -15,49 +17,89 @@ from PIL import Image
 from scipy import ndimage as ndi
 
 ROOT = Path(__file__).resolve().parents[2]
-MM = ROOT / ".cache/ratnagiri/mm"
+CACHE = ROOT / ".cache/ratnagiri"
+OUT = ROOT / "public/flight"
 N = 512
 
 
-def gray(name):
-    return np.asarray(Image.open(MM / name).convert("L").resize((N, N)), dtype=np.float32) / 255
+def scan(name, kind, mode="RGB"):
+    with Image.open(CACHE / "polyhaven" / name / f"{kind}.jpg") as im:
+        return np.asarray(im.convert(mode).resize((N, N), Image.Resampling.LANCZOS), dtype=np.float32) / 255
 
 
-def level(a, spread=0.2):
-    """Same middle and contrast for every pattern, so none makes the ground darker overall."""
-    return np.clip(0.5 + (a - a.mean()) / a.std() * spread, 0, 1)
+def level(h):
+    low, high = np.percentile(h, [1, 99])
+    return np.clip((h - low) / max(high - low, 1e-4), 0, 1)
 
 
-def treetops(seed=5):
+def layer(name, grey=0.0, shade=0.7, tint=(1, 1, 1)):
+    """Colour with the scan's own shading worked in, slopes (east, south) and height, all 0 to 1."""
+    arm = scan(name, "arm")
+    color = scan(name, "Diffuse") * (1 - shade + shade * arm[..., :1])
+    color += (color.mean(-1, keepdims=True) - color) * grey
+    color *= np.array(tint, dtype=np.float32)
+    normal = scan(name, "nor_gl")
+    return color, normal[..., 0], 1 - normal[..., 1], level(scan(name, "Displacement", "L"))
+
+
+def forest(color, normal, seed=3):
+    """Tree crowns seen from above, stamped until no ground shows, tallest last so it overlaps the rest."""
     rng = np.random.default_rng(seed)
-    y, x = np.mgrid[0:N, 0:N].astype(np.float32)
-    top = np.zeros((N, N), np.float32)
-    for _ in range(330):
-        cx, cy, r = rng.uniform(0, N), rng.uniform(0, N), rng.uniform(16, 40)
-        dx, dy = (x - cx + N / 2) % N - N / 2, (y - cy + N / 2) % N - N / 2
-        top = np.maximum(top, np.sqrt(np.clip(1 - (dx**2 + dy**2) / r**2, 0, 1)) * r / 40 * rng.uniform(0.8, 1.1))
-    leaves = ndi.gaussian_filter(rng.normal(size=(N, N)), 1.6, mode="wrap")
-    return top + leaves / leaves.std() * 0.07
+    rgb = np.zeros((N, N, 3), np.float32) + np.array([0.09, 0.1, 0.05], np.float32)
+    slope, high = np.full((N, N, 2), 0.5, np.float32), np.zeros((N, N), np.float32)
+    count = 460
+    for i in range(count):
+        kind = rng.choice([0, 1, 2], p=[0.62, 0.3, 0.08])
+        side, size = rng.integers(8), int(rng.uniform(58, 104))
+        box = (side * 128, (kind * 3 + 2) * 128, side * 128 + 128, (kind * 3 + 3) * 128)
+        c = np.asarray(color.crop(box).resize((size, size), Image.Resampling.LANCZOS), dtype=np.float32) / 255
+        n = np.asarray(normal.crop(box).resize((size, size), Image.Resampling.LANCZOS), dtype=np.float32) / 255
+        y = (np.arange(size) + rng.integers(N)) % N
+        x = (np.arange(size) + rng.integers(N)) % N
+        at, a = np.ix_(y, x), c[..., 3:]
+        # The picture's own up is turned by its side; undo that so slopes point the right way on the map.
+        turn = side / 8 * 2 * np.pi
+        nx, nz = n[..., 0] - 0.5, n[..., 2] - 0.5
+        flat = np.stack([nx * np.cos(turn) - nz * np.sin(turn), nx * np.sin(turn) + nz * np.cos(turn)], -1) + 0.5
+        shade = 0.55 + 0.45 * i / count
+        tint = rng.uniform(0.8, 1.3) * np.array([rng.uniform(0.92, 1.12), 1, rng.uniform(0.85, 1.05)])
+        rgb[at] += (c[..., :3] * shade * tint - rgb[at]) * a
+        slope[at] += (flat - slope[at]) * a
+        r = np.hypot(*np.meshgrid(np.linspace(-1, 1, size), np.linspace(-1, 1, size)))
+        high[at] += ((shade * np.sqrt(np.clip(1 - r * r, 0, 1))) - high[at]) * a[..., 0]
+    return rgb, slope[..., 0], slope[..., 1], level(high)
 
 
-def lit(name):
-    normal = np.asarray(Image.open(MM / name).convert("RGB").resize((N, N)), dtype=np.float32) / 127.5 - 1
-    return normal @ np.array([0.45, 0.45, 0.77], dtype=np.float32)
+def spread(im, steps=24):
+    """Grows leaf colour outwards under the outline so shrunken copies never pick up a dark rim."""
+    a = np.asarray(im, dtype=np.float32)
+    inside = a[..., 3] > 100
+    near = ndi.distance_transform_edt(~inside, return_distances=False, return_indices=True)
+    rgb = a[..., :3][near[0], near[1]]
+    return np.dstack([rgb, a[..., 3]]).clip(0, 255).astype(np.uint8)
 
 
-def rough(seed=9):
-    """Tiling fractal noise: gravel and patchy dry grass between the cracks."""
-    rng = np.random.default_rng(seed)
-    out = np.zeros((N, N), np.float32)
-    for blur in (0.7, 2, 5, 14, 34):
-        layer = ndi.gaussian_filter(rng.normal(size=(N, N)), blur, mode="wrap")
-        out += layer / layer.std()
-    return out / out.std()
+def save(array, name, **how):
+    path = OUT / name
+    Image.fromarray(array).save(path, method=6, **how)
+    print(f"{name} {path.stat().st_size / 1024:.0f} KB")
 
 
-earth = gray("dry_earth_height.png")
-earth = rough() + 0.45 * (earth - earth.mean()) / earth.std()
-rgb = np.stack([level(treetops()), level(earth, 0.15), level(lit("rock_normal.png"))], -1)
-out = ROOT / "public/flight/ground.webp"
-Image.fromarray((rgb * 255).astype(np.uint8)).save(out, quality=72, method=6)
-print(f"{out.name} {out.stat().st_size / 1024:.0f} KB")
+trees = Image.open(CACHE / "trees-color.png").convert("RGBA")
+facing = Image.open(CACHE / "trees-normal.png").convert("RGBA")
+layers = [
+    layer("red_laterite_soil_stones"),
+    layer("aerial_grass_rock", grey=0.3, tint=(0.86, 1, 1.15)),
+    layer("aerial_rocks_02", grey=0.55),
+    layer("coast_sand_01"),
+    layer("asphalt_02"),
+    forest(trees, facing),
+    layer("terrain_red_01"),
+]
+byte = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
+save(byte(np.concatenate([c for c, *_ in layers])), "scan-color.webp", quality=62)
+save(byte(np.concatenate([np.concatenate(rest, 1) for _, *rest in layers])), "scan-relief.webp", quality=30)
+save(spread(trees), "trees.webp", quality=58, alpha_quality=60, exact=True)
+half = Image.fromarray(spread(facing)[..., :3]).resize((facing.width // 2, facing.height // 2), Image.Resampling.BOX)
+save(np.asarray(half), "trees-normal.webp", quality=55)
+(OUT / "ground.webp").unlink(missing_ok=True)

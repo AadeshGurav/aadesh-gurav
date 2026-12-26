@@ -6,7 +6,7 @@ import { createFlightCamera, type View } from "./camera.ts";
 import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
 import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
-import { createLand } from "./land.ts";
+import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
 import { createRain } from "./rain.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
@@ -65,12 +65,16 @@ export async function createGame(options: GameOptions): Promise<Game> {
   }
 
   renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.shadowMap.enabled = true;
   const scene = new Scene();
   const sky = createSky(renderer, scene);
   const rain = createRain();
   const jet = createJet();
-  const land = createLand(map, sky, { ringCells: small ? 80 : 128, cell: small ? 12 : 10, anisotropy: small ? 2 : 8 });
-  const trees = createTrees(land.uniforms, small ? 64 : 116, small ? 15 : 12);
+  const quality: LandQuality = small
+    ? { ringCells: 80, cell: 12, anisotropy: 2, treesAcross: 104, treeSpacing: 13, lite: true }
+    : { ringCells: 128, cell: 10, anisotropy: 8, treesAcross: 200, treeSpacing: 11, lite: false };
+  const land = createLand(map, sky, quality);
+  const trees = createTrees(map, land.uniforms, quality);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
   scene.add(jet.group, trees, land.mesh, rain.lines);
 
@@ -152,7 +156,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     jet.group.quaternion.copy(state.attitude);
     jet.update(elapsed, state);
     const eye = rig.camera.position;
-    sky.update(elapsed, dt, eye);
+    sky.update(elapsed, dt, eye, state.position);
     land.update(eye);
     nose.set(0, 0, -1).applyQuaternion(state.attitude);
     land.uniforms.uJet.value.copy(state.position);
@@ -206,6 +210,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
       renderer.setAnimationLoop(null);
       watcher.disconnect();
       trees.geometry.dispose();
+      trees.material.uniforms.uTrees.value.dispose();
+      trees.material.uniforms.uFacing.value.dispose();
       trees.material.dispose();
       land.dispose();
       jet.dispose();

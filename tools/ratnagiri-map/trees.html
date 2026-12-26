@@ -1,0 +1,178 @@
+<!doctype html>
+<meta charset="utf-8" />
+<script type="importmap">
+  { "imports": { "three": "/node_modules/three/build/three.module.js", "three/addons/": "/node_modules/three/examples/jsm/" } }
+</script>
+<script type="module">
+  // Photographs each tree from 8 sides and 3 heights. Colour (with outline) and surface direction go to two sheets.
+  import * as THREE from "three";
+  import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
+
+  const CELL = 128, SHARP = 6, SIDES = 8, RISES = [6, 38, 78];
+  /** Half the picture's width when the tree is 1 tall. trees.ts holds the same numbers. */
+  const REACH = [0.74, 0.86, 0.6, 0.6];
+  const scans = "/.cache/ratnagiri/polyhaven";
+
+  let seed = 7;
+  const rnd = () => ((seed = (seed * 16807) % 2147483647) - 1) / 2147483646;
+
+  const loader = new GLTFLoader();
+  const scan = async (name) => {
+    const { scene } = await loader.loadAsync(`${scans}/${name}/${name}.gltf`);
+    scene.traverse((o) => o.isMesh && (o.userData.leaf = /leaves|shrub/.test(o.material.name)));
+    return scene;
+  };
+  /** Several turned copies make one full, round crown, like the mango and cashew trees here. */
+  const dense = (scene, turns, squash) => {
+    const group = new THREE.Group();
+    turns.forEach(([turn, scale, dx, dz]) => {
+      const copy = scene.clone();
+      copy.rotation.y = turn;
+      copy.scale.set(scale, scale * squash, scale);
+      copy.position.set(dx, 0, dz);
+      group.add(copy);
+    });
+    return group;
+  };
+
+  /** A coconut palm: ringed, leaning trunk, arching fronds with hanging leaflets, nuts under the crown. */
+  const palm = (lean, fronds, height) => {
+    const group = new THREE.Group();
+    const bend = new THREE.CatmullRomCurve3([0, 0.3, 0.7, 1].map((t) => new THREE.Vector3(lean * t * t * height, t * height, lean * 0.3 * t * height * 0.3)));
+    const trunk = new THREE.TubeGeometry(bend, 90, 1, 9);
+    const at = trunk.attributes.position, centre = new THREE.Vector3(), v = new THREE.Vector3(), tint = [];
+    for (let i = 0; i < at.count; i++) {
+      const t = Math.floor(i / 10) / 90;
+      bend.getPointAt(t, centre);
+      const ring = 0.85 + 0.25 * ((t * 45) % 1);
+      v.fromBufferAttribute(at, i).sub(centre).multiplyScalar((0.21 - 0.09 * t + 0.16 * Math.exp(-t * 22)) * ring).add(centre);
+      at.setXYZ(i, v.x, v.y, v.z);
+      const c = 0.2 + 0.12 * ((t * 45) % 1) + rnd() * 0.05;
+      tint.push(c * 1.08, c * 0.98, c * 0.84);
+    }
+    trunk.setAttribute("color", new THREE.Float32BufferAttribute(tint, 3));
+    trunk.computeVertexNormals();
+    group.add(new THREE.Mesh(trunk, new THREE.MeshBasicMaterial({ vertexColors: true })));
+
+    const top = bend.getPointAt(1), pos = [], col = [];
+    const quad = (a, b, c, d, rgb) => { for (const p of [a, b, c, a, c, d]) { pos.push(p.x, p.y, p.z); col.push(...rgb); } };
+    for (let f = 0; f < fronds; f++) {
+      const age = f / fronds, around = f * 2.39996 + rnd() * 0.3;
+      const rise = 1.25 - age * 1.75 + (rnd() - 0.5) * 0.25, long = 4.6 + rnd() * 1.1 - age * 0.5;
+      const out = new THREE.Vector3(Math.cos(around), 0, Math.sin(around)), side = new THREE.Vector3(-out.z, 0, out.x);
+      const dry = age > 0.9 ? 1 : 0, warm = rnd() * 0.25 + age * 0.35;
+      const rgb = dry ? [0.27, 0.19, 0.09] : [0.075 + warm * 0.13, 0.155 + warm * 0.075, 0.03 + warm * 0.01];
+      let p = top.clone(), tilt = rise;
+      const steps = 46, step = long / steps;
+      for (let s = 0; s < steps; s++) {
+        const t = s / steps, dir = out.clone().multiplyScalar(Math.cos(tilt)).setY(Math.sin(tilt));
+        const next = p.clone().addScaledVector(dir, step), up = new THREE.Vector3().crossVectors(side, dir).negate();
+        const w = side.clone().multiplyScalar(0.035 * (1 - t));
+        quad(p.clone().sub(w), p.clone().add(w), next.clone().add(w), next.clone().sub(w), [0.22, 0.22, 0.08]);
+        if (t > 0.1) for (const s2 of [-1, 1]) {
+          const reach = 0.95 * Math.sin(Math.min(1, (t - 0.06) * 2.4) * 1.57) * (1 - 0.6 * t * t) * (0.85 + rnd() * 0.3);
+          const tip = p.clone().addScaledVector(side, s2 * reach * 0.8).addScaledVector(dir, reach * 0.42).addScaledVector(up, 0.1 * reach).add(new THREE.Vector3(0, -reach * (0.35 + age * 0.45), 0));
+          const wide = dir.clone().multiplyScalar(0.036), shade = 0.8 + rnd() * 0.45;
+          quad(p.clone().sub(wide), p.clone().add(wide), tip.clone().addScaledVector(wide, 0.35), tip.clone().addScaledVector(wide, -0.35), rgb.map((x) => x * shade));
+        }
+        p = next;
+        tilt -= (1.5 + age * 0.9) * step / long * (0.7 + t);
+      }
+    }
+    const leaves = new THREE.BufferGeometry();
+    leaves.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+    leaves.setAttribute("color", new THREE.Float32BufferAttribute(col, 3));
+    leaves.computeVertexNormals();
+    const crown = new THREE.Mesh(leaves, new THREE.MeshBasicMaterial({ vertexColors: true }));
+    crown.userData.leaf = true;
+    group.add(crown);
+    for (let i = 0; i < 11; i++) {
+      const nut = new THREE.Mesh(new THREE.SphereGeometry(0.15, 10, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(0.16, 0.17, 0.04) }));
+      nut.position.copy(top).add(new THREE.Vector3(Math.cos(i * 2.4) * 0.36, -0.3 - rnd() * 0.35, Math.sin(i * 2.4) * 0.36));
+      group.add(nut);
+    }
+    return group;
+  };
+
+  const paint = (material, leaf) => new THREE.ShaderMaterial({
+    side: THREE.DoubleSide,
+    vertexColors: !material.map,
+    defines: { ...(material.map && { MAPPED: 1 }), ...(leaf && { LEAF: 1 }) },
+    uniforms: { map: { value: material.map }, tint: { value: material.vertexColors || material.map ? new THREE.Color(1, 1, 1) : material.color }, bare: { value: !material.map && !material.vertexColors }, uNormals: { value: false }, uCrown: { value: new THREE.Vector4() } },
+    vertexShader: `varying vec2 vUv; varying vec3 vN, vAt, vTint; uniform bool bare; void main() { vUv = uv; vTint = vec3(1.0);
+      #ifndef MAPPED
+      if (!bare) vTint = color;
+      #endif
+      vN = mat3(modelMatrix) * normal; vAt = (modelMatrix * vec4(position, 1.0)).xyz; gl_Position = projectionMatrix * viewMatrix * vec4(vAt, 1.0); }`,
+    fragmentShader: `varying vec2 vUv; varying vec3 vN, vAt, vTint; uniform sampler2D map; uniform vec3 tint; uniform bool uNormals; uniform vec4 uCrown;
+      void main() { vec4 c = vec4(tint * vTint, 1.0);
+      #ifdef MAPPED
+      c *= texture2D(map, vUv);
+      #endif
+      if (c.a < 0.45) discard;
+      vec3 out_ = (vAt - uCrown.xyz) / uCrown.w; float far = length(out_);
+      vec3 n = normalize(vN); if (dot(n, vec3(viewMatrix[0][2], viewMatrix[1][2], viewMatrix[2][2])) < 0.0) n = -n;
+      #ifdef LEAF
+      n = normalize(mix(n, out_ / max(far, 0.01), 0.62)); // a crown shades as one round shape, with some leaf by leaf glitter
+      c.rgb *= mix(0.5, 1.0, smoothstep(0.2, 0.9, far)) * mix(0.62, 1.0, smoothstep(-0.7, 0.4, out_.y));
+      #else
+      c.rgb *= mix(1.0, 0.45, 1.0 - smoothstep(0.5, 1.1, far));
+      #endif
+      gl_FragColor = uNormals ? vec4(n * 0.5 + 0.5, 1.0) : vec4(pow(c.rgb, vec3(1.0 / 2.2)), 1.0); }`,
+  });
+
+  /** Stands the tree on the ground at height 1 and swaps in the sheet's own paint. */
+  const ready = (tree) => {
+    const holder = new THREE.Group();
+    holder.add(tree);
+    const box = new THREE.Box3().setFromObject(tree, true), size = box.getSize(new THREE.Vector3()), mid = box.getCenter(new THREE.Vector3());
+    holder.scale.setScalar(1 / size.y);
+    holder.position.set(-mid.x / size.y, -box.min.y / size.y, -mid.z / size.y);
+    holder.updateMatrixWorld(true);
+    const crown = new THREE.Box3();
+    holder.traverse((o) => o.isMesh && o.userData.leaf && crown.expandByObject(o, true));
+    const c = crown.getCenter(new THREE.Vector3()), s = crown.getSize(new THREE.Vector3());
+    holder.traverse((o) => {
+      if (!o.isMesh) return;
+      o.material = paint(o.material, o.userData.leaf);
+      o.material.uniforms.uCrown.value.set(c.x, c.y, c.z, Math.max(s.x, s.y, s.z) / 2);
+    });
+    return holder;
+  };
+
+  const run = async () => {
+    const [one, two] = [await scan("island_tree_01"), await scan("island_tree_02")];
+    const trees = [
+      dense(one, [[0, 1, 0, 0], [2.2, 0.96, 0.25, -0.2], [4.3, 0.9, -0.3, 0.2]], 0.92),
+      dense(two, [[0, 1, 0, 0], [3.3, 0.95, 0.2, 0.3]], 1),
+      palm(0.1, 30, 15),
+      palm(-0.24, 26, 12),
+    ].map(ready);
+
+    const px = CELL * SHARP;
+    const renderer = new THREE.WebGLRenderer({ preserveDrawingBuffer: true, alpha: true, premultipliedAlpha: false });
+    renderer.setSize(px, px, false);
+    renderer.outputColorSpace = THREE.LinearSRGBColorSpace;
+    const sheets = [0, 1].map(() => Object.assign(document.createElement("canvas"), { width: SIDES * CELL, height: trees.length * RISES.length * CELL }));
+    const pens = sheets.map((c) => Object.assign(c.getContext("2d"), { imageSmoothingQuality: "high" }));
+    trees.forEach((tree, kind) => {
+      const scene = new THREE.Scene().add(tree), r = REACH[kind];
+      const camera = new THREE.OrthographicCamera(-r, r, r, -r, 0.1, 20);
+      RISES.forEach((rise, row) => {
+        for (let side = 0; side < SIDES; side++) {
+          const a = (side / SIDES) * Math.PI * 2, e = (rise * Math.PI) / 180;
+          camera.position.set(Math.sin(a) * Math.cos(e) * 8, 0.5 + Math.sin(e) * 8, Math.cos(a) * Math.cos(e) * 8);
+          camera.lookAt(0, 0.5, 0);
+          [false, true].forEach((normals, sheet) => {
+            tree.traverse((o) => o.isMesh && (o.material.uniforms.uNormals.value = normals));
+            renderer.setClearColor(0, 0);
+            renderer.render(scene, camera);
+            pens[sheet].drawImage(renderer.domElement, side * CELL, (kind * RISES.length + row) * CELL, CELL, CELL);
+          });
+        }
+      });
+    });
+    return sheets.map((c) => c.toDataURL("image/png"));
+  };
+  window.baked = run();
+</script>

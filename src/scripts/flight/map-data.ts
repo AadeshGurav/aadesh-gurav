@@ -25,7 +25,13 @@ export interface MapData {
   nearPhoto: ImageBitmap;
   farPhoto: ImageBitmap;
   shore: ImageBitmap;
-  ground: ImageBitmap;
+  /** Seven scanned ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones. */
+  scanColor: ImageBitmap;
+  /** The same tiles in grey, side by side: slope east, slope south, height. */
+  scanRelief: ImageBitmap;
+  /** Trees photographed from 8 sides and 3 heights, and which way each leaf faces. */
+  trees: ImageBitmap;
+  treesFacing: ImageBitmap;
 }
 
 /** Undoes `pack_heights` in bake.py: two byte planes of zigzag leftovers from a left + up - corner guess. */
@@ -88,7 +94,7 @@ async function fetchHeights(url: string, px: number, step: number): Promise<Floa
 
 async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
   const blob = await (await fetchOk(url)).blob();
-  const image = await createImageBitmap(blob, { colorSpaceConversion: "none" });
+  const image = await createImageBitmap(blob, { colorSpaceConversion: "none", premultiplyAlpha: "none" });
   if (image.width <= maxPx) return image;
   const small = await createImageBitmap(image, { resizeWidth: maxPx, resizeHeight: maxPx, resizeQuality: "high" });
   image.close();
@@ -98,14 +104,17 @@ async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
 export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
   const info: MapInfo = await (await fetchOk(`${base}map.json`)).json();
   let done = 0;
-  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 6), value));
-  const [near, far, nearPhoto, farPhoto, shore, ground] = await Promise.all([
+  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 9), value));
+  const [near, far, nearPhoto, farPhoto, shore, scanColor, scanRelief, trees, treesFacing] = await Promise.all([
     track(fetchHeights(`${base}near.bin`, info.near.px, info.near.step)),
     track(fetchHeights(`${base}far.bin`, info.far.px, info.far.step)),
     track(fetchBitmap(`${base}near.webp`, maxPhotoPx)),
     track(fetchBitmap(`${base}far.webp`, maxPhotoPx)),
     track(fetchBitmap(`${base}shore.webp`, maxPhotoPx)),
-    track(fetchBitmap(`${base}ground.webp`, maxPhotoPx)),
+    track(fetchBitmap(`${base}scan-color.webp`, 4096)),
+    track(fetchBitmap(`${base}scan-relief.webp`, 4096)),
+    track(fetchBitmap(`${base}trees.webp`, 4096)),
+    track(fetchBitmap(`${base}trees-normal.webp`, 4096)),
   ]);
   return {
     info,
@@ -114,6 +123,9 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     nearPhoto,
     farPhoto,
     shore,
-    ground,
+    scanColor,
+    scanRelief,
+    trees,
+    treesFacing,
   };
 }
