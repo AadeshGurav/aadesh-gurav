@@ -96,14 +96,6 @@ dialog.calendly-dialog[open]::backdrop {
   min-inline-size: 0;
 }
 
-.calendly-dialog__eyebrow {
-  font-size: var(--text-xs);
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--color-accent);
-  font-weight: 600;
-}
-
 .calendly-dialog__head h2 {
   font-size: var(--text-title);
   line-height: 1.15;
@@ -158,7 +150,7 @@ dialog.calendly-dialog[open]::backdrop {
 .calendly-dialog__body {
   position: relative;
   min-block-size: 0;
-  background: #0b1a22;
+  background: var(--color-paper);
 }
 
 .calendly-dialog__loader {

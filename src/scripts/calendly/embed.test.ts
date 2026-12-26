@@ -4,6 +4,7 @@ import {
   CALENDLY_CONFIRMED_PATH,
   buildCalendlyEmbedUrl,
   buildCalendlyThemedUrl,
+  buildPaperThemedUrl,
   initInlineCalendlyEmbed,
   isCalendlyOrigin,
   isCalendlyScheduledEvent,
@@ -17,6 +18,19 @@ test("buildCalendlyThemedUrl appends theme query params cleanly", () => {
   assert.equal(
     buildCalendlyThemedUrl("https://calendly.com/guravaadesh99/30min?month=2026-12"),
     "https://calendly.com/guravaadesh99/30min?month=2026-12&hide_event_type_details=1&hide_gdpr_banner=1&background_color=0b1a22&text_color=ece6dd&primary_color=d97742",
+  );
+});
+
+test("buildPaperThemedUrl swaps only the colours", () => {
+  const themed = buildCalendlyThemedUrl("https://calendly.com/guravaadesh99/30min?month=2026-12");
+  const start = "https://calendly.com/guravaadesh99/30min?month=2026-12&hide_event_type_details=1&hide_gdpr_banner=1&";
+  assert.equal(
+    buildPaperThemedUrl(themed, false),
+    `${start}background_color=fbfdfe&text_color=101c25&primary_color=c34517`,
+  );
+  assert.equal(
+    buildPaperThemedUrl(themed, true),
+    `${start}background_color=071116&text_color=eaeff1&primary_color=ed845b`,
   );
 });
 

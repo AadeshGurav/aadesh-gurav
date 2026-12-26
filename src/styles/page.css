@@ -1,0 +1,97 @@
+/* Shared parts of the pages behind the story (Page.astro). Colours, .skip and .pill are in paper.css. */
+
+:root {
+  --text-xs: 0.875rem;
+  --text-sm: 0.9375rem;
+  --spine: 41.6667%;
+}
+
+html { overflow-x: clip; }
+/* The footer stays at the bottom of the window on short pages. */
+body { display: grid; grid-template: auto 1fr auto / minmax(0, 1fr); align-content: start; min-height: 100dvh; overflow-x: clip; font-size: 1.125rem; }
+
+/* Calendly pages are light: a dark page would put a white sheet behind them. */
+iframe { color-scheme: light; }
+
+h1 { max-width: none; font-size: clamp(2.6rem, 5.4vw, 5rem); line-height: 1.04; letter-spacing: -0.028em; }
+h2 { max-width: none; font-size: clamp(2rem, 3.2vw, 2.75rem); line-height: 1.1; }
+
+a { text-decoration-color: var(--color-accent); text-decoration-thickness: var(--stroke); text-underline-offset: 5px; }
+
+.pill:hover { color: var(--color-paper); }
+.pill--line { border: var(--stroke) solid var(--color-ink); background: transparent; color: var(--color-ink); }
+.pill--line:hover { border-color: var(--color-accent); color: var(--color-accent); }
+
+.text-link { display: inline-flex; align-items: center; min-height: 44px; }
+
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 20px; }
+
+/* ---------- header and footer ---------- */
+
+.top { display: flex; flex-wrap: wrap; align-items: center; gap: 0 32px; padding-block: 12px; }
+.top__name { margin-inline-end: auto; font-family: var(--font-display); font-size: 1.5rem; }
+.top nav { display: flex; flex-wrap: wrap; gap: 0 clamp(14px, 2.4vw, 32px); font-size: 1rem; }
+.top .theme { margin-inline-end: -14px; }
+
+.foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 40px; padding-block: 40px 48px; font-size: 1rem; }
+.foot nav { display: flex; flex-wrap: wrap; gap: 0 28px; }
+.foot p { color: var(--color-muted); }
+
+:is(.top, .foot) a { display: inline-flex; align-items: center; min-height: 44px; }
+.top a:not([aria-current]) { text-decoration: none; }
+
+@media (max-width: 47.99rem) {
+  .top nav { order: 1; flex-basis: 100%; justify-content: space-between; }
+}
+
+.crumbs ol { display: flex; flex-wrap: wrap; gap: 0 10px; margin: 0; padding: 0; list-style: none; color: var(--color-muted); font-size: 1rem; }
+.crumbs :is(li, a) { display: inline-flex; align-items: center; min-height: 44px; }
+.crumbs li + li::before { content: "/"; margin-inline-end: 10px; }
+
+/* ---------- the red line, carried over from the story ---------- */
+
+/* It runs along the top, turns down between the two columns and ends in a dot. */
+.spine { position: relative; padding-block: 64px; }
+
+.spine::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: calc(var(--spine) + var(--stroke) / 2);
+  border: solid var(--color-accent);
+  border-width: var(--stroke) var(--stroke) 0 0;
+  border-start-end-radius: 20px;
+  corner-shape: bevel;
+  pointer-events: none;
+}
+
+.spine::after {
+  content: "";
+  position: absolute;
+  bottom: -4.5px;
+  left: calc(var(--spine) - 4.5px);
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: var(--color-accent);
+}
+
+/* One column: the line keeps to the left edge. */
+@media (max-width: 59.99rem) {
+  .spine { padding: 8px 0 40px 24px; }
+  .spine::before { width: var(--stroke); border-width: 0 0 0 var(--stroke); border-radius: 0; }
+  .spine::after { left: -3.75px; }
+}
+
+/* It draws down to the story's pen line, 76% of the way down the screen, as you read. */
+@media (prefers-reduced-motion: no-preference) {
+  @supports (animation-timeline: view()) {
+    .spine::before { animation: spine-draw 1ms linear both; animation-range: entry-crossing 0% entry-crossing 100%; }
+    .spine.spine::before { animation-timeline: view(block 0% 24%); }
+  }
+}
+
+@keyframes spine-draw {
+  from { clip-path: inset(0 0 100% 0); }
+  to { clip-path: inset(0); }
+}

@@ -17,6 +17,26 @@ export function buildCalendlyThemedUrl(calendlyUrl = CALENDLY_DEFAULT_URL): stri
   return `${calendlyUrl}${separator}${CALENDLY_THEME_PARAMS}`;
 }
 
+const PAPER_COLOURS = "background_color=fbfdfe&text_color=101c25&primary_color=c34517";
+const LIGHTS_OFF_COLOURS = "background_color=071116&text_color=eaeff1&primary_color=ed845b";
+
+/** The colours of styles/paper.css, which Calendly only takes as hex in the URL. */
+export function buildPaperThemedUrl(themedUrl: string, lightsOff: boolean): string {
+  return themedUrl.replace(/background_color=.*$/, lightsOff ? LIGHTS_OFF_COLOURS : PAPER_COLOURS);
+}
+
+/** The page's "Lights off" switch. The old home page has none and keeps the dark calendar. */
+export const lightSwitch = () => document.querySelector<HTMLInputElement>("#story-dark");
+
+/** The iframe address for this page, in the colours it shows right now. */
+export function currentEmbedUrl(baseSrc: string): string {
+  const lights = lightSwitch();
+  return buildCalendlyEmbedUrl(
+    lights ? buildPaperThemedUrl(baseSrc, lights.checked) : baseSrc,
+    window.location.hostname,
+  );
+}
+
 /** Adds `embed_domain` and `embed_type=Inline` to a Calendly embed base URL. */
 export function buildCalendlyEmbedUrl(baseSrc: string, hostname: string): string {
   const safeHost = hostname.trim() || DEFAULT_EMBED_DOMAIN;
@@ -80,12 +100,18 @@ export function initInlineCalendlyEmbed(): () => void {
   frame.addEventListener("load", onFrameLoad);
   window.addEventListener("message", onMessage);
 
-  container.dataset.calendlyState = "loading";
-  frame.src = buildCalendlyEmbedUrl(baseSrc, window.location.hostname);
+  const load = () => {
+    container.dataset.calendlyState = "loading";
+    frame.src = currentEmbedUrl(baseSrc);
+  };
+  load();
+  const lights = lightSwitch();
+  lights?.addEventListener("change", load);
 
   return () => {
     tornDown = true;
     frame.removeEventListener("load", onFrameLoad);
+    lights?.removeEventListener("change", load);
     window.removeEventListener("message", onMessage);
   };
 }

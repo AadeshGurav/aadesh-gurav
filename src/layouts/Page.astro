@@ -1,0 +1,68 @@
+---
+/** Every page behind the story: the paper look, one header, one footer. */
+import type { ComponentProps } from "astro/types";
+import Base from "@/layouts/Base.astro";
+import CalendlyDialog from "@/components/CalendlyDialog.astro";
+import ThemeSwitch from "@/components/ThemeSwitch.astro";
+import { content } from "@/content";
+import { homeHref } from "@/lib/home";
+import "@/styles/tokens.css";
+import "@/styles/fonts.css";
+import "@/styles/base.css";
+import "@/styles/calendly.css";
+import "@/styles/paper.css";
+import "@/styles/page.css";
+
+type Props = ComponentProps<typeof Base> & {
+  /** The booking page has its own calendar, so it skips the pop-up one. */
+  bookingDialog?: boolean;
+};
+
+const { bookingDialog = true, ...base } = Astro.props;
+const { profile, contact } = content;
+const here = Astro.url.pathname.replace(/\/?$/, "/");
+const links = [
+  { label: "Projects", href: "/projects/" },
+  { label: "Services", href: "/services/" },
+  { label: "Résumé", href: profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf" },
+  { label: "Book a call", href: "/book/" },
+];
+const elsewhere = profile.socials.filter((social) => social.icon === "github" || social.icon === "linkedin");
+const current = (href: string) => (href === here ? ("page" as const) : undefined);
+---
+
+<Base {...base}>
+  <Fragment slot="head">
+    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
+  </Fragment>
+
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="container top">
+    <a class="top__name" href={homeHref}>{profile.name}</a>
+    <nav aria-label="Primary">
+      {links.map(({ label, href }) => <a {href} aria-current={current(href)}>{label}</a>)}
+    </nav>
+    <ThemeSwitch />
+  </header>
+
+  <slot />
+
+  <footer class="container foot">
+    <nav aria-label="Footer">
+      <a href={homeHref}>Home</a>
+      {links.map(({ label, href }) => <a {href} aria-current={current(href)}>{label}</a>)}
+      {elsewhere.map(({ label, href }) => <a {href} rel="me noopener">{label}</a>)}
+    </nav>
+    <p>Built with Astro and three.js on the Konkan coast. © {new Date().getFullYear()}</p>
+  </footer>
+  {bookingDialog && <CalendlyDialog calendlyUrl={contact.calendlyUrl} />}
+
+  <script>
+    import { initPageChrome } from "@/scripts/page-chrome";
+
+    initPageChrome();
+  </script>
+</Base>

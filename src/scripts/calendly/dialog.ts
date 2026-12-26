@@ -1,6 +1,6 @@
 import {
   CALENDLY_CONFIRMED_PATH,
-  buildCalendlyEmbedUrl,
+  currentEmbedUrl,
   isCalendlyScheduledEvent,
 } from "./embed";
 
@@ -21,12 +21,13 @@ export function initCalendlyDialog(): () => void {
   let redirected = false;
 
   const loadFrameIfNeeded = () => {
-    if (frame.getAttribute("src")) return;
     const baseSrc = frame.dataset.calendlySrc;
     if (!baseSrc) return;
+    const src = currentEmbedUrl(baseSrc);
+    if (frame.getAttribute("src") === src) return;
 
     dialog.dataset.calendlyState = "loading";
-    frame.src = buildCalendlyEmbedUrl(baseSrc, window.location.hostname);
+    frame.src = src;
   };
 
   const onFrameLoad = () => {
