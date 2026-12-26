@@ -17,7 +17,6 @@ export interface MapInfo {
   shoreRange: number;
   center: { lon: number; lat: number };
   runway: { a: [number, number]; b: [number, number]; ya: number; yb: number; width: number };
-  places: { id: string; name: string; x: number; z: number }[];
 }
 
 export interface MapData {

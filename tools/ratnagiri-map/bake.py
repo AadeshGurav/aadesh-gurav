@@ -5,7 +5,7 @@
 """Turns .cache/ratnagiri/ (see fetch.py) into the files the flight game downloads.
 
 Writes public/flight/: near + far heights (delta-coded, gzip), near + far photos and the shore
-distance field (WebP), and map.json with the runway and landmarks in game coordinates.
+distance field (WebP), and map.json with the runway in game coordinates.
 Game coordinates: metres, +x east, +z south, y up, origin at the map centre.
 """
 
@@ -231,22 +231,12 @@ def main():
     exposed = np.clip(resize(ndi.gaussian_filter(core, 300 / (INNER / 3072), mode="nearest"), 1536) * 2.5, 0, 1)
     save_webp("shore.webp", np.stack([0.5 + field / (2 * SHORE_RANGE_M), exposed, beaches(1536)], -1), quality=92)
 
-    places = {
-        "lighthouse": ("Ratnagiri Lighthouse", 73.2724, 16.9877),
-        "fort": ("Bhagvati Fort", 73.2700, 16.9963),
-        "palace": ("Thibaw Palace", 73.3111, 16.9835),
-        "mandavi": ("Mandavi Beach", 73.2840, 16.9907),
-        "bhatye": ("Bhatye Beach", 73.2944, 16.9745),
-        "aareware": ("Aare Ware Beach", 73.2846, 17.0575),
-        "ganpatipule": ("Ganpatipule", 73.2653, 17.1469),
-    }
     info = {
         "near": {"size": INNER, "px": n, "step": HEIGHT_STEP["near"]},
         "far": {"size": OUTER, "px": 1024, "step": HEIGHT_STEP["far"]},
         "shoreRange": SHORE_RANGE_M,
         "center": {"lon": 73.325, "lat": 17.035},
         "runway": {"a": [round(float(v), 1) for v in a], "b": [round(float(v), 1) for v in b], "ya": round(y0, 2), "yb": round(y1, 2), "width": width},
-        "places": [{"id": k, "name": v[0], "x": round(local(v[1], v[2])[0]), "z": round(local(v[1], v[2])[1])} for k, v in places.items()],
     }
     (OUT / "map.json").write_text(json.dumps(info, indent=1) + "\n")
     print(json.dumps(info["runway"]))

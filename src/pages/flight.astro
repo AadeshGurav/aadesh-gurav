@@ -8,12 +8,17 @@ import "@/styles/site.css";
   title="Konkan Coastal Flight | Aadesh Gurav — 3D Portfolio"
   description="Fly a jet over the real Ratnagiri coast in your browser, built by Aadesh Gurav from satellite photos and height data, with live weather and air quality."
   page="flight"
+  manifest="/flight.webmanifest"
 >
   <Fragment slot="head">
     <script is:inline>document.documentElement.classList.add("js");</script>
     <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
     <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
     <meta name="theme-color" content="#0b1a22" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-title" content="Ratnagiri" />
   </Fragment>
 
   <main id="main">

@@ -9,7 +9,7 @@ export interface FlightControls {
 
 export interface ControlHooks {
   onLook(dx: number, dy: number, held: boolean): void;
-  onKey(code: "KeyR" | "KeyC" | "KeyM" | "Escape"): void;
+  onKey(code: "KeyR" | "KeyC" | "KeyM" | "KeyN" | "KeyF" | "Escape"): void;
 }
 
 const FLY_KEYS = new Set(["KeyW", "KeyA", "KeyS", "KeyD", "KeyQ", "KeyE", "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight", "ShiftLeft", "ShiftRight", "Space", "ControlLeft"]);
@@ -42,7 +42,7 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
     (e) => {
       if (root.dataset.state !== "flying" || e.metaKey || e.altKey) return;
       if (e.target instanceof Element && e.target.closest("a, button, summary, input") && (e.code === "Space" || e.code === "Enter")) return;
-      if (e.code === "KeyR" || e.code === "KeyC" || e.code === "KeyM" || e.code === "Escape") {
+      if (e.code === "KeyR" || e.code === "KeyC" || e.code === "KeyM" || e.code === "KeyN" || e.code === "KeyF" || e.code === "Escape") {
         if (!e.repeat) hooks.onKey(e.code);
       } else if (FLY_KEYS.has(e.code)) {
         e.preventDefault();

@@ -4,7 +4,8 @@ import { blast } from "./blast.ts";
 
 export interface Roar {
   start(): void;
-  setMuted(muted: boolean): void;
+  /** 0 is silent, 1 is full. */
+  setVolume(volume: number): void;
   update(now: { speed: number; throttle: number; afterburner: number; brake: number; running: boolean }): void;
   /** Windows breaking, 0 to 1 for how loud. */
   glass(loud: number): void;
@@ -17,7 +18,7 @@ export interface Roar {
 
 export function createRoar(): Roar {
   let ctx: AudioContext | null = null;
-  let muted = false;
+  let volume = 1;
   let lit = false;
   let set: ((now: Parameters<Roar["update"]>[0]) => void) | null = null;
   let master: GainNode | null = null;
@@ -41,6 +42,7 @@ export function createRoar(): Roar {
     master = out;
     // The engine dies with the jet, so the crash has its own way out.
     bang = audio.createGain();
+    bang.gain.value = volume;
     bang.connect(limit);
 
     const layer = (type: BiquadFilterType, hz: number, q: number) => {
@@ -84,7 +86,7 @@ export function createRoar(): Roar {
     let quiet = 0;
     crack = (loud) => {
       const t = audio.currentTime;
-      if (t < quiet || muted) return;
+      if (t < quiet || !volume) return;
       quiet = t + 0.09;
       const source = audio.createBufferSource();
       source.buffer = hiss;
@@ -116,7 +118,7 @@ export function createRoar(): Roar {
       const t = audio.currentTime;
       const to = (param: AudioParam, value: number, ease = 0.08) => param.setTargetAtTime(value, t, ease);
       const rush = Math.min(1, speed / 400);
-      to(out.gain, muted || !running ? 0 : 0.55, 0.12);
+      to(out.gain, running ? 0.55 * volume : 0, 0.12);
       to(engine.gain.gain, 0.16 + throttle * 0.3);
       to(engine.filter.frequency, 170 + throttle * 420);
       to(burner.gain.gain, afterburner * 0.95, 0.05);
@@ -127,7 +129,7 @@ export function createRoar(): Roar {
       to(buffet.gain.gain, brake * Math.min(1, speed / 150) * 1.5 * (0.75 + 0.25 * Math.sin(t * 60)), 0.03);
       to(whine.frequency, 700 + throttle * 1500 + afterburner * 260, 0.2);
       to(whineGain.gain, 0.006 + throttle * 0.012);
-      if (afterburner > 0.2 && !lit && !muted && running) thump();
+      if (afterburner > 0.2 && !lit && volume && running) thump();
       lit = afterburner > 0.2;
     };
   };
@@ -141,15 +143,15 @@ export function createRoar(): Roar {
         // Sound is extra: some browsers refuse it, and the game carries on silently.
       }
     },
-    setMuted(next) {
-      muted = next;
-      if (ctx && master && muted) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
-      if (ctx) bang?.gain.setTargetAtTime(muted ? 0 : 1, ctx.currentTime, 0.05);
+    setVolume(next) {
+      volume = next;
+      if (ctx && master && !volume) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+      if (ctx) bang?.gain.setTargetAtTime(volume, ctx.currentTime, 0.05);
     },
     update: (now) => set?.(now),
     glass: (loud) => crack?.(loud),
     knock() {
-      if (!ctx || !bang || muted) return;
+      if (!ctx || !bang || !volume) return;
       const t = ctx.currentTime;
       const thud = ctx.createOscillator();
       const gain = ctx.createGain();
@@ -164,7 +166,7 @@ export function createRoar(): Roar {
       crack?.(0.35); // snapping twigs are close to breaking glass, only quieter
     },
     crash(wet) {
-      if (ctx && bang && !muted) blast(ctx, bang, wet);
+      if (ctx && bang && volume) blast(ctx, bang, wet);
     },
     dispose() {
       set = crack = null;

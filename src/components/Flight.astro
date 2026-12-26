@@ -16,17 +16,21 @@ import "@/styles/flight.css";
     <details class="flight-settings" data-settings>
       <summary class="flight-chip">Settings</summary>
       <div class="flight-panel">
+        <p data-today></p>
         <label><input type="checkbox" data-live checked /> Live Ratnagiri weather and air quality</label>
         <label><input type="checkbox" data-easy checked /> Easy steering (levels itself)</label>
         <label><input type="checkbox" data-sunset /> Sunset light</label>
-        <label><input type="checkbox" data-sound checked /> Sound</label>
+        <label class="flight-slide"><span>Engine and effects</span><input type="range" min="0" max="100" step="5" value="100" data-effects /></label>
+        <label class="flight-slide"><span>Music</span><input type="range" min="0" max="100" step="5" value="60" data-music /></label>
         <div class="flight-row">
+          <button type="button" class="flight-chip" data-full hidden>Full screen</button>
           <button type="button" class="flight-chip" data-view>Change view</button>
           <button type="button" class="flight-chip" data-again>Restart</button>
           <button type="button" class="flight-chip" data-swap-start>Start on runway or in air</button>
           <button type="button" class="flight-chip" data-maps>Open this spot in Google Maps</button>
         </div>
-        <p class="flight-keys">W/S climb and dive · A/D turn · Q/E rudder · Shift boost · Space slow · C view · R restart · M sound · drag to look around</p>
+        <p data-install hidden>For full screen on iPhone: tap Share, then Add to Home Screen, and open the game from there.</p>
+        <p class="flight-keys">W/S climb and dive · A/D turn · Q/E rudder · Shift boost · Space slow · M map · C view · F full screen · N sound on or off · R restart · drag to look around</p>
         <div class="flight-credits">
           <p>
             Weather and modelled air quality by <a href="https://open-meteo.com/" rel="noopener" target="_blank">Open-Meteo</a> (CC BY 4.0), with
@@ -34,7 +38,7 @@ import "@/styles/flight.css";
           </p>
           <p>
             Roads and landmarks © <a href="https://www.openstreetmap.org/copyright" rel="noopener" target="_blank">OpenStreetMap contributors</a>.
-            Every building stands where it really is: outlines from <a href="https://sites.research.google/gr/open-buildings/" rel="noopener" target="_blank">Google Open Buildings</a>,
+            Buildings stand where they really are, moved a few metres where an outline ran onto a road, and left out beside the runway. Outlines from <a href="https://sites.research.google/gr/open-buildings/" rel="noopener" target="_blank">Google Open Buildings</a>,
             Microsoft and OpenStreetMap, merged by <a href="https://source.coop/vida/google-microsoft-osm-open-buildings" rel="noopener" target="_blank">VIDA</a>, with
             heights from Google Open Buildings 2.5D. This building and road data is shared under the
             <a href="https://opendatacommons.org/licenses/odbl/1-0/" rel="noopener" target="_blank">ODbL</a>. Wall colours, roof types, bridge heights, traffic and what stands beside the roads are made up.
@@ -52,7 +56,35 @@ import "@/styles/flight.css";
   </div>
 
   <p class="flight-weather" data-weather></p>
+  <button type="button" class="flight-mini" data-open-chart aria-label="Open the map">
+    <canvas data-mini></canvas>
+    <span data-target></span>
+  </button>
+
+  <dialog class="flight-chart" data-chart aria-label="Map of Ratnagiri">
+    <canvas data-sheet></canvas>
+    <div class="flight-pins" data-pins></div>
+    <div class="flight-chart__top">
+      <form method="dialog"><button class="flight-chip" autofocus>← Back to flight</button></form>
+      <p>Tap anywhere to fly there</p>
+    </div>
+    <div class="flight-chart__zoom">
+      <button type="button" class="flight-chip" data-zoom-in aria-label="Zoom in">+</button>
+      <button type="button" class="flight-chip" data-zoom-out aria-label="Zoom out">−</button>
+      <button type="button" class="flight-chip" data-home>My jet</button>
+    </div>
+    <div class="flight-card" data-card aria-live="polite" hidden>
+      <h2 data-card-name></h2>
+      <p data-card-note></p>
+      <p data-card-way></p>
+      <div class="flight-row">
+        <button type="button" class="btn btn--primary" data-fly-to>Fly there now</button>
+        <button type="button" class="flight-chip" data-guide>Guide me there</button>
+      </div>
+    </div>
+  </dialog>
   <p class="flight-warning" data-warning role="status" hidden></p>
+  <div class="flight-found" data-found role="status"></div>
 
   <div class="flight-touch">
     <div class="flight-stick" data-stick><div class="flight-knob" data-knob></div></div>
@@ -71,7 +103,8 @@ import "@/styles/flight.css";
         <button type="button" class="btn btn--quiet" data-play="air">Start in the air</button>
       </div>
       <p class="flight-gate__keys">W/S climb and dive · A/D turn · Shift boost · Space slow</p>
-      <p class="flight-gate__size">Loads about 3 MB when you press a button.</p>
+      <p class="flight-gate__size" data-install hidden>For full screen on iPhone: tap Share, then Add to Home Screen, and open the game from there.</p>
+      <p class="flight-gate__size">Loads about 4 MB when you press a button.</p>
     </div>
     <p class="flight-gate__status" data-status role="status"></p>
     <div class="flight-gate__crash">

@@ -3,12 +3,14 @@
 import { AgXToneMapping, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { isSoftwareWebGL } from "../landing/webgl-guard.ts";
 import { createFlightCamera, type View } from "./camera.ts";
+import { copyPhotos, type Pictures } from "./chart.ts";
 import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
 import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
 import { stillAir, washFrom } from "./physics.ts";
+import type { Place } from "./places.ts";
 import { createRain, createRushingAir } from "./rain.ts";
 import { createRoads } from "./roads.ts";
 import { createRubble } from "./rubble.ts";
@@ -24,7 +26,8 @@ import { createTrees } from "./trees.ts";
 import { CLEAR_MORNING, type Weather } from "./weather.ts";
 import { createWreck } from "./wreck.ts";
 
-export type StartFrom = "runway" | "air";
+/** On the runway, over the bay, or in the air on the way to a place. */
+export type StartFrom = "runway" | "air" | Place;
 
 export interface GameOptions {
   canvas: HTMLCanvasElement;
@@ -44,6 +47,8 @@ export interface GameOptions {
 
 export interface Game {
   map: MapData;
+  /** The satellite photos, for the map screen. */
+  pictures: Pictures;
   state(): FlightState;
   restart(from: StartFrom): void;
   run(on: boolean): void;
@@ -81,6 +86,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     throw error;
   }
 
+  const pictures = copyPhotos(map, small);
   renderer.toneMapping = AgXToneMapping; // keeps bright colours from turning neon, as a camera does
   renderer.shadowMap.enabled = true;
   const scene = new Scene();
@@ -272,6 +278,11 @@ export async function createGame(options: GameOptions): Promise<Game> {
       const x = runway.a[0] + dir.x * 60;
       const z = runway.a[1] + dir.z * 60;
       state = createFlight(new Vector3(x, ground(x, z) + WHEEL_HEIGHT, z), runwayHeading, 0);
+    } else if (from !== "air") {
+      const turn = (from.from * Math.PI) / 180;
+      const x = from.x + Math.sin(turn) * 2600;
+      const z = from.z - Math.cos(turn) * 2600;
+      state = createFlight(new Vector3(x, Math.max(ground(x, z), ground(from.x, from.z)) + 210, z), turn + Math.PI, 140);
     } else {
       // Over the bay south of the lighthouse, with the headland, the fort and the town ahead.
       state = createFlight(new Vector3(-5500, 290, 7900), 0.24, 170);
@@ -382,6 +393,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
 
   const game: Game = {
     map,
+    pictures,
     state: () => state,
     restart,
     run(on) {

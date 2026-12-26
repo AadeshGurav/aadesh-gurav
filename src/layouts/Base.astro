@@ -10,6 +10,8 @@ interface Props {
   page?: StructuredDataPage;
   /** Keep the page out of search indexes (private pages such as /admin). */
   noindex?: boolean;
+  /** Web app manifest, for a page that installs as its own app. */
+  manifest?: string;
 }
 
 const { profile } = content;
@@ -21,6 +23,7 @@ const {
   description = defaultDescription,
   page = "home",
   noindex = false,
+  manifest = "/site.webmanifest",
 } = Astro.props;
 
 const siteUrl = new URL(Astro.site ?? "https://aadeshgurav.online").href;
@@ -118,7 +121,7 @@ const ogType = page === "home" ? "profile" : study ? "article" : "website";
     <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32x32.png?v=2" />
     <link rel="icon" type="image/png" sizes="16x16" href="/favicon-16x16.png?v=2" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png?v=2" />
-    <link rel="manifest" href="/site.webmanifest" />
+    <link rel="manifest" href={manifest} />
 
     {!noindex && (
       <script

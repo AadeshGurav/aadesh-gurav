@@ -2,9 +2,11 @@
 
 import { createFlightAudio } from "../drive/audio.ts";
 import { createRoar } from "./roar.ts";
+import type { createChart } from "./chart.ts";
 import { attachControls, type FlightControls } from "./controls.ts";
 import type { Game, StartFrom } from "./game.ts";
 import { STALL_SPEED } from "./input.ts";
+import { createFinder, type Place } from "./places.ts";
 import { CLEAR_MORNING, aqiBand, fetchWeather, type Weather } from "./weather.ts";
 
 const KNOTS = 1.944;
@@ -19,7 +21,15 @@ const saved = (key: string, fallback: boolean): boolean => {
     return fallback;
   }
 };
-const save = (key: string, value: boolean) => {
+const savedLevel = (key: string, fallback: number): number => {
+  try {
+    const level = Number.parseInt(localStorage.getItem(`flight:${key}`) ?? "", 10);
+    return level >= 0 && level <= 100 ? level : fallback;
+  } catch {
+    return fallback;
+  }
+};
+const save = (key: string, value: boolean | number | string) => {
   try {
     localStorage.setItem(`flight:${key}`, String(value));
   } catch {
@@ -44,18 +54,26 @@ export function startFlightPage(root: HTMLElement): void {
   const headingEl = find("heading");
   const warning = find("warning");
   const weatherEl = find("weather");
+  const today_ = find("today");
   const liveBox = find<HTMLInputElement>("live");
   const easyBox = find<HTMLInputElement>("easy");
   const sunsetBox = find<HTMLInputElement>("sunset");
-  const soundBox = find<HTMLInputElement>("sound");
+  const effects = find<HTMLInputElement>("effects");
+  const music = find<HTMLInputElement>("music");
+  const full = find<HTMLButtonElement>("full");
   const settings = find<HTMLDetailsElement>("settings");
-  const audio = createFlightAudio();
+  const audio = createFlightAudio(true);
   const roar = createRoar();
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
 
   let game: Game | null = null;
   let controls: FlightControls | null = null;
+  let chart: ReturnType<typeof createChart> | null = null;
+  let reading = false; // the big map is open
+  let quiet = false;
+  let hush = 1; // the engine drops back while a place is being named
+  let hideWeather: ReturnType<typeof setTimeout> | 0 = 0;
   let from: StartFrom = "runway";
   let shown = "";
   let ticks = 0;
@@ -66,12 +84,68 @@ export function startFlightPage(root: HTMLElement): void {
 
   liveBox.checked = saved("live", true);
   easyBox.checked = saved("easy", true);
-  soundBox.checked = !audio.isMuted();
+  effects.value = String(savedLevel("effects", 100));
+  music.value = String(savedLevel("music", 60));
+
+  /** Loudness is felt, not measured: half way on the slider should sound about half as loud. */
+  const applySound = () => {
+    const level = (slider: HTMLInputElement) => (quiet ? 0 : (Number(slider.value) / 100) ** 1.6);
+    roar.setVolume(level(effects) * hush);
+    audio.setVolume(level(music));
+  };
+  applySound();
+
+  // Phones and desktops go full screen on Play. iPhones only allow it for a page opened from the home screen.
+  const alone = matchMedia("(display-mode: standalone), (display-mode: fullscreen)").matches;
+  const canFill = document.fullscreenEnabled && !alone;
+  full.hidden = !canFill;
+  root.querySelectorAll<HTMLElement>("[data-install]").forEach((el) => (el.hidden = canFill || alone || !small));
+  const fill = async (on: boolean) => {
+    if (!canFill || on === Boolean(document.fullscreenElement)) return;
+    try {
+      await (on ? root.requestFullscreen({ navigationUI: "hide" }) : document.exitFullscreen());
+    } catch (error) {
+      console.warn("The browser refused full screen.", error);
+    }
+  };
+  const toggleFull = () => void fill(!document.fullscreenElement);
+  document.addEventListener("fullscreenchange", () => (full.textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"));
+
+  const finder = createFinder();
+  const found = new Set<string>();
+  try {
+    for (const name of JSON.parse(localStorage.getItem("flight:found") ?? "[]")) found.add(String(name));
+  } catch {
+    // Nothing saved yet, or storage is off.
+  }
+  const foundEl = find("found");
+  let hideFound: ReturnType<typeof setTimeout> | 0 = 0;
+  /** The moment someone recognises a real place: its name over the view and a chord in the music. */
+  const reveal = (place: Place) => {
+    found.add(place.name);
+    save("found", JSON.stringify([...found]));
+    clearTimeout(hideFound);
+    const name = document.createElement("strong");
+    const note = document.createElement("span");
+    name.textContent = place.name;
+    note.textContent = place.note;
+    foundEl.replaceChildren(name, note);
+    weatherEl.setAttribute("data-gone", "");
+    audio.playStationChord();
+    hush = 0.3;
+    applySound();
+    setTimeout(() => {
+      hush = 1;
+      applySound();
+    }, 3200);
+    if (small && !calm) navigator.vibrate?.(30);
+    hideFound = setTimeout(() => foundEl.replaceChildren(), 6500);
+  };
 
   const setState = (state: "ready" | "loading" | "flying" | "crashed" | "failed") => (root.dataset.state = state);
   const flying = () => root.dataset.state === "flying" || root.dataset.state === "crashed";
   const sync = () => {
-    const on = flying() && document.visibilityState === "visible";
+    const on = flying() && !reading && document.visibilityState === "visible";
     game?.run(on);
     if (!on) roar.update({ speed: 0, throttle: 0, afterburner: 0, brake: 0, running: false });
   };
@@ -82,6 +156,14 @@ export function startFlightPage(root: HTMLElement): void {
     warning.textContent = text;
     warning.hidden = !text;
     warning.toggleAttribute("data-danger", danger);
+  };
+
+  /** Shows the weather for a while, then clears the view. It stays in Settings. */
+  const showWeather = (text: string) => {
+    clearTimeout(hideWeather);
+    weatherEl.textContent = today_.textContent = text;
+    weatherEl.removeAttribute("data-gone");
+    hideWeather = setTimeout(() => weatherEl.setAttribute("data-gone", ""), 9000);
   };
 
   async function applyWeather(): Promise<void> {
@@ -99,7 +181,7 @@ export function startFlightPage(root: HTMLElement): void {
       if (!liveBox.checked) return;
     }
     game.setWeather(weather);
-    weatherEl.textContent = liveBox.checked && !weather.live ? `Live weather is unavailable, so it's a clear ${sunsetBox.checked ? "evening" : "morning"}` : describe(weather, sunsetBox.checked);
+    showWeather(liveBox.checked && !weather.live ? `Live weather is unavailable, so it's a clear ${sunsetBox.checked ? "evening" : "morning"}` : describe(weather, sunsetBox.checked));
   }
 
   const restart = () => {
@@ -113,12 +195,13 @@ export function startFlightPage(root: HTMLElement): void {
 
   async function play(choice: StartFrom): Promise<void> {
     from = choice;
+    void fill(true);
     audio.unlockAndStart();
     roar.start();
     setState("loading");
     status.textContent = "Loading Ratnagiri…";
     try {
-      const { createGame } = await import("./game.ts");
+      const [{ createGame }, { createChart }] = await Promise.all([import("./game.ts"), import("./chart.ts")]);
       game = await createGame({
         canvas,
         small,
@@ -146,7 +229,10 @@ export function startFlightPage(root: HTMLElement): void {
           // A short buzz when the burner lights, on phones that can.
           if (small && !calm && state.afterburner > 0.2 && !lit) navigator.vibrate?.(45);
           lit = state.afterburner > 0.2;
-          if (ticks++ % 6) return;
+          if (ticks++ % 2 === 0) chart?.update(state.position.x, state.position.z, heading);
+          if (ticks % 6) return;
+          const place = state.phase === "air" ? finder.look(state.position.x, state.position.z, heading, height) : null;
+          if (place) reveal(place);
           speedEl.textContent = String(Math.round(state.speed * KNOTS));
           heightEl.textContent = String(Math.max(0, Math.round(height * FEET)));
           const degrees = Math.round((heading + 360) % 360);
@@ -157,6 +243,16 @@ export function startFlightPage(root: HTMLElement): void {
           else if (state.phase === "air" && state.speed < STALL_SPEED + 6) say("Too slow", true);
           else say("");
           audio.updateTelemetry({ speedRatio: state.speed / 300, boosting: state.afterburner > 0.5, seaSkimming: height < 40 && state.phase === "air", active: state.phase !== "crashed" });
+        },
+      });
+      chart = createChart(root, game.map, game.pictures, found, {
+        onOpen(open) {
+          reading = open;
+          sync();
+        },
+        onFlyTo(place) {
+          from = place;
+          restart();
         },
       });
     } catch (error) {
@@ -171,7 +267,12 @@ export function startFlightPage(root: HTMLElement): void {
         if (code === "KeyR") restart();
         else if (code === "KeyC") toggleView();
         else if (code === "Escape") settings.open = false;
-        else soundBox.click();
+        else if (code === "KeyM") chart?.open();
+        else if (code === "KeyF") toggleFull();
+        else {
+          quiet = !quiet;
+          applySound();
+        }
       },
     });
     game.setAssist(easyBox.checked);
@@ -208,14 +309,16 @@ export function startFlightPage(root: HTMLElement): void {
     game?.setTime(sunsetBox.checked ? "sunset" : "morning");
     void applyWeather();
   });
-  soundBox.addEventListener("change", () => {
-    audio.setMuted(!soundBox.checked);
-    roar.setMuted(!soundBox.checked);
-    if (soundBox.checked) {
+  for (const [name, slider] of [["effects", effects], ["music", music]] as const) {
+    slider.addEventListener("input", () => {
+      quiet = false;
+      save(name, Number(slider.value));
+      applySound();
       audio.unlockAndStart();
       roar.start();
-    }
-  });
+    });
+  }
+  full.addEventListener("click", toggleFull);
   find("maps").addEventListener("click", () => {
     if (!game) return;
     const { lat, lon } = game.latLon();
@@ -225,6 +328,7 @@ export function startFlightPage(root: HTMLElement): void {
   window.addEventListener("pagehide", (event) => {
     if (event.persisted) return;
     controls?.dispose();
+    chart?.dispose();
     game?.dispose();
     audio.dispose();
     roar.dispose();

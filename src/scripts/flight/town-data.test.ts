@@ -2,7 +2,8 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { gunzipSync } from "node:zlib";
-import { forBuildingsNear, gapTo, unpackTown } from "./town-data.ts";
+import { PLACES } from "./places.ts";
+import { ROAD_HALF, forBuildingsNear, gapTo, unpackTown } from "./town-data.ts";
 
 const file = new URL("../../../public/flight/", import.meta.url);
 const info = JSON.parse(readFileSync(new URL("map.json", file), "utf8"));
@@ -21,15 +22,38 @@ test("the packed town holds real, sensible buildings and roads", () => {
 });
 
 test("the town centre is packed with buildings, and none stand on the runway", () => {
-  const palace = info.places.find((p: { id: string }) => p.id === "palace");
+  const palace = PLACES.find((p) => p.name === "Thibaw Palace")!;
   let found = 0;
   forBuildingsNear(town, palace.x, palace.z, 400, () => found++);
   assert.ok(found > 100, `${found} near Thibaw Palace`);
   const { a, b } = info.runway;
+  const beside = new Set<number>();
   for (let t = 0; t <= 1; t += 0.02) {
     const x = a[0] + (b[0] - a[0]) * t;
     const z = a[1] + (b[1] - a[1]) * t;
-    forBuildingsNear(town, x, z, 60, (i) => assert.ok(gapTo(town, i, x, z) > 40, "building on the runway"));
+    forBuildingsNear(town, x, z, 280, (i) => {
+      const gap = gapTo(town, i, x, z);
+      assert.ok(gap > 40, "building on the runway");
+      if (gap < 280) beside.add(i);
+    });
+  }
+  assert.ok(beside.size > 0 && beside.size < 6, `${beside.size} buildings by the runway; only the hangar and terminal belong there`);
+});
+
+test("no building stands on a road, so traffic never drives through one", () => {
+  for (const { kind, points } of town.roads) {
+    for (let k = 2; k < points.length; k += 2) {
+      const [x0, z0, x1, z1] = points.subarray(k - 2, k + 2);
+      const steps = Math.ceil(Math.hypot(x1 - x0, z1 - z0) / 4);
+      for (let s = 0; s <= steps; s++) {
+        const x = x0 + ((x1 - x0) * s) / steps;
+        const z = z0 + ((z1 - z0) * s) / steps;
+        forBuildingsNear(town, x, z, 70, (i) => {
+          const gap = gapTo(town, i, x, z);
+          assert.ok(gap > ROAD_HALF[kind], `building ${i} is ${gap.toFixed(1)} m from the middle of a road at ${x.toFixed(0)}, ${z.toFixed(0)}`);
+        });
+      }
+    }
   }
 });
 
