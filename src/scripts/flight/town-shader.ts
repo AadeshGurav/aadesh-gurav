@@ -52,6 +52,9 @@ flat out vec4 vSize, vWho;
 flat out vec2 vTurn;
 void main() {
   Building b = buildingVertex();
+  // Tin roofs rattle for a moment after the jet has passed.
+  float since = uTime - aBroken;
+  if (b.kind > 0.5 && b.kind < 1.5 && aPart > 0.5 && aPart < 2.5 && since > 0.0 && since < 3.0) b.world.y += sin(since * 78.0 + position.x * 5.0 + position.z * 3.0) * 0.09 * exp(-since * 1.6);
   vLocal = b.local;
   vBroken = step(aBroken, uTime);
   vPos = b.world - cameraPosition;
@@ -128,6 +131,8 @@ void main() {
       color *= mix(1.0, 0.62 + 0.55 * row, clamp(1.4 - px.y / 0.17, 0.0, 1.0));
       color *= mix(1.0, 0.8 + 0.35 * sin(tile * 3.14159), clamp(1.4 - px.x / 0.12, 0.0, 1.0));
       color *= mix(1.0, 0.8 + 0.4 * hash(floor(vec2(across / 0.24, down / 0.34)) + seed), clamp(1.4 - px.y / 0.17, 0.0, 1.0));
+      // Gaps where tiles were blown off: dark, with the wooden battens showing.
+      if (vBroken > 0.5 && noise(vec2(floor(across / 0.24), floor(down / 0.34)) * 0.31 + seed * 90.0) > 0.77) color = mix(vec3(0.022, 0.018, 0.015), vec3(0.16, 0.1, 0.06), line(row, 0.5, 0.13, px.y / 0.34));
     } else if (kind < 1.5) {
       vec3 sheet = r1 < 0.34 ? vec3(0.09, 0.2, 0.36) : r1 < 0.72 ? vec3(0.34, 0.35, 0.36) : r1 < 0.86 ? vec3(0.32, 0.1, 0.065) : vec3(0.13, 0.27, 0.19);
       bool wide = vSize.x * vSize.y > 420.0; // factory sheds have paler, newer sheets

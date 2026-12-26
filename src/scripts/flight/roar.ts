@@ -10,6 +10,8 @@ export interface Roar {
   glass(loud: number): void;
   /** The jet hitting land, or water if `wet`. */
   crash(wet: boolean): void;
+  /** The wing going through a tree. */
+  knock(): void;
   dispose(): void;
 }
 
@@ -146,6 +148,21 @@ export function createRoar(): Roar {
     },
     update: (now) => set?.(now),
     glass: (loud) => crack?.(loud),
+    knock() {
+      if (!ctx || !bang || muted) return;
+      const t = ctx.currentTime;
+      const thud = ctx.createOscillator();
+      const gain = ctx.createGain();
+      thud.type = "triangle";
+      thud.frequency.setValueAtTime(210, t);
+      thud.frequency.exponentialRampToValueAtTime(55, t + 0.16);
+      gain.gain.setValueAtTime(0.9, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.3);
+      thud.connect(gain).connect(bang);
+      thud.start(t);
+      thud.stop(t + 0.32);
+      crack?.(0.35); // snapping twigs are close to breaking glass, only quieter
+    },
     crash(wet) {
       if (ctx && bang && !muted) blast(ctx, bang, wet);
     },

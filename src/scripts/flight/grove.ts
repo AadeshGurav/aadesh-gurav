@@ -32,6 +32,7 @@ import {
 import { photoTexture } from "./land.ts";
 import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, TREE_GLSL } from "./land-shader.ts";
 import { EDGE_BLEND, type MapData } from "./map-data.ts";
+import { gustAt, swing, type Wash } from "./physics.ts";
 import { SHADE_GLSL } from "./shade.ts";
 import shapes from "./tree-shapes.json" with { type: "json" };
 
@@ -197,6 +198,8 @@ in vec3 aFace;
 in vec4 aSkin;  // corner or place on the skin, wood / twig / frond, a share of its own
 in vec4 aTree;  // foot of the tree, and its height
 in vec2 aOwn;   // which way it is turned, a share of its own
+in vec4 aLean;  // how far the jet's air has bent the trunk (xy) and the leaves (zw), from physics.ts
+uniform float uWaves10; // the day's wind
 ${GROUND_GLSL}
 ${AIR_GLSL}
 ${CLOUD_GLSL}
@@ -214,7 +217,20 @@ void main() {
   vec3 foot = aTree.xyz - vec3(0.0, 0.15, 0.0);
   vec3 out_ = turned(aFace, turn);
   float sway = sin(uTime * 1.3 + aTree.x * 0.11 + aTree.z * 0.07) + 0.5 * sin(uTime * 2.9 + own * 40.0);
+  sway *= 0.4 + uWaves10 * 0.6;
   local.xz += vec2(0.012, 0.007) * sway * local.y;
+  #ifndef OUTLINE
+  // Bends more the higher up, and the leaves stream further than the wood that holds them.
+  vec2 bend = aLean.xy * position.y * position.y * tall;
+  if (part > 0.5) {
+    float loose = max(length(position.xz) - 0.07, 0.0) * tall; // nothing where the leaves join the wood
+    float buffet = length(aLean.zw) * sin(uTime * (24.0 + own * 14.0) + own * 60.0 + position.x * 9.0);
+    bend += (aLean.zw + vec2(-aLean.w, aLean.z) * buffet * 0.5) * loose;
+    local.y += buffet * loose * 0.16;
+  }
+  local.xz += bend;
+  local.y -= dot(bend, bend) / (tall * 1.6);
+  #endif
   vec3 world = foot + local;
   vec3 back = normalize(cameraPosition - world);
   vTint = vec3(1.0);
@@ -324,6 +340,9 @@ ${SHADE_GLSL}
 uniform sampler2D uPlan, uHills;
 uniform vec3 uPlanFrame;
 uniform float uTuftGap, uTuftReach;
+uniform vec3 uJet;
+uniform vec2 uJetNose;
+uniform float uWash;
 out vec2 vUv;
 out vec3 vLight, vPos;
 void main() {
@@ -355,6 +374,16 @@ void main() {
   vec3 side = normalize(vec3(back.z, 0.0, -back.x) + vec3(1e-4, 0.0, 0.0));
   vec3 world = foot + side * position.x * wide + vec3(0.0, (position.y + 0.94) * tall, 0.0);
   world.xz += vec2(0.09, 0.05) * (sin(uTime * 2.1 + p.x * 0.3 + p.y * 0.2) + 0.6) * (position.y + 1.0) * tall;
+  if (uWash > 0.0) {
+    // Grass lies down under the jet and stands up again behind it.
+    vec2 q = p - uJet.xz;
+    float along = dot(q, uJetNose);
+    vec2 off = q - uJetNose * min(along, 18.0);
+    float blow = uWash * exp(-(dot(off, off) + pow(uJet.y - foot.y, 2.0)) / 420.0) * exp(min(along - 18.0, 0.0) / 45.0);
+    float down = min(blow / 16.0, 1.0) * (0.85 + 0.15 * sin(uTime * 30.0 + r1 * 40.0)) * (position.y + 1.0) * tall;
+    world.xz += (off / (length(off) + 1.0) * 0.8 + uJetNose * 0.6) * down;
+    world.y -= down * 0.7;
+  }
   vUv = (vec2(770.0, 2.0) + (vec2(position.x * (r3 > 0.5 ? 1.0 : -1.0), -position.y) * 0.5 + 0.5) * 252.0) / vec2(1024.0, 512.0);
   vPos = world - cameraPosition;
   Cast near = castOn(foot + vec3(0.0, tall * 0.5, 0.0), 0.1);
@@ -420,13 +449,15 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
       for (const name of ["position", "aFace", "aSkin"]) geometry.setAttribute(name, stock.getAttribute(name));
       const tree = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(DynamicDrawUsage);
       const own = new InstancedBufferAttribute(new Float32Array(MOST * 2), 2).setUsage(DynamicDrawUsage);
+      const lean = new InstancedBufferAttribute(new Float32Array(MOST * 4), 4).setUsage(DynamicDrawUsage);
       geometry.setAttribute("aTree", tree);
       geometry.setAttribute("aOwn", own);
+      geometry.setAttribute("aLean", lean);
       geometry.instanceCount = 0;
       const mesh = new Mesh(geometry, skins[Math.min(ring, skins.length - 1)]);
       mesh.frustumCulled = false;
       group.add(mesh);
-      return { mesh, tree, own };
+      return { mesh, tree, own, lean };
     });
   });
 
@@ -467,6 +498,10 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   const middle = new Vector2(Infinity, Infinity);
   /** Seven numbers a tree: foot, height, kind, turn, share. */
   let trees = new Float32Array(0);
+  /** How each of them is swinging: lean and speed of the trunk, then of the leaves. `spots` says which tree is which. */
+  let swings = new Float32Array(0);
+  let spots: string[] = [];
+  const awake = new Set<number>();
   const look = (cx: number, cz: number) => {
     busy = true;
     from.set(cx - across / 2, cz - across / 2);
@@ -478,6 +513,7 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
     void renderer.readRenderTargetPixelsAsync(target, 0, 0, across, across * 2, pixels).then(() => {
       if (gone) return;
       const list: number[] = [];
+      const names: string[] = [];
       for (let i = 0; i < across * across; i++) {
         const tall = (pixels[i * 4 + 2] / 255) * 20;
         if (tall < 1) continue;
@@ -485,7 +521,19 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
         const z = (fz + Math.floor(i / across) + pixels[i * 4 + 1] / 255) * spacing;
         const own = (i + across * across) * 4;
         list.push(x, ground(x, z), z, tall, Math.round((pixels[i * 4 + 3] / 255) * 8) - 1, (pixels[own] / 255) * Math.PI * 2, pixels[own + 1] / 255);
+        names.push(`${fx + (i % across)} ${fz + Math.floor(i / across)}`);
       }
+      // Trees that are still swinging carry on in the new list.
+      const moving = new Map([...awake].map((j) => [spots[j], swings.slice(j * 8, j * 8 + 8)]));
+      awake.clear();
+      swings = new Float32Array(names.length * 8);
+      names.forEach((name, j) => {
+        const was = moving.get(name);
+        if (!was) return;
+        swings.set(was, j * 8);
+        awake.add(j);
+      });
+      spots = names;
       trees = Float32Array.from(list);
       middle.set(cx, cz);
       busy = false;
@@ -567,12 +615,59 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
   grass.frustumCulled = false;
   group.add(grass);
 
+  const gust = { x: 0, z: 0 };
   const frustum = new Frustum();
   const seen = new Matrix4();
   const ball = new Sphere();
   return {
     group,
     casters: { near: shadows.map(({ mesh }) => mesh) },
+    /** Bends the trees in the jet's air. `shed` is called where leaves are torn off. */
+    blow(wash: Wash, dt: number, shed: (x: number, y: number, z: number, windX: number, windZ: number, palm: boolean) => void) {
+      if (dt <= 0) return;
+      const near = wash.push > 0 ? wash.wide * 2.6 + wash.lead + 20 : 0;
+      for (let i = 0, j = 0; i < trees.length; i += 7, j++) {
+        const close = Math.abs(trees[i] - wash.x) < near && Math.abs(trees[i + 2] - wash.z) < near;
+        if (!close && !awake.has(j)) continue;
+        const tall = trees[i + 3];
+        const palm = trees[i + 4] > 1;
+        const wind = close ? gustAt(wash, trees[i], trees[i + 1] + tall * 0.75, trees[i + 2], gust) : ((gust.x = gust.z = 0), 0);
+        // Tall trees swing slowly, small ones fast; a palm gives far more than a mango. Leaves answer at once.
+        swing(swings, j * 8, gust.x, gust.z, (palm ? 1.9 : 2.7) / Math.sqrt(tall), palm ? 0.5 : 0.2, 0.09, palm ? 0.5 : 0.24, dt);
+        swing(swings, j * 8 + 4, gust.x, gust.z, palm ? 1.9 : 2.6, palm ? 1.5 : 0.7, 0.13, palm ? 0.9 : 0.42, dt);
+        let stir = 0;
+        for (let k = 0; k < 8; k++) stir += Math.abs(swings[j * 8 + k]);
+        if (stir > 0.004) awake.add(j);
+        else {
+          awake.delete(j);
+          swings.fill(0, j * 8, j * 8 + 8);
+        }
+        if (wind > 14 && Math.random() < dt * (wind - 10) * 0.9) shed(trees[i], trees[i + 1] + tall * (palm ? 0.9 : 0.4 + Math.random() * 0.5), trees[i + 2], gust.x, gust.z, palm);
+      }
+    },
+    /** What the jet itself has run into: a trunk, or the crown or trunk of a tree with one wing. */
+    struck({ x, y, z }: Vector3, rightX: number, rightZ: number): { trunk: boolean; side: number; x: number; y: number; z: number } | null {
+      for (let i = 0, j = 0; i < trees.length; i += 7, j++) {
+        const dx = trees[i] - x;
+        const dz = trees[i + 2] - z;
+        const tall = trees[i + 3];
+        const palm = trees[i + 4] > 1;
+        const high = (y - trees[i + 1]) / tall;
+        if (Math.abs(dx) > 8 || Math.abs(dz) > 8 || high > (palm ? 1.02 : 0.95)) continue;
+        const gap = Math.hypot(dx, dz);
+        const trunk = gap < 1.2 && high < (palm ? 0.95 : 0.6);
+        const crown = !palm && high > 0.3 ? tall * 0.26 : palm && high > 0.85 ? tall * 0.16 : 0.2;
+        if (!trunk && gap > 3.6 + crown) continue;
+        const side = Math.sign(dx * rightX + dz * rightZ) || 1;
+        for (const at of [2, 6]) {
+          swings[j * 8 + at] += rightX * side * 2.5 - rightZ * 2;
+          swings[j * 8 + at + 1] += rightZ * side * 2.5 + rightX * 2;
+        }
+        awake.add(j);
+        return { trunk, side, x: trees[i], y, z: trees[i + 2] };
+      }
+      return null;
+    },
     /** True when a new set of trees now throws shadows. */
     update(eye: Vector3, camera: Camera): boolean {
       const high = eye.y - ground(eye.x, eye.z);
@@ -602,15 +697,17 @@ export function createGrove(renderer: WebGLRenderer, map: MapData, shared: Recor
           counts[kind][ring]++;
           stands[kind][ring].tree.setXYZW(slot, x, y, z, tall);
           stands[kind][ring].own.setXY(slot, turn, own);
+          const j = (i / 7) * 8;
+          stands[kind][ring].lean.setXYZW(slot, swings[j], swings[j + 1], swings[j + 4], swings[j + 5]);
         }
       }
       stands.forEach((rings, kind) =>
-        rings.forEach(({ mesh, tree, own }, ring) => {
+        rings.forEach(({ mesh, tree, own, lean }, ring) => {
           const count = counts[kind][ring];
           mesh.visible = count > 0;
           mesh.geometry.instanceCount = count;
           if (!count) return;
-          for (const slot of [tree, own]) {
+          for (const slot of [tree, own, lean]) {
             slot.clearUpdateRanges();
             slot.addUpdateRange(0, count * slot.itemSize);
             slot.needsUpdate = true;

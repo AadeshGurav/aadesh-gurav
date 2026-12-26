@@ -247,22 +247,22 @@ export function createJet(lite: boolean): Jet {
   const radome = new MeshStandardMaterial({ color: 0x3c444a, metalness: 0.05, roughness: 0.62 });
   const accent = new MeshStandardMaterial({ color: 0xd9622b, roughness: 0.5 });
   const glass = new MeshPhysicalMaterial({ color: 0x0f1a20, metalness: 0.35, roughness: 0.06, clearcoat: 1, clearcoatRoughness: 0.03 });
+  let part = "nose"; // which piece of the wreck a mesh goes with (wreck.ts)
   const add = (geometry: BufferGeometry, material: MeshStandardMaterial | ShaderMaterial | MeshBasicMaterial, parent: Group = body) => {
     const mesh = new Mesh(geometry, material);
     mesh.castShadow = mesh.receiveShadow = material instanceof MeshStandardMaterial;
+    mesh.userData.part = part;
     parent.add(mesh);
     return mesh;
   };
 
   add(loft([[0, -0.1, 0.01, 0.01], [0.25, -0.1, 0.1, 0.1], [0.8, -0.08, 0.25, 0.25], [1.7, -0.04, 0.42, 0.42]]), radome);
-  add(
-    loft([
-      [1.7, -0.04, 0.42, 0.42], [2.6, 0, 0.54, 0.55], [3.6, 0.02, 0.62, 0.66, 2.2], [4.8, 0.02, 0.72, 0.72, 2.5],
-      [6.2, 0, 0.88, 0.74, 2.8], [8, 0, 0.92, 0.74, 2.7], [9.8, 0.02, 0.84, 0.72, 2.4], [11.4, 0.05, 0.68, 0.66], [12.4, 0.06, 0.56, 0.56],
-    ], 36),
-    skin,
-  );
   add(new CylinderGeometry(0.02, 0.035, 1.3, 8).rotateX(Math.PI / 2).translate(0, -0.1, -0.6), dark);
+  part = "front";
+  add(loft([[1.7, -0.04, 0.42, 0.42], [2.6, 0, 0.54, 0.55], [3.6, 0.02, 0.62, 0.66, 2.2], [4.8, 0.02, 0.72, 0.72, 2.5], [6.2, 0, 0.88, 0.74, 2.8], [7.1, 0, 0.905, 0.742, 2.75]], 36), skin);
+  part = "rear";
+  add(loft([[7.1, 0, 0.905, 0.742, 2.75], [8, 0, 0.92, 0.74, 2.7], [9.8, 0.02, 0.84, 0.72, 2.4], [11.4, 0.05, 0.68, 0.66], [12.4, 0.06, 0.56, 0.56]], 36), skin);
+  part = "front";
 
   // Side intakes, tucked under the wing's leading edge.
   for (const x of [-1, 1]) {
@@ -278,6 +278,7 @@ export function createJet(lite: boolean): Jet {
   const trail: [number, number][] = [[0.6, 11.2], [1.6, 11.25], [2.5, 11.3], [4.0, 11.45]];
   const flaps: Mesh[] = [];
   for (const x of [-1, 1]) {
+    part = x < 0 ? "left" : "right";
     const flip = (span: number, chord: number, up: number) => [x * span, -0.08 + up - span * 0.02, chord];
     const wing = plate(lead, trail, 0.13, flip);
     add(wing, skin);
@@ -292,10 +293,12 @@ export function createJet(lite: boolean): Jet {
     add(new ConeGeometry(0.05, 0.3, 10).rotateX(-Math.PI / 2).translate(x * 4.08, -0.17, 9.1), accent);
   }
 
+  part = "fin";
   const upright = (span: number, chord: number, up: number) => [up, 0.45 + span, chord];
   add(plate([[0, 8.3], [0.45, 9.0], [2.3, 11.1]], [[0, 11.9], [0.45, 12.0], [2.3, 12.75]], 0.1, upright), skin);
   add(plate([[1.95, 10.72], [2.3, 11.1]], [[1.95, 12.62], [2.3, 12.75]], 0.115, upright), accent);
 
+  part = "rear";
   // Nozzle: a ring of overlapping heat-stained petals around a deep, sooty pipe.
   const steel = new MeshStandardMaterial({ color: 0x3a3632, metalness: 0.85, roughness: 0.42, side: DoubleSide });
   const petals = 18;
@@ -334,6 +337,7 @@ export function createJet(lite: boolean): Jet {
   });
 
   // Landing gear: white legs, polished pistons, ribbed tyres on bare hubs, and the doors they fold behind.
+  part = "gear";
   const gear = new Group();
   body.add(gear);
   const white = new MeshStandardMaterial({ color: 0xc4c8c8, roughness: 0.45, metalness: 0.1, side: DoubleSide });

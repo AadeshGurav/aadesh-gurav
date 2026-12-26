@@ -127,6 +127,7 @@ export function startFlightPage(root: HTMLElement): void {
         onProgress: (done) => (status.textContent = `Loading Ratnagiri… ${Math.round(done * 100)}%`),
         onGlass: roar.glass,
         onCrash: roar.crash,
+        onKnock: roar.knock,
         onLost: () => {
           setState("failed");
           status.textContent = "The 3D view stopped. Reload the page to fly again.";
@@ -139,7 +140,7 @@ export function startFlightPage(root: HTMLElement): void {
               ended = 0;
               setState("crashed");
               root.querySelector<HTMLButtonElement>(".flight-gate [data-again]")!.focus();
-            }, 1500);
+            }, 2600);
           }
           roar.update({ speed: state.speed, throttle: state.throttle, afterburner: state.afterburner, brake: state.brake, running: state.phase !== "crashed" });
           // A short buzz when the burner lights, on phones that can.

@@ -261,6 +261,7 @@ export function createLand(map: MapData, sky: FlightSky, quality: LandQuality): 
     uShadeTexel: { value: 1 },
     uShadeTrees: { value: 0 }, // 1 while grove.ts has real trees standing around the camera
     uJet: { value: new Vector3() },
+    uWash: { value: 0 }, // speed of the air the wing throws down, m/s
     uJetNose: { value: new Vector2(0, -1) },
     uDeep: { value: new Color(0.009, 0.056, 0.072) },
     uShallow: { value: new Color(0.085, 0.2, 0.165) },

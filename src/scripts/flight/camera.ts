@@ -10,6 +10,8 @@ export interface FlightCamera {
   view: View;
   /** Turns the view while dragging; it drifts back once let go. */
   look(dx: number, dy: number, held: boolean): void;
+  /** One hard knock, 0 to 1. */
+  jolt(much: number): void;
   update(state: FlightState, dt: number, floor: (x: number, z: number) => number, calm: boolean): void;
   snap(): void;
 }
@@ -34,12 +36,12 @@ export function createFlightCamera(near: number): FlightCamera {
   let lag = 0;
   let rush = 0;
   let wreck = 0;
+  let knock = 0;
 
   /** Shakes the view: the burner's thump, air over the brakes, fast air near the ground. */
   const rattle = (s: FlightState, floor: (x: number, z: number) => number) => {
-    if (s.phase === "crashed") return;
     const low = s.phase === "air" ? Math.max(0, 1 - (s.position.y - floor(s.position.x, s.position.z)) / 90) : 0;
-    const much = s.afterburner * 0.0032 + s.brake * 0.0036 + rush * rush * 0.0016 + low * rush * 0.0035 + (s.phase === "ground" ? Math.min(1, s.speed / 70) * 0.0014 : 0);
+    const much = s.afterburner * 0.0032 + s.brake * 0.0036 + rush * rush * 0.0016 + low * rush * 0.0035 + (s.phase === "ground" ? Math.min(1, s.speed / 70) * 0.0014 : 0) + knock * 0.022;
     const t = elapsed;
     camera.rotateX((Math.sin(t * 71) + Math.sin(t * 43 + 1.3) * 0.8 + Math.sin(t * 113 + 0.4) * 0.5) * much);
     camera.rotateY((Math.sin(t * 59 + 2.1) + Math.sin(t * 97) * 0.6) * much * 0.7);
@@ -54,12 +56,15 @@ export function createFlightCamera(near: number): FlightCamera {
       yaw = Math.max(-3.1, Math.min(3.1, yaw - dx * 0.006));
       pitch = Math.max(-0.5, Math.min(1.1, pitch + dy * 0.005));
     },
+    jolt: (much) => (knock = Math.max(knock, much)),
     snap() {
       fresh = true;
+      knock = 0;
       yaw = pitch = 0;
     },
     update(s, dt, floor, calm) {
       elapsed += dt;
+      knock *= Math.exp(-3.4 * dt);
       nose.set(0, 0, -1).applyQuaternion(s.attitude);
       top.set(0, 1, 0).applyQuaternion(s.attitude);
       // A turned view stays put while parked. In the air it waits a moment, then swings back behind the jet.
@@ -95,11 +100,11 @@ export function createFlightCamera(near: number): FlightCamera {
       roof.lerp(target, fresh ? 1 : 1 - Math.exp(-4.5 * dt)).normalize();
       fresh = false;
 
-      const reach = (portrait ? 24 : 18.5) + rush * 2 + lag + wreck * 42;
+      const reach = (portrait ? 24 : 18.5) + rush * 2 + lag + wreck * 24;
       side.crossVectors(trail, roof).normalize();
       target.copy(trail).multiplyScalar(-1);
       target.applyQuaternion(swing.setFromAxisAngle(roof, yaw)).applyQuaternion(swing.setFromAxisAngle(side, -pitch));
-      camera.position.copy(s.position).addScaledVector(target, reach).addScaledVector(roof, 4.4).addScaledVector(UP, wreck * 24);
+      camera.position.copy(s.position).addScaledVector(target, reach).addScaledVector(roof, 4.4).addScaledVector(UP, wreck * 13);
       camera.position.y = Math.max(camera.position.y, floor(camera.position.x, camera.position.z) + 1.6);
       target.copy(s.position).addScaledVector(roof, 2.2).addScaledVector(trail, Math.abs(yaw) + Math.abs(pitch) > 0.05 ? 0 : 24);
       camera.up.copy(roof);

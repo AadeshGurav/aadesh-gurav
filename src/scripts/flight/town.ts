@@ -260,6 +260,13 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
   frame.set(1e9, 1e9, quality.planSize, 0);
   const sunUsed = new Vector3();
 
+  const fallen = new Map<number, number>();
+  const size = (i: number, tall: number) => {
+    const slot = blocks[home[i]].geometry.getAttribute("aMore") as InstancedBufferAttribute;
+    slot.setZ(place[i], tall);
+    slot.addUpdateRange(place[i] * 4, 4);
+    slot.needsUpdate = true;
+  };
   const panes = (i: number) => blocks[home[i]].geometry.getAttribute("aBroken") as InstancedBufferAttribute;
   return {
     group,
@@ -272,7 +279,17 @@ export function createTown(renderer: WebGLRenderer, town: Town, ground: (x: numb
       slot.addUpdateRange(place[i], 1);
       slot.needsUpdate = true;
     },
+    /** Knocks a building down to its lower half. */
+    wreck(i: number) {
+      if (fallen.has(i)) return;
+      fallen.set(i, town.height[i]);
+      // The data changes too, so wreckage lands on what is left.
+      town.height[i] = Math.max(1.6, town.height[i] * 0.45);
+      size(i, town.height[i]);
+    },
     repair() {
+      for (const [i, tall] of fallen) size(i, (town.height[i] = tall));
+      fallen.clear();
       for (const { geometry } of blocks) {
         const slot = geometry.getAttribute("aBroken") as InstancedBufferAttribute;
         if (!slot.array.some((v: number) => v !== NEVER)) continue;

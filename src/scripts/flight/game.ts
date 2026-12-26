@@ -1,6 +1,6 @@
 /** Puts the map, sky, jet, camera and flying together and runs the frame loop. */
 
-import { AgXToneMapping, Scene, Vector3, WebGLRenderer } from "three";
+import { AgXToneMapping, Quaternion, Scene, Vector3, WebGLRenderer } from "three";
 import { isSoftwareWebGL } from "../landing/webgl-guard.ts";
 import { createFlightCamera, type View } from "./camera.ts";
 import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
@@ -8,18 +8,21 @@ import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
+import { stillAir, washFrom } from "./physics.ts";
 import { createRain, createRushingAir } from "./rain.ts";
 import { createRoads } from "./roads.ts";
+import { createRubble } from "./rubble.ts";
 import { createShade } from "./shade.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
 import { createDebris } from "./debris.ts";
 import { createFilm } from "./film.ts";
 import { createGrove } from "./grove.ts";
 import { createHills } from "./hills.ts";
-import { forBuildingsNear, gapTo } from "./town-data.ts";
+import { SHEET, TILED, forBuildingsNear, gapTo } from "./town-data.ts";
 import { createTown, type TownQuality } from "./town.ts";
 import { createTrees } from "./trees.ts";
 import { CLEAR_MORNING, type Weather } from "./weather.ts";
+import { createWreck } from "./wreck.ts";
 
 export type StartFrom = "runway" | "air";
 
@@ -34,6 +37,8 @@ export interface GameOptions {
   onGlass(loud: number): void;
   /** The jet has hit land, or water if `wet`. */
   onCrash(wet: boolean): void;
+  /** A wing has gone through a tree. */
+  onKnock(): void;
   onLost(): void;
 }
 
@@ -94,6 +99,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const town = createTown(renderer, map.town, (x, z) => groundHeight(map, x, z), land.uniforms, townQuality);
   const roads = createRoads(map.town, (x, z) => groundHeight(map, x, z), land.uniforms, small ? { traffic: 700, beside: 420, most: 120 } : { traffic: 1700, beside: 900, most: 500 });
   const debris = createDebris(land.uniforms, small);
+  const rubble = createRubble(land.uniforms, small ? 220 : 700);
+  const wreck = createWreck(jet.group);
   const trees = createTrees(map, land.uniforms, quality);
   const grove = createGrove(renderer, map, land.uniforms, (x, z) => groundHeight(map, x, z), small
     ? { reach: 110, spacing: quality.treeSpacing, tufts: 44, tuftGap: 2.4, anisotropy: 2 }
@@ -102,7 +109,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
   for (const { casters } of [town, roads, grove]) shade.add(casters);
   const film = createFilm(renderer, small);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
-  scene.add(jet.group, town.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rain.lines, air.lines);
+  scene.add(jet.group, town.group, roads.group, trees, grove.group, land.mesh, debris.mesh, rubble.mesh, wreck.group, rain.lines, air.lines);
 
   const { runway } = map.info;
   const dir = new Vector3(runway.b[0] - runway.a[0], 0, runway.b[1] - runway.a[1]);
@@ -146,6 +153,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
       left--;
       const wait = gap / 900;
       town.shatter(i, elapsed + wait);
+      if (gap < 24) stripRoof(i, 1 - gap / 24, wait);
       loud = Math.max(loud, 1 - gap / reach);
       // Shards fall from the long wall and the end wall that face the jet.
       const c = Math.cos(turn);
@@ -158,10 +166,89 @@ export async function createGame(options: GameOptions): Promise<Game> {
         const nz = ux * side;
         const mx = x + (nx * far) / 2;
         const mz = z + (nz * far) / 2;
+        if (gap < 16) debris.dust(mx, top, mz, nx * 14, nz * 14, 5, wait);
         debris.glass(mx - (ux * wide) / 2, mz - (uz * wide) / 2, mx + (ux * wide) / 2, mz + (uz * wide) / 2, low, top, nx, nz, wait);
       }
     });
     if (loud > 0) options.onGlass(loud);
+  };
+
+  /** What a loose piece at this height comes to rest on: the roof below it, or the ground. */
+  const floor = (x: number, z: number, y: number) => {
+    const top = roof(x, z);
+    return y > top - 1.2 ? Math.max(ground(x, z), top) : ground(x, z);
+  };
+  const any = (lo: number, hi: number) => lo + Math.random() * (hi - lo);
+  const CLAY = [0.31, 0.12, 0.065] as const;
+  const BRICK = [0.27, 0.12, 0.07] as const;
+  /** Tiles or tin torn off a roof by the jet's air; `share` is how close it came, 0 to 1. */
+  const stripRoof = (i: number, share: number, wait: number) => {
+    const [x, z, long, deep, turn] = map.town.boxes.subarray(i * 5, i * 5 + 5);
+    const kind = map.town.kind[i];
+    if (kind !== TILED && kind !== SHEET) return;
+    const top = groundHeight(map, x, z) + map.town.height[i];
+    const blow = (wash.push + state.speed * 0.1) * share;
+    const count = Math.ceil((kind === TILED ? 26 : 4) * share * (small ? 0.5 : 1));
+    for (let k = 0; k < count; k++) {
+      const u = any(-0.5, 0.5) * long;
+      const v = any(-0.5, 0.5) * deep;
+      const px = x + u * Math.cos(turn) - v * Math.sin(turn);
+      const pz = z + u * Math.sin(turn) + v * Math.cos(turn);
+      // The air rushing over the roof sucks the pieces up, then carries them along.
+      const move = [nose.x * blow * any(0.5, 1.2) + (px - x) * 0.6 + any(-3, 3), any(3, 7) + blow * 0.18, nose.z * blow * any(0.5, 1.2) + (pz - z) * 0.6 + any(-3, 3)] as const;
+      const tin = Math.random() < 0.5 ? ([0.36, 0.37, 0.38] as const) : ([0.1, 0.22, 0.38] as const);
+      rubble.toss({ at: [px, top + 0.2, pz], move, size: kind === TILED ? [0.4, 0.035, 0.25] : [any(1.6, 3), 0.03, 0.95], tint: kind === TILED ? CLAY : tin, drag: kind === TILED ? 0.35 : 1.3, wait: wait + k * 0.012 }, floor, sea);
+    }
+  };
+
+  let sinceKnock = 1;
+  /** Runs into trees and houses for real: a trunk or a wall ends the flight, a wing through leaves only hurts. */
+  const collide = (dt: number) => {
+    sinceKnock += dt;
+    if (state.phase !== "air" || sinceKnock < 0.35) return;
+    side.set(1, 0, 0).applyQuaternion(state.attitude);
+    const hit = grove.struck(state.position, side.x, side.z);
+    if (!hit) return;
+    sinceKnock = 0;
+    debris.leaves(hit.x, hit.y, hit.z, nose.x * state.speed * 0.35, nose.z * state.speed * 0.35, false, 60);
+    if (hit.trunk) {
+      state.phase = "crashed";
+      return;
+    }
+    // The wing that hit is held back, so the jet slows, swings towards that side and drops the wing.
+    state.speed *= 0.93;
+    state.attitude.multiply(twist.setFromAxisAngle(side.set(0, -0.35 * hit.side, -hit.side).normalize(), 0.3)).normalize();
+    rig.jolt(0.8);
+    options.onKnock();
+  };
+
+  /** The moment of a crash: the jet comes apart, and so does whatever it hit. */
+  const smash = () => {
+    const { x, y, z } = state.position;
+    const wet = sea(x, z);
+    options.onCrash(wet);
+    rig.jolt(1);
+    burning = 0;
+    wreck.start(state, impact);
+    state.speed = state.throttle = state.afterburner = state.brake = state.push = 0;
+    forBuildingsNear(map.town, x, z, 64, (i) => {
+      const gap = gapTo(map.town, i, x, z);
+      const [bx, bz, long, deep, turn] = map.town.boxes.subarray(i * 5, i * 5 + 5);
+      const low = groundHeight(map, bx, bz);
+      const tall = map.town.height[i];
+      if (gap > 24 || y > low + tall + 8) return;
+      if (town.whole(i)) town.shatter(i, elapsed);
+      if (gap > 2.5) return stripRoof(i, 1 - gap / 24, 0.05);
+      town.wreck(i);
+      shade.refresh();
+      for (let k = 0; k < (small ? 60 : 190); k++) {
+        const u = any(-0.5, 0.5) * long;
+        const v = any(-0.5, 0.5) * deep;
+        const size = any(0.2, 0.75);
+        rubble.toss({ at: [bx + u * Math.cos(turn) - v * Math.sin(turn), low + any(0.45, 1) * tall, bz + u * Math.sin(turn) + v * Math.cos(turn)], move: [impact.x * any(0.02, 0.2) + any(-9, 9), any(1, 15), impact.z * any(0.02, 0.2) + any(-9, 9)], size: [size, size * any(0.4, 0.8), size * any(0.5, 1)], tint: k % 3 ? BRICK : [0.44, 0.42, 0.39], drag: 0.3 }, floor, sea);
+      }
+      debris.dust(bx, low + tall * 0.5, bz, any(-6, 6), any(-6, 6), 40);
+    });
   };
 
   let weather = CLEAR_MORNING;
@@ -174,6 +261,11 @@ export async function createGame(options: GameOptions): Promise<Game> {
   let wrecked = false;
   const velocity = new Vector3();
   const nose = new Vector3();
+  const side = new Vector3();
+  const impact = new Vector3();
+  const twist = new Quaternion();
+  const wash = stillAir();
+  let burning = 0;
 
   const restart = (from: StartFrom) => {
     if (from === "runway") {
@@ -185,6 +277,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
       state = createFlight(new Vector3(-5500, 290, 7900), 0.24, 170);
     }
     town.repair();
+    shade.refresh();
+    wreck.clear();
     rig.snap();
     film.cut();
   };
@@ -247,12 +341,18 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.uniforms.uJet.value.copy(state.position);
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
     trees.visible = state.position.y < 2200;
+    washFrom(state, land.uniforms.uJetNose.value.x, land.uniforms.uJetNose.value.y, wash);
+    land.uniforms.uWash.value = wash.push;
+    grove.blow(wash, dt, (x, y, z, windX, windZ, palm) => debris.leaves(x, y, z, windX, windZ, palm, palm ? 3 : 6));
     if (grove.update(eye, rig.camera)) shade.refresh();
     shade.update(eye, nose, ground);
+    if (state.phase === "crashed" && !wrecked) smash();
+    wrecked = state.phase === "crashed";
+    wreck.update(dt, floor, sea);
+    if (wrecked) debris.burn(dt, wreck.burning, (burning += dt));
+    rubble.update(elapsed);
     debris.update(elapsed, dt, state, ground, sea, onRunway);
     if (dt > 0) breakGlass();
-    if (state.phase === "crashed" && !wrecked) options.onCrash(sea(state.position.x, state.position.z));
-    wrecked = state.phase === "crashed";
     rain.update(dt, velocity.copy(nose).multiplyScalar(state.speed));
     air.update(velocity, options.calm ? 0 : state.speed, state.afterburner);
     film.render(scene, rig.camera, jet.group, dt, !options.calm, sky.air.uSunDir.value, sky.shafts, state.afterburner);
@@ -266,7 +366,9 @@ export async function createGame(options: GameOptions): Promise<Game> {
     elapsed += dt;
     const input = options.readInput();
     const steps = Math.ceil(dt / 0.02);
+    if (state.phase !== "crashed") impact.set(0, 0, -1).applyQuaternion(state.attitude).multiplyScalar(state.speed);
     for (let i = 0; i < steps; i++) stepFlight(state, input, dt / steps, assist, ground, onRunway, roof);
+    collide(dt);
     draw(dt);
     if (ms < 200) tune(ms);
   };
@@ -323,6 +425,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
       sky.dispose();
       film.dispose();
       debris.dispose();
+      rubble.dispose();
+      wreck.dispose();
       renderer.dispose();
     },
   };
