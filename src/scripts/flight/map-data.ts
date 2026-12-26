@@ -26,6 +26,8 @@ export interface MapData {
   nearPhoto: ImageBitmap;
   farPhoto: ImageBitmap;
   shore: ImageBitmap;
+  /** Where the beaches are, 0 to 255: the blue of the shore picture, kept where the code can read it. */
+  sand: { px: number; data: Uint8Array };
   /** Seven scanned ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones. Then leaves, a laterite wall and plaster. */
   scanColor: ImageBitmap;
   /** The same tiles in grey, side by side: slope east, slope south, height. */
@@ -134,6 +136,30 @@ async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
   return small;
 }
 
+function readSand(shore: ImageBitmap): MapData["sand"] {
+  const px = shore.width;
+  const canvas = document.createElement("canvas");
+  canvas.width = canvas.height = px;
+  const pen = canvas.getContext("2d", { willReadFrequently: true })!;
+  pen.drawImage(shore, 0, 0);
+  const { data } = pen.getImageData(0, 0, px, px);
+  canvas.width = 0; // phones free the memory sooner this way
+  return { px, data: Uint8Array.from({ length: px * px }, (_, i) => data[i * 4 + 2]) };
+}
+
+/** True on a sandy beach, from the dry sand down to where the waves break. */
+export function onSand({ info, sand: { px, data } }: Pick<MapData, "info" | "sand">, x: number, z: number): boolean {
+  const u = (x / info.near.size + 0.5) * px - 0.5;
+  const v = (z / info.near.size + 0.5) * px - 0.5;
+  const i = Math.floor(u);
+  const j = Math.floor(v);
+  if (i < 0 || j < 0 || i >= px - 1 || j >= px - 1) return false;
+  const at = j * px + i;
+  const top = data[at] + (data[at + 1] - data[at]) * (u - i);
+  const low = data[at + px] + (data[at + px + 1] - data[at + px]) * (u - i);
+  return top + (low - top) * (v - j) > 90;
+}
+
 export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
   const info: MapInfo = await (await fetchOk(`${base}map.json`)).json();
   let done = 0;
@@ -159,6 +185,7 @@ export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (do
     nearPhoto,
     farPhoto,
     shore,
+    sand: readSand(shore),
     scanColor,
     scanRelief,
     trees,

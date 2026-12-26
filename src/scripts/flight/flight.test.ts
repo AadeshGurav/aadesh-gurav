@@ -54,6 +54,23 @@ test("a gentle touch on the strip lands, anywhere else crashes", () => {
   assert.equal(sea.phase, "crashed");
 });
 
+test("a sandy beach can be landed on and left again, and a bad landing says why", () => {
+  const s = createFlight(new Vector3(0, 90, 1100), 0, 100);
+  // Stick held well down all the way, as a player would: easy steering rounds out by itself.
+  run(s, { pitch: -0.35, throttleDown: true }, 14);
+  assert.equal(s.phase, "ground", s.why);
+  run(s, { throttleDown: true }, 12);
+  assert.ok(s.speed < 1, `still rolling at ${s.speed} m/s`);
+  run(s, { boost: true }, 6);
+  run(s, { boost: true, pitch: 1 }, 3);
+  assert.equal(s.phase, "air", "takes off again");
+
+  const rough = createFlight(new Vector3(4000, 12, 0), 0, 78);
+  run(rough, { pitch: -0.15, throttleDown: true }, 5);
+  assert.equal(rough.phase, "crashed");
+  assert.match(rough.why, /sandy beach/);
+});
+
 test("warns before hitting the ground, not in level flight", () => {
   const s = createFlight(new Vector3(0, 500, 0), 0, 200);
   run(s, {}, 1);

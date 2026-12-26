@@ -221,6 +221,7 @@ export function startFlightPage(root: HTMLElement): void {
             // Long enough to see the crash before the message covers it.
             ended = setTimeout(() => {
               ended = 0;
+              root.querySelector("[data-why]")!.textContent = state.why;
               setState("crashed");
               root.querySelector<HTMLButtonElement>(".flight-gate [data-again]")!.focus();
             }, 2600);
@@ -237,7 +238,7 @@ export function startFlightPage(root: HTMLElement): void {
           heightEl.textContent = String(Math.max(0, Math.round(height * FEET)));
           const degrees = Math.round((heading + 360) % 360);
           headingEl.textContent = `${String(degrees).padStart(3, "0")}° ${compass(degrees)}`;
-          if (state.phase === "ground" && state.speed > STALL_SPEED) say(small ? "Push the stick up to lift off" : "Hold W to lift off");
+          if (state.phase === "ground" && state.speed > STALL_SPEED) say(small ? "Pull the stick down to lift off" : "Hold W to lift off");
           else if (state.phase === "ground" && state.speed < 2) say(small ? "Hold Boost to speed up" : "Hold Shift to speed up");
           else if (state.pullUp) say("Pull up", true);
           else if (state.phase === "air" && state.speed < STALL_SPEED + 6) say("Too slow", true);

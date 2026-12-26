@@ -8,7 +8,7 @@ import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flig
 import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
-import { groundHeight, loadMap, type MapData } from "./map-data.ts";
+import { groundHeight, loadMap, onSand, type MapData } from "./map-data.ts";
 import { stillAir, washFrom } from "./physics.ts";
 import type { Place } from "./places.ts";
 import { createRain, createRushingAir } from "./rain.ts";
@@ -132,6 +132,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
     return along > -40 && along < length + 40 && Math.abs(dx * dir.z - dz * dir.x) < runway.width / 2 + 12;
   };
 
+  const firm = (x: number, z: number) => onRunway(x, z) || onSand(map, x, z);
+
   const roof = (x: number, z: number) => {
     let top = -Infinity;
     forBuildingsNear(map.town, x, z, 64, (i) => {
@@ -213,10 +215,10 @@ export async function createGame(options: GameOptions): Promise<Game> {
   /** Runs into trees and houses for real: a trunk or a wall ends the flight, a wing through leaves only hurts. */
   const collide = (dt: number) => {
     sinceKnock += dt;
-    if (state.phase !== "air" || sinceKnock < 0.35) return;
+    if (state.phase === "crashed" || sinceKnock < 0.35) return;
     side.set(1, 0, 0).applyQuaternion(state.attitude);
     const hit = grove.struck(state.position, side.x, side.z);
-    if (!hit) return;
+    if (!hit || (state.phase === "ground" && !hit.trunk)) return;
     sinceKnock = 0;
     debris.leaves(hit.x, hit.y, hit.z, nose.x * state.speed * 0.35, nose.z * state.speed * 0.35, false, 60);
     if (hit.trunk) {
@@ -383,7 +385,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     const input = options.readInput();
     const steps = Math.ceil(dt / 0.02);
     if (state.phase !== "crashed") impact.set(0, 0, -1).applyQuaternion(state.attitude).multiplyScalar(state.speed);
-    for (let i = 0; i < steps; i++) stepFlight(state, input, dt / steps, assist, ground, onRunway, roof);
+    for (let i = 0; i < steps; i++) stepFlight(state, input, dt / steps, assist, ground, firm, roof);
     collide(dt);
     draw(dt);
     if (ms < 200) tune(ms);

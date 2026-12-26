@@ -138,11 +138,11 @@ export function attachControls(root: HTMLElement, canvas: HTMLCanvasElement, hoo
 
   return {
     read() {
-      // Up means climb: keys and the touch stick point where the jet should go. Gamepads use real stick sense: pull back to climb.
+      // The touch stick and gamepads work like a real stick: pull back (down) to climb, push to dive. W still climbs.
       const input: FlightInput = {
         ...NO_INPUT,
         roll: key("KeyD", "ArrowRight") - key("KeyA", "ArrowLeft") + stickX,
-        pitch: key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown") - stickY,
+        pitch: key("KeyW", "ArrowUp") - key("KeyS", "ArrowDown") + stickY,
         yaw: key("KeyE") - key("KeyQ"),
         boost: held.boost || Boolean(key("ShiftLeft", "ShiftRight")),
         throttleDown: held.slow || Boolean(key("Space", "ControlLeft")),

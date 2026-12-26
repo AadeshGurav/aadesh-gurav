@@ -29,6 +29,8 @@ export interface FlightState {
   push: number;
   /** True when the current path meets the ground within a few seconds. */
   pullUp: boolean;
+  /** After a landing that went wrong: what to do differently. */
+  why: string;
 }
 
 export const WHEEL_HEIGHT = 1.95;
@@ -70,6 +72,7 @@ export function createFlight(position: Vector3, heading: number, speed: number):
     brake: 0,
     push: 0,
     pullUp: false,
+    why: "",
   };
 }
 
@@ -82,7 +85,8 @@ const Y = new Vector3(0, 1, 0);
 const Z = new Vector3(0, 0, 1);
 
 /**
- * Moves the jet on by dt seconds. `ground` gives the land or sea height; `runway` says if a point is on the strip;
+ * Moves the jet on by dt seconds. `ground` gives the land or sea height; `firm` says if the jet can land there,
+ * on the runway or a sandy beach;
  * `roof` gives the top of a building there, or -Infinity. */
 export function stepFlight(
   s: FlightState,
@@ -90,7 +94,7 @@ export function stepFlight(
   dt: number,
   assist: boolean,
   ground: (x: number, z: number) => number,
-  runway: (x: number, z: number) => boolean,
+  firm: (x: number, z: number) => boolean,
   roof: (x: number, z: number) => number = () => -Infinity,
 ): void {
   if (s.phase === "crashed") return;
@@ -131,8 +135,15 @@ export function stepFlight(
     const climb = Math.asin(clamp(forward.y, -1, 1));
     const bank = Math.atan2(-right.y, up.y); // positive when the right wing is low
     if (assist) {
-      const wantBank = s.roll * 1.25;
-      const wantClimb = s.pitch * 0.75;
+      let wantBank = s.roll * 1.25;
+      let wantClimb = s.pitch * 0.75;
+      // Coming in to land, the jet rounds out by itself: the lower it is, the gentler it sinks and the flatter it stays.
+      const { x, y, z } = s.position;
+      const high = y - WHEEL_HEIGHT - ground(x, z);
+      if (s.gear > 0.5 && high < 200 && [0, 1.5, 3].some((ahead) => firm(x + forward.x * s.speed * ahead, z + forward.z * s.speed * ahead))) {
+        wantClimb = Math.max(wantClimb, -(1.5 + Math.max(0, high) * 0.22) / s.speed);
+        wantBank *= clamp(high / 30, 0.12, 1);
+      }
       let gap = wantBank - bank;
       if (gap > Math.PI) gap -= Math.PI * 2;
       if (gap < -Math.PI) gap += Math.PI * 2;
@@ -166,15 +177,19 @@ export function stepFlight(
   forward.set(0, 0, -1).applyQuaternion(s.attitude);
   s.position.addScaledVector(forward, s.speed * dt);
   if (s.position.y > CEILING) s.position.y = CEILING;
-  s.gear = ease(s.gear, s.phase === "ground" || (s.speed < 105 && s.position.y - ground(s.position.x, s.position.z) < 260) ? 1 : 0, 1.8, dt);
+  s.gear = ease(s.gear, s.phase === "ground" || (s.speed < 120 && s.position.y - ground(s.position.x, s.position.z) < 260) ? 1 : 0, 1.8, dt);
 
   const floor = ground(s.position.x, s.position.z);
-  const onStrip = runway(s.position.x, s.position.z);
+  const onStrip = firm(s.position.x, s.position.z);
   if (s.phase === "ground") {
-    s.position.y = floor + WHEEL_HEIGHT;
+    // The wheels ride on the average of the ground under the jet, so small steps in the map don't shake it.
+    const [dx, dz] = [forward.x * 12, forward.z * 12];
+    s.position.y = (floor + ground(s.position.x + dx, s.position.z + dz) + ground(s.position.x - dx, s.position.z - dz)) / 3 + WHEEL_HEIGHT;
     s.g = 1;
-    if (!onStrip && s.speed > 25) s.phase = "crashed";
-    else if (!onStrip) s.speed = Math.max(0, s.speed - 12 * dt);
+    if (!onStrip && s.speed > 40) {
+      s.phase = "crashed";
+      s.why = "You ran off the side too fast. Line up along the runway or beach, then slow down.";
+    } else if (!onStrip) s.speed = Math.max(0, s.speed - 12 * dt);
   } else if (s.position.y < floor + WHEEL_HEIGHT) {
     const sink = -forward.y * s.speed;
     const tilt = Math.abs(Math.atan2(right.set(1, 0, 0).applyQuaternion(s.attitude).y, 1));
@@ -182,13 +197,23 @@ export function stepFlight(
       s.phase = "ground";
       s.position.y = floor + WHEEL_HEIGHT;
       s.attitude.copy(facing(Math.atan2(forward.x, -forward.z)));
-      s.throttle = Math.min(s.throttle, 0.1);
+      s.throttle = 0;
     } else {
+      // Only for a landing that nearly worked; anyone who dived into the ground knows why.
+      if (sink < 16 && s.speed < 170) {
+        s.why = !onStrip
+          ? "Too rough to land there. Use the runway, or fly along a sandy beach."
+          : s.gear <= 0.7 || s.speed >= 125
+            ? "Too fast to land. Slow down until the wheels come out."
+            : sink >= 7
+              ? "You came down too hard. Ease the nose up just before you touch."
+              : "Keep the wings level when you touch down.";
+      }
       s.position.y = floor + 0.6;
       s.phase = "crashed";
     }
   }
-  if (s.phase === "air" && s.position.y < roof(s.position.x, s.position.z) + 0.8) s.phase = "crashed";
+  if (s.phase !== "crashed" && s.position.y < roof(s.position.x, s.position.z) + 0.8) s.phase = "crashed";
   if ((s.phase as FlightPhase) === "crashed") s.speed = s.throttle = s.afterburner = s.brake = s.push = 0;
 
   s.pullUp = false;

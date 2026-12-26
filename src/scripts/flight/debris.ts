@@ -162,6 +162,7 @@ export function createDebris(shared: Record<string, IUniform>, lite: boolean) {
   const EARTH = [0.36, 0.2, 0.125];
   const WATER = [0.86, 0.92, 0.96];
   const TAR = [0.42, 0.4, 0.38];
+  const SAND = [0.5, 0.42, 0.3];
   const nose = new Vector3();
   let fuel = 0;
 
@@ -212,7 +213,7 @@ export function createDebris(shared: Record<string, IUniform>, lite: boolean) {
           throwOne(PUFF, x + Math.cos(way) * 5, floor + 0.6, z + Math.sin(way) * 5, vx * 0.5 + Math.cos(way) * out, between(1, 7), vz * 0.5 + Math.sin(way) * out, between(1, 2.4), between(1, 2.5), between(6, 13), Math.random() < 0.3 ? [0.12, 0.1, 0.09] : EARTH, 0.5, between(0, 0.1));
         });
       } else if (s.phase === "ground" && phase === "air") {
-        many(26, () => throwOne(PUFF, x + between(-2.5, 2.5), floor + 0.3, z + between(-2.5, 2.5), nose.x * s.speed * 0.35 + between(-4, 4), between(0.5, 3), nose.z * s.speed * 0.35 + between(-4, 4), between(0.8, 1.8), 0.7, between(3, 6), TAR, 0.6));
+        many(26, () => throwOne(PUFF, x + between(-2.5, 2.5), floor + 0.3, z + between(-2.5, 2.5), nose.x * s.speed * 0.35 + between(-4, 4), between(0.5, 3), nose.z * s.speed * 0.35 + between(-4, 4), between(0.8, 1.8), 0.7, between(3, 6), paved(x, z) ? TAR : SAND, 0.6));
       }
       phase = s.phase;
       if (s.phase === "crashed" || s.speed < 30) return;
@@ -232,7 +233,7 @@ export function createDebris(shared: Record<string, IUniform>, lite: boolean) {
         const wet = sea(px, pz);
         const keep = s.speed * between(0.72, 0.92);
         const fling = side * between(10, 30) * (0.35 + blow);
-        throwOne(wet ? SPRAY : PUFF, px, ground(px, pz) + 0.4, pz, nose.x * keep - nose.z * fling, between(wet ? 8 : 5, wet ? 26 : 17) * (0.3 + blow), nose.z * keep + nose.x * fling, between(0.9, wet ? 1.7 : 2.6), between(0.5, 1.2), between(4, wet ? 8 : 12), wet ? WATER : EARTH, (wet ? 0.8 : 0.62) * (0.35 + 0.65 * blow));
+        throwOne(wet ? SPRAY : PUFF, px, ground(px, pz) + 0.4, pz, nose.x * keep - nose.z * fling, between(wet ? 8 : 5, wet ? 26 : 17) * (0.3 + blow), nose.z * keep + nose.x * fling, between(0.9, wet ? 1.7 : 2.6), between(0.5, 1.2), between(4, wet ? 8 : 12), wet ? WATER : s.phase === "ground" && !paved(px, pz) ? SAND : EARTH, (wet ? 0.8 : 0.62) * (0.35 + 0.65 * blow));
       }
     },
     /** Glass from one wall: a line from a to b, up to `top`, thrown along (nx, nz) after `wait` seconds. */
