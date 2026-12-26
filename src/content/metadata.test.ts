@@ -6,6 +6,7 @@ import { caseStudies } from "./pages.ts";
 import { profile } from "./profile.ts";
 import { projects } from "./projects.ts";
 import { skills } from "./skills.ts";
+import { sskStories } from "./ssk-stories.ts";
 
 const read = (file: string) => readFileSync(new URL(`../../public/${file}`, import.meta.url), "utf8");
 const month = (ym: string) =>
@@ -42,6 +43,18 @@ test("Senderrr's spec count is the same everywhere", () => {
 
 test("every case study has its share image", () => {
   for (const { projectId } of caseStudies) assert.ok(read(`og/${projectId}.png`), projectId);
+});
+
+test("SSK stories belong to visible projects and preserve their section links", () => {
+  const paths = projects
+    .filter((p) => p.show && p.category === "earlier-ssk" && !p.caseStudyUrl)
+    .map((p) => `/projects/${p.id}/`);
+  for (const [path, story] of Object.entries(sskStories)) {
+    assert.ok(paths.includes(path), path);
+    const ids = story.sections.map(({ id }) => id);
+    assert.ok(ids.includes("how"), path);
+    assert.equal(new Set(ids).size, ids.length, path);
+  }
 });
 
 test("each public project has one card and a matching detail route", () => {

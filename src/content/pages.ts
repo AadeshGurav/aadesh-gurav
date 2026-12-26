@@ -1,3 +1,5 @@
+import { sskStories } from "./ssk-stories.ts";
+
 /**
  * The one place for page dates and the case study list. The /projects/ page,
  * breadcrumbs, JSON-LD, Open Graph tags and sitemap.xml all read it.
@@ -69,5 +71,7 @@ export const pageModified: Record<string, string> = {
 export const caseStudyAt = (path: string) => caseStudies.find((study) => study.path === path);
 /** When the generated /projects/<id>/ pages last changed. */
 const projectPagesModified = "2026-12-26T13:00:00+05:30";
-export const modifiedAt = (path: string) =>
-  caseStudyAt(path)?.modified ?? pageModified[path] ?? (path.startsWith("/projects/") ? projectPagesModified : undefined);
+export const modifiedAt = (path: string) => {
+  if (sskStories[path]) return "2026-12-26T16:54:00+05:30";
+  return caseStudyAt(path)?.modified ?? pageModified[path] ?? (path.startsWith("/projects/") ? projectPagesModified : undefined);
+};
