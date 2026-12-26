@@ -10,7 +10,6 @@ const { project, path } = Astro.props;
 const wip = project.status === "wip" ? " · in progress" : "";
 const section = (id: string, title: string, paragraphs: string[], bullets?: string[]) => ({
   id,
-  eyebrow: project.name,
   title,
   paragraphs,
   bullets,
@@ -32,7 +31,7 @@ const links = [
   title={`${project.name} | Aadesh Gurav`}
   description={`${project.summary} A project by Aadesh Gurav.`}
   {path}
-  eyebrow={`${project.deploymentLabel}${wip}`}
+  kind={`${project.deploymentLabel}${wip}`}
   heading={project.name}
   meta={repo ? [] : ["The code is private"]}
   lede={project.summary!}

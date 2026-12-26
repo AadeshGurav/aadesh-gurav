@@ -1,89 +1,64 @@
 ---
-import Base from "@/layouts/Base.astro";
-import SiteFooter from "@/components/SiteFooter.astro";
-import SiteHeader from "@/components/SiteHeader.astro";
-import { content, projectPages } from "@/content";
+import Page from "@/layouts/Page.astro";
+import { projectPages } from "@/content";
 import { caseStudies } from "@/content/pages";
+import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
-import "@/styles/site.css";
 import "@/styles/case-study.css";
 
-const { profile, contact } = content;
-const linkedin = profile.socials.find((s) => s.icon === "linkedin");
-const calendlyUrl = contact.calendlyUrl ?? "https://calendly.com/guravaadesh99";
 const day = (iso: string) =>
   new Date(iso).toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric", timeZone: "Asia/Kolkata" });
 ---
 
-<Base
+<Page
   title="Case Studies: AI, Automation & Backend | Aadesh Gurav"
   description="Case studies by Aadesh Gurav: AI inspection of engineering drawings, WhatsApp automation for 175–200 groups, and Frappe with MongoDB and Neo4j."
   page="case-studies"
 >
-  <Fragment slot="head">
-    <script is:inline>document.documentElement.classList.add("js");</script>
-    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#0b1a22" />
-  </Fragment>
-
-  <a class="skip" href="#main">Skip to case studies</a>
-  <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
-
-  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/projects/" />
-
   <main id="main" class="container case-page">
-    <nav class="case-crumb" aria-label="Breadcrumb">
-      <ol>
-        <li><a href="/">Home</a></li>
-        <li aria-current="page">Case studies</li>
-      </ol>
-    </nav>
-
     <header class="case-hero">
+      <nav class="crumbs" aria-label="Breadcrumb">
+        <ol>
+          <li><a href={homeHref}>Home</a></li>
+          <li aria-current="page">Case studies</li>
+        </ol>
+      </nav>
       <h1>Case studies</h1>
       <p class="case-hero__lede">
         How I built a few of these systems, what went wrong, and what I would still change.
       </p>
     </header>
 
-    <ul class="case-list" role="list">
+    <ul class="case-list spine" role="list">
       {caseStudies.map((study) => (
         <li>
           <article>
-            <p class="case-list__meta">
-              {study.kind} · <time datetime={study.published}>{day(study.published)}</time>
-            </p>
             <h2><a href={study.path}>{curlQuotes(study.title)}</a></h2>
-            <p>{curlQuotes(study.summary)}</p>
-            <p class="case-list__result num">{study.result}</p>
+            <div class="case-list__text">
+              <p>{curlQuotes(study.summary)}</p>
+              <p class="case-list__result num">{study.result}</p>
+              <p class="case-list__meta">
+                {study.kind}, <time datetime={study.published}>{day(study.published)}</time>
+              </p>
+            </div>
           </article>
         </li>
       ))}
     </ul>
 
-    <section aria-labelledby="more-projects">
+    <section class="case-more" aria-labelledby="more-projects">
       <h2 id="more-projects">More projects</h2>
       <ul class="case-list" role="list">
         {projectPages.map(({ project, path }) => (
           <li>
             <article>
-              <p class="case-list__meta">{project.deploymentLabel}</p>
               <h3><a href={path}>{project.name}</a></h3>
               <p>{curlQuotes(project.summary!)}</p>
+              <p class="case-list__meta">{project.deploymentLabel}</p>
             </article>
           </li>
         ))}
       </ul>
     </section>
   </main>
-
-  <SiteFooter brandName={profile.name} currentPath="/projects/" {calendlyUrl} />
-
-  <script>
-    import { initPageChrome } from "@/scripts/page-chrome";
-
-    initPageChrome();
-  </script>
-</Base>
+</Page>

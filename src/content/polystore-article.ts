@@ -21,7 +21,6 @@ export const polystoreMetrics: CaseStudyMetric[] = [
 export const polystoreSections: CaseStudySection[] = [
   {
     id: "first",
-    eyebrow: "01 · Before you start",
     title: "You probably need a JSON column, not another database",
     paragraphs: [
       "Frappe expects a SQL database, and permissions, list views, reports and links all depend on it. If a few fields vary between records, use a JSON field in MariaDB and stop there.",
@@ -30,7 +29,6 @@ export const polystoreSections: CaseStudySection[] = [
   },
   {
     id: "split",
-    eyebrow: "02 · The split",
     title: "Keep the row in MariaDB and move only what doesn't fit",
     paragraphs: [
       "You do not replace Frappe's database. The SQL row stays as proof that the record exists, so the rest of Frappe keeps working. Each DocType opts in through site_config.json, and any DocType not listed there behaves as normal.",
@@ -47,7 +45,6 @@ export const polystoreSections: CaseStudySection[] = [
   },
   {
     id: "mongodb",
-    eyebrow: "03 · MongoDB",
     title: "Connect MongoDB with a virtual field and a mixin",
     paragraphs: [
       "The flexible data is a virtual DocField, so it has no SQL column. A mixin on the controller loads it from MongoDB when the document is read and writes it back when the document is saved.",
@@ -72,7 +69,6 @@ class LibraryBook(PolyStoreMixin, Document):
   },
   {
     id: "neo4j",
-    eyebrow: "04 · Neo4j",
     title: "Connect Neo4j through one module",
     paragraphs: [
       "One file opens the connection and one file contains every Cypher query. The rest of the app calls plain Python functions such as series_chain(book). If you change graph database later, you change those two files.",
@@ -92,7 +88,6 @@ def series_chain(book, depth=MAX_DEPTH):
   },
   {
     id: "failure",
-    eyebrow: "05 · When a write fails",
     title: "There is no transaction across three databases",
     paragraphs: [
       "The SQL row is written first. If MongoDB then fails, the save raises an error that names the store, so the user knows the flexible fields were not kept. A function called find_orphans lists the rows whose document is missing, ready for repair.",
@@ -101,7 +96,6 @@ def series_chain(book, depth=MAX_DEPTH):
   },
   {
     id: "traps",
-    eyebrow: "06 · Traps in Frappe",
     title: "Things that cost me time",
     paragraphs: [],
     bullets: [
@@ -113,7 +107,6 @@ def series_chain(book, depth=MAX_DEPTH):
   },
   {
     id: "production",
-    eyebrow: "07 · Before production",
     title: "What I would fix first",
     paragraphs: ["I read the code again while writing this and found three weak spots."],
     bullets: [

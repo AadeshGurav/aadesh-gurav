@@ -21,7 +21,6 @@ export const senderrrMetrics: CaseStudyMetric[] = [
 export const senderrrSections: CaseStudySection[] = [
   {
     id: "problem",
-    eyebrow: "01 · The problem",
     title: "Six people were copying the same post into 175–200 groups",
     paragraphs: [
       "The client publishes news and ads to WhatsApp groups. It was manual work, repeated for every post, and it kept six people busy.",
@@ -30,7 +29,6 @@ export const senderrrSections: CaseStudySection[] = [
   },
   {
     id: "approach",
-    eyebrow: "02 · What I built",
     title: "A scraper, a scheduler and a dispatcher on top of OpenWA",
     paragraphs: [
       "I did not write a WhatsApp client. Senderrr starts from OpenWA, an open-source (MIT) gateway that handles sessions and the message API. I built the publishing system on top of it.",
@@ -44,7 +42,6 @@ export const senderrrSections: CaseStudySection[] = [
   },
   {
     id: "duplicates",
-    eyebrow: "03 · The bug that mattered",
     title: "Slow broadcasts were sent twice",
     paragraphs: [
       "A paced broadcast to many groups takes a while. A retry job runs every five minutes. When a broadcast was slower than that, the retry job saw unsent tasks, started a second dispatcher, and some groups got the same post again.",
@@ -59,7 +56,6 @@ if (claim.affected === 0) continue;`,
   },
   {
     id: "pacing",
-    eyebrow: "04 · Pacing",
     title: "Send like a person, and stop when told to",
     paragraphs: ["In cloud mode, these are the defaults for each account. All of them can be changed."],
     bullets: [
@@ -72,7 +68,6 @@ if (claim.affected === 0) continue;`,
   },
   {
     id: "recovery",
-    eyebrow: "05 · Recovery",
     title: "Coming back after an outage without flooding the groups",
     paragraphs: [
       "If an account has no working session when a broadcast starts, its tasks stay PENDING, and a job tries to reconnect it every two minutes. If the whole system has been quiet for over an hour, it sends only the newest article and skips the backlog. Nobody wants ten old headlines at once.",
@@ -80,7 +75,6 @@ if (claim.affected === 0) continue;`,
   },
   {
     id: "previews",
-    eyebrow: "06 · The hard part",
     title: "Link previews failed without an error",
     paragraphs: [
       "On the server, posts arrived without their picture. The news site's firewall blocked the headless browser that WhatsApp Web uses to build a preview, so WhatsApp got nothing back and sent plain text.",
@@ -89,7 +83,6 @@ if (claim.affected === 0) continue;`,
   },
   {
     id: "limits",
-    eyebrow: "07 · What it does not do",
     title: "Known gaps, and what I would change",
     paragraphs: ["Reading the code again for this page, these are the parts I would fix next."],
     bullets: [
