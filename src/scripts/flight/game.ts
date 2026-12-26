@@ -8,7 +8,7 @@ import type { FlightInput } from "./input.ts";
 import { createJet } from "./jet.ts";
 import { createLand, type LandQuality } from "./land.ts";
 import { groundHeight, loadMap, type MapData } from "./map-data.ts";
-import { createRain } from "./rain.ts";
+import { createRain, createRushingAir } from "./rain.ts";
 import { createSky, type TimeOfDay } from "./sky.ts";
 import { createTrees } from "./trees.ts";
 import { CLEAR_MORNING, type Weather } from "./weather.ts";
@@ -69,14 +69,15 @@ export async function createGame(options: GameOptions): Promise<Game> {
   const scene = new Scene();
   const sky = createSky(renderer, scene);
   const rain = createRain();
-  const jet = createJet();
+  const air = createRushingAir();
+  const jet = createJet(small);
   const quality: LandQuality = small
     ? { ringCells: 80, cell: 12, anisotropy: 2, treesAcross: 104, treeSpacing: 13, lite: true }
     : { ringCells: 128, cell: 10, anisotropy: 8, treesAcross: 200, treeSpacing: 11, lite: false };
   const land = createLand(map, sky, quality);
   const trees = createTrees(map, land.uniforms, quality);
   const rig = createFlightCamera(renderer.capabilities.reversedDepthBuffer ? 0.6 : 2);
-  scene.add(jet.group, trees, land.mesh, rain.lines);
+  scene.add(jet.group, trees, land.mesh, rain.lines, air.lines);
 
   const { runway } = map.info;
   const dir = new Vector3(runway.b[0] - runway.a[0], 0, runway.b[1] - runway.a[1]);
@@ -154,7 +155,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     jet.group.visible = rig.view === "chase";
     jet.group.position.copy(state.position);
     jet.group.quaternion.copy(state.attitude);
-    jet.update(elapsed, state);
+    jet.update(elapsed, dt, state);
     const eye = rig.camera.position;
     sky.update(elapsed, dt, eye, state.position);
     land.update(eye);
@@ -163,6 +164,7 @@ export async function createGame(options: GameOptions): Promise<Game> {
     land.uniforms.uJetNose.value.set(nose.x, nose.z).normalize();
     trees.visible = state.position.y < 2200;
     rain.update(dt, velocity.copy(nose).multiplyScalar(state.speed));
+    air.update(velocity, options.calm ? 0 : state.speed, state.afterburner);
     renderer.render(scene, rig.camera);
     options.onFrame(state, (Math.atan2(nose.x, -nose.z) * 180) / Math.PI, state.position.y - ground(state.position.x, state.position.z) - WHEEL_HEIGHT);
   };
@@ -217,6 +219,8 @@ export async function createGame(options: GameOptions): Promise<Game> {
       jet.dispose();
       rain.lines.geometry.dispose();
       rain.lines.material.dispose();
+      air.lines.geometry.dispose();
+      air.lines.material.dispose();
       sky.dispose();
       renderer.dispose();
     },

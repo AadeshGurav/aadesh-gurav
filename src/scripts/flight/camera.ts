@@ -30,6 +30,19 @@ export function createFlightCamera(near: number): FlightCamera {
   let held = false;
   let fresh = true;
   let elapsed = 0;
+  let lag = 0;
+  let rush = 0;
+
+  /** Shakes the view: the burner's thump, air over the brakes, fast air near the ground. */
+  const rattle = (s: FlightState, floor: (x: number, z: number) => number) => {
+    if (s.phase === "crashed") return;
+    const low = s.phase === "air" ? Math.max(0, 1 - (s.position.y - floor(s.position.x, s.position.z)) / 90) : 0;
+    const much = s.afterburner * 0.0032 + s.brake * 0.0036 + rush * rush * 0.0016 + low * rush * 0.0035 + (s.phase === "ground" ? Math.min(1, s.speed / 70) * 0.0014 : 0);
+    const t = elapsed;
+    camera.rotateX((Math.sin(t * 71) + Math.sin(t * 43 + 1.3) * 0.8 + Math.sin(t * 113 + 0.4) * 0.5) * much);
+    camera.rotateY((Math.sin(t * 59 + 2.1) + Math.sin(t * 97) * 0.6) * much * 0.7);
+    camera.rotateZ((Math.sin(t * 37) + Math.sin(t * 83 + 0.9) * 0.6) * much);
+  };
 
   return {
     camera,
@@ -52,17 +65,20 @@ export function createFlightCamera(near: number): FlightCamera {
         yaw *= back;
         pitch *= back;
       }
-      const rush = Math.max(0, Math.min(1, (s.speed - 120) / 300));
+      // Speeding up leaves the camera behind and opens the view; braking throws it at the jet and closes the view in.
+      rush = Math.max(0, Math.min(1, (s.speed - 110) / 290));
+      const gentle = calm ? 0.35 : 1;
+      const shove = Math.max(-4.5, Math.min(6.5, s.push * 0.115)) * gentle;
+      lag = fresh ? 0 : lag + (shove - lag) * (1 - Math.exp(-5 * dt));
       const portrait = camera.aspect < 1;
-      const fov = (portrait ? 74 : 56) + rush * 14;
-      if (Math.abs(camera.fov - fov) > 0.05 || fresh) {
-        camera.fov = fresh ? fov : camera.fov + (fov - camera.fov) * (1 - Math.exp(-3 * dt));
-      }
+      const fov = (portrait ? 72 : 54) + (rush * 14 + s.afterburner * 9 - s.brake * 4) * gentle;
+      camera.fov = fresh ? fov : camera.fov + (fov - camera.fov) * (1 - Math.exp(-4.5 * dt));
       camera.updateProjectionMatrix();
 
       if (this.view === "nose") {
         camera.position.copy(s.position).addScaledVector(nose, 6.6).addScaledVector(top, 0.55);
         camera.quaternion.copy(s.attitude).multiply(swing.setFromAxisAngle(UP, yaw));
+        if (!calm) rattle(s, floor);
         fresh = true; // so the chase view starts cleanly when it comes back
         return;
       }
@@ -73,19 +89,16 @@ export function createFlightCamera(near: number): FlightCamera {
       roof.lerp(target, fresh ? 1 : 1 - Math.exp(-4.5 * dt)).normalize();
       fresh = false;
 
-      const reach = (portrait ? 25 : 20) + rush * 5;
+      const reach = (portrait ? 24 : 18.5) + rush * 2 + lag;
       side.crossVectors(trail, roof).normalize();
       target.copy(trail).multiplyScalar(-1);
       target.applyQuaternion(swing.setFromAxisAngle(roof, yaw)).applyQuaternion(swing.setFromAxisAngle(side, -pitch));
       camera.position.copy(s.position).addScaledVector(target, reach).addScaledVector(roof, 4.4);
-      if (!calm && s.afterburner > 0.3) {
-        const shake = s.afterburner * 0.035;
-        camera.position.addScaledVector(side, Math.sin(elapsed * 61) * shake).addScaledVector(roof, Math.sin(elapsed * 47) * shake);
-      }
       camera.position.y = Math.max(camera.position.y, floor(camera.position.x, camera.position.z) + 1.6);
       target.copy(s.position).addScaledVector(roof, 2.2).addScaledVector(trail, Math.abs(yaw) + Math.abs(pitch) > 0.05 ? 0 : 24);
       camera.up.copy(roof);
       camera.lookAt(target);
+      if (!calm) rattle(s, floor);
     },
   };
 }

@@ -4,8 +4,8 @@
  */
 
 import {
-  AdditiveBlending,
   BackSide,
+  BoxGeometry,
   BufferGeometry,
   CanvasTexture,
   Color,
@@ -29,6 +29,8 @@ import {
   Vector3,
 } from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
+import { createFlame } from "./flame.ts";
+import type { FlightState } from "./flight.ts";
 
 /** One slice through the body: distance from the nose, centre height, half width, half height, squareness. */
 type Slice = [z: number, y: number, w: number, h: number, square?: number];
@@ -197,10 +199,13 @@ function paint(): { map: CanvasTexture; normalMap: DataTexture; roughnessMap: Da
   return { map, normalMap, roughnessMap };
 }
 
-/** Afterburner plume with standing shock diamonds. */
-function flameMaterial(): ShaderMaterial {
+/** The ring of mist that flashes around a jet close to the speed of sound, where the air suddenly thins and cools. */
+function vapourMaterial(): ShaderMaterial {
   return new ShaderMaterial({
-    uniforms: { uTime: { value: 0 }, uPower: { value: 0 } },
+    transparent: true,
+    depthWrite: false,
+    side: DoubleSide,
+    uniforms: { uTime: { value: 0 }, uAmount: { value: 0 } },
     vertexShader: /* glsl */ `
       varying vec2 vUv; varying float vFace;
       void main() {
@@ -210,31 +215,27 @@ function flameMaterial(): ShaderMaterial {
         gl_Position = projectionMatrix * mv;
       }`,
     fragmentShader: /* glsl */ `
-      varying vec2 vUv; varying float vFace; uniform float uTime, uPower;
+      varying vec2 vUv; varying float vFace; uniform float uTime, uAmount;
+      float hash(vec2 p) { vec3 q = fract(vec3(p.xyx) * 0.1031); q += dot(q, q.yzx + 33.33); return fract((q.x + q.y) * q.z); }
+      float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
+        return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
       void main() {
-        float along = 1.0 - vUv.y;
-        float diamond = pow(0.5 + 0.5 * cos(along * 44.0), 5.0) * exp(-along * 2.4);
-        float flicker = 0.9 + 0.1 * sin(uTime * 71.0 + along * 20.0);
-        float core = pow(vFace, 1.6) * pow(1.0 - along, 1.5);
-        vec3 c = mix(vec3(1.0, 0.36, 0.09), vec3(0.55, 0.62, 1.0), exp(-along * 5.0));
-        gl_FragColor = vec4((c * core * 1.5 + vec3(1.0, 0.82, 0.6) * diamond * vFace * 2.2) * flicker * uPower, 1.0);
+        float mist = noise(vec2(vUv.x * 26.0, vUv.y * 3.0 - uTime * 19.0)) * 0.6 + noise(vec2(vUv.x * 70.0, vUv.y * 7.0 - uTime * 33.0)) * 0.4;
+        float edge = smoothstep(0.0, 0.12, vUv.y) * pow(1.0 - vUv.y, 1.3);
+        gl_FragColor = vec4(vec3(0.93, 0.96, 1.0), edge * (0.25 + mist) * mix(1.0, 0.35, vFace) * uAmount);
         #include <tonemapping_fragment>
         #include <colorspace_fragment>
       }`,
-    transparent: true,
-    blending: AdditiveBlending,
-    depthWrite: false,
-    side: DoubleSide,
   });
 }
 
 export interface Jet {
   group: Group;
-  update(elapsed: number, state: { throttle: number; afterburner: number; pitch: number; roll: number; gear: number }): void;
+  update(elapsed: number, dt: number, state: FlightState): void;
   dispose(): void;
 }
 
-export function createJet(): Jet {
+export function createJet(lite: boolean): Jet {
   const group = new Group();
   const body = new Group();
   body.position.set(0, 0, -6.9); // slices count from the nose; this puts the balance point at the origin
@@ -311,9 +312,25 @@ export function createJet(): Jet {
   const glowMaterial = new MeshBasicMaterial({ color: 0x000000 });
   add(new CylinderGeometry(0.44, 0.44, 0.02, 24).rotateX(Math.PI / 2).translate(0, 0.06, 11.1), glowMaterial);
 
-  const flame = flameMaterial();
-  const plume = add(new ConeGeometry(0.4, 1, 24, 24, true).translate(0, 0.5, 0).rotateX(Math.PI / 2), flame);
-  plume.position.set(0, 0.06, 13.2);
+  const flame = createFlame(lite);
+  flame.group.position.set(0, 0.06, 12.95);
+  body.add(flame.group);
+
+  const mist = vapourMaterial();
+  const vapour = add(new CylinderGeometry(3.1, 0.9, 2.6, 48, 1, true).rotateX(Math.PI / 2), mist);
+  vapour.position.set(0, 0.1, 9.4);
+  vapour.scale.set(1.25, 0.72, 1);
+
+  // Air brakes: two panels on the shoulders behind the wing root that swing up into the air.
+  const brakes = [-1, 1].map((x) => {
+    const hinge = new Group();
+    hinge.position.set(x * 0.46, 0.56, 9.5);
+    hinge.rotation.z = -x * 0.62;
+    body.add(hinge);
+    add(new BoxGeometry(0.46, 0.035, 1.25).translate(0, 0, 0.62), skin, hinge);
+    add(new CylinderGeometry(0.025, 0.025, 0.62, 6).rotateX(-0.9).translate(0, -0.2, 0.42), dark, hinge);
+    return hinge;
+  });
 
   // Landing gear, scaled away when raised.
   const gear = new Group();
@@ -326,18 +343,23 @@ export function createJet(): Jet {
   const hot = new Color(1.6, 0.55, 0.2);
   return {
     group,
-    update(elapsed, { throttle, afterburner, pitch, roll, gear: down }) {
-      flame.uniforms.uTime.value = elapsed;
-      flame.uniforms.uPower.value = afterburner;
-      plume.visible = afterburner > 0.02;
-      plume.scale.set(1, 1, 2.5 + afterburner * 3.6);
-      glowMaterial.color.copy(hot).multiplyScalar(0.01 + throttle * 0.06 + afterburner * 1.1);
+    update(elapsed, dt, { throttle, afterburner, pitch, roll, brake, speed, g, gear: down }) {
+      flame.update(elapsed, dt, afterburner);
+      glowMaterial.color.copy(hot).multiplyScalar(0.01 + throttle * 0.06 + afterburner * 1.6);
+      // Mist forms just under the speed of sound (about 345 m/s here), and in hard turns when fast.
+      const sonic = Math.exp(-(((speed - 338) / 21) ** 2));
+      const hard = Math.max(0, Math.min(1, (g - 4.5) / 3)) * Math.max(0, Math.min(1, (speed - 170) / 80));
+      mist.uniforms.uTime.value = elapsed;
+      mist.uniforms.uAmount.value = Math.max(sonic * 1.7, hard * 0.8);
+      vapour.visible = mist.uniforms.uAmount.value > 0.02;
+      for (const hinge of brakes) hinge.rotation.x = -brake * 0.95;
       flaps[0].rotation.x = -pitch * 0.3 - roll * 0.25;
       flaps[1].rotation.x = -pitch * 0.3 + roll * 0.25;
       gear.visible = down > 0.02;
       gear.scale.y = Math.max(0.02, down);
     },
     dispose() {
+      flame.dispose();
       skin.map?.dispose();
       skin.normalMap?.dispose();
       skin.roughnessMap?.dispose();

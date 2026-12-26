@@ -1,6 +1,7 @@
 /** Page side of the flight: the start screen, the read-outs, the settings and the sound. Nothing heavy loads before Play. */
 
 import { createFlightAudio } from "../drive/audio.ts";
+import { createRoar } from "./roar.ts";
 import { attachControls, type FlightControls } from "./controls.ts";
 import type { Game, StartFrom } from "./game.ts";
 import { STALL_SPEED } from "./input.ts";
@@ -49,6 +50,7 @@ export function startFlightPage(root: HTMLElement): void {
   const soundBox = find<HTMLInputElement>("sound");
   const settings = find<HTMLDetailsElement>("settings");
   const audio = createFlightAudio();
+  const roar = createRoar();
   const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const small = matchMedia("(pointer: coarse)").matches && Math.min(screen.width, screen.height) < 820;
 
@@ -58,6 +60,7 @@ export function startFlightPage(root: HTMLElement): void {
   let shown = "";
   let ticks = 0;
   let nose = false;
+  let lit = false;
   let today: Promise<Weather> | null = null;
 
   liveBox.checked = saved("live", true);
@@ -66,7 +69,11 @@ export function startFlightPage(root: HTMLElement): void {
 
   const setState = (state: "ready" | "loading" | "flying" | "crashed" | "failed") => (root.dataset.state = state);
   const flying = () => root.dataset.state === "flying" || root.dataset.state === "crashed";
-  const sync = () => game?.run(flying() && document.visibilityState === "visible");
+  const sync = () => {
+    const on = flying() && document.visibilityState === "visible";
+    game?.run(on);
+    if (!on) roar.update({ speed: 0, throttle: 0, afterburner: 0, brake: 0, running: false });
+  };
 
   const say = (text: string, danger = false) => {
     if (text === shown) return;
@@ -104,6 +111,7 @@ export function startFlightPage(root: HTMLElement): void {
   async function play(choice: StartFrom): Promise<void> {
     from = choice;
     audio.unlockAndStart();
+    roar.start();
     setState("loading");
     status.textContent = "Loading Ratnagiri…";
     try {
@@ -124,6 +132,10 @@ export function startFlightPage(root: HTMLElement): void {
             say("");
             root.querySelector<HTMLButtonElement>(".flight-gate [data-again]")!.focus();
           }
+          roar.update({ speed: state.speed, throttle: state.throttle, afterburner: state.afterburner, brake: state.brake, running: state.phase !== "crashed" });
+          // A short buzz when the burner lights, on phones that can.
+          if (small && !calm && state.afterburner > 0.2 && !lit) navigator.vibrate?.(45);
+          lit = state.afterburner > 0.2;
           if (ticks++ % 6) return;
           speedEl.textContent = String(Math.round(state.speed * KNOTS));
           heightEl.textContent = String(Math.max(0, Math.round(height * FEET)));
@@ -185,7 +197,11 @@ export function startFlightPage(root: HTMLElement): void {
   sunsetBox.addEventListener("change", () => game?.setTime(sunsetBox.checked ? "sunset" : "morning"));
   soundBox.addEventListener("change", () => {
     audio.setMuted(!soundBox.checked);
-    if (soundBox.checked) audio.unlockAndStart();
+    roar.setMuted(!soundBox.checked);
+    if (soundBox.checked) {
+      audio.unlockAndStart();
+      roar.start();
+    }
   });
   find("maps").addEventListener("click", () => {
     if (!game) return;
@@ -198,6 +214,7 @@ export function startFlightPage(root: HTMLElement): void {
     controls?.dispose();
     game?.dispose();
     audio.dispose();
+    roar.dispose();
   });
 }
 

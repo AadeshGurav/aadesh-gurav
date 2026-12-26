@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { Vector3 } from "three";
 import { WHEEL_HEIGHT, createFlight, stepFlight, type FlightState } from "./flight.ts";
-import { NO_INPUT, type FlightInput } from "./input.ts";
+import { NO_INPUT, STALL_SPEED, type FlightInput } from "./input.ts";
 import { groundHeight, unpackHeights } from "./map-data.ts";
 
 const flat = () => 0;
@@ -86,4 +86,14 @@ test("packed heights come back exactly, and the two maps blend at the edge", () 
   assert.equal(groundHeight(map, 3000, 0), 20);
   const mid = groundHeight(map, 1620, 0);
   assert.ok(mid > 14 && mid < 16);
+});
+
+test("boost shoves, brakes bite, and easy steering never slows into a stall", () => {
+  const s = createFlight(new Vector3(0, 900, 0), 0, 150);
+  run(s, { boost: true }, 3);
+  assert.ok(s.speed > 270, `only ${s.speed} m/s after 3 s of boost`);
+  run(s, { throttleDown: true }, 3);
+  assert.ok(s.speed < 170, `still ${s.speed} m/s after 3 s of braking`);
+  run(s, { throttleDown: true }, 20);
+  assert.ok(s.speed > STALL_SPEED && s.position.y > 700, `${s.speed} m/s at ${s.position.y} m`);
 });

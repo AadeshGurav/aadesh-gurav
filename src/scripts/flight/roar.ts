@@ -1,0 +1,111 @@
+/** Engine, wind and air-brake sound, made on the spot from noise. The music stays in drive/audio.ts. */
+
+export interface Roar {
+  start(): void;
+  setMuted(muted: boolean): void;
+  update(now: { speed: number; throttle: number; afterburner: number; brake: number; running: boolean }): void;
+  dispose(): void;
+}
+
+export function createRoar(): Roar {
+  let ctx: AudioContext | null = null;
+  let muted = false;
+  let lit = false;
+  let set: ((now: Parameters<Roar["update"]>[0]) => void) | null = null;
+  let master: GainNode | null = null;
+
+  const build = (audio: AudioContext) => {
+    const seconds = 3;
+    const hiss = audio.createBuffer(1, audio.sampleRate * seconds, audio.sampleRate);
+    const data = hiss.getChannelData(0);
+    let deep = 0;
+    for (let i = 0; i < data.length; i++) {
+      const white = Math.random() * 2 - 1;
+      deep = (deep + 0.035 * white) / 1.035;
+      data[i] = deep * 5 + white * 0.12;
+    }
+    const out = audio.createGain();
+    out.gain.value = 0;
+    const limit = audio.createDynamicsCompressor();
+    out.connect(limit).connect(audio.destination);
+    master = out;
+
+    const layer = (type: BiquadFilterType, hz: number, q: number) => {
+      const source = audio.createBufferSource();
+      source.buffer = hiss;
+      source.loop = true;
+      const filter = audio.createBiquadFilter();
+      filter.type = type;
+      filter.frequency.value = hz;
+      filter.Q.value = q;
+      const gain = audio.createGain();
+      gain.gain.value = 0;
+      source.connect(filter).connect(gain).connect(out);
+      source.start(0, Math.random() * seconds);
+      return { source, filter, gain };
+    };
+    const engine = layer("lowpass", 260, 0.6);
+    const burner = layer("lowpass", 900, 0.9);
+    const wind = layer("bandpass", 900, 0.7);
+    const buffet = layer("bandpass", 95, 1.4);
+    const whine = audio.createOscillator();
+    whine.type = "triangle";
+    const whineGain = audio.createGain();
+    whineGain.gain.value = 0;
+    whine.connect(whineGain).connect(out);
+    whine.start();
+
+    const thump = () => {
+      const boom = audio.createOscillator();
+      const gain = audio.createGain();
+      const t = audio.currentTime;
+      boom.frequency.setValueAtTime(92, t);
+      boom.frequency.exponentialRampToValueAtTime(30, t + 0.45);
+      gain.gain.setValueAtTime(0.9, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.7);
+      boom.connect(gain).connect(out);
+      boom.start(t);
+      boom.stop(t + 0.75);
+    };
+
+    set = ({ speed, throttle, afterburner, brake, running }) => {
+      const t = audio.currentTime;
+      const to = (param: AudioParam, value: number, ease = 0.08) => param.setTargetAtTime(value, t, ease);
+      const rush = Math.min(1, speed / 400);
+      to(out.gain, muted || !running ? 0 : 0.55, 0.12);
+      to(engine.gain.gain, 0.16 + throttle * 0.3);
+      to(engine.filter.frequency, 170 + throttle * 420);
+      to(burner.gain.gain, afterburner * 0.95, 0.05);
+      to(burner.filter.frequency, 380 + afterburner * 1500);
+      to(burner.source.playbackRate, 0.8 + afterburner * 0.35);
+      to(wind.gain.gain, rush * rush * 0.7 + brake * 0.35 * rush);
+      to(wind.filter.frequency, 500 + rush * 1900);
+      to(buffet.gain.gain, brake * Math.min(1, speed / 150) * 1.5 * (0.75 + 0.25 * Math.sin(t * 60)), 0.03);
+      to(whine.frequency, 700 + throttle * 1500 + afterburner * 260, 0.2);
+      to(whineGain.gain, 0.006 + throttle * 0.012);
+      if (afterburner > 0.2 && !lit && !muted && running) thump();
+      lit = afterburner > 0.2;
+    };
+  };
+
+  return {
+    start() {
+      try {
+        if (!ctx) build((ctx = new AudioContext()));
+        if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+      } catch {
+        // Sound is extra: some browsers refuse it, and the game carries on silently.
+      }
+    },
+    setMuted(next) {
+      muted = next;
+      if (ctx && master && muted) master.gain.setTargetAtTime(0, ctx.currentTime, 0.05);
+    },
+    update: (now) => set?.(now),
+    dispose() {
+      set = null;
+      void ctx?.close().catch(() => {});
+      ctx = null;
+    },
+  };
+}

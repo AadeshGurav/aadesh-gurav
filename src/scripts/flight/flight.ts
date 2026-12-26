@@ -23,6 +23,10 @@ export interface FlightState {
   /** Smoothed stick, for moving the control surfaces and the camera. */
   pitch: number;
   roll: number;
+  /** Air brakes, 0 shut to 1 fully out. */
+  brake: number;
+  /** How hard the jet is speeding up (or, below 0, slowing down), in metres per second squared. */
+  push: number;
   /** True when the current path meets the ground within a few seconds. */
   pullUp: boolean;
 }
@@ -63,6 +67,8 @@ export function createFlight(position: Vector3, heading: number, speed: number):
     g: 1,
     pitch: 0,
     roll: 0,
+    brake: 0,
+    push: 0,
     pullUp: false,
   };
 }
@@ -89,7 +95,8 @@ export function stepFlight(
   s.roll = ease(s.roll, clamp(input.roll, -1, 1), 8, dt);
   if (input.throttleUp || input.boost) s.throttle = Math.min(1, s.throttle + dt * 0.6);
   if (input.throttleDown) s.throttle = Math.max(0, s.throttle - dt * 0.6);
-  s.afterburner = ease(s.afterburner, input.boost ? 1 : 0, 4, dt);
+  s.afterburner = ease(s.afterburner, input.boost ? 1 : 0, input.boost ? 7 : 3.5, dt);
+  s.brake = ease(s.brake, input.throttleDown && s.phase === "air" ? 1 : 0, 6, dt);
 
   forward.set(0, 0, -1).applyQuaternion(s.attitude);
   right.set(1, 0, 0).applyQuaternion(s.attitude);
@@ -98,10 +105,14 @@ export function stepFlight(
   // Engine against drag: each throttle setting settles at its own speed. Climbing costs speed, diving gains it.
   const thin = 1 - 0.35 * clamp(s.position.y / CEILING, 0, 1);
   const wanted = (s.throttle * TOP_SPEED + s.afterburner * (BOOST_SPEED - TOP_SPEED)) * (0.75 + 0.25 * thin);
-  const pull = clamp((wanted - s.speed) * 0.22, input.throttleDown ? -34 : -16, 13 + 17 * s.afterburner);
   const airborne = s.phase === "air";
+  // Boost shoves; brakes bite. Easy steering never lets the jet slow down far enough to fall out of the sky.
+  const least = assist && airborne ? STALL_SPEED + 8 : 0;
+  const pull = clamp((Math.max(wanted, least) - s.speed) * (0.22 + (airborne ? 0.4 : 0) * s.afterburner + 0.4 * s.brake), -16 - 44 * s.brake, 14 + (airborne ? 48 : 16) * s.afterburner);
   const bleed = airborne ? Math.max(0, s.g - 1.5) * 1.1 : 0;
+  const before = s.speed;
   s.speed = Math.max(0, s.speed + (pull - (airborne ? G * forward.y * 0.8 : 0) - bleed) * dt);
+  if (dt > 0) s.push = ease(s.push, (s.speed - before) / dt, 9, dt);
 
   if (!airborne) {
     // Rolling on the wheels: steer with the stick, lift the nose once fast enough.
@@ -174,7 +185,7 @@ export function stepFlight(
       s.phase = "crashed";
     }
   }
-  if ((s.phase as FlightPhase) === "crashed") s.speed = s.throttle = s.afterburner = 0;
+  if ((s.phase as FlightPhase) === "crashed") s.speed = s.throttle = s.afterburner = s.brake = s.push = 0;
 
   s.pullUp = false;
   if (s.phase === "air" && s.gear < 0.5) {
