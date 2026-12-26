@@ -1,0 +1,119 @@
+/**
+ * Loads the real Ratnagiri map (built by tools/ratnagiri-map) and answers "how high is the ground here?".
+ * Metres everywhere: +x east, +z south, y up, origin at the map centre.
+ */
+
+export interface HeightGrid {
+  size: number;
+  px: number;
+  data: Float32Array;
+}
+
+export interface MapInfo {
+  near: { size: number; px: number; step: number };
+  far: { size: number; px: number; step: number };
+  shoreRange: number;
+  center: { lon: number; lat: number };
+  runway: { a: [number, number]; b: [number, number]; ya: number; yb: number; width: number };
+  places: { id: string; name: string; x: number; z: number }[];
+}
+
+export interface MapData {
+  info: MapInfo;
+  near: HeightGrid;
+  far: HeightGrid;
+  nearPhoto: ImageBitmap;
+  farPhoto: ImageBitmap;
+  shore: ImageBitmap;
+  ground: ImageBitmap;
+}
+
+/** Undoes `pack_heights` in bake.py: two byte planes of zigzag leftovers from a left + up - corner guess. */
+export function unpackHeights(bytes: Uint8Array, px: number, step: number): Float32Array {
+  const count = px * px;
+  if (bytes.length !== count * 2) throw new Error(`Height file is ${bytes.length} bytes, expected ${count * 2}`);
+  const q = new Int32Array(count);
+  const out = new Float32Array(count);
+  for (let z = 0, i = 0; z < px; z++) {
+    for (let x = 0; x < px; x++, i++) {
+      const stored = bytes[i] | (bytes[count + i] << 8);
+      const left = x ? q[i - 1] : 0;
+      const up = z ? q[i - px] : 0;
+      const corner = x && z ? q[i - px - 1] : 0;
+      q[i] = ((stored >>> 1) ^ -(stored & 1)) + left + up - corner;
+      out[i] = q[i] * step;
+    }
+  }
+  return out;
+}
+
+export function sampleGrid(grid: HeightGrid, x: number, z: number): number {
+  const { px, size, data } = grid;
+  const u = Math.min(px - 1, Math.max(0, ((x + size / 2) / size) * px - 0.5));
+  const v = Math.min(px - 1, Math.max(0, ((z + size / 2) / size) * px - 0.5));
+  const ix = Math.min(px - 2, Math.floor(u));
+  const iz = Math.min(px - 2, Math.floor(v));
+  const fx = u - ix;
+  const fz = v - iz;
+  const i = iz * px + ix;
+  const top = data[i] + (data[i + 1] - data[i]) * fx;
+  const low = data[i + px] + (data[i + px + 1] - data[i + px]) * fx;
+  return top + (low - top) * fz;
+}
+
+/** Width of the strip at the near map's edge where it blends into the coarse map. land.ts blends the same way. */
+export const EDGE_BLEND = [700, 60] as const;
+
+/** Ground height at a point: the sharp map near Ratnagiri, the coarse one beyond it, blended at the edge. */
+export function groundHeight(map: Pick<MapData, "near" | "far">, x: number, z: number): number {
+  const toEdge = map.near.size / 2 - Math.max(Math.abs(x), Math.abs(z));
+  if (toEdge >= EDGE_BLEND[0]) return sampleGrid(map.near, x, z);
+  if (toEdge <= EDGE_BLEND[1]) return sampleGrid(map.far, x, z);
+  const t = (EDGE_BLEND[0] - toEdge) / (EDGE_BLEND[0] - EDGE_BLEND[1]);
+  const near = sampleGrid(map.near, x, z);
+  return near + (sampleGrid(map.far, x, z) - near) * t * t * (3 - 2 * t);
+}
+
+async function fetchOk(url: string): Promise<Response> {
+  const res = await fetch(url);
+  if (!res.ok) throw new Error(`${url} answered ${res.status}`);
+  return res;
+}
+
+async function fetchHeights(url: string, px: number, step: number): Promise<Float32Array> {
+  const res = await fetchOk(url);
+  const raw = res.body!.pipeThrough(new DecompressionStream("gzip"));
+  return unpackHeights(new Uint8Array(await new Response(raw).arrayBuffer()), px, step);
+}
+
+async function fetchBitmap(url: string, maxPx: number): Promise<ImageBitmap> {
+  const blob = await (await fetchOk(url)).blob();
+  const image = await createImageBitmap(blob, { colorSpaceConversion: "none" });
+  if (image.width <= maxPx) return image;
+  const small = await createImageBitmap(image, { resizeWidth: maxPx, resizeHeight: maxPx, resizeQuality: "high" });
+  image.close();
+  return small;
+}
+
+export async function loadMap(base: string, maxPhotoPx: number, onProgress?: (done: number) => void): Promise<MapData> {
+  const info: MapInfo = await (await fetchOk(`${base}map.json`)).json();
+  let done = 0;
+  const track = <T>(job: Promise<T>) => job.then((value) => (onProgress?.(++done / 6), value));
+  const [near, far, nearPhoto, farPhoto, shore, ground] = await Promise.all([
+    track(fetchHeights(`${base}near.bin`, info.near.px, info.near.step)),
+    track(fetchHeights(`${base}far.bin`, info.far.px, info.far.step)),
+    track(fetchBitmap(`${base}near.webp`, maxPhotoPx)),
+    track(fetchBitmap(`${base}far.webp`, maxPhotoPx)),
+    track(fetchBitmap(`${base}shore.webp`, maxPhotoPx)),
+    track(fetchBitmap(`${base}ground.webp`, maxPhotoPx)),
+  ]);
+  return {
+    info,
+    near: { ...info.near, data: near },
+    far: { ...info.far, data: far },
+    nearPhoto,
+    farPhoto,
+    shore,
+    ground,
+  };
+}

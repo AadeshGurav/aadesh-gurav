@@ -1,12 +1,12 @@
 ---
 import Base from "@/layouts/Base.astro";
-import CoastalDrive from "@/components/CoastalDrive.astro";
+import Flight from "@/components/Flight.astro";
 import "@/styles/site.css";
 ---
 
 <Base
   title="Konkan Coastal Flight | Aadesh Gurav — 3D Portfolio"
-  description="Fly over Aadesh Gurav's 3D Konkan coast: explore Ratnagiri project islands, thread sky rings, and hear procedural coastal synth audio."
+  description="Fly a jet over the real Ratnagiri coast in your browser, built by Aadesh Gurav from satellite photos and height data, with live weather and air quality."
   page="flight"
 >
   <Fragment slot="head">
@@ -17,7 +17,6 @@ import "@/styles/site.css";
   </Fragment>
 
   <main id="main">
-    <h1 class="visually-hidden">Konkan Coastal Flight — Interactive 3D Portfolio Flight</h1>
-    <CoastalDrive mode="fullscreen" />
+    <Flight />
   </main>
 </Base>

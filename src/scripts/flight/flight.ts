@@ -1,0 +1,186 @@
+/**
+ * How the jet flies. All turning is done with quaternions, so loops and rolls never lock up.
+ * Easy steering (default): the stick picks a bank and a climb angle and the jet holds them, levelling when let go.
+ * Expert steering: the stick turns the jet directly.
+ */
+
+import { Matrix4, Quaternion, Vector3 } from "three";
+import { STALL_SPEED, type FlightInput } from "./input.ts";
+
+export type FlightPhase = "ground" | "air" | "crashed";
+
+export interface FlightState {
+  phase: FlightPhase;
+  position: Vector3;
+  attitude: Quaternion;
+  /** Metres per second along the nose. */
+  speed: number;
+  throttle: number;
+  afterburner: number;
+  gear: number;
+  /** How hard the jet is turning, in g. */
+  g: number;
+  /** Smoothed stick, for moving the control surfaces and the camera. */
+  pitch: number;
+  roll: number;
+  /** True when the current path meets the ground within a few seconds. */
+  pullUp: boolean;
+}
+
+export const WHEEL_HEIGHT = 1.95;
+const TOP_SPEED = 250;
+const BOOST_SPEED = 420;
+const CEILING = 12_000;
+const G = 9.81;
+const UP = new Vector3(0, 1, 0);
+
+const forward = new Vector3();
+const right = new Vector3();
+const up = new Vector3();
+const turn = new Quaternion();
+const probe = new Vector3();
+const basis = new Matrix4();
+
+const clamp = (v: number, lo: number, hi: number) => Math.min(hi, Math.max(lo, v));
+const ease = (from: number, to: number, rate: number, dt: number) => to + (from - to) * Math.exp(-rate * dt);
+
+export function facing(heading: number, climb = 0): Quaternion {
+  const dir = new Vector3(Math.sin(heading) * Math.cos(climb), Math.sin(climb), -Math.cos(heading) * Math.cos(climb));
+  basis.lookAt(new Vector3(), dir, UP);
+  return new Quaternion().setFromRotationMatrix(basis);
+}
+
+export function createFlight(position: Vector3, heading: number, speed: number): FlightState {
+  const onGround = speed < 1;
+  return {
+    phase: onGround ? "ground" : "air",
+    position: position.clone(),
+    attitude: facing(heading),
+    speed,
+    throttle: onGround ? 0 : 0.6,
+    afterburner: 0,
+    gear: onGround ? 1 : 0,
+    g: 1,
+    pitch: 0,
+    roll: 0,
+    pullUp: false,
+  };
+}
+
+function rotate(state: FlightState, axis: Vector3, angle: number): void {
+  state.attitude.multiply(turn.setFromAxisAngle(axis, angle)).normalize();
+}
+
+const X = new Vector3(1, 0, 0);
+const Y = new Vector3(0, 1, 0);
+const Z = new Vector3(0, 0, 1);
+
+/** Moves the jet on by dt seconds. `ground` gives the land or sea height; `runway` says if a point is on the strip. */
+export function stepFlight(
+  s: FlightState,
+  input: FlightInput,
+  dt: number,
+  assist: boolean,
+  ground: (x: number, z: number) => number,
+  runway: (x: number, z: number) => boolean,
+): void {
+  if (s.phase === "crashed") return;
+  s.pitch = ease(s.pitch, clamp(input.pitch, -1, 1), 7, dt);
+  s.roll = ease(s.roll, clamp(input.roll, -1, 1), 8, dt);
+  if (input.throttleUp || input.boost) s.throttle = Math.min(1, s.throttle + dt * 0.6);
+  if (input.throttleDown) s.throttle = Math.max(0, s.throttle - dt * 0.6);
+  s.afterburner = ease(s.afterburner, input.boost ? 1 : 0, 4, dt);
+
+  forward.set(0, 0, -1).applyQuaternion(s.attitude);
+  right.set(1, 0, 0).applyQuaternion(s.attitude);
+  up.set(0, 1, 0).applyQuaternion(s.attitude);
+
+  // Engine against drag: each throttle setting settles at its own speed. Climbing costs speed, diving gains it.
+  const thin = 1 - 0.35 * clamp(s.position.y / CEILING, 0, 1);
+  const wanted = (s.throttle * TOP_SPEED + s.afterburner * (BOOST_SPEED - TOP_SPEED)) * (0.75 + 0.25 * thin);
+  const pull = clamp((wanted - s.speed) * 0.22, input.throttleDown ? -34 : -16, 13 + 17 * s.afterburner);
+  const airborne = s.phase === "air";
+  const bleed = airborne ? Math.max(0, s.g - 1.5) * 1.1 : 0;
+  s.speed = Math.max(0, s.speed + (pull - (airborne ? G * forward.y * 0.8 : 0) - bleed) * dt);
+
+  if (!airborne) {
+    // Rolling on the wheels: steer with the stick, lift the nose once fast enough.
+    rotate(s, Y, -(s.roll + input.yaw) * 0.45 * clamp(s.speed / 15, 0, 1) * (1 - clamp(s.speed / 120, 0, 0.85)) * dt);
+    const climb = Math.asin(clamp(forward.y, -1, 1));
+    const lift = clamp((s.speed - STALL_SPEED) / 15, 0, 1);
+    const nose = Math.max(0, s.pitch) * 0.22 * lift;
+    rotate(s, X, ease(0, nose - climb, 3, dt));
+    if (!input.throttleUp && !input.boost && s.throttle < 0.05) s.speed = Math.max(0, s.speed - 7 * dt);
+    if (climb > 0.07 && s.speed > STALL_SPEED + 6) s.phase = "air";
+  } else {
+    const grip = clamp((s.speed - 30) / 110, 0.12, 1) * (1 - 0.35 * clamp((s.speed - 260) / 180, 0, 1));
+    const climb = Math.asin(clamp(forward.y, -1, 1));
+    const bank = Math.atan2(-right.y, up.y); // positive when the right wing is low
+    if (assist) {
+      const wantBank = s.roll * 1.25;
+      const wantClimb = s.pitch * 0.75;
+      let gap = wantBank - bank;
+      if (gap > Math.PI) gap -= Math.PI * 2;
+      if (gap < -Math.PI) gap += Math.PI * 2;
+      rotate(s, Z, -clamp(gap * 3.2, -3, 3) * grip * dt);
+      const rise = clamp((wantClimb - climb) * 2.4, -0.7, 0.95) * grip;
+      rotate(s, X, rise * Math.cos(bank) * dt);
+    } else {
+      rotate(s, Z, -s.roll * 3.6 * grip * dt);
+      rotate(s, X, (s.pitch > 0 ? 1.05 : 0.6) * s.pitch * grip * dt);
+    }
+    rotate(s, Y, -input.yaw * 0.25 * grip * dt);
+
+    // A banked wing pulls the nose round. The turn is a little faster than real life, so the coast feels close.
+    forward.set(0, 0, -1).applyQuaternion(s.attitude);
+    const level = Math.hypot(forward.x, forward.z);
+    const rate = ((G * Math.tan(clamp(bank, -1.35, 1.35))) / Math.max(90, s.speed)) * 1.7 * clamp(level * 1.5, 0, 1);
+    const turning = Math.abs(bank) < 1.75 ? clamp(rate, -0.62, 0.62) : 0;
+    s.attitude.premultiply(turn.setFromAxisAngle(UP, -turning * dt)).normalize();
+
+    // Too slow to fly: the nose drops until speed comes back.
+    const stall = clamp((STALL_SPEED - s.speed) / 25, 0, 1);
+    if (stall > 0) {
+      forward.set(0, 0, -1).applyQuaternion(s.attitude);
+      right.crossVectors(forward, UP);
+      if (right.lengthSq() > 1e-4) s.attitude.premultiply(turn.setFromAxisAngle(right.normalize(), -stall * 0.7 * dt)).normalize();
+    }
+    const load = 1 / Math.max(0.35, Math.cos(clamp(bank, -1.2, 1.2))) + Math.max(0, s.pitch) * grip * s.speed * 0.012;
+    s.g = ease(s.g, load, 4, dt);
+  }
+
+  forward.set(0, 0, -1).applyQuaternion(s.attitude);
+  s.position.addScaledVector(forward, s.speed * dt);
+  if (s.position.y > CEILING) s.position.y = CEILING;
+  s.gear = ease(s.gear, s.phase === "ground" || (s.speed < 105 && s.position.y - ground(s.position.x, s.position.z) < 260) ? 1 : 0, 1.8, dt);
+
+  const floor = ground(s.position.x, s.position.z);
+  const onStrip = runway(s.position.x, s.position.z);
+  if (s.phase === "ground") {
+    s.position.y = floor + WHEEL_HEIGHT;
+    s.g = 1;
+    if (!onStrip && s.speed > 25) s.phase = "crashed";
+    else if (!onStrip) s.speed = Math.max(0, s.speed - 12 * dt);
+  } else if (s.position.y < floor + WHEEL_HEIGHT) {
+    const sink = -forward.y * s.speed;
+    const tilt = Math.abs(Math.atan2(right.set(1, 0, 0).applyQuaternion(s.attitude).y, 1));
+    if (onStrip && s.gear > 0.7 && sink < 7 && tilt < 0.25 && s.speed < 125) {
+      s.phase = "ground";
+      s.position.y = floor + WHEEL_HEIGHT;
+      s.attitude.copy(facing(Math.atan2(forward.x, -forward.z)));
+      s.throttle = Math.min(s.throttle, 0.1);
+    } else {
+      s.position.y = floor + 0.6;
+      s.phase = "crashed";
+    }
+  }
+  if ((s.phase as FlightPhase) === "crashed") s.speed = s.throttle = s.afterburner = 0;
+
+  s.pullUp = false;
+  if (s.phase === "air" && s.gear < 0.5) {
+    for (const ahead of [1, 2, 3.2]) {
+      probe.copy(s.position).addScaledVector(forward, s.speed * ahead);
+      if (probe.y < ground(probe.x, probe.z) + 14) s.pullUp = true;
+    }
+  }
+}
