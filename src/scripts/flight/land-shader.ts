@@ -3,6 +3,17 @@
 import { SHADE_GLSL } from "./shade.ts";
 
 /** Ground height, matching groundHeight() in map-data.ts, and the drop of the far ground over the Earth's curve. */
+/** Surfaces cut from photos taken in Ratnagiri (tools/ratnagiri-map/photos.py). They follow the ground tiles in uScan. */
+export const PHOTO_GLSL = /* glsl */ `
+const float LEAVES = 7.0, LATERITE = 8.0, PLASTER = 9.0;
+/** Tips a face towards the light where the photo gets brighter, so holes and joints look cut in. \`deep\` is in metres. */
+vec3 carved(vec3 n, vec3 at, float h, float deep) {
+  vec3 dx = dFdx(at), dy = dFdy(at), a = cross(dy, n), b = cross(n, dx);
+  float det = dot(dx, a);
+  return normalize(abs(det) * n - sign(det) * deep * (dFdx(h) * a + dFdy(h) * b) + n * 1e-9);
+}
+`;
+
 export const GROUND_GLSL = /* glsl */ `
 uniform vec3 uEye;
 uniform float uNearSize, uFarSize;
@@ -172,6 +183,7 @@ ${SHADE_GLSL}
 uniform sampler2D uNearSlope, uFarSlope, uFarPhoto, uWaves, uPlan, uHills;
 uniform vec3 uPlanFrame;
 uniform sampler2DArray uScan, uRelief;
+${PHOTO_GLSL}
 uniform float uWaves10;
 uniform vec3 uDeep, uShallow, uJet;
 uniform vec2 uJetNose;
@@ -501,6 +513,15 @@ void main() {
       }
       total = max(total, 1e-3);
       ground = mix(photo, sum / total * mix(0.72, 1.18, hollow / total), fade);
+      // Fallen leaves on red earth, thickest under trees and round houses.
+      float shed = flat_ * (1.0 - wood) * close * smoothstep(0.42, 0.62, noise(p * 0.07 + 90.0) * 0.55 + noise(p * 0.31) * 0.3 + green * 0.28 + smoothstep(0.03, 0.2, lived) * 0.2);
+      if (shed > 0.02) {
+        // A second copy, turned and larger, takes over in patches so the repeat never lines up into a grid.
+        vec3 leaves = mix(texture(uScan, vec3(mat2(0.8, 0.6, -0.6, 0.8) * p / 2.6, LEAVES)).rgb, texture(uScan, vec3(mat2(0.28, -0.96, 0.96, 0.28) * p / 3.7, LEAVES)).rgb, smoothstep(0.4, 0.6, noise(p * 0.43 + 20.0)));
+        vec3 usual = textureLod(uScan, vec3(0.5, 0.5, LEAVES), 9.0).rgb;
+        leaves = mix(leaves, usual, smoothstep(40.0, 160.0, dist) * 0.7);
+        ground = mix(ground, leaves * mix(0.75, 1.15, noise(p * 0.5)) * mix(1.0, dot(photo, LUMA) / 0.12, 0.35), shed * 0.75);
+      }
       n = normalize(n + tilt / total * fade);
     }
     // Close by, houses, trees and walls throw their true shadows; further off, simpler drawn ones take over.

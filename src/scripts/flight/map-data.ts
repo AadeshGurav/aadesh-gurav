@@ -27,7 +27,7 @@ export interface MapData {
   nearPhoto: ImageBitmap;
   farPhoto: ImageBitmap;
   shore: ImageBitmap;
-  /** Seven scanned ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones. */
+  /** Seven scanned ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones. Then leaves, a laterite wall and plaster. */
   scanColor: ImageBitmap;
   /** The same tiles in grey, side by side: slope east, slope south, height. */
   scanRelief: ImageBitmap;

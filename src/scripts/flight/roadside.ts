@@ -18,7 +18,7 @@ import {
   type IUniform,
   type Vector3,
 } from "three";
-import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, LIGHT_GLSL } from "./land-shader.ts";
+import { AIR_GLSL, CLOUD_GLSL, GROUND_GLSL, LIGHT_GLSL, PHOTO_GLSL } from "./land-shader.ts";
 import { DEPTH_FRAG, SHADE_GLSL } from "./shade.ts";
 import { placeOn, type Way } from "./roads.ts";
 import { ROAD_HALF, forBuildingsNear, gapTo, type Town } from "./town-data.ts";
@@ -291,7 +291,10 @@ ${AIR_GLSL}
 ${CLOUD_GLSL}
 uniform sampler2D uHills;
 uniform float uNearSize;
+precision highp sampler2DArray;
+uniform sampler2DArray uScan;
 ${LIGHT_GLSL}
+${PHOTO_GLSL}
 in vec3 vPos, vLocal;
 flat in float vSkin, vShare;
 out vec4 outColor;
@@ -312,16 +315,16 @@ void main() {
   else if (skin >= ${WALL}) {
     if (vShare < 0.72) {
       // Cut laterite blocks, black with moss where the rain runs down them.
-      vec2 brick = vec2((at.x + at.z) * 0.72 / 0.36, vLocal.y / 0.2);
-      brick.x += mod(floor(brick.y), 2.0) * 0.5;
-      float joint = max(1.0 - smoothstep(0.03, 0.08, abs(fract(brick.x) - 0.5) < 0.5 ? min(fract(brick.x), 1.0 - fract(brick.x)) : 1.0), 1.0 - smoothstep(0.05, 0.13, min(fract(brick.y), 1.0 - fract(brick.y))));
-      float close = clamp(1.5 - px / 0.1, 0.0, 1.0);
-      color = vec3(0.225, 0.092, 0.062) * mix(1.0, 0.65 + 0.7 * hash(floor(brick) + floor(vShare * 90.0)), close) * (0.75 + 0.5 * noise(face * 19.0));
-      color = mix(color, vec3(0.055, 0.04, 0.034), joint * close * 0.85);
+      // Measured along the wall whichever way it runs.
+      vec2 run = normalize(vec2(-n.z, n.x) + vec2(1e-5, 0.0));
+      vec2 on = abs(n.y) > 0.6 ? at.xz : vec2(dot(at.xz, run), vLocal.y);
+      color = texture(uScan, vec3(on / 1.68, LATERITE)).rgb * (0.8 + 0.4 * vShare);
+      n = carved(n, vPos, dot(color, vec3(0.3, 0.6, 0.1)), 0.09 * clamp(1.5 - px / 0.05, 0.0, 1.0));
       color = mix(color, vec3(0.05, 0.043, 0.036), smoothstep(0.4, 0.8, stain * 0.7 + 0.45 * smoothstep(0.7, 1.5, vLocal.y)) * 0.75);
     } else {
       color = vShare < 0.86 ? vec3(0.55, 0.52, 0.46) : vShare < 0.94 ? vec3(0.56, 0.42, 0.38) : vec3(0.5, 0.45, 0.26);
       if (skin == ${CAP}) color = vec3(0.22, 0.22, 0.23);
+      color *= texture(uScan, vec3(face / 4.6, PLASTER)).rgb / vec3(0.34, 0.325, 0.305);
       color *= 1.0 - 0.6 * smoothstep(0.45, 0.85, stain);
       color = mix(color, vec3(0.2, 0.095, 0.055), (1.0 - smoothstep(0.05, 0.6, vLocal.y)) * 0.6);
     }

@@ -4,8 +4,9 @@
 # ///
 """Packs the close-up ground and the trees for the web. Run scans.py and trees.cjs first.
 
-scan-color.webp   seven ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones
-scan-relief.webp  the same seven in grey, side by side: slope east, slope south, height
+scan-color.webp   seven ground tiles stacked: laterite, grass, rock, sand, asphalt, forest from above, stones; then three
+                  from photos of Ratnagiri (photos.py): fallen leaves, a laterite block wall, grey plaster
+scan-relief.webp  the seven ground tiles in grey, side by side: slope east, slope south, height
 trees.webp        tree pictures with their outline; trees-normal.webp which way each leaf faces
 Ground and trees come from Poly Haven scans (CC0); the forest tile is stamped from the tree pictures.
 """
@@ -96,11 +97,14 @@ layers = [
     forest(trees, facing),
     layer("terrain_red_01"),
 ]
+own = [np.asarray(Image.open(CACHE / "photos" / f"{n}.png").convert("RGB"), dtype=np.float32) / 255 for n in ("litter", "laterite", "cement")]
 byte = lambda a: (np.clip(a, 0, 1) * 255 + 0.5).astype(np.uint8)
-save(byte(np.concatenate([c for c, *_ in layers])), "scan-color.webp", quality=48)
-save(byte(np.concatenate([np.concatenate(rest, 1) for _, *rest in layers])), "scan-relief.webp", quality=22)
+save(byte(np.concatenate([c for c, *_ in layers] + own)), "scan-color.webp", quality=48)
+save(byte(np.concatenate([np.concatenate(rest, 1) for _, *rest in layers])), "scan-relief.webp", quality=17)
 save(spread(trees), "trees.webp", quality=58, alpha_quality=60, exact=True)
 twigs = Image.open(CACHE / "twigs.png").convert("RGBA")
+trunk = np.pad(np.asarray(Image.open(CACHE / "photos/bark.png").convert("RGB")), ((2, 2), (2, 2), (0, 0)), mode="reflect")
+twigs.paste(Image.fromarray(trunk), (768, 256))
 save(spread(twigs), "twigs.webp", quality=48, alpha_quality=50, exact=True)
 half = Image.fromarray(spread(facing)[..., :3]).resize((facing.width // 2, facing.height // 2), Image.Resampling.BOX)
 save(np.asarray(half), "trees-normal.webp", quality=55)

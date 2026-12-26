@@ -1,5 +1,6 @@
 /** Shaders for town.ts. Needs the shared blocks from land-shader.ts. */
 
+import { PHOTO_GLSL } from "./land-shader.ts";
 import { SHADE_GLSL } from "./shade.ts";
 
 /** Turns one stock shape into any of the map's buildings: a hipped or gabled house, a sheet-metal shed, a flat block. */
@@ -74,6 +75,7 @@ ${cloud}
 ${SHADE_GLSL}
 uniform sampler2D uHills, uNearPhoto;
 uniform sampler2DArray uScan;
+${PHOTO_GLSL}
 uniform float uNearSize;
 in vec3 vLocal, vPos;
 flat in vec4 vSize, vWho;
@@ -162,11 +164,32 @@ void main() {
 
     color = PAINT[int(r1 * 7.99)] * mix(0.85, 1.12, r2);
     bool stone = floors < 1.5 && r3 < 0.3;
+    bool tin = kind > 0.5 && kind < 1.5 && vSize.x * vSize.y <= 420.0 && r3 > 0.42;
+    float along = (endWall ? u + seed * 7.0 : u), carve = clamp(1.5 - px.y / 0.03, 0.0, 1.0);
     if (stone) {
       // Bare laterite blocks, the way old Konkan houses are built.
-      vec2 brick = vec2(u / 0.42 + mod(floor(v / 0.24), 2.0) * 0.5, v / 0.24);
-      float joint = max(line(fract(brick.x), 0.0, 0.05, px.x / 0.42), line(fract(brick.y), 0.0, 0.08, px.y / 0.24));
-      color = mix(vec3(0.27, 0.115, 0.065) * (0.75 + 0.5 * hash(floor(brick))), vec3(0.2, 0.15, 0.12), joint * clamp(1.4 - px.y / 0.12, 0.0, 1.0));
+      color = texture(uScan, vec3(along / 1.68, v / 1.68, LATERITE)).rgb * mix(0.85, 1.2, r2);
+      n = carved(n, vPos, dot(color, vec3(0.3, 0.6, 0.1)), 0.09 * carve);
+    } else if (!tin) {
+      // Plaster under the paint; about a quarter were never painted.
+      vec3 coat = texture(uScan, vec3(along / 4.6, v / 4.6, PLASTER)).rgb;
+      if (r2 > 0.76) color = coat * mix(0.7, 1.05, r1);
+      else color *= coat / vec3(0.34, 0.325, 0.305);
+    }
+    if (tin) {
+      // Workshops and stores: painted sheets a metre wide, mostly red and blue, standing on a row of laterite blocks.
+      float strip = floor(u / 1.02 + 0.5), pick = hash(vec2(strip, seed * 311.0));
+      vec3 red = vec3(0.17, 0.042, 0.042), blue = vec3(0.065, 0.15, 0.3), zinc = vec3(0.3, 0.31, 0.31);
+      color = r1 < 0.55 ? (pick < 0.42 ? red : blue) : r1 < 0.75 ? blue : r1 < 0.88 ? zinc : red;
+      color = mix(color, r1 < 0.55 ? mix(red, blue, 0.58) : color, clamp(px.x / 0.8 - 0.4, 0.0, 1.0));
+      n = normalize(n + (endWall ? vec3(-vTurn.y, 0.0, vTurn.x) : vec3(vTurn.x, 0.0, vTurn.y)) * sin(u * 25.1) * 0.45 * clamp(1.5 - px.x / 0.09, 0.0, 1.0));
+      color *= 1.0 - 0.45 * line(fract(u / 1.02 + 0.5), 0.0, 0.02, px.x) * clamp(1.5 - px.x / 0.15, 0.0, 1.0);
+      color = mix(color, vec3(0.16, 0.07, 0.035), smoothstep(0.62, 0.9, noise(vec2(u * 1.1, v * 0.5) + seed * 40.0)) * r2);
+      shine = 0.22;
+      // A double door in one brighter sheet.
+      float gap = line(u, 0.0, 1.35, px.x) * line(v, 1.25, 1.15, px.y) * step(0.0, endWall ? -1.0 : ln.z);
+      color = mix(color, vec3(0.09, 0.22, 0.46) * (1.0 - 0.7 * line(u, 0.0, 0.02, px.x)), gap);
+      if (v < 0.22) { color = texture(uScan, vec3(along / 1.68, v / 1.68, LATERITE)).rgb; shine = 0.0; }
     }
     bool shed = kind > 0.5 && kind < 1.5 && vSize.x * vSize.y > 420.0;
     float sheetWall = 0.0, gate = 0.0;
@@ -188,13 +211,13 @@ void main() {
     // Four months of monsoon: dark streaks from the top, red splash at the foot.
     float streak = noise(vec2(u * 2.3 + seed * 90.0, v * 0.16)) * 0.6 + noise(vec2(u * 7.0, v * 0.4)) * 0.4;
     float topDown = 1.0 - clamp((eave - v) / max(tall * 1.6, 3.0), 0.0, 1.0);
-    color *= 1.0 - (kind > 1.5 ? 0.62 : shed ? 0.2 : 0.3) * smoothstep(0.42, 0.85, streak * (0.55 + 0.6 * topDown)) * mix(0.5, 1.0, r3);
+    color *= 1.0 - (kind > 1.5 ? 0.62 : shed || tin ? 0.2 : 0.3) * smoothstep(0.42, 0.85, streak * (0.55 + 0.6 * topDown)) * mix(0.5, 1.0, r3);
     color = mix(color, vec3(0.2, 0.095, 0.055), (1.0 - smoothstep(0.1, 1.1 + noise(vec2(u, seed)) * 0.7, v)) * 0.65);
 
     bool gable = v > eave;
     bool ground = cell.y < 0.5;
     bool shop = ground && floors > 1.5 && r3 > 0.45 && !endWall;
-    float has = gable || v < 0.0 || part > 2.5 || (kind > 1.5 && v > tall * floors) || shed ? 0.0 : shop ? 1.0 : step(0.22, r);
+    float has = gable || v < 0.0 || part > 2.5 || (kind > 1.5 && v > tall * floors) || shed || tin ? 0.0 : shop ? 1.0 : step(0.22, r);
     vec2 half_ = shop ? vec2(bay * 0.42, tall * 0.36) : ground && r > 0.85 ? vec2(0.55, tall * 0.42) : vec2(min(0.75, bay * 0.3), 0.62);
     vec2 at = shop || (ground && r > 0.85) ? vec2(q.x, q.y + tall * 0.52 - half_.y - 0.05) : q;
     float close = clamp(1.6 - max(px.x, px.y) / 0.5, 0.0, 1.0);
@@ -238,6 +261,7 @@ void main() {
       glass *= left;
     } else color = mix(color, behind, glass);
     if (shop && r > 0.45) glass *= 0.3;
+    n = normalize(mix(n, flat_, opening)); // panes are smooth, whatever the wall round them is made of
     sky = mix(0.5, 1.0, smoothstep(-0.5, 5.0, v)) * (kind < 1.5 ? mix(0.55, 1.0, smoothstep(0.0, 1.1, eave - v)) : 1.0);
   }
 
