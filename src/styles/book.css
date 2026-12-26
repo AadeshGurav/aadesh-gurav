@@ -1,88 +1,24 @@
-/* ── /book/ & /book/confirmed/: Scheduling & confirmation ─ */
+/* /book/ and /book/confirmed/ */
 
-.masthead__end a[aria-current="page"],
-.nav-drawer__footer a[aria-current="page"] {
-  color: var(--color-accent);
-  text-decoration-color: var(--color-accent);
-}
+.book-page { display: grid; align-content: start; gap: 40px; padding-block: 24px clamp(56px, 8vw, 104px); }
+.book-layout { display: grid; gap: 32px; align-items: start; }
 
 @media (min-width: 60rem) {
-  .masthead { gap: clamp(var(--space-md), 2vw, var(--space-lg)); }
-  .masthead__end { gap: clamp(var(--space-sm), 1.4vw, var(--space-lg)); }
-}
-
-.book-page {
-  position: relative;
-  z-index: var(--z-raised);
-  display: grid;
-  gap: var(--space-xl);
-  padding-block: var(--space-lg) var(--section-gap);
-}
-
-.book-crumb ol {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-xs);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-  font-size: var(--text-sm);
-  color: var(--color-muted);
-}
-
-.book-crumb li + li::before { content: "/"; margin-inline-end: var(--space-xs); color: var(--color-rule); }
-.book-crumb [aria-current="page"] { color: var(--color-ink-2); }
-.book-layout { display: grid; gap: var(--space-xl); align-items: start; }
-
-@media (min-width: 60rem) {
-  .book-page { padding-block-start: var(--space-2xl); }
-  .book-layout { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--space-md) var(--space-3xl); }
+  .book-layout { grid-template-columns: var(--spine) minmax(0, 1fr); gap: 8px 0; }
+  .book-copy { padding-inline-end: 48px; }
   .book-fallback { grid-column: 2; }
 }
 
-.book-copy { display: grid; gap: var(--space-lg); min-inline-size: 0; }
-.book-copy__eyebrow { font-size: var(--text-sm); color: var(--color-accent); font-weight: 600; }
-.book-copy__lede { font-size: var(--text-lead); line-height: 1.55; color: var(--color-ink-2); max-width: 36ch; }
+.book-copy { display: grid; gap: 28px; min-width: 0; }
+.book-copy__lede { max-width: 36ch; color: var(--color-ink-2); font-size: clamp(1.125rem, 1.4vw, 1.25rem); line-height: 1.55; }
 
-.book-facts { display: grid; gap: var(--space-md); margin: var(--space-md) 0 0; }
-.book-facts > div { display: grid; gap: var(--space-3xs); }
-.book-facts dt { font-size: var(--text-sm); color: var(--color-muted); }
+.book-facts { display: grid; gap: 20px; margin: 0; }
+.book-facts dt { color: var(--color-muted); font-size: 1rem; }
 .book-facts dd { margin: 0; }
-.book-fallback { font-size: var(--text-sm); color: var(--color-muted); }
-.book-fallback .text-link,
-.book-confirmed__actions .text-link { display: inline-flex; align-items: center; min-block-size: 44px; }
+.book-fallback { color: var(--color-muted); font-size: 1rem; }
 
-.book-confirmed__steps {
-  margin: 0;
-  padding-inline-start: 1.2rem;
-  display: grid;
-  gap: var(--space-sm);
-  color: var(--color-ink-2);
-  line-height: 1.6;
-}
-
-.book-confirmed__steps li::marker { color: var(--color-accent); }
-
-.book-confirmed__actions {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: var(--space-sm) var(--space-md);
-  padding-top: var(--space-lg);
-  border-top: var(--rule-hair) solid var(--color-rule);
-}
-
-.book-embed {
-  min-inline-size: 0;
-  overflow: hidden;
-  border: var(--rule-hair) solid var(--glass-border);
-  border-radius: var(--radius-glass);
-  background: #0b1a22;
-  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow-lg);
-}
-
-.book-embed__body { position: relative; min-block-size: 620px; background: #0b1a22; }
+.book-embed { min-width: 0; overflow: hidden; border: var(--stroke) solid var(--color-ink); }
+.book-embed__body { position: relative; }
 
 .book-embed__loader {
   position: absolute;
@@ -91,73 +27,30 @@
   display: grid;
   place-content: center;
   justify-items: center;
-  gap: var(--space-sm);
-  padding: var(--space-lg);
+  gap: 12px;
+  padding: 24px;
   text-align: center;
-  color: var(--color-ink-2);
   transition: opacity var(--dur-short) var(--ease-out);
 }
 
 .book-embed[data-calendly-state="ready"] .book-embed__loader { opacity: 0; visibility: hidden; pointer-events: none; }
 
-.book-embed__spinner {
-  inline-size: 28px;
-  block-size: 28px;
-  border-radius: 50%;
-  border: 2px solid var(--color-rule);
-  border-top-color: var(--color-accent);
-}
+.book-embed__spinner { width: 28px; height: 28px; border: 2px solid var(--color-rule); border-top-color: var(--color-accent); border-radius: 50%; }
 
 @media (prefers-reduced-motion: no-preference) {
   .book-embed__spinner { animation: calendly-spin 850ms linear infinite; }
 }
 
-html:not(.js) .book-embed__spinner,
-html:not(.js) .book-embed__status { display: none; }
+html:not(.js) :is(.book-embed__spinner, .book-embed__status) { display: none; }
 
-.book-embed__frame {
-  position: relative;
-  z-index: 1;
-  display: block;
-  inline-size: 100%;
-  block-size: 620px;
-  border: 0;
-  opacity: 0;
-  transition: opacity var(--dur-short) var(--ease-out);
-}
-
+.book-embed__frame { position: relative; z-index: 1; display: block; width: 100%; height: 620px; border: 0; opacity: 0; transition: opacity var(--dur-short) var(--ease-out); }
 .book-embed[data-calendly-state="ready"] .book-embed__frame { opacity: 1; }
 
 @media (min-width: 60rem) {
-  .book-embed__body,
-  .book-embed__frame { block-size: 700px; min-block-size: 700px; }
+  .book-embed__frame { height: 700px; }
 }
 
-.book-confirmed-card {
-  display: grid;
-  gap: var(--space-lg);
-  max-width: 46rem;
-  padding: clamp(var(--space-lg), 4vw, var(--space-2xl));
-  border: var(--rule-hair) solid var(--glass-border);
-  border-radius: var(--radius-glass);
-  background: var(--glass-bg-elevated);
-  backdrop-filter: var(--glass-blur-soft);
-  -webkit-backdrop-filter: var(--glass-blur-soft);
-  box-shadow: inset 0 1px 0 var(--glass-specular), var(--glass-shadow-lg);
-}
-
-.book-confirmed__badge {
-  inline-size: 48px;
-  block-size: 48px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: var(--color-accent-tint-strong);
-  border: var(--rule-hair) solid var(--glass-border-active);
-  color: var(--color-accent);
-}
-
-@media (forced-colors: active) {
-  .book-embed,
-  .book-confirmed-card { border: 2px solid CanvasText; }
-}
+.book-confirmed-card { display: grid; gap: 28px; max-width: 46rem; }
+.book-confirmed__badge { display: grid; place-items: center; width: 56px; height: 56px; border: var(--stroke) solid var(--color-accent); border-radius: 50%; color: var(--color-accent); }
+.book-confirmed__steps { display: grid; gap: 12px; margin: 0; padding-inline-start: 1.1em; color: var(--color-ink-2); }
+.book-confirmed__steps li::marker { color: var(--color-accent); }

@@ -1,17 +1,14 @@
 /* ── Responsive Engagement & Proof Matrix table ────────── */
 
 .services-matrix {
-  padding-block: var(--section-gap-s);
-  border-top: var(--rule-hair) solid var(--color-rule);
+  scroll-margin-top: 24px;
 }
 
 .table-wrapper {
-  overflow: auto;
+  overflow-x: auto;
   max-inline-size: 100%;
-  max-block-size: min(600px, 80dvh);
   container-type: inline-size;
-  border: var(--rule-hair) solid var(--color-rule);
-  border-radius: var(--radius-glass-sm);
+  border: var(--stroke) solid var(--color-ink);
   background: var(--color-paper);
 }
 
@@ -43,14 +40,12 @@
 .engagement-table th,
 .engagement-table td {
   padding: var(--space-md);
+  text-align: start;
   vertical-align: top;
   border-bottom: var(--rule-hair) solid var(--color-rule);
 }
 
 .engagement-table thead th {
-  position: sticky;
-  inset-block-start: 0;
-  z-index: 1;
   background: var(--color-paper-2);
   color: var(--color-ink);
   font-weight: 600;
@@ -87,9 +82,8 @@
 
 /* A container query cannot style its own container, so this is a media query.
    Stacked cards scroll with the page, not inside a short box. */
-@media (width < 40rem) {
+@media (width < 60rem) {
   .table-wrapper {
-    max-block-size: none;
     overflow: visible;
     border: 0;
     border-radius: 0;
@@ -97,7 +91,7 @@
   }
 }
 
-@container (width < 600px) {
+@container (width < 860px) {
 
   .engagement-table,
   .engagement-table caption,
@@ -144,8 +138,6 @@
     margin-bottom: var(--space-2xs);
     font-size: var(--text-xs);
     font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
     color: var(--color-muted);
   }
 

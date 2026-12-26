@@ -205,6 +205,17 @@ html:not(.js) [data-js-only] { display: none; }
   }
 }
 
+.masthead__end a[aria-current="page"],
+.nav-drawer__footer a[aria-current="page"] {
+  color: var(--color-accent);
+  text-decoration-color: var(--color-accent);
+}
+
+@media (min-width: 60rem) {
+  .masthead { gap: clamp(var(--space-md), 2vw, var(--space-lg)); }
+  .masthead__end { gap: clamp(var(--space-sm), 1.4vw, var(--space-lg)); }
+}
+
 @media (forced-colors: active) {
   .masthead nav a::after { background: LinkText; }
   .masthead nav a[aria-current="page"]::after { background: Highlight; }

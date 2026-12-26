@@ -1,7 +1,5 @@
 ---
-import Base from "@/layouts/Base.astro";
-import SiteFooter from "@/components/SiteFooter.astro";
-import SiteHeader from "@/components/SiteHeader.astro";
+import Page from "@/layouts/Page.astro";
 import Testimonials from "@/components/Testimonials.astro";
 import {
   allProjects,
@@ -13,8 +11,8 @@ import {
   services,
 } from "@/content";
 import { caseStudies } from "@/content/pages";
+import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
-import "@/styles/site.css";
 import "@/styles/services.css";
 import "@/styles/services-table.css";
 
@@ -29,7 +27,6 @@ const pageByProject = new Map(projectPages.map(({ project, path }) => [project.i
 
 const mailto = `mailto:${contact.email}?subject=${encodeURIComponent("Services & consulting inquiry")}`;
 const phoneHref = contact.phone ? `tel:${contact.phone.replace(/\s+/g, "")}` : undefined;
-const calendlyUrl = (contact as { calendlyUrl?: string }).calendlyUrl ?? "https://calendly.com/guravaadesh99";
 const openNote = curlQuotes(profile.bio[5] ?? profile.tagline);
 
 const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
@@ -48,68 +45,49 @@ const pageDescription =
   "Contract AI engineering, Python backend builds, and architecture reviews by Aadesh Gurav, from Ratnagiri / Mumbai or remotely. See services, proof, and FAQs.";
 ---
 
-<Base title={pageTitle} description={pageDescription} page="services">
-  <Fragment slot="head">
-    <script is:inline>document.documentElement.classList.add("js");</script>
-    <link rel="preload" href="/fonts/gambetta-500.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/switzer-400.woff2" as="font" type="font/woff2" crossorigin />
-    <link rel="preload" href="/fonts/switzer-600.woff2" as="font" type="font/woff2" crossorigin />
-    <meta name="theme-color" content="#0b1a22" />
-  </Fragment>
-
-  <a class="skip" href="#main">Skip to services</a>
-  <div class="pointer-spotlight" aria-hidden="true" data-spotlight></div>
-
-  <SiteHeader brandName={profile.name} linkedinHref={linkedin?.href} currentPath="/services/" />
-
+<Page title={pageTitle} description={pageDescription} page="services">
   <main id="main">
     <section class="container services-hero" aria-labelledby="services-title">
-      <nav class="services-crumb" aria-label="Breadcrumb">
+      <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
-          <li><a href="/">Home</a></li>
+          <li><a href={homeHref}>Home</a></li>
           <li aria-current="page">Services &amp; Consulting</li>
         </ol>
       </nav>
       <h1 id="services-title">Applied AI Engineer, Python Backend &amp; Architecture Consultant</h1>
-      <p class="services-hero__definition" data-reveal style="--i: 0">
+      <p class="services-hero__definition">
         I&apos;m <strong>Aadesh Gurav</strong>, an Applied AI Engineer
         and Python backend engineer with nearly 5 years of experience based in{" "}
         <strong>Ratnagiri / Mumbai, India</strong>. I build schema-constrained LLM and multimodal pipelines (Claude,
         Gemini, Ollama), local RAG workflows, and resilient Python (FastAPI, Django, Celery) and TypeScript (NestJS)
         systems for full-time teams and select consulting clients worldwide on IST.
       </p>
-      <div class="services-hero__actions" data-reveal style="--i: 1">
-        <a class="btn btn--primary" href={mailto}>Start a conversation</a>
+      <div class="actions">
+        <a class="pill" href={mailto}>Start a conversation</a>
         <a
-          class="btn btn--quiet"
+          class="pill pill--line"
           href="/book/"
           data-calendly-trigger
         >
           Book a call
         </a>
-        <a class="btn btn--quiet" href="/projects/">Case studies</a>
+        <a class="pill pill--line" href="/projects/">Case studies</a>
         <a class="text-link" href={resumeUrl}>Résumé (PDF)</a>
-        <a class="text-link" href="/#work">View my work</a>
       </div>
     </section>
 
     <section class="container services-pillars" id="offerings" aria-labelledby="offerings-title">
-      <div class="services-section-head" data-pull>
+      <div class="services-section-head">
         <h2 id="offerings-title">What I Build &amp; Consult On</h2>
         <p>Four areas I build and consult in, grounded in shipped production repositories, real CI suites, and documented failure modes.</p>
       </div>
-      <div class="pillars-grid">
-        {services.map((service, index) => {
+      <div class="pillars-grid spine">
+        {services.map((service) => {
           const proofProjects = service.proofProjectIds
             .map((id) => projectById.get(id))
             .filter((project): project is NonNullable<typeof project> => Boolean(project));
           return (
-            <article
-              class="service-pillar"
-              id={service.id}
-              data-pull
-              style={index > 0 ? `--pull-i: ${index}` : undefined}
-            >
+            <article class="service-pillar" id={service.id}>
               <span class="service-pillar__category">{service.category}</span>
               <h3>{service.title}</h3>
               <p class="service-pillar__summary">{curlQuotes(service.summary)}</p>
@@ -152,11 +130,11 @@ const pageDescription =
     </section>
 
     <section class="container services-matrix" id="engagement-models" aria-labelledby="engagement-title">
-      <div class="services-section-head" data-pull>
+      <div class="services-section-head">
         <h2 id="engagement-title">How We Can Work Together</h2>
         <p>Clear scope, measurable deliverables, and documented engineering evidence before I ship a line of code.</p>
       </div>
-      <div tabindex="0" role="region" aria-labelledby="engagement-table-caption" class="table-wrapper" data-pull>
+      <div tabindex="0" role="region" aria-labelledby="engagement-table-caption" class="table-wrapper">
         <table class="engagement-table">
           <caption id="engagement-table-caption">
             How I structure engagements, typical scope, what I&apos;ve shipped as proof, and ideal fit
@@ -187,13 +165,13 @@ const pageDescription =
     </section>
 
     <section class="container services-areas" id="service-areas" aria-labelledby="areas-title">
-      <div class="services-section-head" data-pull>
+      <div class="services-section-head">
         <h2 id="areas-title">Where I Work &amp; Availability</h2>
         <p>I work locally on India&apos;s Konkan coast and remotely across IST in English, Hindi, and Marathi.</p>
       </div>
       <dl class="areas-grid">
-        {serviceAreas.map((area, index) => (
-          <div id={area.id} data-pull style={index > 0 ? `--pull-i: ${index}` : undefined}>
+        {serviceAreas.map((area) => (
+          <div id={area.id}>
             <dt>{area.name}</dt>
             <dd>{curlQuotes(area.description)}</dd>
           </div>
@@ -202,11 +180,11 @@ const pageDescription =
     </section>
 
     <section class="container services-faq" id="faq" aria-labelledby="faq-title">
-      <div class="services-section-head" data-pull>
+      <div class="services-section-head">
         <h2 id="faq-title">Frequently Asked Questions</h2>
         <p>Direct answers on how I work, build reliable AI, and take on projects.</p>
       </div>
-      <div class="faq-list" data-pull>
+      <div class="faq-list">
         {/* The spelling-variant entry stays in JSON-LD only. */}
         {serviceFaqs.filter((item) => item.id !== "identity-spelling").map((item) => (
           <details class="faq-item" id={item.id}>
@@ -222,7 +200,7 @@ const pageDescription =
     <div class="container"><Testimonials /></div>
 
     <section class="contact" id="contact" aria-labelledby="contact-title">
-      <div class="container contact__grid" data-pull>
+      <div class="container contact__grid">
         <div class="contact__main">
           <h2 id="contact-title">Ready to scope a system, AI pipeline, or architecture review?</h2>
           <p class="contact__lede">
@@ -245,7 +223,7 @@ const pageDescription =
               </a>
             </li>
             <li><a href={resumeUrl} download="Aadesh_Gurav_Resume.pdf">Download Résumé (PDF)</a></li>
-            <li><a href="/#work">My shipped work</a></li>
+            <li><a href="/projects/">My shipped work</a></li>
             <li><a href="/flight/">Konkan 3D flight</a></li>
             {github && <li><a href={github.href}>GitHub</a></li>}
             {linkedin && <li><a href={linkedin.href}>LinkedIn</a></li>}
@@ -255,12 +233,4 @@ const pageDescription =
       </div>
     </section>
   </main>
-
-  <SiteFooter brandName={profile.name} currentPath="/services/" calendlyUrl={calendlyUrl} />
-
-  <script>
-    import { initPageChrome } from "@/scripts/page-chrome";
-
-    initPageChrome();
-  </script>
-</Base>
+</Page>
