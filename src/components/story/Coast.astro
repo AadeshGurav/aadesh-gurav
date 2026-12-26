@@ -1,15 +1,14 @@
 ---
 /** Scene 6: only the doorway to the flight game. The game itself lives at /flight/ and is not ours to touch. */
 import Drop from "./Drop.astro";
-import Whip from "./Whip.astro";
 ---
 
 <section class="coast" aria-labelledby="coast-title">
-  <a class="coast__link" href="/flight/" data-cue>
+  <a class="coast__link" href="/flight/">
     <img src="/flight-poster.webp" width="1120" height="547" alt="" loading="lazy" />
     <span class="pill">Take off</span>
   </a>
-  <h2 id="coast-title" data-cue><Whip text="You’ve read enough." /> <span><Whip text="Go fly." /></span></h2>
+  <h2 id="coast-title">You’ve read enough. <span>Go fly.</span></h2>
   <Drop class="coast__out" />
 </section>
 
@@ -27,22 +26,5 @@ import Whip from "./Whip.astro";
     .coast { padding-right: 40px; }
     :global(.coast__out) { top: 0; height: auto; left: calc(var(--spine) - var(--stroke) / 2); }
     img { height: 48svh; }
-  }
-
-  /* The view banks in, still at speed. */
-  @keyframes bank {
-    from { transform: scale(1.35) translateX(16%) rotate(-5deg); filter: url(#w2); }
-    40% { filter: url(#w2); }
-    41%, 70% { filter: url(#w1); }
-    71% { filter: none; }
-    to { transform: none; filter: none; }
-  }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.cue) img { animation: bank 1300ms var(--ease-out) both paused; }
-    :global(.cue.seen) img { animation-play-state: running; }
-    @media (hover: hover) and (pointer: fine) {
-      .coast__link .pill { transition: translate 300ms var(--ease-out); }
-      .coast__link:hover .pill { translate: 14px -8px; }
-    }
   }
 </style>

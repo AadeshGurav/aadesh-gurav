@@ -1,6 +1,5 @@
 ---
 /** The last scene: who drew all this, and two doors. */
-import Whip from "./Whip.astro";
 import { content } from "@/content";
 
 const { profile, projects } = content;
@@ -13,7 +12,7 @@ const doors = [
 ---
 
 <section class="ending" aria-labelledby="ending-title">
-  <h2 id="ending-title" data-cue><Whip text="That was my pen." /> <span><Whip text="Pick a door." /></span></h2>
+  <h2 id="ending-title">That was my pen. <span>Pick a door.</span></h2>
   <div class="ending__row">
     <img src={profile.avatarUrl} width="400" height="400" alt={`${profile.name}, in glasses and a blue blazer`} loading="lazy" />
     {doors.map((door) => (

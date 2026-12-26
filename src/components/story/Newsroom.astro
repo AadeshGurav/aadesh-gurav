@@ -1,14 +1,13 @@
 ---
 /** Scene 5: six people pasting become one. One dot is one WhatsApp group: 175 always, up to 200. */
 import Drop from "./Drop.astro";
-import Whip from "./Whip.astro";
 ---
 
 <section class="news" aria-labelledby="news-title">
   <Drop class="news__in" />
-  <h2 id="news-title" data-cue>
-    <Whip text="Six people’s copy-paste." />
-    <span><Whip text="One person’s job." /></span>
+  <h2 id="news-title">
+    Six people’s copy-paste.
+    <span>One person’s job.</span>
   </h2>
 
   <div class="news__desk" data-cue>
@@ -65,7 +64,7 @@ import Whip from "./Whip.astro";
     100% { opacity: 1; translate: 0; rotate: 0deg; filter: none; }
   }
   @keyframes press { 40% { translate: 0 4px; border-bottom-width: 1.5px; } }
-  @keyframes arrive { from { opacity: 0.12; transform: translateX(-90px) scaleX(5); } to { opacity: 1; transform: none; } }
+  @keyframes arrive { from { opacity: 0.12; } }
   @media (prefers-reduced-motion: no-preference) {
     :global(.cue) kbd:not(:last-child) { animation: clock-out 900ms cubic-bezier(0.5, 0, 0.75, 0) calc(400ms + var(--i) * 90ms) both paused; }
     :global(.cue) kbd:last-child { animation: press 240ms ease-out 1650ms paused; }

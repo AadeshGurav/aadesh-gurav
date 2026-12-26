@@ -1,7 +1,6 @@
 ---
-/** Scene 4: a tax bill that prints itself. The robot reads the payment; only a person stamps it. */
+/** Scene 4: a tax bill. The robot reads the payment; only a person stamps it. */
 import Drop from "./Drop.astro";
-import Whip from "./Whip.astro";
 ---
 
 <section class="village" aria-labelledby="village-title">
@@ -20,7 +19,7 @@ import Whip from "./Whip.astro";
   </div>
 
   <div class="village__say">
-    <h2 id="village-title" data-cue><Whip text="Village tax, meet UPI." /></h2>
+    <h2 id="village-title">Village tax, meet UPI.</h2>
     <p>Thousands of citizens. Three languages. Nothing is marked paid until a person says so.</p>
     <a href="/projects/panchayat-tax/">How the village pays</a>
   </div>
@@ -30,8 +29,7 @@ import Whip from "./Whip.astro";
   .village { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-items: center; padding-block: clamp(72px, 14svh, 140px); }
   :global(.village__line) { top: 0; bottom: 0; }
 
-  /* The slot the bill comes out of. Clipped above it, free below. */
-  .slip { justify-self: center; width: min(100%, 380px); margin-right: clamp(0px, 4vw, 60px); border-top: 5px solid var(--color-ink); clip-path: inset(0 -40px -40px -40px); }
+  .slip { justify-self: center; width: min(100%, 380px); margin-right: clamp(0px, 4vw, 60px); border-top: 5px solid var(--color-ink); }
   .slip__paper {
     padding: 28px 28px 44px;
     background: color-mix(in oklab, var(--color-ink) 7%, var(--color-paper));
@@ -57,8 +55,7 @@ import Whip from "./Whip.astro";
     .slip { justify-self: start; width: min(100%, 320px); }
   }
 
-  /* A cheap printer: it jerks. Then someone brings the stamp down. */
-  @keyframes print { from { translate: 0 -101%; } to { translate: 0; } }
+  /* Someone brings the stamp down. */
   @keyframes stamp {
     from { opacity: 0; transform: scale(3.4); filter: url(#y3); }
     55% { opacity: 1; filter: url(#y2); }
@@ -66,8 +63,7 @@ import Whip from "./Whip.astro";
     to { transform: none; filter: none; }
   }
   @media (prefers-reduced-motion: no-preference) {
-    :global(.cue) .slip__paper { animation: print 1300ms steps(11) both paused; }
-    :global(.cue) .slip__stamp { animation: stamp 380ms cubic-bezier(0.5, 0, 0.75, 0) 1750ms both paused; }
-    :global(.cue.seen) :is(.slip__paper, .slip__stamp) { animation-play-state: running; }
+    :global(.cue) .slip__stamp { animation: stamp 380ms cubic-bezier(0.5, 0, 0.75, 0) 500ms both paused; }
+    :global(.cue.seen) .slip__stamp { animation-play-state: running; }
   }
 </style>

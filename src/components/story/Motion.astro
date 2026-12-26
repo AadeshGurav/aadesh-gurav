@@ -1,26 +1,16 @@
 ---
 /**
  * Motion blur. CSS can only blur in every direction at once, so the smears are SVG filters that blur
- * along one axis. The keyframes in story.css step through x4 to x1 as a thing slows down.
+ * along one axis. The keyframes step from strong (y3) to weak (y1) as a thing slows down.
  * `scroll-blur` is live: the script below sets it from how fast the reader is scrolling.
  */
-const smears = [60, 28, 11, 4];
+const smears = [2, 5.5, 14];
 ---
 
 <svg class="sr" aria-hidden="true">
   {smears.map((size, i) => (
-    <>
-      <filter id={`x${4 - i}`} x="-2" y="-0.1" width="5" height="1.2" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation={`${size} 0`} />
-      </filter>
-      <filter id={`y${4 - i}`} x="-0.1" y="-0.5" width="1.2" height="2" color-interpolation-filters="sRGB">
-        <feGaussianBlur stdDeviation={`0 ${size / 2}`} />
-      </filter>
-    </>
-  ))}
-  {[[2, 38], [1, 12]].map(([step, size]) => (
-    <filter id={`w${step}`} x="0" y="0" width="1" height="1" color-interpolation-filters="sRGB">
-      <feGaussianBlur stdDeviation={`${size} 0`} edgeMode="duplicate" />
+    <filter id={`y${i + 1}`} x="-0.1" y="-0.5" width="1.2" height="2" color-interpolation-filters="sRGB">
+      <feGaussianBlur stdDeviation={`0 ${size}`} />
     </filter>
   ))}
   <filter id="scroll-blur" x="0" y="-0.2" width="1" height="1.4" color-interpolation-filters="sRGB">

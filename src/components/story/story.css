@@ -203,8 +203,6 @@ strong { display: block; font-weight: 600; }
 
 /* ---------- moving type ---------- */
 
-.whip { display: inline-block; }
-
 .human,
 .human__ink { position: relative; width: fit-content; }
 .human__ink { display: inline-block; }
@@ -578,20 +576,6 @@ h2 {
 @keyframes pen-down { from, to { opacity: 1; } }
 @keyframes type { from { --p: 0.02; } to { --p: 1; } }
 @keyframes blink { 50% { opacity: 0; } }
-/* A machine arrives: flat out, leaning back, then a hard stop with a little recoil. */
-@keyframes whip {
-  from { translate: var(--from, -80vw) 0; transform: skewX(calc(var(--lean, 1) * 14deg)); animation-timing-function: cubic-bezier(0.3, 0.5, 0.45, 1); }
-  58% { translate: 0; transform: skewX(calc(var(--lean, 1) * -5deg)); animation-timing-function: ease-in-out; }
-  78% { transform: skewX(calc(var(--lean, 1) * 2deg)); }
-  to { translate: 0; transform: none; }
-}
-@keyframes smear-x {
-  0%, 16% { filter: url(#x4); }
-  17%, 30% { filter: url(#x3); }
-  31%, 43% { filter: url(#x2); }
-  44%, 53% { filter: url(#x1); }
-  54%, 100% { filter: none; }
-}
 /* A person writes: starts, thinks for a moment, finishes. */
 @keyframes write {
   from { clip-path: inset(-0.2em 100% -0.3em -0.1em); }
@@ -618,7 +602,7 @@ h2 {
 }
 /* The phone hangs off the end of the line and swings to a stop. */
 @keyframes swing { 0% { rotate: 13deg; } 45% { rotate: -7deg; } 72% { rotate: 3.5deg; } 88% { rotate: -1.2deg; } 100% { rotate: 0deg; } }
-@keyframes buzz { 0%, 100% { translate: 0; filter: url(#x1); } 25% { translate: 4px; } 75% { translate: -4px; } }
+@keyframes buzz { 0%, 100% { translate: 0; } 25% { translate: 4px; } 75% { translate: -4px; } }
 @keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -638,10 +622,7 @@ h2 {
   .rail__turn { animation: draw-turn 80ms linear 1750ms both; }
 
   /* The script puts .cue on things below the fold. They wait at their first frame until .seen. */
-  .call { --from: 60vw; --lean: -1; }
-  .cue .whip { animation: whip 700ms calc(var(--i) * 75ms) both paused, smear-x 700ms calc(var(--i) * 75ms) both paused; }
   .cue .roll__strip { animation: rewind 1200ms var(--ease-in-out) both paused, smear-y 1200ms both paused; }
-  .cue.seen .whip,
   .cue.seen .roll__strip { animation-play-state: running; }
 
   /* First shift clocks in and the phone buzzes. */

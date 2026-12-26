@@ -1,6 +1,0 @@
----
-/** A line of type that whips in word by word. Glue words that must travel together with a no-break space. */
-const { text } = Astro.props;
----
-
-{text.split(" ").map((word: string, i: number) => <><span class="whip" style={`--i:${i}`}>{word}</span>{" "}</>)}

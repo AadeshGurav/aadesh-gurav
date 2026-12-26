@@ -2,7 +2,6 @@
 /** Scene 2, 2019: the phone's two shifts. One screen: the claim, the phone at work, the notes. */
 import Drop from "./Drop.astro";
 import Phone from "./Phone.astro";
-import Whip from "./Whip.astro";
 
 // The clock runs backwards from this year to that one.
 const years = [26, 25, 24, 23, 22, 21, 20, 19];
@@ -20,7 +19,7 @@ const years = [26, 25, 24, 23, 22, 21, 20, 19];
         <span class="shoulder draw draw--left" aria-hidden="true"></span>
         <span class="dot draw" aria-hidden="true"></span>
       </p>
-      <h2 id="job-title" data-cue><Whip text={"I gave my phone a\u00a0day\u00a0job."} /></h2>
+      <h2 id="job-title">I gave my phone a&nbsp;day&nbsp;job.</h2>
     </div>
 
     <div class="job__phone">
@@ -33,14 +32,14 @@ const years = [26, 25, 24, 23, 22, 21, 20, 19];
     </div>
 
     <p class="call call--first tl" data-cue>
-      <strong><Whip text={"First\u00a0shift."} /></strong>
+      <strong>First&nbsp;shift.</strong>
       Teaching Termux. Paid in battery.
       <span class="shoulder draw draw--right" aria-hidden="true"></span>
       <span class="dot draw" aria-hidden="true"></span>
     </p>
 
-    <p class="call call--next tl" data-cue>
-      <strong><Whip text={"Next\u00a0shift."} /></strong>
+    <p class="call call--next tl">
+      <strong>Next&nbsp;shift.</strong>
       Can run a client’s WhatsApp newsroom.
       <span class="call__status">Still begs for a charger.</span>
       <span class="shoulder draw draw--right" aria-hidden="true"></span>
@@ -55,8 +54,8 @@ const years = [26, 25, 24, 23, 22, 21, 20, 19];
 
   <div class="job__next">
     <Drop class="job__tail" />
-    <p class="next tl" data-cue>
-      <Whip text="Next, the robot asks permission." />
+    <p class="next tl">
+      Next, the robot asks permission.
       <span class="shoulder draw draw--right" aria-hidden="true"></span>
       <span class="dot draw" aria-hidden="true"></span>
     </p>
