@@ -1,79 +1,203 @@
 ---
-/** Scene 5: six people pasting become one. One dot is one WhatsApp group: 175 always, up to 200. */
+/** Scene 5: the same phone, at work. It sends one story to 200 WhatsApp groups, a job six people did by hand. */
 import Drop from "./Drop.astro";
+
+const groups = [...Array(200).keys()].map((i) => i + 1);
 ---
 
 <section class="news" aria-labelledby="news-title">
-  <Drop class="news__in" />
-  <h2 id="news-title">
-    That job for the phone?
-    <span>Local news.</span>
-  </h2>
+  <h2 id="news-title"><span class="news__q">That job for the phone?</span> <span class="news__a">Local news.</span></h2>
 
-  <div class="news__desk" data-cue>
-    <p class="keys" aria-hidden="true">{[...Array(6).keys()].map((i) => <kbd style={`--i:${i}`}>Ctrl V</kbd>)}</p>
-    <div class="groups" role="img" aria-label="200 dots, one for each WhatsApp group. 175 are solid, 25 are hollow.">
-      {[...Array(200).keys()].map((i) => <i class:list={{ hollow: i >= 175 }} style={`--i:${i}`}></i>)}
+  <div class="news__old">
+    <p class="call tl">
+      <strong>Six people</strong>
+      used to paste every story into 175 to 200 WhatsApp groups. Then the next story came in.
+      <span class="shoulder draw draw--left" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
+    <div class="news__try">
+      <button class="key" type="button" aria-label="Paste the story into one group">Ctrl V</button>
+      <p role="status">Go on, help them.</p>
     </div>
   </div>
 
-  <p class="news__note">
-    Each dot is a WhatsApp group. Six people used to copy the same story into 175 to 200 of them.
-    Then the next story came in.
-  </p>
-  <p class="news__note">
-    Now one person watches the dashboard. The publishing system I built can run on a single Android phone.
+  <div class="news__phone">
+    <Drop class="news__in" />
+    <figure class="phone">
+      <figcaption class="sr">A phone sending today’s story to 200 WhatsApp groups, one after another.</figcaption>
+      <div class="feed" aria-hidden="true">
+        <p class="feed__count"><b>200</b> of 200 groups</p>
+        <p class="feed__story">Today’s story</p>
+        <div class="feed__list"><div class="feed__rows">{groups.map((n) => <p class="sent">Group {n}</p>)}</div></div>
+      </div>
+    </figure>
+    <Drop class="news__out" />
+  </div>
+
+  <div class="news__new">
+    <p class="call tl">
+      <strong>One phone</strong>
+      can do it all now. I built the system it runs. One person watches the dashboard.
+      <span class="shoulder draw draw--right" aria-hidden="true"></span>
+      <span class="dot draw" aria-hidden="true"></span>
+    </p>
     <a href="/projects/whatsapp-broadcast-automation/#duplicates">Why some readers got the news twice</a>
-  </p>
-  <Drop class="news__out" />
+  </div>
+  <Drop class="news__past" />
 </section>
 
+<script>
+  const news = document.querySelector<HTMLElement>(".news")!;
+  const rows = [...news.querySelectorAll(".feed__rows p")];
+  const count = news.querySelector(".feed__count b")!;
+  const list = news.querySelector<HTMLElement>(".feed__rows")!;
+  const key = news.querySelector<HTMLButtonElement>(".key")!;
+  const say = news.querySelector(".news__try p")!;
+  const calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const wait = (ms: number) => new Promise((done) => setTimeout(done, ms));
+  let sent = rows.length;
+  let run = 0; // Each new start cancels the one before.
+
+  const show = (n: number) => {
+    for (let i = Math.min(n, sent); i < Math.max(n, sent); i++) rows[i].classList.toggle("sent", i < n);
+    sent = n;
+    count.textContent = String(n);
+    list.style.setProperty("--sent", String(n));
+  };
+
+  const press = () => {
+    if (!calm) key.animate({ translate: ["0", "0 4px", "0"], boxShadow: ["0 4px 0 currentColor", "0 0 0 currentColor", "0 4px 0 currentColor"] }, 200);
+    show(sent + 1);
+  };
+
+  /** The phone takes over: slow for the first few, then faster than anyone can paste. */
+  const phone = async () => {
+    const mine = run;
+    const from = sent;
+    if (calm) return show(rows.length);
+    const start = performance.now();
+    while (run === mine && sent < rows.length) {
+      const now = await new Promise(requestAnimationFrame);
+      const done = Math.min(Math.max(now - start, 0) / 2600, 1);
+      show(Math.max(sent, Math.round(from + (rows.length - from) * done ** 2.4)));
+    }
+  };
+
+  key.addEventListener("click", async () => {
+    const mine = ++run;
+    if (sent > 40) show(0);
+    press();
+    say.textContent = `${sent} down, ${rows.length - sent} to go.`;
+    await wait(2200);
+    if (run !== mine) return;
+    const yours = sent;
+    await phone();
+    if (run === mine) say.textContent = `The phone did the other ${rows.length - yours}.`;
+  });
+
+  // Seen for the first time, it plays through once: three pastes by hand, then the phone.
+  if (!calm && news.getBoundingClientRect().top > innerHeight) {
+    show(0);
+    new IntersectionObserver(async ([entry], observer) => {
+      if (!entry.isIntersecting) return;
+      observer.disconnect();
+      const mine = ++run;
+      for (const pause of [500, 600, 600]) {
+        await wait(pause);
+        if (run !== mine) return;
+        press();
+      }
+      await wait(700);
+      if (run === mine) void phone();
+    }, { threshold: 0.6 }).observe(news.querySelector(".phone")!);
+  }
+</script>
+
 <style>
-  .news { position: relative; padding-block: clamp(64px, 11svh, 110px) clamp(96px, 16svh, 160px); }
-  :global(.news__in) { top: 0; height: clamp(40px, 7svh, 72px); }
-  :global(.news__out) { bottom: 0; height: clamp(56px, 10svh, 100px); }
-  h2 { margin: 0; text-wrap: wrap; }
-  h2 > span { display: block; }
+  .news {
+    --phone: clamp(264px, min(25vw, 42svh), 360px);
+    --reach: clamp(28px, 4vw, 60px);
+    position: relative;
+    display: grid;
+    grid-template: "q phone a" auto "old phone new" 1fr / 1fr var(--phone) 1fr;
+    column-gap: var(--reach);
+    padding-block: clamp(72px, 12svh, 120px);
+  }
 
-  .keys { display: flex; flex-wrap: wrap; gap: 14px; padding-block: 32px; }
-  kbd { padding: 10px 16px; border: var(--stroke) solid var(--color-ink); border-bottom-width: 5px; border-radius: 12px; background: var(--color-paper); font: 600 1.125rem/1.2 var(--font-body); }
-  kbd:not(:last-child) { border-color: var(--color-muted); color: var(--color-muted); }
-  kbd:last-child { border-color: var(--color-accent); color: var(--color-accent); }
+  h2 { display: contents; }
+  h2 > span { font-size: clamp(2.5rem, min(5.4vw, 10svh), 5.25rem); text-wrap: balance; }
+  .news__q { grid-area: q; }
+  .news__a { grid-area: a; color: var(--color-accent); }
 
-  .groups { display: grid; grid-template-columns: repeat(25, minmax(0, 1fr)); gap: clamp(8px, 1.4vw, 20px); }
-  i { aspect-ratio: 1; max-width: 26px; width: 100%; border: 2px solid var(--color-accent); border-radius: 50%; background: var(--color-accent); }
-  .hollow { background: none; }
+  .news__old { grid-area: old; align-self: end; }
+  .news__new { grid-area: new; align-self: end; }
+  .news__old .call { margin-right: calc(-1 * var(--reach)); padding-right: var(--reach); }
+  .news__new .call { margin-left: calc(-1 * var(--reach)); padding-left: var(--reach); }
+  .news__old .dot { right: -4.5px; }
+  .news__new .dot { left: -4.5px; }
 
-  .news__note { max-width: 34em; padding-top: 32px; font-size: 1.25rem; }
-  a { display: block; width: fit-content; padding-block: 9px; color: var(--color-ink); text-decoration-color: var(--color-accent); text-underline-offset: 5px; }
+  /* What goes with each note hangs under its line, both the same height so the two lines meet the phone level. */
+  .news__try, .news__new a { display: flex; align-items: center; min-height: 92px; }
+  .news__try { gap: 20px; }
+  .news__try p { color: var(--color-muted); }
+  .news__new a { color: var(--color-ink); text-decoration-color: var(--color-accent); text-underline-offset: 5px; }
+
+  .key {
+    flex: none;
+    min-height: 48px;
+    padding-inline: 18px;
+    border: var(--stroke) solid currentColor;
+    border-radius: 12px;
+    background: var(--color-paper);
+    box-shadow: 0 4px 0 currentColor;
+    color: var(--color-accent);
+    font: 600 1.125rem/1 var(--font-body);
+    cursor: pointer;
+  }
+
+  .news__phone { grid-area: phone; position: relative; align-self: start; height: calc(var(--phone) * 2); }
+  :global(.news__in) { bottom: 100%; height: clamp(72px, 12svh, 120px); }
+  :global(.news__out) { top: 100%; height: clamp(72px, 12svh, 120px); }
+  :global(.news__past) { display: none; }
+
+  .feed {
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    padding: 22px 18px 0;
+    border-radius: 34px;
+    overflow: clip;
+    background: var(--color-screen);
+    color: var(--color-screen-ink);
+    font-size: 1rem;
+    font-variant-numeric: tabular-nums;
+  }
+  .feed__count { color: var(--color-screen-muted); }
+  .feed__count b { display: block; color: var(--color-screen-ink); font: 500 5rem/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
+  .feed__story { margin: 18px 0 8px; padding: 12px 14px; border-radius: 14px; background: color-mix(in oklab, var(--color-screen-ink) 12%, var(--color-screen)); font-weight: 600; }
+  .feed__list { container-type: size; flex: 1; overflow: clip; mask: linear-gradient(transparent, #000 36px); }
+  /* The next group to paste into stays in view, fifth from the top. */
+  .feed__rows { --sent: 200; --row: 44px; translate: 0 max(100cqh - 200 * var(--row), min(0px, (4 - var(--sent)) * var(--row))); }
+  .feed__rows p { display: flex; justify-content: space-between; align-items: center; height: var(--row); padding-inline: 14px; color: var(--color-screen-muted); }
+  .feed__rows .sent { color: var(--color-screen-ink); }
+  /* Two ticks: delivered. */
+  .feed__rows .sent::after {
+    content: "";
+    width: 22px;
+    height: 12px;
+    background: var(--color-screen-accent);
+    mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 12' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m1.5 6.5 4 4 8-9M10 9l1.5 1.5 8-9'/%3E%3C/svg%3E") center / contain no-repeat;
+  }
 
   @media (max-width: 899px) {
-    .news { padding-right: 40px; }
-    h2 { margin-right: -16px; }
-    :global(.news__in), :global(.news__out) { left: calc(var(--spine) - var(--stroke) / 2); }
-    :global(.news__in) { bottom: 0; height: auto; }
-    :global(.news__out) { display: none; }
-    .groups { grid-template-columns: repeat(20, minmax(0, 1fr)); gap: 6px; }
-    i { border-width: 1.5px; }
-    .keys { gap: 10px; }
-    kbd { padding: 8px 11px; font-size: 1rem; }
-  }
-
-  /* Five keys clock out, the sixth is pressed, and the post goes round. */
-  @keyframes clock-out {
-    from { opacity: 1; translate: 0; rotate: 0deg; }
-    30% { translate: 0 -18px; rotate: -4deg; filter: none; }
-    45%, 80% { filter: url(#y1); }
-    80% { opacity: 1; }
-    99% { opacity: 0; translate: 0 340px; rotate: 24deg; filter: url(#y2); }
-    100% { opacity: 1; translate: 0; rotate: 0deg; filter: none; }
-  }
-  @keyframes press { 40% { translate: 0 4px; border-bottom-width: 1.5px; } }
-  @keyframes arrive { from { opacity: 0.12; } }
-  @media (prefers-reduced-motion: no-preference) {
-    :global(.cue) kbd:not(:last-child) { animation: clock-out 900ms cubic-bezier(0.5, 0, 0.75, 0) calc(400ms + var(--i) * 90ms) both paused; }
-    :global(.cue) kbd:last-child { animation: press 240ms ease-out 1650ms paused; }
-    :global(.cue) i { animation: arrive 420ms var(--ease-out) calc(1750ms + var(--i) * 6ms) both paused; }
-    :global(.cue.seen) :is(kbd, i) { animation-play-state: running; }
+    .news { --phone: min(304px, 100% - 40px); grid-template: "q" "a" "old" "phone" "new" / 1fr; padding-block: 72px 24px; }
+    .news > :global(*) { min-width: 0; }
+    h2 > span { padding-right: 40px; }
+    .news__old { padding-top: 32px; }
+    .news__old .call, .news__new .call { width: var(--spine); margin: 0; padding-inline: 0 32px; }
+    .news__new .dot { left: auto; right: -4.5px; }
+    .news__phone { width: var(--phone); height: auto; aspect-ratio: 9 / 17; margin-block: 24px 40px; }
+    :global(.news__in), :global(.news__out) { display: none; }
+    :global(.news__past) { display: block; top: 0; bottom: 0; }
   }
 </style>
