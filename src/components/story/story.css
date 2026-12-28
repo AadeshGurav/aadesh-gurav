@@ -225,7 +225,8 @@ h1 > span { display: block; text-wrap: balance; }
   display: grid;
   grid-template-columns: 1fr var(--phone) 1fr;
   grid-template-rows: 1fr 1fr;
-  grid-template-areas: "head phone first" "source phone next";
+  /* The heading spans both rows: inside one, its height would double and stretch the phone. */
+  grid-template-areas: "head phone first" "head phone next";
   column-gap: var(--reach);
   padding-block: 24px;
 }
@@ -280,7 +281,7 @@ h2 {
 .call--next .dot { left: -4.5px; }
 
 .source {
-  grid-area: source;
+  grid-area: 2 / 1;
   align-self: end;
   max-width: 17em;
   color: var(--color-muted);
@@ -459,7 +460,7 @@ h2 {
   .call--first .dot,
   .call--next .dot { left: auto; right: -4.5px; }
 
-  .source { padding-right: 32px; }
+  .source { grid-area: source; padding-right: 32px; }
 
   .next {
     left: 0;
