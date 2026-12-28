@@ -17,10 +17,10 @@ export function buildCalendlyThemedUrl(calendlyUrl = CALENDLY_DEFAULT_URL): stri
   return `${calendlyUrl}${separator}${CALENDLY_THEME_PARAMS}`;
 }
 
-const PAPER_COLOURS = "background_color=fbfdfe&text_color=101c25&primary_color=c34517";
-const LIGHTS_OFF_COLOURS = "background_color=071116&text_color=eaeff1&primary_color=ed845b";
+const PAPER_COLOURS = "background_color=f4f7f9&text_color=101c25&primary_color=c34517";
+const LIGHTS_OFF_COLOURS = "background_color=0c181d&text_color=eaeff1&primary_color=ed845b";
 
-/** The colours of styles/paper.css, which Calendly only takes as hex in the URL. */
+/** The colours of the calendar's sheet on /book/ (--color-paper-2 in styles/paper.css), which Calendly only takes as hex in the URL. */
 export function buildPaperThemedUrl(themedUrl: string, lightsOff: boolean): string {
   return themedUrl.replace(/background_color=.*$/, lightsOff ? LIGHTS_OFF_COLOURS : PAPER_COLOURS);
 }
@@ -68,6 +68,13 @@ export function isCalendlyScheduledEvent(
   return (event.data as { event?: unknown }).event === "calendly.event_scheduled";
 }
 
+/** The height Calendly says its page needs, from a `calendly.page_height` message. */
+export function calendlyHeight(event: Pick<MessageEvent, "origin" | "data">): number | null {
+  if (!isCalendlyOrigin(event.origin) || event.data?.event !== "calendly.page_height") return null;
+  const height = Number.parseInt(event.data.payload?.height, 10);
+  return height > 0 && height < 5000 ? height : null;
+}
+
 /** Mounts the inline Calendly iframe on `/book/` and redirects upon booking completion. */
 export function initInlineCalendlyEmbed(): () => void {
   const container = document.querySelector<HTMLElement>("[data-calendly-inline]");
@@ -92,6 +99,12 @@ export function initInlineCalendlyEmbed(): () => void {
 
   const onMessage = (event: MessageEvent) => {
     if (tornDown || redirected) return;
+    const height = calendlyHeight(event);
+    if (height) frame.style.height = `${height}px`;
+    if (isCalendlyOrigin(event.origin)) {
+      if (event.data?.event === "calendly.date_and_time_selected") container.dataset.step = "2";
+      if (event.data?.event === "calendly.event_type_viewed") container.dataset.step = "1";
+    }
     if (!isCalendlyScheduledEvent(event)) return;
     redirected = true;
     window.location.assign(CALENDLY_CONFIRMED_PATH);

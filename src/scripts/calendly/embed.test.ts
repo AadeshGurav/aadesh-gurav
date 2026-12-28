@@ -2,6 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   CALENDLY_CONFIRMED_PATH,
+  calendlyHeight,
   buildCalendlyEmbedUrl,
   buildCalendlyThemedUrl,
   buildPaperThemedUrl,
@@ -26,11 +27,11 @@ test("buildPaperThemedUrl swaps only the colours", () => {
   const start = "https://calendly.com/guravaadesh99/30min?month=2026-12&hide_event_type_details=1&hide_gdpr_banner=1&";
   assert.equal(
     buildPaperThemedUrl(themed, false),
-    `${start}background_color=fbfdfe&text_color=101c25&primary_color=c34517`,
+    `${start}background_color=f4f7f9&text_color=101c25&primary_color=c34517`,
   );
   assert.equal(
     buildPaperThemedUrl(themed, true),
-    `${start}background_color=071116&text_color=eaeff1&primary_color=ed845b`,
+    `${start}background_color=0c181d&text_color=eaeff1&primary_color=ed845b`,
   );
 });
 
@@ -187,4 +188,12 @@ test("initInlineCalendlyEmbed loads iframe, updates state, redirects on booking,
   cleanup();
   assert.equal(frameListeners.get("load")?.size, 0);
   assert.equal(windowListeners.get("message")?.size, 0);
+});
+
+test("the calendar takes its height only from Calendly, and only a sane one", () => {
+  const from = (origin: string, height: string) => calendlyHeight({ origin, data: { event: "calendly.page_height", payload: { height } } });
+  assert.equal(from("https://calendly.com", "1200px"), 1200);
+  assert.equal(from("https://evil-calendly.com", "1200px"), null);
+  assert.equal(from("https://calendly.com", "nonsense"), null);
+  assert.equal(from("https://calendly.com", "999999px"), null);
 });
