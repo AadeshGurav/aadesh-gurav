@@ -16,7 +16,7 @@ const groups = [...Array(200).keys()].map((i) => i + 1);
       <span class="dot draw" aria-hidden="true"></span>
     </p>
     <div class="news__try">
-      <button class="key" type="button" aria-label="Paste the story into one group">Ctrl V</button>
+      <button class="key" type="button" aria-label="Ctrl V, paste the story into one group">Ctrl V</button>
       <p role="status">Go on, help them.</p>
     </div>
   </div>
@@ -178,7 +178,7 @@ const groups = [...Array(200).keys()].map((i) => i + 1);
   .feed__list { container-type: size; flex: 1; overflow: clip; mask: linear-gradient(transparent, #000 36px); }
   /* The next group to paste into stays in view, fifth from the top. */
   .feed__rows { --sent: 200; --row: 44px; translate: 0 max(100cqh - 200 * var(--row), min(0px, (4 - var(--sent)) * var(--row))); }
-  .feed__rows p { display: flex; justify-content: space-between; align-items: center; height: var(--row); padding-inline: 14px; color: var(--color-screen-muted); }
+  .feed__rows p { display: flex; justify-content: space-between; align-items: center; height: var(--row); padding-inline: 14px; background: var(--color-screen); color: var(--color-screen-muted); }
   .feed__rows .sent { color: var(--color-screen-ink); }
   /* Two ticks: delivered. */
   .feed__rows .sent::after {
