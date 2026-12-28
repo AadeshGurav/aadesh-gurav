@@ -166,6 +166,9 @@ test("initInlineCalendlyEmbed loads iframe, updates state, redirects on booking,
   Object.assign(globalThis, { window: win, document: doc });
 
   const cleanup = initInlineCalendlyEmbed();
+  assert.equal(frame.getAttribute("src"), null, "nothing loads before the visitor moves");
+  windowListeners.get("pointermove")?.forEach((fn) => fn({} as MessageEvent));
+  assert.equal(windowListeners.get("scroll")?.size, 0, "one sign is enough");
   assert.equal(container.dataset.calendlyState, "loading");
   assert.equal(
     frame.src,

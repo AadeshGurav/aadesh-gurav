@@ -117,12 +117,20 @@ export function initInlineCalendlyEmbed(): () => void {
     container.dataset.calendlyState = "loading";
     frame.src = currentEmbedUrl(baseSrc);
   };
-  load();
+  // Calendly weighs about 4 MB. It waits for the visitor's first move, so the page itself is there at once.
+  const signs = ["pointermove", "pointerdown", "scroll", "keydown"];
   const lights = lightSwitch();
-  lights?.addEventListener("change", load);
+  const stopWaiting = () => signs.forEach((sign) => window.removeEventListener(sign, wake));
+  const wake = () => {
+    stopWaiting();
+    load();
+    lights?.addEventListener("change", load);
+  };
+  for (const sign of signs) window.addEventListener(sign, wake, { passive: true });
 
   return () => {
     tornDown = true;
+    stopWaiting();
     frame.removeEventListener("load", onFrameLoad);
     lights?.removeEventListener("change", load);
     window.removeEventListener("message", onMessage);
