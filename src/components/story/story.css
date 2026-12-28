@@ -100,7 +100,6 @@ strong { display: block; font-weight: 600; }
   margin: -7px;
   outline: var(--stroke) solid var(--color-accent);
   outline-offset: 4px;
-  transform: translate(var(--tug-x, 0px), var(--tug-y, 0px));
   pointer-events: none;
 }
 

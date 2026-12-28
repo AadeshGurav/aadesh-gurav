@@ -9,8 +9,9 @@
 
 import { CREW, KID, LOOKOUT, draw, type Character } from "./cast.ts";
 
-const IDLE = 3000;
-const IDLE_TOUCH = 8000; // Reading on a phone looks the same as leaving it, so touch screens get longer.
+/** How long the page has to be left alone, in ms. Somewhere in between, and never the same twice. */
+const IDLE = [3000, 16_000];
+const IDLE_TOUCH = [8000, 24_000]; // Reading on a phone looks the same as leaving it, so touch screens get longer.
 const TALL = 55; // px, feet to hat
 const SMALL = 38;
 
@@ -136,6 +137,9 @@ function startRaid() {
   const taken: Loot[] = [];
   const thieves = new Set<Thief>();
   const began = performance.now();
+  /** Some gangs are in a hurry, some have all day. A bare page takes them anything from half a minute to three. */
+  const tempo = 2 ** any(-1.7, 1);
+  const scouts = Math.ceil(any(0, 4));
   let over = false;
   CSS.highlights.set("stolen", stolen);
 
@@ -147,7 +151,7 @@ function startRaid() {
   };
   const wait = (ms: number) => play(layer, [], { duration: ms, fill: "none" });
   /** They grow bolder: more than twice as fast after 40 seconds. */
-  const nerve = () => 1 + Math.min((performance.now() - began) / 32_000, 1.25);
+  const nerve = () => tempo * (1 + Math.min((performance.now() - began) / 32_000, 1.25));
 
   const spawn = (who: Character, x: number, y: number): Thief => {
     const el = document.createElement("div");
@@ -219,6 +223,8 @@ function startRaid() {
   const shift = (me: Thief, loot: Loot) => `${me.x - loot.x}px ${me.y - me.tall - 2 - (me.who.magic ?? 0) - (loot.height * carried(loot)) / 2 - loot.y}px`;
 
   const grab = async (me: Thief, loot: Loot) => {
+    // Some things come off at once, some need a bit of thought.
+    if (Math.random() < 0.35) await pause(me, any(200, 1500) / nerve(), "look");
     taken.push(loot);
     const size = carried(loot);
     if (loot.text) {
@@ -233,11 +239,11 @@ function startRaid() {
       // Too big. A few taps with a hammer fix that, or a spell.
       does(me, me.who.shape === "robe" ? "cast" : "whack");
       const hits = [1, 0.8, 0.55, 0.35, 0].map((part) => String(size + (1 - size) * part));
-      await play(loot.el, { scale: hits, easing: "cubic-bezier(0.3, 1.8, 0.6, 1)" }, { duration: 1040 });
+      await play(loot.el, { scale: hits, easing: "cubic-bezier(0.3, 1.8, 0.6, 1)" }, { duration: any(500, 2400) / tempo });
     }
     does(me, "hop");
     me.el.dataset.load = "";
-    await play(loot.el, { translate: ["0px 0px", shift(me, loot)], scale: [String(size), String(size)] }, { duration: 340, easing: "cubic-bezier(0.34, 1.6, 0.6, 1)" });
+    await play(loot.el, { translate: ["0px 0px", shift(me, loot)], scale: [String(size), String(size)] }, { duration: any(240, 620), easing: "cubic-bezier(0.34, 1.6, 0.6, 1)" });
     if (me.who.magic) loot.el.animate({ rotate: ["-7deg", "7deg"] }, { duration: 800, iterations: Infinity, direction: "alternate", easing: "ease-in-out" });
   };
 
@@ -320,6 +326,7 @@ function startRaid() {
 
   /** One keeps an eye on the visitor, right beside the cursor. */
   const lookout = async () => {
+    await wait(any(0, 7000));
     const me = await arrive(LOOKOUT);
     const spot = pointer.seen ? pointer : { x: innerWidth / 2, y: innerHeight * 0.8 };
     const side = spot.x < innerWidth / 2 ? 1 : -1;
@@ -335,7 +342,7 @@ function startRaid() {
 
   /** The kid wants the red dot, and only the red dot. */
   const kid = async () => {
-    await wait(1800);
+    await wait(any(0, 9000));
     const me = await arrive(KID);
     const box = pen?.getBoundingClientRect();
     if (!pen || pen.hidden || !box || !inWindow(box)) return leave(me);
@@ -373,8 +380,8 @@ function startRaid() {
     }
   };
 
-  // Two scouts, then everybody else.
-  const crew = cast.map((who, i) => job(() => steal(who), i < 2 ? i * 700 : 2400 + i * 750));
+  // A scout or a few, then everybody else.
+  const crew = cast.map((who, i) => job(() => steal(who), (i < scouts ? i * any(300, 1200) : 2400 + i * any(300, 1100)) / tempo));
   const company = [lookout(), kid()];
   Promise.all([...crew, ...company]).then(
     () => {
@@ -444,7 +451,8 @@ function stir() {
     raid = null;
   }
   clearTimeout(timer);
-  timer = setTimeout(begin, matchMedia("(hover: none)").matches ? IDLE_TOUCH : IDLE);
+  const [least, most] = matchMedia("(hover: none)").matches ? IDLE_TOUCH : IDLE;
+  timer = setTimeout(begin, any(least, most));
 }
 
 function begin() {

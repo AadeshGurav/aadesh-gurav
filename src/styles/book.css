@@ -4,7 +4,7 @@
 
 .book-copy { min-width: 0; }
 .book-copy__lede { max-width: 24ch; color: var(--color-ink-2); font-size: clamp(1.25rem, 1.7vw, 1.5rem); line-height: 1.4; text-wrap: balance; }
-.book-page h1 + .book-copy__lede { padding-top: 16px; }
+.book-page h1 + .book-copy__lede { max-width: 36ch; padding-top: 16px; }
 .book-copy__else, .book-fallback { color: var(--color-muted); font-size: 1rem; }
 
 /* The story's red line, with a dot for each step. The ring sits on the step the calendar is at. */
