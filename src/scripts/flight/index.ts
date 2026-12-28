@@ -305,6 +305,10 @@ export function startFlightPage(root: HTMLElement): void {
     canvas.focus({ preventScroll: true });
     sync();
     await applyWeather();
+    // Opened from the story page, the tap that started the game was on another page, and browsers keep sound off
+    // until this one is touched.
+    for (const type of ["pointerdown", "keydown"])
+      addEventListener(type, () => { audio.unlockAndStart(); roar.start(); }, { once: true });
     if (import.meta.env.DEV) (window as unknown as { flight: Game }).flight = game;
   }
 

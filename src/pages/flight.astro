@@ -24,4 +24,8 @@ import "@/styles/site.css";
   <main id="main">
     <Flight />
   </main>
+  <script>
+    // After a reload of a flight opened from the story, Back changes only the address. Load what it names.
+    addEventListener("popstate", () => location.reload());
+  </script>
 </Base>
