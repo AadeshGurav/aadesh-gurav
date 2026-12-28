@@ -1,9 +1,8 @@
 ---
-/** One vertical run of the leader line, with the pen that rides it while it is being drawn. */
+/** One vertical run of the leader line. The pen that rides it is in Pen.astro. */
 const { class: className } = Astro.props;
 ---
 
 <div class:list={["drop", "tl", className]} aria-hidden="true">
-  <span class="drop__pen"></span>
   <span class="drop__ink draw"></span>
 </div>

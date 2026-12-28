@@ -57,7 +57,7 @@ const smears = [2, 5.5, 14];
     // Scroll speed has no CSS or observer equivalent. The listener only wakes a loop that stops with the page.
     const glass = document.querySelector<HTMLElement>(".glass")!;
     const flick = 2; // px per ms. Slower than this and nothing smears.
-    const pens = document.querySelectorAll<HTMLElement>(".drop__pen");
+    const pen = document.querySelector<HTMLElement>(".pen")!;
     let y = 0;
     let time = 0;
     let speed = 0; // px per ms, eased
@@ -70,7 +70,7 @@ const smears = [2, 5.5, 14];
       const over = Math.abs(speed) - flick;
       glass.hidden = over <= 0;
       if (over > 0) glass.style.setProperty("--smear", Math.min(1.5 + over * 2.4, 14).toFixed(1));
-      for (const pen of pens) pen.style.setProperty("--tail", Math.max(-1, Math.min(speed / 3, 1)).toFixed(3));
+      pen.style.setProperty("--tail", Math.max(-1, Math.min(speed / 3, 1)).toFixed(3));
       if (first || Math.abs(speed) > 0.01) requestAnimationFrame(tick);
       else time = 0;
     };

@@ -78,7 +78,7 @@ strong { display: block; font-weight: 600; }
 .shoulder { left: 0; right: 0; bottom: 0; height: var(--stroke); }
 
 .dot,
-.drop__pen {
+.pen {
   border-radius: 50%;
   background: var(--color-accent);
 }
@@ -90,22 +90,24 @@ strong { display: block; font-weight: 600; }
   bottom: calc(var(--stroke) / 2 - 4.5px);
 }
 
-/* The pen sticks to the pen line while its run is being drawn. Hidden unless the line is animating. */
-.drop__pen {
-  position: sticky;
-  top: calc(76dvh - 7px);
+/* Placed by Pen.astro. Riding the line it is fixed to the window, resting on a dot it is fixed to the page. */
+.pen {
+  position: fixed;
+  top: 76dvh;
   z-index: 1;
-  display: block;
   width: 14px;
   height: 14px;
-  margin-left: calc(var(--stroke) / 2 - 7px);
+  margin: -7px;
   outline: var(--stroke) solid var(--color-accent);
   outline-offset: 4px;
-  opacity: 0;
+  transform: translate(var(--tug-x, 0px), var(--tug-y, 0px));
+  pointer-events: none;
 }
 
+.pen--rest { position: absolute; }
+
 /* The faster the page moves, the longer the tail. --tail runs from -1 to 1, set in Motion.astro. */
-.drop__pen::before {
+.pen::before {
   content: "";
   position: absolute;
   bottom: 50%;
@@ -117,6 +119,8 @@ strong { display: block; font-weight: 600; }
   scale: 1 var(--tail, 0);
   transform-origin: 50% 100%;
 }
+
+.pen--rest::before { display: none; }
 
 /* ---------- moving type ---------- */
 
@@ -486,10 +490,7 @@ h2 {
 @keyframes draw-right { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0); } }
 @keyframes draw-left { from { clip-path: inset(0 0 0 100%); } to { clip-path: inset(0); } }
 @keyframes draw-turn { from { clip-path: inset(-4px -4px calc(100% + 4px) -4px); } to { clip-path: inset(-4px); } }
-/* Wider than the run so the pen is never clipped. */
-@keyframes unroll { from { clip-path: inset(0 -16px 100% -16px); } to { clip-path: inset(0 -16px -16px -16px); } }
 @keyframes appear { from { opacity: 0; } }
-@keyframes pen-down { from, to { opacity: 1; } }
 @keyframes type { from { --p: 0.02; } to { --p: 1; } }
 @keyframes blink { 50% { opacity: 0; } }
 /* A person writes: starts, thinks for a moment, finishes. */
@@ -556,10 +557,9 @@ h2 {
     .draw--right { animation-name: draw-right; }
     .tl .draw { animation-timeline: --pen; }
 
-    .drop__pen { animation: pen-down 1ms linear; }
-    .tl > .drop__pen { animation-timeline: --pen; }
-
-    .rail__drop { animation: unroll 400ms var(--ease-out) 1830ms both; }
+    /* The line falls from the signature, then the pen lands on its tip. */
+    .rail__drop { animation: draw-down 400ms var(--ease-out) 1830ms both; }
+    .pen { animation: appear 250ms var(--ease-out) 2050ms both; }
     .hero__cue { display: block; animation: appear 600ms var(--ease-out) 2200ms both; }
 
     /* The reader types the script: one step per line, done by the time the phone is in view. */
@@ -576,7 +576,7 @@ h2 {
       .next .draw--right { animation-name: draw-left; }
     }
 
-    .rail__drop > .drop__pen::after {
+    .pen::after {
       content: "";
       position: absolute;
       inset: 0;

@@ -1,0 +1,64 @@
+---
+/**
+ * The person's pen: one red dot for the whole page. It rides the tip of the line, 76% of the way down the
+ * window, and clicks onto each dot it meets. Between two runs of the line it waits on the nearest dot or end.
+ *
+ * Where it sits depends only on where the page is, so scrolling back and forth can't knock it off. Riding, it
+ * is fixed to the window; on a dot, it is fixed to the page. Neither needs a script to keep up with the scroll.
+ */
+---
+
+<span class="pen" aria-hidden="true" hidden></span>
+
+<script>
+  const PULL = 44; // px. How near a dot has to be to catch the pen.
+  const pen = document.querySelector<HTMLElement>(".pen")!;
+  const story = document.querySelector<HTMLElement>(".story")!;
+
+  if (matchMedia("(prefers-reduced-motion: no-preference)").matches && CSS.supports("animation-timeline: view()")) {
+    let dots: { x: number; y: number }[] = [];
+    let runs: { x: number; top: number; bottom: number }[] = [];
+    let spot = "";
+    let glide: Animation | undefined;
+
+    const measure = () => {
+      const boxes = (selector: string) => [...story.querySelectorAll(selector)].map((el) => el.getBoundingClientRect()).filter((box) => box.width);
+      runs = boxes(".drop").map((box) => ({ x: box.left + box.width / 2, top: box.top + scrollY, bottom: box.bottom + scrollY }));
+      dots = boxes(".dot").map((box) => ({ x: box.left + box.width / 2, y: box.top + box.height / 2 + scrollY }));
+      // A leader has a dot at each end. On a run, only the one on the line counts.
+      dots = dots.filter((dot) => !runs.some((run) => dot.y >= run.top && dot.y <= run.bottom + 1) || runs.some((run) => Math.abs(run.x - dot.x) < 2));
+      place();
+    };
+
+    const place = () => {
+      const tip = scrollY + innerHeight * 0.76;
+      const run = runs.find(({ top, bottom }) => tip >= top && tip <= bottom);
+      const spots = run ? dots : [...dots, ...runs.flatMap(({ x, top, bottom }) => [{ x, y: top }, { x, y: bottom }])];
+      const nearest = spots.reduce((a, b) => (Math.abs(b.y - tip) < Math.abs(a.y - tip) ? b : a), { x: 0, y: Infinity });
+      const rest = Math.abs(nearest.y - tip) < PULL || !run;
+      const x = rest ? nearest.x : run.x;
+      const next = rest ? `${x} ${nearest.y}` : `${x}`;
+      if (next === spot || x === 0) return;
+
+      const from = pen.getBoundingClientRect();
+      const first = !spot;
+      spot = next;
+      glide?.cancel();
+      pen.hidden = false;
+      pen.classList.toggle("pen--rest", rest);
+      pen.style.left = `${x}px`;
+      pen.style.top = rest ? `${nearest.y}px` : "";
+      if (first) return;
+      const to = pen.getBoundingClientRect();
+      const [dx, dy] = [from.x - to.x, from.y - to.y];
+      const far = Math.hypot(dx, dy);
+      if (far > innerHeight) return;
+      // Landing on a dot overshoots a little, like a magnet. Leaving one doesn't.
+      glide = pen.animate({ translate: [`${dx}px ${dy}px`, "0 0"] }, { duration: 200 + far * 0.4, easing: rest ? "cubic-bezier(0.34, 1.7, 0.5, 1)" : "cubic-bezier(0.16, 1, 0.3, 1)" });
+    };
+
+    addEventListener("scroll", place, { passive: true });
+    new ResizeObserver(measure).observe(story);
+    addEventListener("resize", measure);
+  }
+</script>
