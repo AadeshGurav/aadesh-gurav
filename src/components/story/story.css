@@ -516,8 +516,10 @@ h2 {
   77%, 88% { filter: url(#y1); }
   89%, 100% { filter: none; }
 }
-/* The phone hangs off the end of the line and swings to a stop. */
-@keyframes swing { 0% { rotate: 13deg; } 45% { rotate: -7deg; } 72% { rotate: 3.5deg; } 88% { rotate: -1.2deg; } 100% { rotate: 0deg; } }
+/* The phone hangs off the end of the line and swings to a stop. The angle goes through a property because
+   Safari 27 can stop painting an element whose rotate or transform is itself tied to the scroll. */
+@property --swing { syntax: "<angle>"; inherits: false; initial-value: 0deg; }
+@keyframes swing { 0% { --swing: 13deg; } 45% { --swing: -7deg; } 72% { --swing: 3.5deg; } 88% { --swing: -1.2deg; } 100% { --swing: 0deg; } }
 @keyframes buzz { 0%, 100% { translate: 0; } 25% { translate: 4px; } 75% { translate: -4px; } }
 @keyframes nudge { from { outline-offset: 4px; outline-color: var(--color-accent); } to { outline-offset: 16px; outline-color: transparent; } }
 
@@ -544,8 +546,6 @@ h2 {
   /* First shift clocks in and the phone buzzes. */
   .job__scene:has(.call--first.seen) .job__phone { animation: buzz 80ms linear 350ms 5; }
 
-  .whoosh :is(h1, h2, .year, .call, .next, .phone) { filter: url(#scroll-blur); }
-
   @supports (animation-timeline: view()) {
     .tl { view-timeline: --pen block; view-timeline-inset: 76% 24%; }
 
@@ -564,7 +564,7 @@ h2 {
 
     /* The reader types the script: one step per line, done by the time the phone is in view. */
     .job__phone { view-timeline: --term block; }
-    .phone { transform-origin: 50% 0; animation: swing 1ms linear both; animation-range: entry 0% entry 100%; }
+    .phone { rotate: var(--swing); transform-origin: 50% 0; animation: swing 1ms linear both; animation-range: entry 0% entry 100%; }
     .job__phone .phone { animation-timeline: --term; }
     .term .term__log { animation: type 1ms steps(52) both; animation-range: entry 20% contain 60%; }
     .phone .term__log { animation-timeline: --term; }

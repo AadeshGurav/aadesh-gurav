@@ -2,7 +2,10 @@
 /**
  * Motion blur. CSS can only blur in every direction at once, so the smears are SVG filters that blur
  * along one axis. The keyframes step from strong (y3) to weak (y1) as a thing slows down.
- * `scroll-blur` is live: the script below sets it from how fast the reader is scrolling.
+ *
+ * Scrolling fast smears the whole page through one sheet of glass. The glass blurs 1px each way, but it is
+ * laid out short and stretched to full height, so the blur becomes --smear px tall. SVG filters on each
+ * object looked the same and froze Safari for up to 200ms at a time.
  */
 const smears = [2, 5.5, 14];
 ---
@@ -13,14 +16,25 @@ const smears = [2, 5.5, 14];
       <feGaussianBlur stdDeviation={`0 ${size}`} />
     </filter>
   ))}
-  <filter id="scroll-blur" x="0" y="-0.2" width="1" height="1.4" color-interpolation-filters="sRGB">
-    <feGaussianBlur stdDeviation="0 0" />
-  </filter>
 </svg>
 
-<script>
-  const root = document.documentElement;
+<div class="glass" aria-hidden="true" hidden></div>
 
+<style>
+  .glass {
+    position: fixed;
+    z-index: 9;
+    inset: 0 0 auto;
+    height: calc(100% / var(--smear));
+    transform: scaleY(var(--smear));
+    transform-origin: 0 0;
+    backdrop-filter: blur(1px);
+    pointer-events: none;
+  }
+  .glass[hidden] { display: none; }
+</style>
+
+<script>
   if (matchMedia("(prefers-reduced-motion: no-preference)").matches) {
     // Things marked data-cue play once, when the reader scrolls to them. Nothing already on screen at load
     // moves, except the year: it rewinds with the first scroll.
@@ -41,30 +55,29 @@ const smears = [2, 5.5, 14];
     addEventListener("scroll", () => waiting.forEach((el) => cues.observe(el)), { once: true, passive: true });
 
     // Scroll speed has no CSS or observer equivalent. The listener only wakes a loop that stops with the page.
-    const blur = document.querySelector("#scroll-blur feGaussianBlur")!;
+    const glass = document.querySelector<HTMLElement>(".glass")!;
+    const flick = 2; // px per ms. Slower than this and nothing smears.
     const pens = document.querySelectorAll<HTMLElement>(".drop__pen");
-    let y = scrollY;
+    let y = 0;
     let time = 0;
     let speed = 0; // px per ms, eased
     const tick = (now: number) => {
-      const elapsed = Math.min(now - time, 50) || 16;
-      speed += ((scrollY - y) / elapsed - speed) * 0.3;
+      // Speed takes two frames. Guessing it from the first made slow scrolls look like flicks.
+      const first = !time;
+      if (!first) speed += ((scrollY - y) / Math.max(now - time, 1) - speed) * 0.3;
       y = scrollY;
       time = now;
-      // Reading speed stays sharp. Only a real flick smears.
-      const smear = Math.min(Math.max(Math.abs(speed) - 1.4, 0) * 2.4, 12);
-      root.classList.toggle("whoosh", smear > 0.4);
-      blur.setAttribute("stdDeviation", `0 ${smear.toFixed(1)}`);
+      const over = Math.abs(speed) - flick;
+      glass.hidden = over <= 0;
+      if (over > 0) glass.style.setProperty("--smear", Math.min(1.5 + over * 2.4, 14).toFixed(1));
       for (const pen of pens) pen.style.setProperty("--tail", Math.max(-1, Math.min(speed / 3, 1)).toFixed(3));
-      if (Math.abs(speed) > 0.01) requestAnimationFrame(tick);
+      if (first || Math.abs(speed) > 0.01) requestAnimationFrame(tick);
       else time = 0;
     };
     addEventListener(
       "scroll",
       () => {
-        if (time) return;
-        time = performance.now();
-        requestAnimationFrame(tick);
+        if (!time) requestAnimationFrame(tick);
       },
       { passive: true },
     );
