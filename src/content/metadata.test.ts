@@ -2,7 +2,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES } from "./background.ts";
-import { caseStudies } from "./pages.ts";
+import { caseStudies, modifiedAt, pageModified } from "./pages.ts";
 import { profile } from "./profile.ts";
 import { projects } from "./projects.ts";
 import { skills } from "./skills.ts";
@@ -39,6 +39,12 @@ test("Senderrr's spec count is the same everywhere", () => {
   for (const file of ["llms.txt", "llms-full.txt", "services.md"]) {
     assert.match(read(file), new RegExp(`\\b${count} spec files`), file);
   }
+});
+
+test("every page date has a time and a zone, or Google rejects it", () => {
+  const paths = [...Object.keys(pageModified), ...projects.filter((p) => p.show).map((p) => p.caseStudyUrl || `/projects/${p.id}/`)];
+  const dates = [...paths.map((path) => [path, modifiedAt(path)]), ...caseStudies.map((study) => [study.path, study.published])];
+  for (const [path, date] of dates) assert.match(date ?? "", /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d([+-]\d\d:\d\d|Z)$/, path);
 });
 
 test("every case study has its share image", () => {
