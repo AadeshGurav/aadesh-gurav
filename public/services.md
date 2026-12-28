@@ -1,14 +1,14 @@
 # Services and consulting with Aadesh Gurav
 
-[Services](https://aadeshgurav.online/services/) · Updated 26 December 2026
+[Services](https://aadeshgurav.online/services/) · Updated 28 December 2026
 
 I'm an Applied AI Engineer based in Ratnagiri and Mumbai, India (IST). I work remotely worldwide and can join hybrid or on-site teams. I speak English, Marathi and Hindi.
 
 ## What I do
 
-- [AI for documents](https://aadeshgurav.online/services/#ai-engineering) combines OCR and vision models with human review. [Auto-Ballooning](https://aadeshgurav.online/projects/auto-ballooning/) reached 0.96 precision and 0.88 recall in an early test on four drawings. Private document search can run locally with Ollama.
+- [AI for documents](https://aadeshgurav.online/services/#ai-engineering) includes [offline document search](https://aadeshgurav.online/projects/rag-document-assistant/) and summarisation with Ollama.
 - [APIs and automation](https://aadeshgurav.online/services/#backend-engineering) covers Python and TypeScript services, queues and retries. [Senderrr](https://aadeshgurav.online/projects/whatsapp-broadcast-automation/#duplicates) took WhatsApp publishing to 175–200 groups from six operators to one. PostgreSQL coordinates workers. CI runs 17 spec files.
-- [Architecture reviews](https://aadeshgurav.online/services/#architecture-consulting) identify failure modes and prioritise fixes. [polystore](https://aadeshgurav.online/projects/frappe-mongodb-neo4j/#failure) illustrates what can go wrong when three databases share a Save button.
+- [Architecture reviews](https://aadeshgurav.online/services/#architecture-consulting) identify failure modes and prioritise fixes. [FastAPI Foundation](https://aadeshgurav.online/projects/fast-api-boilerplate/) tests storage adapters against real databases.
 - [Web and mobile apps](https://aadeshgurav.online/services/#freelance-mvp-delivery) include offline workflows like the [tiffin canteen pilot](https://aadeshgurav.online/projects/tiffin/), where QR scans sync when connectivity returns.
 
 ## Working together

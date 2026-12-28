@@ -18,7 +18,7 @@ const SMALL = 38;
 /** Taken in one piece. */
 const WHOLE = "a, img, svg, video, button, .pill, .phone, .slip, .roll, .drop, .shoulder, .dot, .rail__rule, .theme, .coast__window";
 /** Frames, taken once what they hold is gone. */
-const FRAMES = ".sheet, .sheet__sign, .ending li + li";
+const FRAMES = ".ending li + li";
 
 interface Loot {
   x: number; // the middle of what can be seen of it
@@ -349,7 +349,7 @@ function startRaid() {
     const [x, y] = [box.left + box.width / 2, box.top + box.height / 2];
     const side = x < innerWidth - 60 ? 1 : -1;
     await creep(me, x + side * 18, y + 14);
-    pen.style.zIndex = "8"; // Out from under the drawing, if that is where it was.
+    pen.style.zIndex = "8";
     const pull = (far: number, ms: number) => play(pen, { translate: ["0 0", `${side * far * 0.8}px 1px`, `${side * far}px 2px`, "0 0"], easing: ["ease-out", "ease-in", "cubic-bezier(0.3, 2.4, 0.5, 1)"] }, { duration: ms, fill: "none" });
     while (left.length || frames.length || busy) {
       face(me, x);

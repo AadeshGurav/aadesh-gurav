@@ -1,4 +1,4 @@
-import type { CaseStudyMetric, CaseStudySection } from "./auto-ballooning-case-study";
+import type { CaseStudyMetric, CaseStudySection } from "./types";
 
 export const senderrrMetrics: CaseStudyMetric[] = [
   {

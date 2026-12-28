@@ -1,5 +1,5 @@
-/** Open-source drawings: FastAPI Foundation, polystore and NebulaDB. */
-import { add, arc, box, circle, flat, mix, paper, poly, rect, side, type Drawing, type Vec } from "./primitives.ts";
+/** Open-source drawings: FastAPI Foundation and NebulaDB. */
+import { add, arc, circle, flat, mix, paper, poly, rect, side, type Drawing, type Vec } from "./primitives.ts";
 
 /* ── FastAPI Foundation: an optical bench. Requests pass every lens, meet in one crystal, and split three ways ── */
 
@@ -60,66 +60,6 @@ export const fastapi: Drawing = {
         b.strokes([drum(0.2, 0.15), drum(0.2, 0.05)], { tone: tone * 0.6, from, dash });
         for (let k = 0; k < 22; k++) { const a = (k * Math.PI) / 11; b.stroke([[cx + Math.cos(a) * 0.21, y - 0.2, cz + Math.sin(a) * 0.21], [cx + Math.cos(a) * 0.21, y + 0.2, cz + Math.sin(a) * 0.21]], { tone: tone * (0.16 + 0.5 * Math.max(0, Math.sin(a + 0.7)) ** 6), gap: 0.026, from }); }
       }
-    });
-  },
-};
-
-/* ── polystore: one record at the centre of a room, casting a different shadow on each wall ── */
-
-const ROOM = 1.0;
-const rows = paper([-ROOM, 0, 0], Math.PI / 2);
-const documents = paper([0, 0, -ROOM]);
-const links = flat([0, -ROOM, 0]);
-const NODES: [number, number, number][] = [[0, 0, 0.11], [-0.52, 0.42, 0.07], [0.46, 0.5, 0.085], [0.6, -0.28, 0.07], [-0.36, -0.52, 0.085], [-0.7, -0.12, 0.05], [0.12, 0.72, 0.05], [0.18, -0.68, 0.05]];
-const EDGES = [[0, 1], [0, 2], [0, 3], [0, 4], [1, 5], [2, 6], [4, 7], [1, 6], [4, 5], [3, 7]];
-
-export const polystore: Drawing = {
-  view: { tilt: 0.46, yaw: -0.7 },
-  parts: [
-    { at: [0, 0.36, 0], text: "One Frappe record, behind one adapter", order: 0 },
-    { at: rows(0, ROOM * 0.86), text: "Its row in MariaDB, written first", order: 0.35 },
-    { at: documents(0, ROOM * 0.86), text: "Its flexible fields in MongoDB", order: 0.6 },
-    { at: links(0.6, -0.28), text: "Its links in Neo4j", order: 0.85 },
-  ],
-  draw(b) {
-    // The room.
-    for (const p of [rows, documents, links]) {
-      b.stroke(rect(p, 0, 0, ROOM * 2, ROOM * 2), { tone: 0.55 });
-      b.scatter(800, (u, v) => p((u - 0.5) * 2 * ROOM, (v - 0.5) * 2 * ROOM), { tone: 0.12 });
-    }
-    // The record: a solid block with its fields cut into it.
-    const s = 0.24;
-    for (const k of [s, s - 0.008]) b.strokes(box([0, 0, 0], k * 2, k * 2, k * 2), { role: 2, from: 0 });
-    for (let i = 1; i < 6; i++) b.stroke([[-s, -s + i * 0.08, s], [s, -s + i * 0.08, s], [s, -s + i * 0.08, -s]], { role: 2, tone: 0.65, from: 0 });
-    b.ball([0, 0, 0], 0.12, 420, { role: 2, from: 0 });
-    b.stroke(circle(flat([0, 0, 0]), 0, 0, 0.5), { role: 2, tone: 0.7, from: 0, dash: [0.05, 0.03] });
-
-    // The light that carries it to each wall.
-    const cast = (p: typeof rows, face: (u: number, v: number) => Vec, to: number) => {
-      for (const [u, v] of [[1, 1], [-1, 1], [-1, -1], [1, -1], [0, 1], [0, -1], [1, 0], [-1, 0]]) b.stroke([face(u * s, v * s), p(u * 0.78, v * 0.78, 0.01)], { role: 1, tone: 0.34, gap: 0.019, from: 0.06, to });
-    };
-    cast(rows, (u, v) => [-s, v, -u], 0.33);
-    cast(documents, (u, v) => [u, v, -s], 0.58);
-    cast(links, (u, v) => [u, -s, -v], 0.83);
-
-    // As a row: a table with one line lit.
-    for (let r = 0; r <= 9; r++) b.stroke(poly(rows, [[-0.78, 0.78 - r * (1.56 / 9)], [0.78, 0.78 - r * (1.56 / 9)]]), { tone: r < 2 ? 0.9 : 0.5, from: 0.35 });
-    for (const u of [-0.78, -0.42, 0.02, 0.42, 0.78]) b.stroke(poly(rows, [[u, 0.78], [u, -0.78]]), { tone: 0.5, from: 0.35 });
-    for (let r = 0; r < 9; r++) for (const [u, w] of [[-0.7, 0.18], [-0.34, 0.26], [0.1, 0.2], [0.5, 0.18]]) b.stroke(poly(rows, [[u, 0.69 - r * (1.56 / 9)], [u + w * (0.6 + ((r * 3 + w * 50) % 5) * 0.09), 0.69 - r * (1.56 / 9)]]), { role: r === 4 ? 1 : 0, tone: r === 4 ? 1 : 0.45, from: 0.35 });
-    for (const v of [0.78 - 4 * (1.56 / 9), 0.78 - 5 * (1.56 / 9)]) b.strokes([poly(rows, [[-0.78, v], [0.78, v]]), poly(rows, [[-0.78, v - 0.008], [0.78, v - 0.008]])], { role: 1, from: 0.35 });
-
-    // As a document: braces, and fields nested to different depths.
-    for (const sx of [-1, 1]) b.stroke([[0.62, 0.78], [0.72, 0.78], [0.76, 0.7], [0.76, 0.12], [0.84, 0], [0.76, -0.12], [0.76, -0.7], [0.72, -0.78], [0.62, -0.78]].map(([u, v]) => documents(u * sx, v)), { role: 1, from: 0.6 });
-    [[0, 0.5], [0, 0.72], [1, 0.4], [1, 0.56], [2, 0.3], [2, 0.42], [1, 0.34], [0, 0.6], [0, 0.44]].forEach(([depth, w], i) => {
-      const [u, v] = [-0.52 + depth * 0.16, 0.62 - i * 0.155];
-      for (const dv of [0, 0.01]) b.strokes([poly(documents, [[u, v + dv], [u + w * 0.34, v + dv]]), poly(documents, [[u + w * 0.44, v + dv], [u + w, v + dv]])], { role: 1, tone: depth === 2 ? 1 : 0.7, from: 0.6 });
-    });
-
-    // As edges: the record's links to its neighbours.
-    EDGES.forEach(([i, j]) => b.stroke([links(NODES[i][0], NODES[i][1]), links(NODES[j][0], NODES[j][1])], { role: 1, tone: 0.75, from: 0.85 }));
-    NODES.forEach(([u, v, r], i) => {
-      b.strokes([circle(links, u, v, r), circle(links, u, v, r * 0.86)], { role: 1, from: 0.85 });
-      b.scatter(i ? 40 : 110, (a, q) => links(u + Math.cos(a * 6.283) * Math.sqrt(q) * r * 0.8, v + Math.sin(a * 6.283) * Math.sqrt(q) * r * 0.8), { role: 1, tone: 0.7, from: 0.85 });
     });
   },
 };

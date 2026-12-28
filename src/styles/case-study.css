@@ -29,14 +29,6 @@
 .case-metric__label { font-weight: 600; }
 .case-metric__caveat { color: var(--color-muted); font-size: 1rem; }
 
-/* ---------- the diagram sheet ---------- */
-
-.case-diagram { border-block: 1px solid var(--color-rule); }
-.case-diagram summary { padding-block: 16px; font: 1.5rem/1.25 var(--font-display); cursor: pointer; }
-.case-diagram summary::marker, .case-diagram summary:hover { color: var(--color-accent); }
-.case-diagram__scroll { overflow-x: auto; }
-.case-diagram__svg { display: block; width: 100%; min-width: 720px; height: auto; }
-
 /* ---------- the write-up: heading left, text right, the red line between ---------- */
 
 .case-sections { display: grid; gap: clamp(48px, 6vw, 80px); }

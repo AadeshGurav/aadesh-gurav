@@ -7,7 +7,6 @@ export interface SocialLink {
 export type ProjectCategory =
   | "applied-ai"
   | "backend-distributed"
-  | "earlier-ssk"
   | "freelance"
   | "open-source-experimental";
 
@@ -129,4 +128,18 @@ export interface SiteContent {
   engagementModels: EngagementModel[];
   serviceFaqs: FaqEntry[];
   serviceAreas: ServiceArea[];
+}
+
+export interface CaseStudyMetric {
+  value: string;
+  label: string;
+  caveat: string;
+}
+
+export interface CaseStudySection {
+  id: string;
+  title: string;
+  paragraphs: string[];
+  bullets?: string[];
+  code?: string;
 }

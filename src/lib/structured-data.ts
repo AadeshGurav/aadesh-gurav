@@ -1,4 +1,4 @@
-import { content, homeProjects, projectPages, type Project } from "@/content";
+import { content, projectPages, type Project } from "@/content";
 import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES, roleName } from "@/content/background";
 import { caseStudies, caseStudyAt, modifiedAt } from "@/content/pages";
 import {
@@ -18,16 +18,12 @@ const ARCHITECTURE_TOPICS = [
   "Structured Generation",
   "LLM Integration",
   "Schema Validation",
-  "Confidence-Based Validation",
-  "Cross-Model Verification",
   "Human-in-the-Loop Workflows",
   "AI Evaluation",
   "Distributed Systems",
   "Multi-Tenancy",
   "Polyglot Persistence",
   "Offline-First Architecture",
-  "BPMN 2.0",
-  "Transactional Outbox",
   "Idempotency",
   "OCR Document Pipelines",
   "Fail-Closed Systems",
@@ -130,7 +126,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     services: resolveSiteHref(baseUrl, "/services/"),
     book: resolveSiteHref(baseUrl, "/book/"),
     "case-studies": resolveSiteHref(baseUrl, "/projects/"),
-    "case-study": resolveSiteHref(baseUrl, "/projects/auto-ballooning/"),
+    "case-study": resolveSiteHref(baseUrl, "/projects/"),
     project: resolveSiteHref(baseUrl, "/projects/"),
     flight: resolveSiteHref(baseUrl, "/flight/"),
   };
@@ -190,7 +186,7 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     jobTitle: profile.role,
     description: profile.heroSummary ?? profile.tagline,
     disambiguatingDescription:
-      "Aadesh Gurav (also searched as Adesh Gurav) is an Applied AI Engineer with nearly 5 years of software engineering experience shipping multimodal LLM pipelines (Claude, Gemini, Ollama), RAG workflows, and resilient Python (FastAPI, Django, Celery) and distributed backend systems from Ratnagiri / Mumbai, India. Not the actor Adarsh Gourav.",
+      "Aadesh Gurav (also searched as Adesh Gurav) is an Applied AI Engineer with nearly 5 years of software engineering experience building local document search, automation tools and Python backends from Ratnagiri / Mumbai, India. Not the actor Adarsh Gourav.",
     url: baseUrl,
     // A real photo or nothing: a graphic here lets search engines fill in a namesake's face.
     ...(profile.avatarUrl ? { image: resolveSiteHref(baseUrl, profile.avatarUrl) } : {}),
@@ -381,8 +377,8 @@ export function buildStructuredData(siteUrl: string, options: StructuredDataOpti
     "@type": "ItemList",
     "@id": `${baseUrl}#projects`,
     name: "Selected AI & Backend Systems",
-    numberOfItems: homeProjects.length,
-    itemListElement: homeProjects.map((project, index) => ({
+    numberOfItems: projects.length,
+    itemListElement: projects.map((project, index) => ({
       "@type": "ListItem",
       position: index + 1,
       item: projectNode(baseUrl, project),

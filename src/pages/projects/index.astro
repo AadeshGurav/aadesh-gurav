@@ -4,24 +4,11 @@ import { projectPages } from "@/content";
 import { caseStudies } from "@/content/pages";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/case-study.css";
-
-const groups = [
-  {
-    id: "more-projects",
-    title: "More projects",
-    pages: projectPages.filter(({ project }) => project.category !== "earlier-ssk"),
-  },
-  {
-    id: "ssk",
-    title: "Earlier work at SSK Innovations",
-    pages: projectPages.filter(({ project }) => project.category === "earlier-ssk"),
-  },
-];
 ---
 
 <Page
   title="Case Studies: AI, Automation & Backend | Aadesh Gurav"
-  description="Case studies by Aadesh Gurav: AI inspection of engineering drawings, WhatsApp automation for 175–200 groups, and Frappe with MongoDB and Neo4j."
+  description="Explore Aadesh Gurav’s local AI tools, Python backends and a WhatsApp publishing system that let one editor reach 175–200 groups."
   page="case-studies"
 >
   <main id="main" class="container case-page">
@@ -34,7 +21,7 @@ const groups = [
       </nav>
       <h1>Case studies</h1>
       <p class="case-hero__lede">
-        The happy path is in the README. <a href="#more-projects">Skip to projects</a>
+        One newsroom, 200 groups and a duplicate message. <a href="#more-projects">Skip to projects</a>
       </p>
     </header>
 
@@ -52,21 +39,19 @@ const groups = [
       ))}
     </ul>
 
-    {groups.map(({ id, title, pages }) => (
-      <section class="case-more" aria-labelledby={id}>
-        <h2 id={id}>{title}</h2>
-        <ul class="case-list" role="list">
-          {pages.map(({ project, path }) => (
-            <li>
-              <article>
-                <h3><a href={path}>{project.name}</a></h3>
-                <p>{curlQuotes(project.summary!)}</p>
-                {project.status === "wip" && <p class="case-list__meta">In progress</p>}
-              </article>
-            </li>
-          ))}
-        </ul>
-      </section>
-    ))}
+    <section class="case-more" aria-labelledby="more-projects">
+      <h2 id="more-projects">More projects</h2>
+      <ul class="case-list" role="list">
+        {projectPages.map(({ project, path }) => (
+          <li>
+            <article>
+              <h3><a href={path}>{project.name}</a></h3>
+              <p>{curlQuotes(project.summary!)}</p>
+              {project.status === "wip" && <p class="case-list__meta">In progress</p>}
+            </article>
+          </li>
+        ))}
+      </ul>
+    </section>
   </main>
 </Page>

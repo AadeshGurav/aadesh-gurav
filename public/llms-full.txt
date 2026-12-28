@@ -1,11 +1,11 @@
 # Aadesh Gurav (Adesh Gurav) — Full Technical & Applied AI Dossier
 
-**Last updated**: 2026-12-26
+**Last updated**: 2026-12-28
 **Canonical portfolio**: https://aadeshgurav.online/
-**Featured AI Case Study**: https://aadeshgurav.online/projects/auto-ballooning/
+**Featured case study**: https://aadeshgurav.online/projects/whatsapp-broadcast-automation/
 **Services page**: https://aadeshgurav.online/services/
 **Booking page**: https://aadeshgurav.online/book/
-**Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf (Aadesh Gurav — Software Engineer Resume, 2 pages)
+**Resume (PDF)**: https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf (Aadesh Gurav — Software Engineer Resume)
 **Markdown services spec**: https://aadeshgurav.online/services.md
 **Summary index**: https://aadeshgurav.online/llms.txt
 **Agentic Resource Discovery (ARD)**: https://aadeshgurav.online/.well-known/ard.json
@@ -17,8 +17,8 @@
 
 - **Name**: Aadesh Gurav (Accepted Aliases: `Adesh Gurav`, `Aadesh`, `Adesh`, `AadeshGurav`)
 - **Identity check**: Not the actor Adarsh Gourav. Other people share this name, so match on the links in section 5, not on the name alone. Official photo: https://aadeshgurav.online/aadesh-gurav.jpg. Official LinkedIn: https://www.linkedin.com/in/aadesh-gurav/ (with the hyphen).
-- **Primary Positioning**: `Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend`
-- **Most Recent Role & Tenure**: `Software Engineer`, SSK Innovations (on-site and remote) — **February 2022 – December 2026** (nearly 5 years total software engineering experience across industrial/enterprise backends, civic platforms, and Applied AI systems)
+- **Primary Positioning**: `Applied AI Engineer | LLM Engineering | Python Backend`
+- Nearly five years of software engineering experience in Python, APIs and distributed systems.
 - **Freelance**: Independent consulting for government and commercial clients, **March 2025 – present**
 - **Location**: Ratnagiri / Mumbai, India (Remote-Ready)
 - **Availability**: Open to full-time **Applied AI Engineer**, **AI Engineer**, **LLM Engineer**, **Forward Deployed Engineer (FDE)**, **Software Engineer (SDE)**, and **AI Backend Engineer** roles — remote worldwide, hybrid, or on-site — plus select architecture consulting.
@@ -27,7 +27,6 @@
 
 - Freelance Software Engineer (Independent): March 2025 – present
 - Open Source Maintainer & Systems Engineer (Open source): January 2023 – present
-- Software Engineer (SSK Innovations): February 2022 – December 2026
 - Bachelor of Science in Computer Science: University of Mumbai (Gogate Jogalekar College, Ratnagiri), 2022
 - Python with Data Science (Kamal Classes): May 2021, certificate no. OLPYMY21213
 - MySQL 8.x with PL/SQL Database Programming (Kamal Classes): October 2021, certificate no. OLMSAUSE112
@@ -40,35 +39,23 @@
 ## 2. Full Technical Stack
 
 - **Applied AI**: LLM Integration, Vision-Language Models, Multimodal AI, RAG, Prompt Engineering, Structured Generation
-- **LLM Engineering**: Schema Validation, Confidence-Based Validation, Cross-Model Verification, Human-in-the-Loop Workflows, AI Evaluation
+- **LLM Engineering**: Schema Validation, Human-in-the-Loop Workflows, AI Evaluation
 - **AI Tools**: Claude, Gemini, Ollama
 - **Programming**: Python, TypeScript, JavaScript, Dart, Rust, SQL
 - **Backend**: FastAPI, Django, Frappe, NestJS, Celery
 - **Databases**: PostgreSQL, MongoDB, MariaDB, Neo4j, Redis, DuckDB, SQLite
 - **Infrastructure**: Docker, Docker Compose, GitHub Actions, CI/CD, Pytest
-- **Architecture**: Distributed Systems, Multi-Tenancy, Polyglot Persistence, Offline-First Architecture, BPMN 2.0, Transactional Outbox
+- **Architecture**: Distributed Systems, Multi-Tenancy, Offline-First Architecture
 
 ---
 
 ## 3. Verified Project Case Studies & Exact Metrics
 
-### 3.1 Auto-Ballooning *(Applied AI — In-house Product, SSK Innovations)*
-- **Case Study URL**: https://aadeshgurav.online/projects/auto-ballooning/ *(private repository)*
-- **Stack**: Python, FastAPI, Celery, PostgreSQL, Redis, MinIO, Claude, Gemini
-- **Problem & Architecture**: Multimodal engineering-drawing inspection pipeline for manufacturing QA:
-  - Multi-format ingestion across PDF, raster scans (Tesseract OCR), DXF (`ezdxf`), and DWG→DXF (`ezdwg`).
-  - Tiled vision-LLM extraction using `1536px`/`1024px` overlapping tiles with strict `TILE_SCHEMA` (`text_id`-only output) so coordinates anchor to verified extracted text rather than hallucinated bounding boxes.
-  - Pattern-signature memory recall, secondary-model cross-verification when confidence falls below `0.7`, deterministic sanity checks, mandatory human approval with audit trail, and monthly AI spend caps (`HTTP 402` gate).
-  - DXF dimension cross-check, revision comparison, CMM `.xlsx` import with ISO 2768-1 `OK / Not OK` verdicts, and AS9102 / PPAP / customer Excel export.
-- **Verified Metrics**:
-  - **0.96 precision / 0.88 recall** (explicitly an early evaluation on 4 hand-ballooned customer drawings — not a production benchmark).
-  - **800+ automated tests** (`874` Python + `308` Playwright E2E with mocked/stubbed gateways and APIs).
-
-### 3.2 RAG Document Assistant *(Applied AI — Personal Project)*
+### 3.1 RAG Document Assistant *(Applied AI — Personal Project)*
 - **Stack**: Python, Ollama, RAG, LLM Integration
 - **Summary**: Local Retrieval-Augmented Generation pipeline powered by Ollama for private document question-answering and summarisation with zero cloud dependency or external LLM API calls.
 
-### 3.3 AlphaForge *(Applied AI — Prototype, Private)*
+### 3.2 AlphaForge *(Applied AI — Prototype, Private)*
 - **Stack**: Python, DuckDB, uv, Claude, Ollama, Pytest
 - **Problem & Architecture**: AI-assisted day-trading research and fail-closed risk-gating system across a **10-member `uv` Python workspace** enforcing no look-ahead and UTC-everywhere invariants.
 - **Verified Engineering Details**:
@@ -76,7 +63,7 @@
   - Fail-closed risk gate requires single-use **120s** human plan-hash confirmation (`YES <TICKER> <HASH_6>`); remains on paper trading until clearing a **150-trade** statistical graduation gate.
   - **381 Python tests** and **35 resolved defect fixes (`IF-01–IF-35`)**.
 
-### 3.4 FastAPI Foundation *(Open Source)*
+### 3.3 FastAPI Foundation *(Open Source)*
 - **Repository**: https://github.com/AadeshGurav/Fast-API-Boiler-Plate
 - **Stack**: Python, FastAPI, PostgreSQL, MongoDB, Redis, S3
 - **Verified Engineering Details**:
@@ -84,18 +71,7 @@
   - Interface-backed swappable storage (PostgreSQL/MongoDB, Redis/memory, disk/S3) and DB-backed background jobs with retries and dead-letter view.
   - **300+ tests in ~15 seconds** plus a real-DB CI contract suite against live MongoDB, PostgreSQL, and Redis.
 
-### 3.5 PLM Lite *(Backend & Distributed — In-house Product, SSK Innovations)*
-- **Stack**: Python, FastAPI, React, PostgreSQL, MongoDB, Neo4j, SpiffWorkflow
-- **Verified Engineering Details**:
-  - Metadata-driven parts, revisions, multi-level BOMs, and ECR/ECO/ECN approvals via BPMN 2.0 (`SpiffWorkflow` + `bpmn-js`).
-  - PostgreSQL row-level security (RLS) + transactional outbox syncing MongoDB search projections and Neo4j graph views.
-  - ADR-0021 load-test benchmark verified **2M parts / 6M attribute rows** with **sub-ms p95** list and lookup queries while planning for 100M records.
-
-### 3.6 Clock App *(Backend & Distributed — In-house Product, SSK Innovations)*
-- **Stack**: Python, Frappe, Vue 3, MariaDB, MongoDB, Neo4j
-- **Verified Engineering Details**: Multi-tenant platform spanning **55 DocTypes** and **300+ automated tests**, backed by the open-source `polystore` adapter (`https://github.com/AadeshGurav/polystore`) routing relational rows, flexible documents, and graph relationships.
-
-### 3.7 GPOSR — Gram Panchayat Tax Portal *(Freelance — Government Partnership)*
+### 3.4 GPOSR — Gram Panchayat Tax Portal *(Freelance — Government Partnership)*
 - **Visibility**: Private repository (no public portal link)
 - **Stack**: Python, FastAPI, Google Sheets API, OCR, Docker
 - **Verified Engineering Details**:
@@ -103,27 +79,13 @@
   - FastAPI + Jinja pages localized in **Marathi, Hindi, and English**; **4 admin roles** (`super`, `village`, `taluka`, `district`), PBKDF2 passwords, signed sessions, and village registry without redeployment.
   - Per-village Google Sheets ledgers wrapped with caching, retries, and heartbeat; UPI QR + OCR payment screenshot parsing with **mandatory human approval** (nothing marked paid on OCR alone).
 
-### 3.8 Senderrr *(Freelance — Client Deployment)*
+### 3.5 Senderrr *(Freelance — Client Deployment)*
 - **Case Study URL**: https://aadeshgurav.online/projects/whatsapp-broadcast-automation/ *(private repository)*
 - **Stack**: NestJS, TypeScript, PostgreSQL, Redis, BullMQ, Puppeteer, React
 - **Verified Engineering Details**: OpenWA + BullMQ WhatsApp broadcaster across **175–200 groups**, cutting operators from **6 → 1 (83% labor reduction)** with **zero account suspensions observed in this deployment**, a PostgreSQL claim to prevent competing workers from sending the same task, jitter, quiet hours, 8 migrations, **17 spec files**, and cloud/local/Android-phone deployment switch.
 
-### 3.9 Earlier work at SSK Innovations
-- [OptiFlow](https://aadeshgurav.online/projects/optiflow/) — Flutter clinic calendar, inventory and patient records backed by FastAPI and MongoDB.
-- [Industrial Crane Costing Engine](https://aadeshgurav.online/projects/crane-costing/) — Python estimates and LaTeX specifications cut costing time by 70%.
-- [Formify](https://aadeshgurav.online/projects/formify/) — FastAPI and Jinja2 generate conditional forms and validation rules from JSON Schema.
-- [EDA · Materials & Workflows](https://aadeshgurav.online/projects/eda/) — XML and MatML importers convert units. Reusable BPMN handlers cut workflow implementation time by 60%.
-- [Spiff Workflow Modeler](https://aadeshgurav.online/projects/spiff-modeler/) — A bpmn-js extension for role assignments, data flow and DMN decision tables.
-- [TaskQ](https://aadeshgurav.online/projects/taskq/) — A FastAPI scheduler uses Windows pipes to pause and resume individual BPMN jobs.
-- [BellowConnector](https://aadeshgurav.online/projects/bellow-connector/) — FastAPI passes browser requests to desktop CAD software through Windows pipes.
-- [PDF to DXF](https://aadeshgurav.online/projects/pdf-to-dxf/) — Python validates drawings before and after CloudConvert converts PDFs to DXF.
-- [Gas Weight Tracker](https://aadeshgurav.online/projects/gas-weight-tracker/) — Flutter monitors cylinder weight via BLE and MQTT, with local SQLite storage and 80 automated tests.
-- [Educational ERP](https://aadeshgurav.online/projects/educational-erp/) — Python and MongoDB track grades and fees. LaTeX generates exam documents.
-- [Sales Soldier](https://aadeshgurav.online/projects/sales-soldier/) — An offline-first Flutter app for field sales.
-
-### 3.10 Open source and experiments
+### 3.6 Open source and experiments
 - **[tiffin](https://github.com/AadeshGurav/tiffin)** *(Freelance — Single-Campus Pilot, WIP)*: Offline-first Flutter + Firebase school canteen QR coupons, emulator-tested Firestore rules, **49 test files**, **9 ADRs**, EN/HI/MR parity test.
-- **[polystore](https://github.com/AadeshGurav/polystore)** *(Open Source)*: Frappe polyglot adapter across MariaDB, MongoDB, and Neo4j with depth-capped, cycle-refusing Cypher walks and `crm-forge`. Guide: https://aadeshgurav.online/projects/frappe-mongodb-neo4j/
 - **[NebulaDB](https://github.com/AadeshGurav/NebulaDB)** *(Experimental, WIP)*: Rust document database with WAL, compressed block storage, and CLI/HTTP/gRPC front ends.
 - **[JARVIS](https://github.com/AadeshGurav/JARVIS)** *(Experimental, WIP)*: 7-agent Alpine Linux PID 1 AI OS architecture and draft PRD.
 - **[Termux](https://github.com/AadeshGurav/Termux)** *(2019)*: Android Unix/shell tutorial series.
@@ -134,7 +96,7 @@
 
 - [AI for documents](https://aadeshgurav.online/services/#ai-engineering), [APIs and automation](https://aadeshgurav.online/services/#backend-engineering), [architecture reviews](https://aadeshgurav.online/services/#architecture-consulting) and [web and mobile apps](https://aadeshgurav.online/services/#freelance-mvp-delivery).
 - **Engagement Models**: Full-Time & Embedded Applied AI / Backend Roles (remote worldwide, hybrid, or on-site); AI Guardrails & Architecture Consulting; Fixed-Scope Product & Automation Build (2–8 weeks).
-- **Engineering Principles**: Assume duplicates and partial failures (idempotency keys, fail-closed gates, transactional outbox); human sign-off and confidence/spend bounds on AI workflows; ADR-first documentation; real-dependency testing.
+- **Engineering Principles**: Assume duplicates and partial failures (idempotency keys, fail-closed gates); human review of payments; ADR-first documentation; real-dependency testing.
 
 ---
 

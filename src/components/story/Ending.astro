@@ -3,8 +3,8 @@
 import { content } from "@/content";
 
 const { profile, projects } = content;
-// Three projects are told above; the rest live on /projects/.
-const others = projects.filter((project) => project.show).length - 3;
+// Two projects are told above; the rest live on /projects/.
+const others = projects.length - 2;
 const profiles = profile.socials.filter(({ label }) => ["GitHub", "LinkedIn", "Instagram", "Himalayas", "XING"].includes(label));
 const ways = [
   { title: "Hire me", note: "For a full-time role.", act: "Email me", href: `mailto:${profile.email}?subject=Full-time%20role`, more: "My résumé", moreHref: profile.resumeUrl },

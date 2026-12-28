@@ -1,12 +1,11 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { readFileSync } from "node:fs";
+import { readFileSync, readdirSync } from "node:fs";
 import { CERTIFICATE_ISSUER, CERTIFICATES, EDUCATION, LANGUAGES_SPOKEN, ROLES } from "./background.ts";
 import { caseStudies, modifiedAt, pageModified } from "./pages.ts";
 import { profile } from "./profile.ts";
 import { projects } from "./projects.ts";
 import { skills } from "./skills.ts";
-import { sskStories } from "./ssk-stories.ts";
 
 const read = (file: string) => readFileSync(new URL(`../../public/${file}`, import.meta.url), "utf8");
 const month = (ym: string) =>
@@ -47,20 +46,9 @@ test("every page date has a time and a zone, or Google rejects it", () => {
   for (const [path, date] of dates) assert.match(date ?? "", /^\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d([+-]\d\d:\d\d|Z)$/, path);
 });
 
-test("every case study has its share image", () => {
-  for (const { projectId } of caseStudies) assert.ok(read(`og/${projectId}.png`), projectId);
-});
-
-test("SSK stories belong to visible projects and preserve their section links", () => {
-  const paths = projects
-    .filter((p) => p.show && p.category === "earlier-ssk" && !p.caseStudyUrl)
-    .map((p) => `/projects/${p.id}/`);
-  for (const [path, story] of Object.entries(sskStories)) {
-    assert.ok(paths.includes(path), path);
-    const ids = story.sections.map(({ id }) => id);
-    assert.ok(ids.includes("how"), path);
-    assert.equal(new Set(ids).size, ids.length, path);
-  }
+test("only published case studies have share images", () => {
+  const images = readdirSync(new URL("../../public/og/", import.meta.url)).filter((file) => file.endsWith(".png"));
+  assert.deepEqual(images.sort(), caseStudies.map(({ projectId }) => `${projectId}.png`).sort());
 });
 
 test("each public project has one card and a matching detail route", () => {

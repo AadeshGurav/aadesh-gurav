@@ -1,6 +1,6 @@
 /**
- * Work history, education, certificates and spoken languages, as on LinkedIn and
- * the résumé. JSON-LD and /resume.json read this; llms.txt and llms-full.txt are
+ * Shared roles, education, certificates and spoken languages.
+ * JSON-LD and /resume.json read this; llms.txt and llms-full.txt are
  * written by hand and metadata.test.ts fails when they disagree with it.
  */
 export interface Role {
@@ -25,19 +25,10 @@ export const ROLES: Role[] = [
     employer: "Open source",
     startDate: "2023-01",
     description:
-      "Maintains FastAPI Foundation, polystore (MongoDB and Neo4j for Frappe) and NebulaDB, an experimental document database in Rust.",
-  },
-  {
-    position: "Software Engineer",
-    employer: "SSK Innovations",
-    startDate: "2022-02",
-    endDate: "2026-12",
-    description:
-      "Built Auto-Ballooning (vision-LLM inspection of engineering drawings), PLM Lite, Clock App, a BPMN 2.0 workflow engine that cut workflow implementation time by 60%, a crane costing engine for Sparkline Equipments that cut manual estimation time by 70%, and CAE/CAD middleware for Matplus GmbH in Germany.",
+      "Maintains FastAPI Foundation and NebulaDB, an experimental document database in Rust.",
   },
 ];
 
-/** "Software Engineer, SSK Innovations" for a job with an employer; the position alone otherwise. */
 export const roleName = (role: Role) => (role.endDate ? `${role.position}, ${role.employer}` : role.position);
 
 export const EDUCATION = {

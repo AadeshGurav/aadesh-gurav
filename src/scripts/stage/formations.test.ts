@@ -9,8 +9,8 @@ const ids = Object.keys(drawings);
 const inside = (v: number) => Number.isFinite(v) && Math.abs(v) < 2.5;
 
 test("every featured project has a drawing on the home stage", () => {
-  const featured = projects.filter((p) => p.show && p.category !== "earlier-ssk");
-  assert.deepEqual(featured.filter((p) => !(p.id in drawings)).map((p) => p.id), []);
+  const featured = projects.filter((p) => p.show);
+  assert.deepEqual(new Set(ids), new Set(featured.map((p) => p.id)));
 });
 
 test("every drawing fits the point budget and stays on the stage", () => {

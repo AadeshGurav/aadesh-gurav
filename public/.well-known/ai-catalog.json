@@ -1,6 +1,6 @@
 {
   "version": "1.0.0",
-  "updated": "2026-12-26",
+  "updated": "2026-12-28",
   "site": "https://aadeshgurav.online/",
   "publisher": {
     "name": "Aadesh Gurav",
@@ -10,7 +10,7 @@
       "Adesh",
       "AadeshGurav"
     ],
-    "role": "Applied AI Engineer | LLM Engineering | Multimodal AI | Python Backend",
+    "role": "Applied AI Engineer | LLM Engineering | Python Backend",
     "location": "Ratnagiri / Mumbai, India (Remote-Ready)",
     "timezone": "IST",
     "image": "https://aadeshgurav.online/aadesh-gurav.jpg",
@@ -60,7 +60,7 @@
     {
       "id": "resume-pdf",
       "title": "Aadesh Gurav — Software Engineer Resume (PDF)",
-      "description": "2-page PDF resume covering Python backend, workflow automation, and applied AI systems, nearly 5 years of software engineering experience (Software Engineer at SSK Innovations, Feb 2022–Dec 2026), civic/client deliveries, B.Sc. Computer Science (University of Mumbai, 2022), and technical skills.",
+      "description": "Résumé covering nearly five years of software engineering, independent projects, technical skills and education.",
       "path": "/Aadesh_Gurav_AI_Engineer_v2.pdf",
       "url": "https://aadeshgurav.online/Aadesh_Gurav_AI_Engineer_v2.pdf",
       "mediaType": "application/pdf",
@@ -85,29 +85,11 @@
       "rel": "collection"
     },
     {
-      "id": "auto-ballooning-case-study",
-      "title": "Auto-Ballooning Case Study",
-      "description": "Technical case study on tiled Claude/Gemini vision-LLM engineering-drawing inspection, TILE_SCHEMA grounding, cross-model verification, spend controls (HTTP 402), and human review.",
-      "path": "/projects/auto-ballooning/",
-      "url": "https://aadeshgurav.online/projects/auto-ballooning/",
-      "mediaType": "text/html",
-      "rel": "related"
-    },
-    {
       "id": "whatsapp-broadcast-automation-case-study",
       "title": "WhatsApp Broadcast Automation Case Study",
       "description": "Client case study on paced WhatsApp broadcasts to 175–200 groups with NestJS and PostgreSQL, including the fix for duplicate sends and known gaps.",
       "path": "/projects/whatsapp-broadcast-automation/",
       "url": "https://aadeshgurav.online/projects/whatsapp-broadcast-automation/",
-      "mediaType": "text/html",
-      "rel": "related"
-    },
-    {
-      "id": "frappe-mongodb-neo4j-guide",
-      "title": "How to Connect Frappe to MongoDB and Neo4j",
-      "description": "Guide to routing Frappe DocTypes to MongoDB and Neo4j without forking the framework.",
-      "path": "/projects/frappe-mongodb-neo4j/",
-      "url": "https://aadeshgurav.online/projects/frappe-mongodb-neo4j/",
       "mediaType": "text/html",
       "rel": "related"
     },

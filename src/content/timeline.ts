@@ -18,21 +18,6 @@ export const timeline: TimelineEntry[] = [
     projectIds: ["termux"],
   },
   {
-    id: "ssk-foundations",
-    period: "2022–2026",
-    title: "SSK Innovations — Workflow engines & industrial backends",
-    summary:
-      "Software Engineer at SSK Innovations (on-site and remote, Feb 2022 – Dec 2026), shipping enterprise workflow automation, CAE/CAD middleware, and costing engines, alongside client work like OptiFlow.",
-    highlights: [
-      "BPMN 2.0 workflow engine (SpiffWorkflow): cut workflow implementation time by 60% with deterministic execution and Win32/FastAPI IPC.",
-      "Matplus GmbH CAE/CAD middleware: integrated Simufact and Abaqus simulation workflows into enterprise backends.",
-      "Sparkline Equipments Industrial Crane Costing Engine: reduced manual estimation time by 70% with parametric engineering calculations.",
-      "OptiFlow (2024): clinic appointment and patient manager pairing Flutter with FastAPI, MongoDB, WhatsApp, and maps.",
-    ],
-    tags: ["Python", "FastAPI", "SpiffWorkflow", "BPMN 2.0", "MongoDB", "Flutter"],
-    projectIds: ["optiflow"],
-  },
-  {
     id: "production-platforms",
     period: "2025",
     title: "Civic platforms, automation & reusable backends",
@@ -50,24 +35,14 @@ export const timeline: TimelineEntry[] = [
   {
     id: "applied-ai-and-distributed",
     period: "2026–Present",
-    title: "Applied AI, multimodal pipelines & distributed platforms",
+    title: "Local AI and offline apps",
     summary:
-      "Combining nearly five years of Python and distributed backend architecture with production Applied AI engineering — vision-LLM inspection, local RAG, fail-closed trading gates, and high-scale data platforms.",
+      "Building document search that runs offline, testing a paper trading prototype and piloting QR coupons for a school canteen.",
     highlights: [
-      "Auto-Ballooning: tiled Claude/Gemini vision-LLM engineering-drawing pipeline achieving 0.96 precision / 0.88 recall (early evaluation on 4 hand-ballooned customer drawings) and 800+ automated tests (mocked/stubbed).",
       "RAG Document Assistant: local Ollama retrieval-augmented Q&A and summarisation workflow running completely offline.",
       "AlphaForge: fail-closed quant + dual-brain LLM decision gate (Ollama + Claude capped at 5 setups/day) with 381 Python tests and 120s human plan-hash confirmation.",
-      "PLM Lite & Clock App: PLM Lite load-tested at 2M parts / 6M attribute rows with sub-ms p95 queries; Clock App spanning 55 DocTypes, 300+ tests, and polystore routing across MariaDB, MongoDB, and Neo4j; plus Tiffin single-campus pilot.",
     ],
-    tags: ["Claude", "Gemini", "Ollama", "Python", "FastAPI", "Celery", "PostgreSQL", "DuckDB", "Neo4j"],
-    projectIds: [
-      "auto-ballooning",
-      "rag-document-assistant",
-      "alphaforge",
-      "plm-lite",
-      "clock-app",
-      "polystore",
-      "tiffin",
-    ],
+    tags: ["Claude", "Ollama", "Python", "DuckDB", "Flutter", "Firebase"],
+    projectIds: ["rag-document-assistant", "alphaforge", "tiffin"],
   },
 ];

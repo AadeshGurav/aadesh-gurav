@@ -1,26 +1,14 @@
 ---
 import ArticlePage from "@/components/ArticlePage.astro";
 import { projectPages } from "@/content";
-import { sskStories } from "@/content/ssk-stories";
 
 /** What each project is, for its search result title. The page's own heading stays the plain name. */
 const searchTitles: Record<string, string> = {
   "rag-document-assistant": "RAG Document Assistant, Local with Ollama",
   alphaforge: "AlphaForge: LLM-Reviewed Paper Trades",
-  "plm-lite": "PLM Lite: Parts, Revisions & Approvals",
-  "clock-app": "Clock App: Time Tracking & Timesheets",
   tiffin: "tiffin: Offline QR Canteen Coupons",
   "fast-api-boilerplate": "FastAPI Foundation: Auth & Jobs Boilerplate",
   nebuladb: "NebulaDB: A Document Database in Rust",
-  optiflow: "OptiFlow: Clinic Appointments & Stock App",
-  "crane-costing": "Industrial Crane Costing Engine in Python",
-  formify: "Formify: Schema-Driven Forms in FastAPI",
-  "spiff-modeler": "Spiff Workflow Modeler: BPMN & DMN Editor",
-  taskq: "TaskQ: BPMN Task Scheduler in FastAPI",
-  "bellow-connector": "BellowConnector: Web Forms to CAD Software",
-  "pdf-to-dxf": "PDF to DXF: Python Converter for CAD",
-  "gas-weight-tracker": "Gas Weight Tracker: Flutter, BLE & MQTT",
-  "educational-erp": "Educational ERP: Grades, Fees & Hall Tickets",
 };
 
 export function getStaticPaths() {
@@ -29,8 +17,7 @@ export function getStaticPaths() {
 
 const { project, path } = Astro.props;
 const wip = project.status === "wip" ? " · in progress" : "";
-const story = sskStories[path];
-const sections = story?.sections ?? [
+const sections = [
   {
     id: "how",
     title: "How it works",
@@ -48,7 +35,7 @@ const repo = project.private ? "" : project.repoUrl;
   kind={`${project.deploymentLabel}${wip}${project.private ? " · Private" : ""}`}
   heading={project.name}
   meta={[project.stack.join(" · ")]}
-  lede={story?.lede ?? project.summary!}
+  lede={project.summary!}
   metrics={[]}
   {sections}
   links={repo ? [{ label: `${project.name} on GitHub`, href: repo }] : []}
