@@ -30,7 +30,7 @@ function createPinkNoiseBuffer(ctx: AudioContext, seconds = 3): AudioBuffer {
   return buffer;
 }
 
-export function buildFlightAudioGraph(ctx: AudioContext): FlightAudioGraph {
+export function buildFlightAudioGraph(ctx: AudioContext, musicOnly = false): FlightAudioGraph {
   const stoppables: Array<{ stop: () => void; disconnect: () => void }> = [];
   const disconnectables: AudioNode[] = [];
 
@@ -51,7 +51,7 @@ export function buildFlightAudioGraph(ctx: AudioContext): FlightAudioGraph {
   sfxBus.gain.value = 0.78;
 
   const flightBus = ctx.createGain();
-  flightBus.gain.value = 0.65;
+  flightBus.gain.value = musicOnly ? 0 : 0.65;
 
   musicBus.connect(compressor);
   sfxBus.connect(compressor);

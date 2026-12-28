@@ -38,6 +38,8 @@ export {
 export interface FlightAudio {
   unlockAndStart(): void;
   setMuted(muted: boolean): void;
+  /** 0 is silent, 1 is full. */
+  setVolume(volume: number): void;
   isMuted(): boolean;
   toggleMute(): boolean;
   updateTelemetry(telemetry: FlightAudioTelemetry): void;
@@ -61,11 +63,13 @@ function resolveAudioContextCtor(): AudioCtxCtor | null {
   return win.AudioContext ?? win.webkitAudioContext ?? null;
 }
 
-export function createFlightAudio(): FlightAudio {
+/** With `musicOnly`, the wind and engine of the home page's game are left out. */
+export function createFlightAudio(musicOnly = false): FlightAudio {
   let ctx: AudioContext | null = null;
   let graph: FlightAudioGraph | null = null;
 
   let muted = false;
+  let volume = 1;
   let active = false;
   let disposed = false;
   let schedulerId: ReturnType<typeof setInterval> | null = null;
@@ -80,7 +84,7 @@ export function createFlightAudio(): FlightAudio {
 
   function syncMasterGain(): void {
     if (!ctx || !graph || disposed) return;
-    graph.syncMasterGain(!muted && active ? MASTER_VOLUME : 0);
+    graph.syncMasterGain(!muted && active ? MASTER_VOLUME * volume : 0);
   }
 
   function runScheduler(): void {
@@ -131,7 +135,7 @@ export function createFlightAudio(): FlightAudio {
     try {
       if (!ctx) {
         ctx = new Ctor();
-        graph = buildFlightAudioGraph(ctx);
+        graph = buildFlightAudioGraph(ctx, musicOnly);
         nextStepTime = ctx.currentTime + 0.05;
         updateTelemetry(lastTelemetry);
       }
@@ -159,6 +163,10 @@ export function createFlightAudio(): FlightAudio {
     unlockAndStart,
     setMuted(nextMuted: boolean): void {
       muted = Boolean(nextMuted);
+      syncMasterGain();
+    },
+    setVolume(next: number): void {
+      volume = next;
       syncMasterGain();
     },
     isMuted(): boolean {
