@@ -9,6 +9,8 @@ import Newsroom from "@/components/story/Newsroom.astro";
 import Coast from "@/components/story/Coast.astro";
 import Ending from "@/components/story/Ending.astro";
 import ThemeSwitch from "@/components/ThemeSwitch.astro";
+import Pen from "@/components/story/Pen.astro";
+import Thieves from "@/components/story/Thieves.astro";
 import Motion from "@/components/story/Motion.astro";
 import "@/styles/tokens.css";
 import "@/styles/fonts.css";
@@ -33,6 +35,7 @@ import "@/components/story/story.css";
     <ThemeSwitch />
   </header>
 
+  <Pen />
   <main class="story">
     <Signature />
     <DayJob />
@@ -43,4 +46,5 @@ import "@/components/story/story.css";
     <Ending />
   </main>
   <Motion />
+  <Thieves />
 </Base>
