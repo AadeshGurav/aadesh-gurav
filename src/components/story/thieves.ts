@@ -461,7 +461,8 @@ function begin() {
   raid = startRaid();
 }
 
-if (CSS.highlights && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
+// Search engines should see the page with all its letters on.
+if (CSS.highlights && !/bot|crawl|spider/i.test(navigator.userAgent) && matchMedia("(prefers-reduced-motion: no-preference)").matches) {
   const options = { passive: true, capture: true, signal: quit.signal };
   addEventListener("pointermove", ({ clientX, clientY }) => {
     // Browsers also send this when the page moves under a still cursor.

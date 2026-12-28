@@ -9,6 +9,7 @@ export default defineConfig({
   redirects: {
     "/projects/ssk-auto-ballooning": "/projects/auto-ballooning/",
     "/drive": "/flight/",
+    "/story": "/",
   },
   integrations: [react()],
   devToolbar: { enabled: false },

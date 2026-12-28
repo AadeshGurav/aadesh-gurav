@@ -5,7 +5,6 @@ import Base from "@/layouts/Base.astro";
 import CalendlyDialog from "@/components/CalendlyDialog.astro";
 import ThemeSwitch from "@/components/ThemeSwitch.astro";
 import { content } from "@/content";
-import { homeHref } from "@/lib/home";
 import "@/styles/tokens.css";
 import "@/styles/fonts.css";
 import "@/styles/base.css";
@@ -41,7 +40,7 @@ const current = (href: string) => (href === here ? ("page" as const) : undefined
   <a class="skip" href="#main">Skip to content</a>
 
   <header class="container top">
-    <a class="top__name" href={homeHref}>{profile.name}</a>
+    <a class="top__name" href="/">{profile.name}</a>
     <nav aria-label="Primary">
       {links.map(({ label, href }) => <a {href} aria-current={current(href)}>{label}</a>)}
     </nav>
@@ -52,7 +51,7 @@ const current = (href: string) => (href === here ? ("page" as const) : undefined
 
   <footer class="container foot">
     <nav aria-label="Footer">
-      <a href={homeHref}>Home</a>
+      <a href="/">Home</a>
       {links.map(({ label, href }) => <a {href} aria-current={current(href)}>{label}</a>)}
       {elsewhere.map(({ label, href }) => <a {href} rel="me noopener">{label}</a>)}
     </nav>

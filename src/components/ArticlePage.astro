@@ -6,7 +6,6 @@ import Testimonials from "@/components/Testimonials.astro";
 import { content } from "@/content";
 import { caseStudyAt } from "@/content/pages";
 import type { CaseStudyMetric, CaseStudySection } from "@/content/auto-ballooning-case-study";
-import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/case-study.css";
 
@@ -46,7 +45,7 @@ const rich = (text: string) =>
     <header class="case-hero">
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
-          <li><a href={homeHref}>Home</a></li>
+          <li><a href="/">Home</a></li>
           <li><a href="/projects/">Projects</a></li>
           <li aria-current="page">{name}</li>
         </ol>
@@ -59,7 +58,7 @@ const rich = (text: string) =>
             <li>{kind}</li>
             {published && (
               <li>
-                By <a href={homeHref} rel="author">{profile.name}</a>, <time datetime={published}>{publishedLabel}</time>
+                By <a href="/" rel="author">{profile.name}</a>, <time datetime={published}>{publishedLabel}</time>
               </li>
             )}
             {meta.map((item) => <li>{item}</li>)}

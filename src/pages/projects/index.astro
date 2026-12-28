@@ -2,7 +2,6 @@
 import Page from "@/layouts/Page.astro";
 import { projectPages } from "@/content";
 import { caseStudies } from "@/content/pages";
-import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/case-study.css";
 
@@ -29,7 +28,7 @@ const groups = [
     <header class="case-hero">
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
-          <li><a href={homeHref}>Home</a></li>
+          <li><a href="/">Home</a></li>
           <li aria-current="page">Case studies</li>
         </ol>
       </nav>

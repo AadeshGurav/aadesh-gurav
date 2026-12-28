@@ -1,6 +1,5 @@
 ---
 import Page from "@/layouts/Page.astro";
-import { homeHref } from "@/lib/home";
 import "@/styles/book.css";
 import "@/styles/case-study.css";
 ---
@@ -13,7 +12,7 @@ import "@/styles/case-study.css";
   <main id="main" class="container book-page">
     <header class="case-hero">
       <h1>Page not found</h1>
-      <p class="case-hero__lede">That address does not lead anywhere. <a href={homeHref}>Back to the home page</a>.</p>
+      <p class="case-hero__lede">That address does not lead anywhere. <a href="/">Back to the home page</a>.</p>
     </header>
   </main>
 </Page>

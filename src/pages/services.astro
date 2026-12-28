@@ -2,7 +2,6 @@
 import Page from "@/layouts/Page.astro";
 import Testimonials from "@/components/Testimonials.astro";
 import { content, engagementModels, serviceFaqs, services } from "@/content";
-import { homeHref } from "@/lib/home";
 import { curlQuotes } from "@/lib/typography";
 import "@/styles/services.css";
 
@@ -21,7 +20,7 @@ const resumeUrl = profile.resumeUrl ?? "/Aadesh_Gurav_AI_Engineer_v2.pdf";
     <section class="container services-hero" aria-labelledby="services-title">
       <nav class="crumbs" aria-label="Breadcrumb">
         <ol>
-          <li><a href={homeHref}>Home</a></li>
+          <li><a href="/">Home</a></li>
           <li aria-current="page">Services</li>
         </ol>
       </nav>

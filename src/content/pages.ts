@@ -61,10 +61,10 @@ export const caseStudies: CaseStudy[] = [
 
 /** Every other indexable page, with when its content last changed. */
 export const pageModified: Record<string, string> = {
-  "/": "2026-12-26T13:00:00+05:30",
+  "/": "2026-12-28T14:40:00+05:30",
   "/projects/": "2026-12-26T13:00:00+05:30",
   "/services/": "2026-12-26T13:00:00+05:30",
-  "/book/": "2026-12-20T02:16:00+05:30",
+  "/book/": "2026-12-28T14:40:00+05:30",
   "/flight/": "2026-12-16T17:08:07+05:30",
 };
 

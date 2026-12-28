@@ -1,7 +1,6 @@
 ---
 import Page from "@/layouts/Page.astro";
 import { content } from "@/content";
-import { homeHref } from "@/lib/home";
 import "@/styles/book.css";
 
 const { contact } = content;
@@ -16,7 +15,7 @@ const pageDescription =
   <main id="main" class="container book-page">
     <nav class="crumbs" aria-label="Breadcrumb">
       <ol>
-        <li><a href={homeHref}>Home</a></li>
+        <li><a href="/">Home</a></li>
         <li><a href="/book/">Book a call</a></li>
         <li aria-current="page">Confirmed</li>
       </ol>
